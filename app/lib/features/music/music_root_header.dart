@@ -157,8 +157,10 @@ class _AnalysisStrip extends ConsumerWidget {
     if (counts == null || counts.tracks == 0) return const SizedBox.shrink();
     final style = AppTypography.micro.copyWith(color: t.textSecondary);
     return Semantics(
+      container: true,
       button: true,
       label: l10n.musicAnalysisOpenSettings(counts.analyzed, counts.tracks),
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

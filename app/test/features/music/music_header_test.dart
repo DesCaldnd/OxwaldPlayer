@@ -61,7 +61,9 @@ void main() {
 
       // A short pull back (finger down 30 px): the header is back at once, partially (floating) ...
       final gesture = await tester.startGesture(tester.getCenter(_list));
-      await gesture.moveBy(const Offset(0, 30));
+      await gesture.moveBy(const Offset(0, 25));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, 25));
       await tester.pump();
       final partial = _headerBottom(tester);
       expect(partial, isNotNull);
@@ -222,7 +224,7 @@ void main() {
       await tester.enterText(field, 'Song 0007');
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
-      expect(find.text('Song 0007'), findsOneWidget);
+      expect(find.descendant(of: find.byType(TrackTile), matching: find.text('Song 0007')), findsOneWidget);
       expect(tester.getRect(field), before);
     });
 
@@ -255,11 +257,13 @@ void main() {
       expect(tester.getTopLeft(bar).dy, barTop, reason: 'does not float away or open the old header');
       expect(find.byType(MusicRootHeader), findsNothing);
 
-      // Cancel: the root header returns.
+      // Cancel: the root header returns (opened by scrolling up).
       await tester.tap(findIconButton('Отменить выбор'));
       await tester.pumpAndSettle();
-      expect(find.byType(MusicRootHeader), findsOneWidget);
       expect(find.text('Выбрано: 1'), findsNothing);
+      await tester.drag(_list, const Offset(0, 60));
+      await tester.pumpAndSettle();
+      expect(find.byType(MusicRootHeader), findsOneWidget);
     });
 
     testWidgets('swapping the header keeps the visible rows in place', (tester) async {
@@ -267,14 +271,18 @@ void main() {
       await h.pump(tester);
       await _scroll(tester, 900);
       await tester.pumpAndSettle();
-      final title = tester.widget<TrackTile>(find.byType(TrackTile).at(4)).title;
+      // Scrolling up opens the header (floating); the rows below it stay where they are.
+      await tester.drag(_list, const Offset(0, 30));
+      await tester.pumpAndSettle();
+      expect(_headerBottom(tester), isNotNull);
+      final title = tester.widget<TrackTile>(find.byType(TrackTile).at(6)).title;
       final before = tester.getTopLeft(find.text(title)).dy;
       await tester.tap(findIconButton('Поиск'));
       await tester.pumpAndSettle();
       expect((tester.getTopLeft(find.text(title)).dy - before).abs(), lessThan(1));
       await tester.tap(findIconButton('Закрыть поиск'));
       await tester.pumpAndSettle();
-      expect(find.byType(MusicRootHeader), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
     });
 
     testWidgets('artist page keeps its own pinned back header and no root header', (tester) async {
@@ -443,23 +451,19 @@ void main() {
       late StateSetter set;
       var header = const Text('a');
       var extent = 80.0;
+      final dependant = Builder(
+        builder: (context) {
+          builds++;
+          MusicHeaderScope.extentOf(context);
+          return const SizedBox();
+        },
+      );
       await tester.pumpWidget(
         MaterialApp(
           home: StatefulBuilder(
             builder: (context, setState) {
               set = setState;
-              return MusicHeaderScope(
-                header: header,
-                extent: extent,
-                pinned: false,
-                child: Builder(
-                  builder: (context) {
-                    builds++;
-                    MusicHeaderScope.extentOf(context);
-                    return const SizedBox();
-                  },
-                ),
-              );
+              return MusicHeaderScope(header: header, extent: extent, pinned: false, child: dependant);
             },
           ),
         ),

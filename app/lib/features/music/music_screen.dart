@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderSliver, ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
@@ -366,6 +366,16 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
 
   static const _listPadTop = AppSpacing.s4;
 
+  /// Finds the header sliver's render object: how much of the header is on screen decides where a jump must land.
+  final _headerKey = GlobalKey();
+
+  /// Height of the header that is currently painted over the top of the viewport.
+  double _visibleHeader() {
+    if (_headerPinned) return _headerExtent;
+    final sliver = _headerKey.currentContext?.findRenderObject();
+    return sliver is RenderSliver ? (sliver.geometry?.paintExtent ?? 0) : 0;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -401,12 +411,16 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
     final index = _list?.firstIndexOf(letter);
     if (index == null || !_scroll.hasClients) return;
     final position = _scroll.position;
-    var target = _headerExtent + _listPadTop + index * _extent;
-    // The row must land below the header: a pinned header covers the top of the viewport; a floating one hides on a
-    // jump down and is revealed by a jump up that follows a downward drag of the finger.
-    if (_headerPinned || (target < position.pixels && position.userScrollDirection == ScrollDirection.forward)) {
-      target -= _headerExtent;
-    }
+    final rowTop = _headerExtent + _listPadTop + index * _extent;
+    // The row must land right below the header. A jump down hides a floating header; a jump up keeps whatever part
+    // of it is on screen (it is only opened by a finger scrolling up), and that part covers the top of the viewport.
+    final up = rowTop < position.pixels;
+    final covered = !up
+        ? 0.0
+        : position.userScrollDirection == ScrollDirection.forward
+        ? _headerExtent
+        : _visibleHeader();
+    final target = rowTop - (_headerPinned ? _headerExtent : covered);
     _scroll.jumpTo(target.clamp(0.0, position.maxScrollExtent));
     _currentLetter.value = letter;
   }
@@ -471,7 +485,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
     var showIndex = false;
     if (list == null) {
       slivers = [
-        const MusicHeaderSliver(),
+        MusicHeaderSliver(key: _headerKey),
         SliverFillRemaining(
           hasScrollBody: false,
           child: tracks.hasError ? _Message(l10n.musicLoadError) : const SizedBox(),
@@ -480,7 +494,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
     } else if (list.items.isEmpty) {
       final searching = ref.watch(musicQueryProvider.select((q) => q.search.isNotEmpty));
       slivers = [
-        const MusicHeaderSliver(),
+        MusicHeaderSliver(key: _headerKey),
         SliverFillRemaining(hasScrollBody: false, child: _Message(searching ? l10n.musicSearchEmpty : l10n.musicEmpty)),
       ];
     } else {
@@ -490,7 +504,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
         right: showIndex ? AppSpacing.s28 : AppSpacing.gutter,
       );
       slivers = [
-        const MusicHeaderSliver(),
+        MusicHeaderSliver(key: _headerKey),
         SliverPadding(
           padding: const EdgeInsets.only(top: _listPadTop, bottom: AppSpacing.s16),
           sliver: SliverFixedExtentList.builder(

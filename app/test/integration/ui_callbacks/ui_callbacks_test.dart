@@ -39,6 +39,10 @@ class _Env {
           path: '/player',
           builder: (_, _) => const Scaffold(body: Text('player')),
         ),
+        GoRoute(
+          path: '/settings',
+          builder: (_, _) => const Scaffold(body: Text('settings')),
+        ),
       ],
     );
   }
@@ -150,6 +154,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('tags'), findsOneWidget);
     expect(e.tagsExtra, [4, 5]);
+  });
+
+  testWidgets('the analysis progress line of the music tab opens the settings', (tester) async {
+    final e = _Env();
+    await e.pump(tester);
+    expect(e.cb.musicCallbacks().onOpenAnalysis, isNotNull);
+    e.cb.musicCallbacks().onOpenAnalysis!();
+    await tester.pumpAndSettle();
+    expect(find.text('settings'), findsOneWidget);
   });
 
   testWidgets('openArtist / openAlbum go to the music tab and open the page', (tester) async {
