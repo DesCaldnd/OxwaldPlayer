@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/library_repository.dart';
 import 'package:oxwald_app/features/music/alphabet.dart';
@@ -7,7 +6,6 @@ import 'package:oxwald_app/features/music/music_header.dart';
 import 'package:oxwald_app/features/music/music_providers.dart';
 import 'package:oxwald_app/features/music/music_root_header.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
-import 'package:oxwald_core/oxwald_core.dart';
 
 import '../../fakes/fakes.dart';
 import '../../helpers.dart';
