@@ -12,6 +12,7 @@ workspace:
   - packages/context
   - packages/stats
   - packages/infra
+  - packages/reco
   - app
 dev_dependencies:
   lints: ^6.0.0
