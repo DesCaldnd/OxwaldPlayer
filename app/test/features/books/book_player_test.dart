@@ -405,7 +405,7 @@ void main() {
       final h = BooksHarness(repo: chroniclesRepo(), books: FakeBookPlayback(initial: live()));
       await pumpBooks(tester, h, const BookPlayerScreen(bookId: 1), size: size);
       expectNothingScrolls(tester);
-      expect(tester.getRect(find.text('Закладка')).bottom, lessThanOrEqualTo(size.height));
+      expect(tester.getRect(find.text('закладка')).bottom, lessThanOrEqualTo(size.height));
     });
   }
 }

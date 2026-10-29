@@ -78,9 +78,7 @@ class PcmDecoderPlatform implements PcmDecoderPort {
     if (raw == null || raw.length != windows.length) {
       throw PcmDecodeException(path, 'decode_failed', 'no result');
     }
-    return [
-      for (final r in raw) _parse(path, r is Map ? r.cast<Object?, Object?>() : null),
-    ];
+    return [for (final r in raw) _parse(path, r is Map ? r.cast<Object?, Object?>() : null)];
   }
 
   static DecodedPcm _parse(String path, Map<Object?, Object?>? raw) {

@@ -71,7 +71,8 @@ void main() {
       expect(find.text(l), findsOneWidget);
     }
     expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
-    expect(tester.getSize(find.byType(SwipeableCover)).width, 310);
+    // The cover takes the height left over by the fixed rows (≤ 310), so the page never scrolls.
+    expect(tester.getSize(find.byType(SwipeableCover)).width, inInclusiveRange(240, 310));
     expect(tester.takeException(), isNull);
   });
 
