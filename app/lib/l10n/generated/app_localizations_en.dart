@@ -1570,6 +1570,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playlistsExport => 'Export';
 
   @override
+  String get playlistsRecentlyAdded => 'Recently added';
+
+  @override
+  String get playlistsFrequent => 'Often played';
+
+  @override
+  String get playlistsNeverPlayed => 'Never played';
+
+  @override
+  String get playlistsMoodSection => 'BY MOOD';
+
+  @override
+  String get playlistsMoodCalm => 'Calm';
+
+  @override
+  String get playlistsMoodEnergetic => 'Energetic';
+
+  @override
+  String get playlistsMoodSad => 'Sad';
+
+  @override
+  String get playlistsNameLabel => 'Name';
+
+  @override
+  String get playlistsCreate => 'Create';
+
+  @override
+  String get playlistsSave => 'Save';
+
+  @override
+  String get playlistsRename => 'Rename';
+
+  @override
+  String get playlistsDelete => 'Delete playlist';
+
+  @override
+  String get playlistsDeleteTitle => 'Delete playlist?';
+
+  @override
+  String playlistsDeleteBody(String name) {
+    return '“$name” will be deleted. The tracks stay in your library.';
+  }
+
+  @override
+  String get playlistsChangeCover => 'Change cover';
+
+  @override
+  String get playlistsExportM3u => 'Export to M3U8';
+
+  @override
+  String get playlistsSort => 'Sort';
+
+  @override
+  String get playlistsSortManual => 'Manual order';
+
+  @override
+  String get playlistsEmpty => 'No tracks in this playlist yet';
+
+  @override
+  String get playlistsNotFound => 'Playlist not found';
+
+  @override
+  String get playlistsCoverLabel => 'Playlist cover';
+
+  @override
+  String playlistsAdded(int count) {
+    return 'Added: $count';
+  }
+
+  @override
+  String playlistsDuplicateTitle(int existing, int total) {
+    return 'Already have $existing of $total, add the rest?';
+  }
+
+  @override
+  String playlistsDuplicateAllTitle(int total) {
+    return 'All $total are already in the playlist. Add them again?';
+  }
+
+  @override
+  String get playlistsAddRest => 'Add the rest';
+
+  @override
+  String get playlistsAddAll => 'Add all';
+
+  @override
+  String playlistsImported(String name, int added, int unresolved) {
+    return 'Imported “$name”: $added, not found: $unresolved';
+  }
+
+  @override
+  String playlistsExported(String path) {
+    return 'Exported: $path';
+  }
+
+  @override
+  String playlistsExportedMany(int count) {
+    return 'Playlists exported: $count';
+  }
+
+  @override
+  String get playlistsError => 'The action failed';
+
+  @override
+  String get playlistsRemovedTrack => 'Removed from the playlist';
+
+  @override
   String get statsTitle => 'Me';
 
   @override

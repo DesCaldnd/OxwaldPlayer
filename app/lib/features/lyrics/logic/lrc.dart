@@ -100,7 +100,12 @@ LrcDocument parseLrc(String input) {
     );
   }
   final body = plainLines.join('\n').trim();
-  return LrcDocument(Lyrics(plain: body.isEmpty ? null : body), meta: meta, offsetMs: offset, lengthMs: length);
+  return LrcDocument(
+    Lyrics(plain: body.isEmpty ? null : body),
+    meta: meta,
+    offsetMs: offset,
+    lengthMs: length,
+  );
 }
 
 /// Index of the line playing at [positionMs]: the last line with `timeMs <= positionMs`, or -1 before the first.

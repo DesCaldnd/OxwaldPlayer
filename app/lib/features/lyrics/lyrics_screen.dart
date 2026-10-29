@@ -252,11 +252,11 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
 
   void _scrollSoon({bool jump = false}) {
     if (_current < 0) return;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _current < 0 || _current >= _keys.length) return;
       final ctx = _keys[_current].currentContext;
       if (ctx == null) return;
+      final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
       Scrollable.ensureVisible(
         ctx,
         alignment: 0.3,
@@ -285,9 +285,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
                 child: AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 250),
                   style: AppTypography.lyricLine.copyWith(
-                    color: i == _current
-                        ? t.textPrimary
-                        : t.textPrimary.withValues(alpha: i < _current ? 0.35 : 0.5),
+                    color: i == _current ? t.textPrimary : t.textPrimary.withValues(alpha: i < _current ? 0.35 : 0.5),
                   ),
                   child: Semantics(
                     selected: i == _current,

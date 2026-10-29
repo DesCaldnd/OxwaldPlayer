@@ -1309,6 +1309,119 @@
   "@playlistsImportM3u": {},
   "playlistsExport": "Экспорт",
   "@playlistsExport": {},
+  "playlistsRecentlyAdded": "Недавно добавленные",
+  "@playlistsRecentlyAdded": {},
+  "playlistsFrequent": "Часто слушаю",
+  "@playlistsFrequent": {},
+  "playlistsNeverPlayed": "Ни разу не слушал",
+  "@playlistsNeverPlayed": {},
+  "playlistsMoodSection": "ПО НАСТРОЕНИЮ",
+  "@playlistsMoodSection": {},
+  "playlistsMoodCalm": "Спокойное",
+  "@playlistsMoodCalm": {},
+  "playlistsMoodEnergetic": "Энергичное",
+  "@playlistsMoodEnergetic": {},
+  "playlistsMoodSad": "Грустное",
+  "@playlistsMoodSad": {},
+  "playlistsNameLabel": "Название",
+  "@playlistsNameLabel": {},
+  "playlistsCreate": "Создать",
+  "@playlistsCreate": {},
+  "playlistsSave": "Сохранить",
+  "@playlistsSave": {},
+  "playlistsRename": "Переименовать",
+  "@playlistsRename": {},
+  "playlistsDelete": "Удалить плейлист",
+  "@playlistsDelete": {},
+  "playlistsDeleteTitle": "Удалить плейлист?",
+  "@playlistsDeleteTitle": {},
+  "playlistsDeleteBody": "«{name}» будет удалён. Треки останутся в библиотеке.",
+  "@playlistsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsChangeCover": "Сменить обложку",
+  "@playlistsChangeCover": {},
+  "playlistsExportM3u": "Экспорт в M3U8",
+  "@playlistsExportM3u": {},
+  "playlistsSort": "Сортировка",
+  "@playlistsSort": {},
+  "playlistsSortManual": "Свой порядок",
+  "@playlistsSortManual": {},
+  "playlistsEmpty": "В плейлисте пока нет треков",
+  "@playlistsEmpty": {},
+  "playlistsNotFound": "Плейлист не найден",
+  "@playlistsNotFound": {},
+  "playlistsCoverLabel": "Обложка плейлиста",
+  "@playlistsCoverLabel": {},
+  "playlistsAdded": "Добавлено: {count}",
+  "@playlistsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsDuplicateTitle": "Уже есть {existing} из {total}, добавить остальные?",
+  "@playlistsDuplicateTitle": {
+    "placeholders": {
+      "existing": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsDuplicateAllTitle": "Все {total} уже в плейлисте. Добавить ещё раз?",
+  "@playlistsDuplicateAllTitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsAddRest": "Добавить остальные",
+  "@playlistsAddRest": {},
+  "playlistsAddAll": "Добавить все",
+  "@playlistsAddAll": {},
+  "playlistsImported": "Импортировано «{name}»: {added}, не найдено: {unresolved}",
+  "@playlistsImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int"
+      },
+      "unresolved": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsExported": "Экспортировано: {path}",
+  "@playlistsExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsExportedMany": "Экспортировано плейлистов: {count}",
+  "@playlistsExportedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsError": "Не удалось выполнить действие",
+  "@playlistsError": {},
+  "playlistsRemovedTrack": "Убрано из плейлиста",
+  "@playlistsRemovedTrack": {},
   "statsTitle": "Я",
   "@statsTitle": {},
   "statsTransfer": "Перенос данных",

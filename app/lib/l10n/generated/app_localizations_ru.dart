@@ -1609,6 +1609,113 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlistsExport => 'Экспорт';
 
   @override
+  String get playlistsRecentlyAdded => 'Недавно добавленные';
+
+  @override
+  String get playlistsFrequent => 'Часто слушаю';
+
+  @override
+  String get playlistsNeverPlayed => 'Ни разу не слушал';
+
+  @override
+  String get playlistsMoodSection => 'ПО НАСТРОЕНИЮ';
+
+  @override
+  String get playlistsMoodCalm => 'Спокойное';
+
+  @override
+  String get playlistsMoodEnergetic => 'Энергичное';
+
+  @override
+  String get playlistsMoodSad => 'Грустное';
+
+  @override
+  String get playlistsNameLabel => 'Название';
+
+  @override
+  String get playlistsCreate => 'Создать';
+
+  @override
+  String get playlistsSave => 'Сохранить';
+
+  @override
+  String get playlistsRename => 'Переименовать';
+
+  @override
+  String get playlistsDelete => 'Удалить плейлист';
+
+  @override
+  String get playlistsDeleteTitle => 'Удалить плейлист?';
+
+  @override
+  String playlistsDeleteBody(String name) {
+    return '«$name» будет удалён. Треки останутся в библиотеке.';
+  }
+
+  @override
+  String get playlistsChangeCover => 'Сменить обложку';
+
+  @override
+  String get playlistsExportM3u => 'Экспорт в M3U8';
+
+  @override
+  String get playlistsSort => 'Сортировка';
+
+  @override
+  String get playlistsSortManual => 'Свой порядок';
+
+  @override
+  String get playlistsEmpty => 'В плейлисте пока нет треков';
+
+  @override
+  String get playlistsNotFound => 'Плейлист не найден';
+
+  @override
+  String get playlistsCoverLabel => 'Обложка плейлиста';
+
+  @override
+  String playlistsAdded(int count) {
+    return 'Добавлено: $count';
+  }
+
+  @override
+  String playlistsDuplicateTitle(int existing, int total) {
+    return 'Уже есть $existing из $total, добавить остальные?';
+  }
+
+  @override
+  String playlistsDuplicateAllTitle(int total) {
+    return 'Все $total уже в плейлисте. Добавить ещё раз?';
+  }
+
+  @override
+  String get playlistsAddRest => 'Добавить остальные';
+
+  @override
+  String get playlistsAddAll => 'Добавить все';
+
+  @override
+  String playlistsImported(String name, int added, int unresolved) {
+    return 'Импортировано «$name»: $added, не найдено: $unresolved';
+  }
+
+  @override
+  String playlistsExported(String path) {
+    return 'Экспортировано: $path';
+  }
+
+  @override
+  String playlistsExportedMany(int count) {
+    return 'Экспортировано плейлистов: $count';
+  }
+
+  @override
+  String get playlistsError => 'Не удалось выполнить действие';
+
+  @override
+  String get playlistsRemovedTrack => 'Убрано из плейлиста';
+
+  @override
   String get statsTitle => 'Я';
 
   @override

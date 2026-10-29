@@ -5,6 +5,7 @@ import 'books.dart';
 import 'library_repository.dart';
 import 'lyrics.dart';
 import 'playback.dart';
+import 'playlists.dart';
 import 'stats.dart';
 
 export 'books.dart';
@@ -28,3 +29,6 @@ final appSettingsProvider = Provider<AppSettings>((ref) => throw UnimplementedEr
 
 /// Lyrics source chain (screen 13); `lyrics.dart` is imported directly. Defaults to "no lyrics".
 final lyricsRepositoryProvider = Provider<LyricsRepository>((ref) => const NoLyricsRepository());
+
+/// Playlists (screens 16, 03); `playlists.dart` is imported directly.
+final playlistsRepositoryProvider = Provider<PlaylistsRepository>((ref) => throw UnimplementedError('override'));

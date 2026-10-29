@@ -2399,6 +2399,192 @@ abstract class AppLocalizations {
   /// **'Экспорт'**
   String get playlistsExport;
 
+  /// No description provided for @playlistsRecentlyAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавно добавленные'**
+  String get playlistsRecentlyAdded;
+
+  /// No description provided for @playlistsFrequent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часто слушаю'**
+  String get playlistsFrequent;
+
+  /// No description provided for @playlistsNeverPlayed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ни разу не слушал'**
+  String get playlistsNeverPlayed;
+
+  /// No description provided for @playlistsMoodSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ПО НАСТРОЕНИЮ'**
+  String get playlistsMoodSection;
+
+  /// No description provided for @playlistsMoodCalm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спокойное'**
+  String get playlistsMoodCalm;
+
+  /// No description provided for @playlistsMoodEnergetic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Энергичное'**
+  String get playlistsMoodEnergetic;
+
+  /// No description provided for @playlistsMoodSad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Грустное'**
+  String get playlistsMoodSad;
+
+  /// No description provided for @playlistsNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get playlistsNameLabel;
+
+  /// No description provided for @playlistsCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get playlistsCreate;
+
+  /// No description provided for @playlistsSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get playlistsSave;
+
+  /// No description provided for @playlistsRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get playlistsRename;
+
+  /// No description provided for @playlistsDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить плейлист'**
+  String get playlistsDelete;
+
+  /// No description provided for @playlistsDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить плейлист?'**
+  String get playlistsDeleteTitle;
+
+  /// No description provided for @playlistsDeleteBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{name}» будет удалён. Треки останутся в библиотеке.'**
+  String playlistsDeleteBody(String name);
+
+  /// No description provided for @playlistsChangeCover.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить обложку'**
+  String get playlistsChangeCover;
+
+  /// No description provided for @playlistsExportM3u.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт в M3U8'**
+  String get playlistsExportM3u;
+
+  /// No description provided for @playlistsSort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка'**
+  String get playlistsSort;
+
+  /// No description provided for @playlistsSortManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой порядок'**
+  String get playlistsSortManual;
+
+  /// No description provided for @playlistsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В плейлисте пока нет треков'**
+  String get playlistsEmpty;
+
+  /// No description provided for @playlistsNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плейлист не найден'**
+  String get playlistsNotFound;
+
+  /// No description provided for @playlistsCoverLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обложка плейлиста'**
+  String get playlistsCoverLabel;
+
+  /// No description provided for @playlistsAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено: {count}'**
+  String playlistsAdded(int count);
+
+  /// No description provided for @playlistsDuplicateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть {existing} из {total}, добавить остальные?'**
+  String playlistsDuplicateTitle(int existing, int total);
+
+  /// No description provided for @playlistsDuplicateAllTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все {total} уже в плейлисте. Добавить ещё раз?'**
+  String playlistsDuplicateAllTitle(int total);
+
+  /// No description provided for @playlistsAddRest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить остальные'**
+  String get playlistsAddRest;
+
+  /// No description provided for @playlistsAddAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить все'**
+  String get playlistsAddAll;
+
+  /// No description provided for @playlistsImported.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировано «{name}»: {added}, не найдено: {unresolved}'**
+  String playlistsImported(String name, int added, int unresolved);
+
+  /// No description provided for @playlistsExported.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспортировано: {path}'**
+  String playlistsExported(String path);
+
+  /// No description provided for @playlistsExportedMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспортировано плейлистов: {count}'**
+  String playlistsExportedMany(int count);
+
+  /// No description provided for @playlistsError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выполнить действие'**
+  String get playlistsError;
+
+  /// No description provided for @playlistsRemovedTrack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрано из плейлиста'**
+  String get playlistsRemovedTrack;
+
   /// No description provided for @statsTitle.
   ///
   /// In ru, this message translates to:
