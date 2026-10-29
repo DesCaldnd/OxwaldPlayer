@@ -7,7 +7,12 @@ enum Season { winter, spring, summer, autumn }
 
 enum Weather { clear, cloudy, overcast, rain, snow, fog, unknown }
 
-enum Place { home, work, other, travel, unknown }
+/// Where the user is (§8.4).
+///
+/// - [onTheRoad]: moving between places (sustained speed, in-vehicle activity, car audio).
+/// - [otherCity]: staying far from home (> 50 km) in the home country.
+/// - [abroad]: staying in another country (network/geocoder country differs from home).
+enum Place { home, work, other, onTheRoad, otherCity, abroad, unknown }
 
 enum AudioOutput { headphones, bluetoothSpeaker, car, speaker, unknown }
 
