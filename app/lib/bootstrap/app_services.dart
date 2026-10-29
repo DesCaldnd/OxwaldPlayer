@@ -256,6 +256,7 @@ class AppServices {
       http: f.http(),
       clock: f.clock,
       country: platform.country,
+      locationPlatform: platform.location,
     );
     final playback = PlaybackService(
       engine: engine,
@@ -265,6 +266,7 @@ class AppServices {
       settings: settings,
       listeningContext: context.snapshot,
     );
+    context.bindPlaying(playback.snapshots.map((s) => s.playing).distinct());
     final applier = PlaybackSettingsApplier(
       settings: settings,
       engine: engine,

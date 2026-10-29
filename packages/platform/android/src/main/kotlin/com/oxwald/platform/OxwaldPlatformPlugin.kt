@@ -3,6 +3,7 @@ package com.oxwald.platform
 import android.os.Handler
 import android.os.Looper
 import com.oxwald.platform.equalizer.EqualizerController
+import com.oxwald.platform.location.LocationController
 import com.oxwald.platform.media.MediaConsent
 import com.oxwald.platform.media.MediaFileOps
 import com.oxwald.platform.media.MediaStoreRows
@@ -33,6 +34,11 @@ import java.util.concurrent.Executors
  *  - MethodChannel `oxwald/permissions`: status() / request({notifications}) →
  *    {audio, notifications, manageAllFiles};
  *    openManageAllFilesSettings() / openAppSettings() → bool.
+ *  - MethodChannel `oxwald/location`: status() / request() → permission state of ACCESS_COARSE_LOCATION (granted |
+ *    denied | permanentlyDenied; never background/fine); lastKnown() → {lat, lon, accuracy?, timeMs, speed?} | null;
+ *    setPlaying({playing}); countryIso() → "RU" | null (network → SIM → locale, offline).
+ *  - EventChannel `oxwald/location/fixes`: fixes in the same shape; updates (PASSIVE + NETWORK providers, 15 min /
+ *    500 m, 90 s / 100 m in road mode while playing and moving) run only while it is listened to.
  *  - MethodChannel `oxwald/tags`: readTags({paths}) → [{path, tags} | {path, error}]; extractCover({path, maxPx}) →
  *    cached JPEG path or null; clearCoverCache() → deleted count.
  *  - MethodChannel `oxwald/pcm`: decode({path, startMs, durationMs}) → {pcm: little-endian float32 bytes, sampleRate,
@@ -57,6 +63,9 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     private lateinit var mediaEvents: EventChannel
     private lateinit var permissionMethods: MethodChannel
     private lateinit var tagMethods: MethodChannel
+    private lateinit var locationMethods: MethodChannel
+    private lateinit var locationEvents: EventChannel
+    private var location: LocationController? = null
     private var mediaStore: MediaStoreSource? = null
     private var permissions: StoragePermissions? = null
     private var tags: TagReaderService? = null
@@ -122,6 +131,22 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         permissions = StoragePermissions(context)
         permissionMethods = MethodChannel(messenger, PERMISSION_METHODS)
             .also { it.setMethodCallHandler(::onPermissionCall) }
+        val loc = LocationController(context)
+        location = loc
+        locationMethods = MethodChannel(messenger, LOCATION_METHODS).also { it.setMethodCallHandler(::onLocationCall) }
+        locationEvents = EventChannel(messenger, LOCATION_EVENTS).also {
+            it.setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    loc.onFix = { fix -> events.success(fix.toWire()) }
+                    loc.start()
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    loc.stop()
+                    loc.onFix = null
+                }
+            })
+        }
         tags = TagReaderService(context)
         tagMethods = MethodChannel(messenger, TAG_METHODS).also { it.setMethodCallHandler(::onTagCall) }
         pcm = PcmDecoder()
@@ -238,6 +263,21 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         }
     }
 
+    private fun onLocationCall(call: MethodCall, result: MethodChannel.Result) {
+        val l = location ?: return result.error("detached", "Plugin is not attached", null)
+        when (call.method) {
+            "status" -> result.success(l.status())
+            "request" -> l.request(result)
+            "lastKnown" -> result.success(l.lastKnown()?.toWire())
+            "setPlaying" -> {
+                l.setPlaying(call.argument<Boolean>("playing") ?: false)
+                result.success(null)
+            }
+            "countryIso" -> result.success(l.countryIso())
+            else -> result.notImplemented()
+        }
+    }
+
     private fun onTagCall(call: MethodCall, result: MethodChannel.Result) {
         val reader = tags ?: return result.error("detached", "Plugin is not attached", null)
         when (call.method) {
@@ -265,6 +305,10 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
             it.activity = binding.activity
             binding.addRequestPermissionsResultListener(it)
         }
+        location?.let {
+            it.activity = binding.activity
+            binding.addRequestPermissionsResultListener(it)
+        }
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
@@ -279,6 +323,10 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         permissions?.let { p ->
             activityBinding?.removeRequestPermissionsResultListener(p)
             p.detach(configChange)
+        }
+        location?.let { l ->
+            activityBinding?.removeRequestPermissionsResultListener(l)
+            l.detach(configChange)
         }
         activityBinding = null
     }
@@ -298,6 +346,10 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         mediaEvents.setStreamHandler(null)
         permissionMethods.setMethodCallHandler(null)
         tagMethods.setMethodCallHandler(null)
+        locationMethods.setMethodCallHandler(null)
+        locationEvents.setStreamHandler(null)
+        location?.dispose()
+        location = null
         pcmMethods.setMethodCallHandler(null)
         fileMethods.setMethodCallHandler(null)
         equalizerMethods.setMethodCallHandler(null)
@@ -345,6 +397,8 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         const val MEDIA_METHODS = "oxwald/media_store"
         const val MEDIA_EVENTS = "oxwald/media_store/changes"
         const val PERMISSION_METHODS = "oxwald/permissions"
+        const val LOCATION_METHODS = "oxwald/location"
+        const val LOCATION_EVENTS = "oxwald/location/fixes"
         const val TAG_METHODS = "oxwald/tags"
         const val PCM_METHODS = "oxwald/pcm"
         const val FILE_METHODS = "oxwald/media_files"

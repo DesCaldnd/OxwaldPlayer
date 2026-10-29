@@ -17,6 +17,11 @@
     <!-- Playback notification (API 33+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Place/weather context: approximate location only (LocationManager, no Play Services). No fine and no background
+         location - never requested. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
     <!--
       Optional, used only if the host app declares and grants them:
         READ_PHONE_STATE   (API 31+) - TelephonyCallback call-state listener; otherwise audio-mode listener is used.

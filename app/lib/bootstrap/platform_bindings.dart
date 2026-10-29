@@ -17,6 +17,7 @@ class PlatformBindings {
     required this.permissions,
     this.extractCover,
     this.country,
+    this.location,
     this.fileDeleter = const IoFileDeleter(),
     this.equalizer = const NoopEqualizerEngine(),
     this.mediaFiles,
@@ -35,6 +36,7 @@ class PlatformBindings {
       fileDeleter: MediaFilesDeleter(),
       equalizer: PlatformEqualizerEngine(),
       mediaFiles: MediaFilesPlatform(),
+      location: ChannelLocationPlatform(),
     );
   }
 
@@ -47,8 +49,11 @@ class PlatformBindings {
   /// Extracts the embedded picture of an audio file to a cached image file; returns its path.
   final Future<String?> Function(String path)? extractCover;
 
-  /// Network country ISO (none on the platform channel yet).
+  /// Country override (by default the country comes from [location]).
   final CountryPort? country;
+
+  /// Coarse location, country and the location permission (null: place and weather stay unknown).
+  final LocationPlatform? location;
 
   /// Deletes audio files (MediaStore delete request in production; `dart:io` by default).
   final FileDeleter fileDeleter;
