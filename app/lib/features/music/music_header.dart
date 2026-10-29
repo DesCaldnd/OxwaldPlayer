@@ -161,12 +161,30 @@ class MusicHeaderMetrics {
       _max(AppSizes.hitTarget + AppSpacing.s8, musicLineHeight(context, AppTypography.appBarTitle) + AppSpacing.s16) +
       AppSpacing.s4;
 
-  /// Total height of the root header.
-  static double root(BuildContext context, {required bool summary, required bool analysis}) =>
-      top(context) +
-      chipsRow(context) +
-      (summary ? summaryRow(context) : AppSpacing.s4) +
-      (analysis ? analysisStrip(context) : 0);
+  /// Heights of the parts of the root header, measured once so the header and its sliver extent agree.
+  static MusicRootHeights rootHeights(BuildContext context) => MusicRootHeights(
+    top: top(context),
+    chips: chipsRow(context),
+    summary: summaryRow(context),
+    analysis: analysisStrip(context),
+  );
 
   static double _max(double a, double b) => a > b ? a : b;
+}
+
+/// Heights of the rows of the root header.
+class MusicRootHeights {
+  const MusicRootHeights({required this.top, required this.chips, required this.summary, required this.analysis});
+
+  final double top;
+  final double chips;
+  final double summary;
+  final double analysis;
+
+  /// Air under the chips when there is no summary row.
+  static const double gap = AppSpacing.s4;
+
+  /// Total height of the header with / without the summary row and the analysis strip.
+  double total({required bool summary, required bool analysis}) =>
+      top + chips + (summary ? this.summary : gap) + (analysis ? this.analysis : 0);
 }

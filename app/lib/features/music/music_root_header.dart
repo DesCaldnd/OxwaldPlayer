@@ -16,11 +16,20 @@ import 'music_sheets.dart';
 /// * row 2 («Все» only): thin «600 треков · 40 ч» line + «Перемешать» / «Волна» icon buttons;
 /// * while files wait for analysis: tiny text + a 3 px progress line; a tap opens the analysis settings.
 ///
-/// Its height is [MusicHeaderMetrics.root] for the same [grouping] and [MusicHeaderStatus].
+/// Its height is [MusicRootHeights.total] for the same [grouping] and [MusicHeaderStatus].
 class MusicRootHeader extends ConsumerWidget {
-  const MusicRootHeader({super.key, required this.grouping, required this.onSearch, this.callbacks});
+  const MusicRootHeader({
+    super.key,
+    required this.grouping,
+    required this.heights,
+    required this.onSearch,
+    this.callbacks,
+  });
 
   final MusicGrouping grouping;
+
+  /// Row heights measured by the screen (they also give the sliver extent).
+  final MusicRootHeights heights;
   final VoidCallback onSearch;
   final MusicCallbacks? callbacks;
 
@@ -36,9 +45,9 @@ class MusicRootHeader extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: MusicHeaderMetrics.top(context)),
+        SizedBox(height: heights.top),
         SizedBox(
-          height: MusicHeaderMetrics.chipsRow(context),
+          height: heights.chips,
           child: Row(
             children: [
               Expanded(
@@ -62,12 +71,12 @@ class MusicRootHeader extends ConsumerWidget {
           ),
         ),
         if (summary)
-          SizedBox(height: MusicHeaderMetrics.summaryRow(context), child: const _SummaryLine())
+          SizedBox(height: heights.summary, child: const _SummaryLine())
         else
-          const SizedBox(height: AppSpacing.s4),
+          const SizedBox(height: MusicRootHeights.gap),
         if (status == MusicHeaderStatus.analyzing)
           SizedBox(
-            height: MusicHeaderMetrics.analysisStrip(context),
+            height: heights.analysis,
             child: _AnalysisStrip(onTap: callbacks?.onOpenAnalysis),
           ),
       ],

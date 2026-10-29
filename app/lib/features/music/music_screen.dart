@@ -209,9 +209,14 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       sliverHeader = _SearchHeader(controller: _searchController, onClose: _closeSearch);
       extent = MusicHeaderMetrics.top(context) + MusicHeaderMetrics.searchContent(context);
     } else {
-      sliverHeader = MusicRootHeader(grouping: grouping, onSearch: _openSearch, callbacks: widget.callbacks);
-      extent = MusicHeaderMetrics.root(
-        context,
+      final heights = MusicHeaderMetrics.rootHeights(context);
+      sliverHeader = MusicRootHeader(
+        grouping: grouping,
+        heights: heights,
+        onSearch: _openSearch,
+        callbacks: widget.callbacks,
+      );
+      extent = heights.total(
         summary: MusicRootHeader.hasSummary(grouping, status),
         analysis: status == MusicHeaderStatus.analyzing,
       );
