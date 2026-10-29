@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
+import 'package:oxwald_app/ui/widgets/widgets.dart';
 
 /// Pumps [child] inside a themed, localized MaterialApp at phone size.
 Future<void> pumpApp(
@@ -23,8 +24,9 @@ Future<void> pumpApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: wrapInScaffold ? Scaffold(body: child) : child,
@@ -36,3 +38,9 @@ Future<void> pumpApp(
 /// Localizations for [locale] without a widget tree.
 Future<AppLocalizations> loadL10n(String locale) =>
     AppLocalizations.delegate.load(Locale(locale));
+
+/// Finds an [AppIconButton] by its semantic label.
+Finder findIconButton(String label) => find.byWidgetPredicate(
+  (w) => w is AppIconButton && w.semanticLabel == label,
+  description: 'AppIconButton "$label"',
+);

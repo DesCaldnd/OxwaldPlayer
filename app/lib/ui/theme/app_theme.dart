@@ -61,10 +61,7 @@ OxwaldTokens _applyDynamic(
       primary.withValues(alpha: 0.22),
       base.surface1,
     ),
-    accentMuted: Color.alphaBlend(
-      base.bg.withValues(alpha: 0.4),
-      primary,
-    ),
+    accentMuted: Color.alphaBlend(base.bg.withValues(alpha: 0.4), primary),
     moodAccents: [primary, ...base.moodAccents.skip(1)],
   );
 }

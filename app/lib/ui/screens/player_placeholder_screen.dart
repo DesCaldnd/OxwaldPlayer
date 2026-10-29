@@ -40,7 +40,9 @@ class PlayerPlaceholderScreen extends ConsumerWidget {
                   child: Text(
                     nowPlaying?.title ?? l10n.miniPlayerNothing,
                     textAlign: TextAlign.center,
-                    style: AppTypography.playerTitle.copyWith(color: t.textPrimary),
+                    style: AppTypography.playerTitle.copyWith(
+                      color: t.textPrimary,
+                    ),
                   ),
                 ),
               ),

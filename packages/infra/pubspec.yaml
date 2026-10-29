@@ -1,0 +1,13 @@
+name: oxwald_infra
+description: Adapters binding OxwaldPlayer ports to the drift database.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  oxwald_core: any
+  oxwald_data: any
+  oxwald_library: any
+  oxwald_player: any
+dev_dependencies:
+  test: ^1.25.0

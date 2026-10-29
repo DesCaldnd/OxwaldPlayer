@@ -28,7 +28,12 @@ class TabRootHeader extends StatelessWidget {
       MediaQuery.paddingOf(context).top + AppSpacing.s12,
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, top, AppSpacing.gutter, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.gutter,
+        top,
+        AppSpacing.gutter,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -40,7 +45,9 @@ class TabRootHeader extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: AppTypography.tabTitle.copyWith(color: t.textPrimary),
+                    style: AppTypography.tabTitle.copyWith(
+                      color: t.textPrimary,
+                    ),
                   ),
                 ),
               ),

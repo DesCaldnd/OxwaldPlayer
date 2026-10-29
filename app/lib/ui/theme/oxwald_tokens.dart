@@ -185,117 +185,176 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
     danger: AppColors.lightDanger,
     folder: AppColors.lightFolder,
     miniPlayerGradient: [Color(0xFFE6E1FA), Color(0xFFDCE6F2)],
-    moodAccents: [AppColors.lightAccent, AppColors.lightAmber, AppColors.lightTeal, AppColors.lightLike],
+    moodAccents: [
+      AppColors.lightAccent,
+      AppColors.lightAmber,
+      AppColors.lightTeal,
+      AppColors.lightLike,
+    ],
   );
 
   /// Scaffold background of library tabs, editors, settings.
   final Color bg;
+
   /// Music player background.
   final Color bgPlayer;
+
   /// Queue screens background.
   final Color bgQueue;
+
   /// Lyrics background.
   final Color bgLyrics;
+
   /// Audiobook player background (warm).
   final Color bgBook;
+
   /// Modal barrier behind bottom sheets (≈0.62).
   final Color scrim;
+
   /// Standard card / input fill.
   final Color surface1;
+
   /// Info / outlined card.
   final Color surfaceInset;
+
   /// Border of surfaceInset cards.
   final Color surfaceInsetBorder;
+
   /// Neutral chip, secondary button, icon tile.
   final Color surface2;
+
   /// Bottom-sheet body.
   final Color sheet;
+
   /// Tiles / preset buttons inside sheets.
   final Color sheetTile;
+
   /// Inner card inside a sheet.
   final Color sheetCard;
+
   /// Chips/buttons/dividers on queue screens.
   final Color queueChip;
+
   /// Cards on queue screen.
   final Color queueCard;
+
   /// Dashed border of queue empty-state card.
   final Color queueCardBorder;
+
   /// Purple-tinted card (now playing row etc.).
   final Color accentCard;
+
   /// Chips / bar tracks inside accentCard.
   final Color accentCardInner;
+
   /// Warm notice card.
   final Color warnCard;
+
   /// Text on warnCard.
   final Color warnText;
+
   /// Cards & control dock on book player.
   final Color bookCard;
+
   /// Swipe-to-delete background.
   final Color swipeDelete;
+
   /// Context chips over gradients.
   final Color glass;
+
   /// Player bottom control dock.
   final Color glassDock;
+
   /// Row separators, card borders.
   final Color divider;
+
   /// Top border of the bottom navigation.
   final Color navBorder;
+
   /// Thin progress-bar tracks.
   final Color track;
+
   /// Slider tracks, idle input border.
   final Color sliderTrack;
+
   /// Unchecked checkbox border, dashed tile border.
   final Color outline;
+
   /// Sheet drag handle; switch-off track.
   final Color grabber;
+
   /// Primary text & icons.
   final Color textPrimary;
+
   /// Text on inverted / accent fills.
   final Color textOnLight;
+
   /// Bright secondary text.
   final Color textSecondaryStrong;
+
   /// Subtitles, meta, captions.
   final Color textSecondary;
+
   /// Overlines, hints, inactive nav.
   final Color textTertiary;
+
   /// Drag-handle icon.
   final Color textQuaternary;
+
   /// Subtitle on gradient/tinted cards.
   final Color textOnGradient;
+
   /// Secondary text/icons on player.
   final Color textPlayerSecondary;
+
   /// Context-chip text on player.
   final Color textGlassChip;
+
   /// Primary accent.
   final Color accent;
+
   /// Highlighted accent text.
   final Color accentLight;
+
   /// Text/icon on accentTint.
   final Color accentOnTint;
+
   /// Tinted accent button / chip background.
   final Color accentTint;
+
   /// Mood badge background (accent @ 0.18).
   final Color accentBadgeBg;
+
   /// Bars in per-track monthly chart.
   final Color accentMuted;
+
   /// Audiobooks accent, "new" share.
   final Color amber;
+
   /// «Новое для вас» badge background.
   final Color newBadgeBg;
+
   /// «Новое для вас» badge text.
   final Color newBadgeText;
+
   /// Secondary text on book screens.
   final Color bookTextSecondary;
+
   /// «ПРОДОЛЖИТЬ» overline.
   final Color bookOverline;
+
   /// Sleep-timer accent.
   final Color teal;
+
   /// Granted check circle.
   final Color success;
+
   /// Liked heart.
   final Color like;
+
   /// Destructive text.
   final Color danger;
+
   /// Folder icon colour.
   final Color folder;
 
@@ -430,8 +489,9 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
   OxwaldTokens lerp(covariant OxwaldTokens? other, double t) {
     if (other == null) return this;
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
-    List<Color> l(List<Color> a, List<Color> b) =>
-        [for (var i = 0; i < a.length && i < b.length; i++) c(a[i], b[i])];
+    List<Color> l(List<Color> a, List<Color> b) => [
+      for (var i = 0; i < a.length && i < b.length; i++) c(a[i], b[i]),
+    ];
     return OxwaldTokens(
       bg: c(bg, other.bg),
       bgPlayer: c(bgPlayer, other.bgPlayer),

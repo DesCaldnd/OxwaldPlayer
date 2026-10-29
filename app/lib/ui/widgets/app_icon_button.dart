@@ -4,7 +4,8 @@ import '../theme/app_theme.dart';
 
 /// 44×44 (by default) icon button that always carries a TalkBack label.
 ///
-/// The label is also shown as a tooltip on long press.
+/// The label is attached to the icon so it becomes the button's TalkBack
+/// label (no tooltip, to avoid announcing it twice).
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -43,15 +44,12 @@ class AppIconButton extends StatelessWidget {
     final tokens = context.tokens;
     return IconButton(
       onPressed: onPressed,
-      tooltip: semanticLabel,
-      icon: Icon(icon, size: iconSize),
+      icon: Icon(icon, size: iconSize, semanticLabel: semanticLabel),
       color: color ?? tokens.textPrimary,
       disabledColor: tokens.textTertiary,
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(width: width, height: height),
-      style: const ButtonStyle(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
   }
 }

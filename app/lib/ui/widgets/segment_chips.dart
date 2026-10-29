@@ -86,8 +86,9 @@ class _SegmentChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(minHeight: AppSizes.segmentChipHeight),
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.segmentChipHeight,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.s16,
@@ -99,10 +100,13 @@ class _SegmentChip extends StatelessWidget {
                 child: Text(
                   label,
                   maxLines: 1,
-                  style: (selected
-                          ? AppTypography.chipSelected
-                          : AppTypography.chip)
-                      .copyWith(color: selected ? t.textOnLight : t.textPrimary),
+                  style:
+                      (selected
+                              ? AppTypography.chipSelected
+                              : AppTypography.chip)
+                          .copyWith(
+                            color: selected ? t.textOnLight : t.textPrimary,
+                          ),
                 ),
               ),
             ),

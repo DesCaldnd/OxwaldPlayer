@@ -51,8 +51,12 @@ class AppBottomSheet extends StatelessWidget {
                   header: true,
                   child: Text(
                     title!,
-                    textAlign: titleCentered ? TextAlign.center : TextAlign.start,
-                    style: AppTypography.sheetTitle.copyWith(color: t.textPrimary),
+                    textAlign: titleCentered
+                        ? TextAlign.center
+                        : TextAlign.start,
+                    style: AppTypography.sheetTitle.copyWith(
+                      color: t.textPrimary,
+                    ),
                   ),
                 ),
                 SizedBox(height: gap),

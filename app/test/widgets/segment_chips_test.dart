@@ -57,10 +57,11 @@ void main() {
       tester,
       SegmentChips(labels: labels, selectedIndex: 0, onSelected: (_) {}),
     );
-    final size = tester.getSize(find.ancestor(
-      of: find.text('Все'),
-      matching: find.byType(Material),
-    ).first);
+    final size = tester.getSize(
+      find
+          .ancestor(of: find.text('Все'), matching: find.byType(Material))
+          .first,
+    );
     expect(size.height, greaterThanOrEqualTo(AppSizes.segmentChipHeight));
   });
 }

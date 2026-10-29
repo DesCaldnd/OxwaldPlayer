@@ -5,8 +5,11 @@ import '../theme/app_theme.dart';
 /// One destination of [AppBottomNav].
 @immutable
 class AppNavItem {
-  const AppNavItem({required this.icon, required this.label, IconData? activeIcon})
-      : activeIcon = activeIcon ?? icon;
+  const AppNavItem({
+    required this.icon,
+    required this.label,
+    IconData? activeIcon,
+  }) : activeIcon = activeIcon ?? icon;
 
   final IconData icon;
   final IconData activeIcon;
@@ -51,8 +54,9 @@ class AppBottomNav extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(minHeight: AppSizes.bottomNavHeight),
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.bottomNavHeight,
+            ),
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.s6),
               child: Row(
@@ -109,8 +113,11 @@ class _NavButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(active ? item.activeIcon : item.icon,
-                  size: AppSizes.iconL, color: color),
+              Icon(
+                active ? item.activeIcon : item.icon,
+                size: AppSizes.iconL,
+                color: color,
+              ),
               const SizedBox(height: AppSpacing.s4),
               // Labels are capped at 1.3× so five fit side by side; the
               // full label is still announced by TalkBack.
@@ -121,10 +128,11 @@ class _NavButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
-                  style: (active
-                          ? AppTypography.navLabelActive
-                          : AppTypography.navLabel)
-                      .copyWith(color: color),
+                  style:
+                      (active
+                              ? AppTypography.navLabelActive
+                              : AppTypography.navLabel)
+                          .copyWith(color: color),
                 ),
               ),
             ],

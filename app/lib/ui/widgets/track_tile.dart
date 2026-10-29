@@ -95,10 +95,9 @@ class TrackTile extends StatelessWidget {
     final titleColor = isPlaying
         ? (highlighted ? t.accentLight : t.accent)
         : t.textPrimary;
-    final titleStyle = (highlighted
-            ? AppTypography.listTitleStrong
-            : AppTypography.listTitle)
-        .copyWith(color: titleColor);
+    final titleStyle =
+        (highlighted ? AppTypography.listTitleStrong : AppTypography.listTitle)
+            .copyWith(color: titleColor);
 
     final row = Row(
       children: [
@@ -106,7 +105,11 @@ class TrackTile extends StatelessWidget {
           AppCheckbox(value: selected),
           const SizedBox(width: AppSpacing.rowGap),
         ],
-        CoverArt(seed: coverSeed ?? title, colors: coverColors, image: coverImage),
+        CoverArt(
+          seed: coverSeed ?? title,
+          colors: coverColors,
+          image: coverImage,
+        ),
         const SizedBox(width: AppSpacing.rowGap),
         Expanded(
           child: Padding(
@@ -168,11 +171,7 @@ class TrackTile extends StatelessWidget {
       checked: selectionMode ? selected : null,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: content,
-        ),
+        child: InkWell(onTap: onTap, onLongPress: onLongPress, child: content),
       ),
     );
   }
@@ -195,6 +194,7 @@ class TrackTile extends StatelessWidget {
         ];
       case TrackTileTrailing.dragHandle:
         final handle = Semantics(
+          container: true,
           label: l10n.queueDrag,
           child: SizedBox(
             width: AppSizes.dragHandleWidth,

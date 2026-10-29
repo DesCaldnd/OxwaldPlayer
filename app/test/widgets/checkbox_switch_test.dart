@@ -12,12 +12,16 @@ void main() {
       bool? value;
       await pumpApp(
         tester,
-        AppCheckbox(value: true, onChanged: (v) => value = v, semanticLabel: 'x'),
+        AppCheckbox(
+          value: true,
+          onChanged: (v) => value = v,
+          semanticLabel: 'x',
+        ),
       );
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(
         tester.getSemantics(find.byType(AppCheckbox)),
-        containsSemantics(label: 'x', isChecked: true, hasTapAction: true),
+        isSemantics(label: 'x', isChecked: true, hasTapAction: true),
       );
       await tester.tap(find.byType(AppCheckbox));
       expect(value, isFalse);
@@ -27,7 +31,10 @@ void main() {
     testWidgets('unchecked small display-only variant', (tester) async {
       await pumpApp(tester, const AppCheckbox(value: false, small: true));
       expect(find.byIcon(Icons.check_rounded), findsNothing);
-      expect(tester.getSize(find.byType(AnimatedContainer)), const Size(22, 22));
+      expect(
+        tester.getSize(find.byType(AnimatedContainer)),
+        const Size(22, 22),
+      );
     });
   });
 
@@ -37,13 +44,19 @@ void main() {
       bool? value;
       await pumpApp(
         tester,
-        AppSwitch(value: true, onChanged: (v) => value = v, semanticLabel: 'Gapless'),
+        AppSwitch(
+          value: true,
+          onChanged: (v) => value = v,
+          semanticLabel: 'Gapless',
+        ),
       );
-      final track = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer).first);
+      final track = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer).first,
+      );
       expect((track.decoration! as BoxDecoration).color, AppColors.accent);
       expect(
         tester.getSemantics(find.byType(AppSwitch)),
-        containsSemantics(label: 'Gapless', isToggled: true, hasToggledState: true),
+        isSemantics(label: 'Gapless', isToggled: true, hasToggledState: true),
       );
       await tester.tap(find.byType(AppSwitch));
       expect(value, isFalse);
@@ -53,10 +66,12 @@ void main() {
     testWidgets('off and custom active colour', (tester) async {
       await pumpApp(
         tester,
-        const Column(children: [
-          AppSwitch(value: false),
-          AppSwitch(value: true, activeColor: AppColors.teal),
-        ]),
+        const Column(
+          children: [
+            AppSwitch(value: false),
+            AppSwitch(value: true, activeColor: AppColors.teal),
+          ],
+        ),
       );
       final tracks = tester
           .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))

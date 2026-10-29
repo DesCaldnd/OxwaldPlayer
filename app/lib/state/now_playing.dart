@@ -8,8 +8,8 @@ import '../ui/widgets/mini_player.dart';
 /// the flag and [NowPlayingNotifier.skipNext] is a no-op.
 final nowPlayingProvider =
     NotifierProvider<NowPlayingNotifier, MiniPlayerViewModel?>(
-  NowPlayingNotifier.new,
-);
+      NowPlayingNotifier.new,
+    );
 
 /// Holds the current [MiniPlayerViewModel].
 class NowPlayingNotifier extends Notifier<MiniPlayerViewModel?> {
@@ -25,7 +25,9 @@ class NowPlayingNotifier extends Notifier<MiniPlayerViewModel?> {
   /// Toggles play/pause.
   void togglePlayPause() {
     final current = state;
-    if (current != null) state = current.copyWith(isPlaying: !current.isPlaying);
+    if (current != null) {
+      state = current.copyWith(isPlaying: !current.isPlaying);
+    }
   }
 
   /// Skips to the next track (wired up by the player integration).

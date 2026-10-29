@@ -30,15 +30,23 @@ abstract final class AppTypography {
   }
 
   /// Unbounded 26/600, ls −0.5 — Музыка, Книги, Плейлисты, Обзор, Я.
-  static final TextStyle tabTitle =
-      _style(unbounded, 26, 600, letterSpacing: -0.5);
+  static final TextStyle tabTitle = _style(
+    unbounded,
+    26,
+    600,
+    letterSpacing: -0.5,
+  );
 
   /// Unbounded 22/600 — OxwaldPlayer wordmark.
   static final TextStyle brand = _style(unbounded, 22, 600);
 
   /// Unbounded 44/600, ls −1 — speed «1,25×», timer «30».
-  static final TextStyle numericXL =
-      _style(unbounded, 44, 600, letterSpacing: -1);
+  static final TextStyle numericXL = _style(
+    unbounded,
+    44,
+    600,
+    letterSpacing: -1,
+  );
 
   /// Onest 26/700 lh 1.2 — onboarding h1.
   static final TextStyle displayTitle = _style(onest, 26, 700, height: 1.2);
@@ -104,8 +112,7 @@ abstract final class AppTypography {
   static final TextStyle small = _style(onest, 12, 400);
 
   /// Onest 12/600 ls 0.5 — UPPERCASE section headers.
-  static final TextStyle overline =
-      _style(onest, 12, 600, letterSpacing: 0.5);
+  static final TextStyle overline = _style(onest, 12, 600, letterSpacing: 0.5);
 
   /// Onest 11.5/600 — badges, player overline.
   static final TextStyle badge = _style(onest, 11.5, 600);

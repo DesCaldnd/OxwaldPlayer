@@ -7,112 +7,166 @@ import 'package:flutter/painting.dart';
 abstract final class AppColors {
   /// Scaffold background of library tabs, editors, settings.
   static const Color bg = Color(0xFF0E0E12);
+
   /// Music player background.
   static const Color bgPlayer = Color(0xFF0D0B1A);
+
   /// Queue screens background.
   static const Color bgQueue = Color(0xFF121019);
+
   /// Lyrics background.
   static const Color bgLyrics = Color(0xFF14102A);
+
   /// Audiobook player background (warm).
   static const Color bgBook = Color(0xFF15110E);
+
   /// Modal barrier behind bottom sheets (≈0.62).
   static const Color scrim = Color(0x9E050508);
+
   /// Standard card / input fill.
   static const Color surface1 = Color(0xFF17171D);
+
   /// Info / outlined card.
   static const Color surfaceInset = Color(0xFF15151B);
+
   /// Border of surfaceInset cards.
   static const Color surfaceInsetBorder = Color(0xFF24242C);
+
   /// Neutral chip, secondary button, icon tile.
   static const Color surface2 = Color(0xFF1C1C23);
+
   /// Bottom-sheet body.
   static const Color sheet = Color(0xFF1A1A21);
+
   /// Tiles / preset buttons inside sheets.
   static const Color sheetTile = Color(0xFF24242D);
+
   /// Inner card inside a sheet.
   static const Color sheetCard = Color(0xFF202028);
+
   /// Chips/buttons/dividers on queue screens.
   static const Color queueChip = Color(0xFF1E1C27);
+
   /// Cards on queue screen.
   static const Color queueCard = Color(0xFF1A1724);
+
   /// Dashed border of queue empty-state card.
   static const Color queueCardBorder = Color(0xFF3A3550);
+
   /// Purple-tinted card (now playing row etc.).
   static const Color accentCard = Color(0xFF221E33);
+
   /// Chips / bar tracks inside accentCard.
   static const Color accentCardInner = Color(0xFF2E2945);
+
   /// Warm notice card.
   static const Color warnCard = Color(0xFF2A2333);
+
   /// Text on warnCard.
   static const Color warnText = Color(0xFFE9D9B8);
+
   /// Cards & control dock on book player.
   static const Color bookCard = Color(0xFF221A14);
+
   /// Swipe-to-delete background.
   static const Color swipeDelete = Color(0xFF7A2738);
+
   /// Context chips over gradients.
   static const Color glass = Color(0x1AFFFFFF);
+
   /// Player bottom control dock.
   static const Color glassDock = Color(0x12FFFFFF);
+
   /// Row separators, card borders.
   static const Color divider = Color(0xFF24242C);
+
   /// Top border of the bottom navigation.
   static const Color navBorder = Color(0xFF1C1C23);
+
   /// Thin progress-bar tracks.
   static const Color track = Color(0xFF26262F);
+
   /// Slider tracks, idle input border.
   static const Color sliderTrack = Color(0xFF2C2C36);
+
   /// Unchecked checkbox border, dashed tile border.
   static const Color outline = Color(0xFF5A5A68);
+
   /// Sheet drag handle; switch-off track.
   static const Color grabber = Color(0xFF3A3A45);
+
   /// Primary text & icons.
   static const Color textPrimary = Color(0xFFF2F1F5);
+
   /// Text on inverted / accent fills.
   static const Color textOnLight = Color(0xFF0E0E12);
+
   /// Bright secondary text.
   static const Color textSecondaryStrong = Color(0xFFD6D4DE);
+
   /// Subtitles, meta, captions.
   static const Color textSecondary = Color(0xFFA9A7B4);
+
   /// Overlines, hints, inactive nav.
   static const Color textTertiary = Color(0xFF8E8C99);
+
   /// Drag-handle icon.
   static const Color textQuaternary = Color(0xFF6E6C7A);
+
   /// Subtitle on gradient/tinted cards.
   static const Color textOnGradient = Color(0xFFC9C6D6);
+
   /// Secondary text/icons on player.
   static const Color textPlayerSecondary = Color(0xFFCFCBE3);
+
   /// Context-chip text on player.
   static const Color textGlassChip = Color(0xFFE4E1F0);
+
   /// Primary accent.
   static const Color accent = Color(0xFFA79BFF);
+
   /// Highlighted accent text.
   static const Color accentLight = Color(0xFFC6BEFF);
+
   /// Text/icon on accentTint.
   static const Color accentOnTint = Color(0xFFD6D0FF);
+
   /// Tinted accent button / chip background.
   static const Color accentTint = Color(0xFF2A2448);
+
   /// Mood badge background (accent @ 0.18).
   static const Color accentBadgeBg = Color(0x2EA79BFF);
+
   /// Bars in per-track monthly chart.
   static const Color accentMuted = Color(0xFF6E6A8F);
+
   /// Audiobooks accent, "new" share.
   static const Color amber = Color(0xFFFFB86B);
+
   /// «Новое для вас» badge background.
   static const Color newBadgeBg = Color(0x2EFFB86B);
+
   /// «Новое для вас» badge text.
   static const Color newBadgeText = Color(0xFFFFD3A1);
+
   /// Secondary text on book screens.
   static const Color bookTextSecondary = Color(0xFFC9C0B6);
+
   /// «ПРОДОЛЖИТЬ» overline.
   static const Color bookOverline = Color(0xFFE9C9A1);
+
   /// Sleep-timer accent.
   static const Color teal = Color(0xFF5BC0BE);
+
   /// Granted check circle.
   static const Color success = Color(0xFF2F8F6F);
+
   /// Liked heart.
   static const Color like = Color(0xFFFF8FA3);
+
   /// Destructive text.
   static const Color danger = Color(0xFFFF9AAA);
+
   /// Folder icon colour.
   static const Color folder = Color(0xFFE2B86B);
 
@@ -174,13 +228,24 @@ abstract final class AppColors {
   static const Color lightFolder = Color(0xFFB8862A);
 
   /// Mini-player background gradient (100°).
-  static const List<Color> miniPlayerGradient = [Color(0xFF2B2546), Color(0xFF1E2A3A)];
+  static const List<Color> miniPlayerGradient = [
+    Color(0xFF2B2546),
+    Color(0xFF1E2A3A),
+  ];
 
   /// Default player ambient blob colours c1, c2, c3.
-  static const List<Color> ambientBlobs = [Color(0xFF5A45C8), Color(0xFF1F5C7A), Color(0xFF7A3E8F)];
+  static const List<Color> ambientBlobs = [
+    Color(0xFF5A45C8),
+    Color(0xFF1F5C7A),
+    Color(0xFF7A3E8F),
+  ];
 
   /// Alternative c1 blob colours.
-  static const List<Color> ambientAlternatives = [Color(0xFFE07A3F), Color(0xFF2F9C8E), Color(0xFFC2364A)];
+  static const List<Color> ambientAlternatives = [
+    Color(0xFFE07A3F),
+    Color(0xFF2F9C8E),
+    Color(0xFFC2364A),
+  ];
 
   /// Mood-map dots / mood accents: accent, amber, teal, like.
   static const List<Color> moodAccents = [accent, amber, teal, like];
@@ -202,6 +267,12 @@ abstract final class AppColors {
 
   /// Smart playlist gradients.
   static const List<Color> smartLiked = [Color(0xFFFF7A90), Color(0xFF7A2E4F)];
-  static const List<Color> smartEvening = [Color(0xFF6E6A8F), Color(0xFF1F3A5C)];
-  static const List<Color> smartUnplayed = [Color(0xFFFFB86B), Color(0xFF8A4A1E)];
+  static const List<Color> smartEvening = [
+    Color(0xFF6E6A8F),
+    Color(0xFF1F3A5C),
+  ];
+  static const List<Color> smartUnplayed = [
+    Color(0xFFFFB86B),
+    Color(0xFF8A4A1E),
+  ];
 }

@@ -70,10 +70,16 @@ void main() {
 
   testWidgets('context.l10n resolves inside the tree', (tester) async {
     late String title;
-    await pumpApp(tester, Builder(builder: (context) {
-      title = context.l10n.playlistsTitle;
-      return const SizedBox();
-    }), locale: const Locale('en'));
+    await pumpApp(
+      tester,
+      Builder(
+        builder: (context) {
+          title = context.l10n.playlistsTitle;
+          return const SizedBox();
+        },
+      ),
+      locale: const Locale('en'),
+    );
     expect(title, 'Playlists');
   });
 }

@@ -10,7 +10,12 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.note,
     this.noteAccent = false,
-    this.padding = const EdgeInsets.fromLTRB(0, AppSpacing.s16, 0, AppSpacing.s8),
+    this.padding = const EdgeInsets.fromLTRB(
+      0,
+      AppSpacing.s16,
+      0,
+      AppSpacing.s8,
+    ),
   });
 
   /// Header text (upper-cased for display).

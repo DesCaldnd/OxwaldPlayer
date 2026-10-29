@@ -59,15 +59,17 @@ class SettingRow extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: AppTypography.rowLabel
-                            .copyWith(color: t.textPrimary),
+                        style: AppTypography.rowLabel.copyWith(
+                          color: t.textPrimary,
+                        ),
                       ),
                       if (caption != null) ...[
                         const SizedBox(height: AppSpacing.s2),
                         Text(
                           caption!,
-                          style: AppTypography.caption
-                              .copyWith(color: t.textSecondary),
+                          style: AppTypography.caption.copyWith(
+                            color: t.textSecondary,
+                          ),
                         ),
                       ],
                     ],

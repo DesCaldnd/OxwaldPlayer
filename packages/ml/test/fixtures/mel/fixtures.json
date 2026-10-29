@@ -1,0 +1,365 @@
+{
+ "sample_rate": 16000,
+ "bands": 96,
+ "signals": [
+  {
+   "name": "silence",
+   "n": 16000,
+   "components": [],
+   "clip": null,
+   "frames": 64,
+   "file": "00_silence.f32",
+   "input_sum": 0.0,
+   "input_sumsq": 0.0,
+   "essentia_max_abs_diff": 0.0
+  },
+  {
+   "name": "sine_440",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     440.0,
+     0.5
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "01_sine_440.f32",
+   "input_sum": 4.0678571622265736e-13,
+   "input_sumsq": 2000.000001465637,
+   "essentia_max_abs_diff": 1.6987323760986328e-05
+  },
+  {
+   "name": "sine_1000_loud",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     1000.0,
+     0.9
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "02_sine_1000_loud.f32",
+   "input_sum": 1.8758328224066645e-12,
+   "input_sumsq": 6480.000043803234,
+   "essentia_max_abs_diff": 1.5735626220703125e-05
+  },
+  {
+   "name": "sine_60",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     60.0,
+     0.7
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "03_sine_60.f32",
+   "input_sum": 1.4210854715202004e-14,
+   "input_sumsq": 3919.999992878856,
+   "essentia_max_abs_diff": 8.761882781982422e-06
+  },
+  {
+   "name": "sine_7900",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     7900.0,
+     0.5
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "04_sine_7900.f32",
+   "input_sum": 1.2429168805283553e-11,
+   "input_sumsq": 1999.9999747672787,
+   "essentia_max_abs_diff": 3.3855438232421875e-05
+  },
+  {
+   "name": "two_tone",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     220.0,
+     0.3
+    ],
+    [
+     "sine",
+     330.0,
+     0.2
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "05_two_tone.f32",
+   "input_sum": 6.216627213007087e-11,
+   "input_sumsq": 1039.999996577219,
+   "essentia_max_abs_diff": 7.62939453125e-06
+  },
+  {
+   "name": "chirp_lin_3s",
+   "n": 48000,
+   "components": [
+    [
+     "chirp_lin",
+     50.0,
+     7950.0,
+     0.6
+    ]
+   ],
+   "clip": null,
+   "frames": 189,
+   "file": "06_chirp_lin_3s.f32",
+   "input_sum": 28.92807777284956,
+   "input_sumsq": 8639.292096680256,
+   "essentia_max_abs_diff": 0.0005697011947631836
+  },
+  {
+   "name": "chirp_log_2s",
+   "n": 32000,
+   "components": [
+    [
+     "chirp_log",
+     100.0,
+     6000.0,
+     0.5
+    ]
+   ],
+   "clip": null,
+   "frames": 126,
+   "file": "07_chirp_log_2s.f32",
+   "input_sum": 12.590303169612525,
+   "input_sumsq": 4000.0132227401027,
+   "essentia_max_abs_diff": 0.00016999244689941406
+  },
+  {
+   "name": "noise_uniform",
+   "n": 16000,
+   "components": [
+    [
+     "uniform",
+     0.5,
+     12345
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "08_noise_uniform.f32",
+   "input_sum": 16.113395154476166,
+   "input_sumsq": 1348.7013582776783,
+   "essentia_max_abs_diff": 4.029273986816406e-05
+  },
+  {
+   "name": "noise_gauss",
+   "n": 16000,
+   "components": [
+    [
+     "gauss",
+     0.3,
+     777
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "09_noise_gauss.f32",
+   "input_sum": 26.740600248907867,
+   "input_sumsq": 473.63231163035965,
+   "essentia_max_abs_diff": 4.00543212890625e-05
+  },
+  {
+   "name": "clipped_sine",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     200.0,
+     3.0
+    ]
+   ],
+   "clip": 1.0,
+   "frames": 64,
+   "file": "10_clipped_sine.f32",
+   "input_sum": 1.5702994460298214e-12,
+   "input_sumsq": 13700.433894017333,
+   "essentia_max_abs_diff": 0.000326693058013916
+  },
+  {
+   "name": "square_320",
+   "n": 16000,
+   "components": [
+    [
+     "square",
+     50,
+     0.4
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "11_square_320.f32",
+   "input_sum": 0.0,
+   "input_sumsq": 2560.000076293946,
+   "essentia_max_abs_diff": 0.00017762184143066406
+  },
+  {
+   "name": "impulse_train",
+   "n": 16000,
+   "components": [
+    [
+     "impulses",
+     100,
+     0,
+     1.0
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "12_impulse_train.f32",
+   "input_sum": 160.0,
+   "input_sumsq": 160.0,
+   "essentia_max_abs_diff": 4.8279762268066406e-05
+  },
+  {
+   "name": "single_impulse",
+   "n": 4000,
+   "components": [
+    [
+     "impulses",
+     1000000,
+     0,
+     1.0
+    ]
+   ],
+   "clip": null,
+   "frames": 17,
+   "file": "13_single_impulse.f32",
+   "input_sum": 1.0,
+   "input_sumsq": 1.0,
+   "essentia_max_abs_diff": 3.814697265625e-06
+  },
+  {
+   "name": "dc_offset",
+   "n": 8000,
+   "components": [
+    [
+     "dc",
+     0.5
+    ]
+   ],
+   "clip": null,
+   "frames": 33,
+   "file": "14_dc_offset.f32",
+   "input_sum": 4000.0,
+   "input_sumsq": 2000.0,
+   "essentia_max_abs_diff": 1.2636184692382812e-05
+  },
+  {
+   "name": "tiny_100",
+   "n": 100,
+   "components": [
+    [
+     "sine",
+     523.25,
+     0.8
+    ]
+   ],
+   "clip": null,
+   "frames": 2,
+   "file": "15_tiny_100.f32",
+   "input_sum": 3.9766735415905714,
+   "input_sumsq": 31.879015559508005,
+   "essentia_max_abs_diff": 1.6450881958007812e-05
+  },
+  {
+   "name": "one_sample",
+   "n": 1,
+   "components": [
+    [
+     "dc",
+     0.7
+    ]
+   ],
+   "clip": null,
+   "frames": 2,
+   "file": "16_one_sample.f32",
+   "input_sum": 0.699999988079071,
+   "input_sumsq": 0.4899999833106996,
+   "essentia_max_abs_diff": 3.5762786865234375e-06
+  },
+  {
+   "name": "am_tone",
+   "n": 16000,
+   "components": [
+    [
+     "am",
+     1000.0,
+     4.0,
+     0.8,
+     0.6
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "17_am_tone.f32",
+   "input_sum": 6.930012119710227e-13,
+   "input_sumsq": 1173.333335237556,
+   "essentia_max_abs_diff": 3.039836883544922e-05
+  },
+  {
+   "name": "quiet_mix",
+   "n": 16000,
+   "components": [
+    [
+     "sine",
+     3000.0,
+     0.001
+    ],
+    [
+     "gauss",
+     0.0005,
+     99
+    ]
+   ],
+   "clip": null,
+   "frames": 64,
+   "file": "18_quiet_mix.f32",
+   "input_sum": -0.012265696735966003,
+   "input_sumsq": 0.009306376793066246,
+   "essentia_max_abs_diff": 1.099705696105957e-05
+  },
+  {
+   "name": "odd_length_mix",
+   "n": 12345,
+   "components": [
+    [
+     "sine",
+     150.0,
+     0.4
+    ],
+    [
+     "chirp_lin",
+     2000.0,
+     4000.0,
+     0.2
+    ],
+    [
+     "uniform",
+     0.05,
+     5
+    ]
+   ],
+   "clip": 0.5,
+   "frames": 50,
+   "file": "19_odd_length_mix.f32",
+   "input_sum": 5.280802266500814,
+   "input_sumsq": 1159.0575499276003,
+   "essentia_max_abs_diff": 0.0003864765167236328
+  }
+ ]
+}

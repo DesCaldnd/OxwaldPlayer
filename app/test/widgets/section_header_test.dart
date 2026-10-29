@@ -22,14 +22,20 @@ void main() {
   testWidgets('note colour depends on noteAccent', (tester) async {
     await pumpApp(
       tester,
-      const Column(children: [
-        SectionHeader(title: 'a', note: 'учтено в волне', noteAccent: true),
-        SectionHeader(title: 'b', note: 'новое ≈ 25%'),
-      ]),
+      const Column(
+        children: [
+          SectionHeader(title: 'a', note: 'учтено в волне', noteAccent: true),
+          SectionHeader(title: 'b', note: 'новое ≈ 25%'),
+        ],
+      ),
     );
-    expect(tester.widget<Text>(find.text('учтено в волне')).style!.color,
-        AppColors.accentLight);
-    expect(tester.widget<Text>(find.text('новое ≈ 25%')).style!.color,
-        AppColors.textSecondary);
+    expect(
+      tester.widget<Text>(find.text('учтено в волне')).style!.color,
+      AppColors.accentLight,
+    );
+    expect(
+      tester.widget<Text>(find.text('новое ≈ 25%')).style!.color,
+      AppColors.textSecondary,
+    );
   });
 }

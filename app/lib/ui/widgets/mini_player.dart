@@ -65,8 +65,16 @@ class MiniPlayerViewModel {
       other.hideNextTrack == hideNextTrack;
 
   @override
-  int get hashCode => Object.hash(title, subtitle, isPlaying, progress,
-      coverSeed, coverImage, nextTitle, hideNextTrack);
+  int get hashCode => Object.hash(
+    title,
+    subtitle,
+    isPlaying,
+    progress,
+    coverSeed,
+    coverImage,
+    nextTitle,
+    hideNextTrack,
+  );
 }
 
 /// Mini player above the bottom nav: 64h, margin 0 8, r14 gradient, 48 art,
@@ -171,8 +179,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                       vm.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.miniTitle
-                                          .copyWith(color: t.textPrimary),
+                                      style: AppTypography.miniTitle.copyWith(
+                                        color: t.textPrimary,
+                                      ),
                                     ),
                                     if (vm.subtitle != null) ...[
                                       const SizedBox(height: AppSpacing.s2),
@@ -180,8 +189,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                         vm.subtitle!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.small
-                                            .copyWith(color: t.textOnGradient),
+                                        style: AppTypography.small.copyWith(
+                                          color: t.textOnGradient,
+                                        ),
                                       ),
                                     ],
                                   ],

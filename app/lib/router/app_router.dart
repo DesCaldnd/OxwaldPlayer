@@ -48,11 +48,11 @@ GoRouter buildAppRouter({
           child: const PlayerPlaceholderScreen(),
           transitionsBuilder: (context, animation, secondary, child) =>
               SlideTransition(
-            position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-                .chain(CurveTween(curve: Curves.easeOutCubic))
-                .animate(animation),
-            child: child,
-          ),
+                position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                    .chain(CurveTween(curve: Curves.easeOutCubic))
+                    .animate(animation),
+                child: child,
+              ),
         ),
       ),
     ],

@@ -38,7 +38,8 @@ class AppShell extends ConsumerWidget {
                   onExpand: () => _openPlayer(context),
                   onPlayPause: () =>
                       ref.read(nowPlayingProvider.notifier).togglePlayPause(),
-                  onNext: () => ref.read(nowPlayingProvider.notifier).skipNext(),
+                  onNext: () =>
+                      ref.read(nowPlayingProvider.notifier).skipNext(),
                 ),
               ),
             AppBottomNav(

@@ -61,8 +61,9 @@ abstract final class AppRadii {
   static const double r24 = 24;
 
   /// Bottom-sheet top corners.
-  static const BorderRadius sheet =
-      BorderRadius.vertical(top: Radius.circular(r24));
+  static const BorderRadius sheet = BorderRadius.vertical(
+    top: Radius.circular(r24),
+  );
 
   /// Fully rounded pill for any height.
   static const BorderRadius pill = BorderRadius.all(Radius.circular(999));

@@ -19,12 +19,12 @@ enum AppTab {
 
   /// Localized tab label.
   String label(AppLocalizations l10n) => switch (this) {
-        AppTab.music => l10n.navMusic,
-        AppTab.books => l10n.navBooks,
-        AppTab.playlists => l10n.navPlaylists,
-        AppTab.discover => l10n.navDiscover,
-        AppTab.me => l10n.navMe,
-      };
+    AppTab.music => l10n.navMusic,
+    AppTab.books => l10n.navBooks,
+    AppTab.playlists => l10n.navPlaylists,
+    AppTab.discover => l10n.navDiscover,
+    AppTab.me => l10n.navMe,
+  };
 }
 
 /// Non-tab routes.

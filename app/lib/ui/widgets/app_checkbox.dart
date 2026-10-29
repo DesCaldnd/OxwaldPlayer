@@ -39,7 +39,11 @@ class AppCheckbox extends StatelessWidget {
         border: value ? null : Border.all(color: t.outline, width: 1.5),
       ),
       child: value
-          ? Icon(Icons.check_rounded, size: small ? 14 : 16, color: t.textOnLight)
+          ? Icon(
+              Icons.check_rounded,
+              size: small ? 14 : 16,
+              color: t.textOnLight,
+            )
           : null,
     );
     return Semantics(
