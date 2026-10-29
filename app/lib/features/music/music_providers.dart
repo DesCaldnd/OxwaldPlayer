@@ -212,16 +212,25 @@ class MusicActions {
     await playback.playTracks(ids, startIndex: start, source: PlaySource.shuffle);
   }
 
-  /// Recommendations mode seeded by the list — «Волна».
+  /// «Волна» from the music header: the seed is the current music track (it keeps playing), else the most recently
+  /// played one (counted plays), else a random track of [ids]; the seed plays now, then only the wave follows.
   Future<void> wave(List<int> ids) async {
     final playback = _playback;
-    await playback.setSourceMode(QueueSourceMode.recommendations);
-    if (ids.isEmpty) {
+    final current = playback.snapshot.current;
+    if (current != null && current.kind == TrackKind.music) {
+      await playback.setSourceMode(QueueSourceMode.recommendations);
       if (!playback.snapshot.playing) await playback.playPause();
       return;
     }
-    final start = _ref.read(musicRandomProvider).nextInt(ids.length);
-    await playback.playTracks(ids, startIndex: start, source: PlaySource.recommendations);
+    final seed =
+        await _repo.lastPlayedTrackId() ??
+        (ids.isEmpty ? null : ids[_ref.read(musicRandomProvider).nextInt(ids.length)]);
+    await playback.setSourceMode(QueueSourceMode.recommendations);
+    if (seed == null) {
+      if (!playback.snapshot.playing) await playback.playPause();
+      return;
+    }
+    await playback.playTracks([seed], source: PlaySource.recommendations);
   }
 
   Future<void> playNext(List<int> ids) => _playback.playNext(ids);

@@ -67,7 +67,7 @@ class TrackStatsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.s28),
+        padding: EdgeInsets.only(bottom: context.contentBottomOf(AppSpacing.s28)),
         children: [
           StatsAppBar(title: l10n.trackStatsTitle, backLabel: l10n.commonBack),
           body,

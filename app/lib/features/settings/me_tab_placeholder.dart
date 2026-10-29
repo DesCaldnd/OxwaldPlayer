@@ -21,7 +21,7 @@ class MeTabPlaceholder extends StatelessWidget {
     return Scaffold(
       body: ListView(
         key: const PageStorageKey<String>('tab-me'),
-        padding: EdgeInsets.zero,
+        padding: EdgeInsets.only(bottom: context.contentSystemBottom),
         children: [
           TabRootHeader(
             title: AppTab.me.label(l),

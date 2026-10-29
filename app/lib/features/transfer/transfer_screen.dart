@@ -46,7 +46,12 @@ class TransferScreen extends ConsumerWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.bottomSafe),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.gutter,
+                0,
+                AppSpacing.gutter,
+                context.contentBottomOf(AppSpacing.bottomSafe),
+              ),
               child: s.tab == TransferTab.send
                   ? _SendTab(state: s, controller: c)
                   : _ReceiveTab(state: s, controller: c, scannerBuilder: scannerBuilder),

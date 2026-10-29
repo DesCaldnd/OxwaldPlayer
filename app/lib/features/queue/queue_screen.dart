@@ -223,6 +223,9 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     final slivers = view.concealed
         ? _concealedSlivers(context, view, state, tracks)
         : _openSlivers(context, view, state, tracks);
+    // History sits above the scroll origin (`center` = «Сейчас играет»), so the screen opens with the current track at
+    // the top of the viewport and the played items are reachable by scrolling up.
+    final history = _historySlivers(context, state, tracks);
 
     Widget? bottom;
     if (view.concealed) {
@@ -268,7 +271,12 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                     _seen.scheduleCheck();
                     return false;
                   },
-                  child: CustomScrollView(slivers: slivers),
+                  child: CustomScrollView(
+                    key: const ValueKey('queueScroll'),
+                    physics: const ClampingScrollPhysics(),
+                    center: history.isEmpty ? null : _centerKey,
+                    slivers: [...history, ..._withCenter(slivers)],
+                  ),
                 ),
               ),
               ?bottom,
@@ -277,6 +285,47 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
         ),
       ),
     );
+  }
+
+  final Key _centerKey = const ValueKey('queueCenter');
+
+  /// Marks the first sliver (the «Сейчас играет» block) as the scroll origin.
+  List<Widget> _withCenter(List<Widget> slivers) {
+    final first = slivers.isEmpty ? null : slivers.first;
+    if (first is! SliverToBoxAdapter) return slivers;
+    return [SliverToBoxAdapter(key: _centerKey, child: first.child), ...slivers.skip(1)];
+  }
+
+  /// Already played items of the current pass, dimmed; tap jumps back to the item. Not a spoiler, so also shown in
+  /// hidden-queue mode.
+  List<Widget> _historySlivers(BuildContext context, QueueState state, Map<int, Track> tracks) {
+    final played = QueueSections.of(state).history;
+    if (played.isEmpty) return const [];
+    final l10n = context.l10n;
+    return [
+      SliverToBoxAdapter(child: _header(l10n.queueHistory)),
+      SliverList.builder(
+        itemCount: played.length,
+        itemBuilder: (context, i) {
+          final item = played[i];
+          final track = tracks[item.trackId];
+          return Opacity(
+            key: ValueKey('history-${item.uid}'),
+            opacity: 0.5,
+            child: TrackTile(
+              title: track?.title ?? '',
+              subtitle: track == null ? null : _subtitle(l10n, track),
+              coverSeed: _cover(track, item),
+              coverRef: track?.coverRef,
+              audioPath: track?.path,
+              compact: true,
+              trailing: TrackTileTrailing.none,
+              onTap: _selecting ? null : () => _facade.jumpTo(item.uid),
+            ),
+          );
+        },
+      ),
+    ];
   }
 
   Widget _chips(BuildContext context, QueueState state) {

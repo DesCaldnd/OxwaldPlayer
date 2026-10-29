@@ -90,7 +90,14 @@ class PcmDecoderPlatform implements PcmDecoderPort {
     if (sampleRate is! int || channels is! int) {
       throw PcmDecodeException(path, 'decode_failed', 'malformed result');
     }
-    return DecodedPcm(floatsOf(raw['pcm']), sampleRate: sampleRate, channels: channels);
+    final encoding = raw['encoding'], nonFinite = raw['nonFinite'];
+    return DecodedPcm(
+      floatsOf(raw['pcm']),
+      sampleRate: sampleRate,
+      channels: channels,
+      encoding: encoding is String ? encoding : null,
+      nonFinite: nonFinite is int ? nonFinite : 0,
+    );
   }
 
   /// Little-endian float32 bytes (or a [Float32List]) → [Float32List]; a view when aligned, else one copy.

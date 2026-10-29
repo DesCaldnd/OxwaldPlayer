@@ -215,18 +215,20 @@ class PlaybackService implements PlaybackFacade {
     _playSource = source;
     final wasBook = _book != null;
     _book = null;
-    _queue.setQueue(list, startIndex: start.clamp(0, list.isEmpty ? 0 : list.length - 1), sourceLabel: label);
+    // Back from a book: the music modes come back (the old music queue itself is dropped).
+    final music = wasBook ? (await _takeMusicSnapshot())?.state : null;
+    final wave = (music?.source ?? _queue.state.source) == QueueSourceMode.recommendations;
+    start = start.clamp(0, list.isEmpty ? 0 : list.length - 1);
+    // «Волна» plays the chosen track and then only recommendations: the rest of the list is not queued.
+    final queued = wave && list.isNotEmpty ? [list[start]] : list;
+    _queue.setQueue(queued, startIndex: wave ? 0 : start, sourceLabel: label);
     final cur = _queue.state.current;
     _queue.setSeeds([?cur?.trackId]);
-    if (wasBook) {
-      // Back from a book: the music modes come back (the old music queue itself is dropped).
-      final music = (await _takeMusicSnapshot())?.state;
-      if (music != null) {
-        _queue
-          ..setOrder(music.order)
-          ..setRepeat(music.repeat)
-          ..setSourceMode(music.source);
-      }
+    if (music != null) {
+      _queue
+        ..setOrder(music.order)
+        ..setRepeat(music.repeat)
+        ..setSourceMode(music.source);
     }
     await _persistSession();
     await _loadCurrentOrSkip(play: true);
@@ -399,6 +401,14 @@ class PlaybackService implements PlaybackFacade {
   @override
   Future<void> setSourceMode(QueueSourceMode mode) => _serial(() async {
     if (_book != null) return; // books always play in order, without recommendations
+    if (mode == QueueSourceMode.recommendations && _queue.state.source != mode) {
+      // Wave on: the current track keeps playing, the rest of the original list is dropped (manual items stay) and
+      // the wave continues from the current track.
+      _queue.removeAll([
+        for (final i in _queue.state.upcoming)
+          if (i.origin == QueueOrigin.source) i.uid,
+      ]);
+    }
     _queue.setSourceMode(mode);
     await _settleQueue();
   });

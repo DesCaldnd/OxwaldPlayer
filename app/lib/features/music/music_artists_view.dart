@@ -94,7 +94,7 @@ class MusicArtistsView extends ConsumerWidget {
               },
             ),
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
+        SliverToBoxAdapter(child: SizedBox(height: context.contentBottomOf(AppSpacing.s16))),
       ],
     );
   }
@@ -216,7 +216,7 @@ class MusicArtistPage extends ConsumerWidget {
             onPlay: (index) => actions.play(list.ids, index, PlaySource.artist, label: label),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
+        SliverToBoxAdapter(child: SizedBox(height: context.contentBottomOf(AppSpacing.s16))),
       ],
     );
   }

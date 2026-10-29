@@ -73,6 +73,7 @@ class AnalysisConfig {
     this.maxAttempts = 3,
     this.backfillChunk = 100,
     this.abortAfterConsecutiveFailures = 6,
+    this.systemicFolders = 3,
     this.initTimeout = const Duration(minutes: 4),
     this.trackTimeout = const Duration(seconds: 90),
     this.stageHeartbeat = const Duration(seconds: 15),
@@ -96,6 +97,9 @@ class AnalysisConfig {
   /// environment (decoder, inference), not the files, so it must neither burn through the whole library nor count
   /// against the tracks' [maxAttempts] (which would exclude them for good).
   final int abortAfterConsecutiveFailures;
+
+  /// ... and the failures span at least this many folders (or share one non-file cause, see `_looksSystemic`).
+  final int systemicFolders;
 }
 
 /// Fits a PCA on [backbones] and returns `StyleProjector.toBytes()`; runs off the UI isolate in production.
@@ -345,6 +349,8 @@ class AnalysisRunner {
 
       // Consecutive failures since the last success (see AnalysisConfig.abortAfterConsecutiveFailures).
       final streak = <int>[];
+      final streakFolders = <String>{};
+      final streakCauses = <String>{};
       String? lastReason;
       var failureLogs = 0;
       for (final id in queue) {
@@ -370,6 +376,8 @@ class AnalysisRunner {
         enter('track #$id');
         final tick = _micros();
         var ok = false;
+        var dataError = false;
+        String cause = 'threw';
         String? reason;
         EmbedTimings timings = EmbedTimings.none;
         try {
@@ -382,12 +390,17 @@ class AnalysisRunner {
             ok = true;
           } else {
             reason = '$res';
-            if (res is EmbedFailure && res.fragmentFailures.length > 1) {
-              reason = '$reason (+${res.fragmentFailures.length - 1} more fragments)';
+            if (res is EmbedFailure) {
+              dataError = res.isDataError;
+              cause = '${res.cause.runtimeType}';
+              if (res.fragmentFailures.length > 1) {
+                reason = '$reason (+${res.fragmentFailures.length - 1} more fragments)';
+              }
             }
           }
         } catch (e) {
           reason = 'threw: $e';
+          cause = '${e.runtimeType}';
         }
         final ms = (_micros() - tick) / 1000;
         if (ok) {
@@ -396,6 +409,8 @@ class AnalysisRunner {
           done++;
           failures.remove(id);
           streak.clear();
+          streakFolders.clear();
+          streakCauses.clear();
           if (processed <= 3 || processed % 25 == 0) {
             await _note('track_ok', '#$id «${track.title}» ${_secs(ms)} ($timings), $processed ok so far');
           }
@@ -403,7 +418,13 @@ class AnalysisRunner {
           failed++;
           failedHere++;
           failures[id] = (failures[id] ?? 0) + 1;
-          streak.add(id);
+          // A per-file data problem (NaN model output…) says nothing about the environment: it neither counts
+          // towards nor resets the «systemic» streak.
+          if (!dataError) {
+            streak.add(id);
+            streakFolders.add(_folderOf(track.path));
+            streakCauses.add(cause);
+          }
           lastReason = reason;
           // The first failures of a run are logged in full, later ones are sampled (a dead decoder fails them all).
           if (++failureLogs <= 20 || failureLogs % 10 == 0) {
@@ -412,7 +433,9 @@ class AnalysisRunner {
               '#$id «${track.title}» ${track.path}: $reason ($timings, attempt ${failures[id]})',
             );
           }
-          if (processed == 0 && streak.length >= config.abortAfterConsecutiveFailures) {
+          if (processed == 0 &&
+              streak.length >= config.abortAfterConsecutiveFailures &&
+              _looksSystemic(streakFolders, streakCauses)) {
             // Environment problem, not bad files: give the tracks their attempts back and stop.
             for (final s in streak) {
               final left = (failures[s] ?? 1) - 1;
@@ -493,6 +516,18 @@ class AnalysisRunner {
     );
     return stats;
   }
+
+  /// Folder part of [path] (everything before the last `/`).
+  static String _folderOf(String path) {
+    final i = path.lastIndexOf('/');
+    return i <= 0 ? '' : path.substring(0, i);
+  }
+
+  /// A failure streak points at the environment (decoder, inference) rather than at files when it spans at least
+  /// [AnalysisConfig.systemicFolders] different folders (one album of odd files must not stop the run), or when all
+  /// failures have one and the same cause that is not a per-file decode error.
+  bool _looksSystemic(Set<String> folders, Set<String> causes) =>
+      folders.length >= config.systemicFolders || (causes.length == 1 && causes.single != 'PcmDecodeException');
 
   /// First lines of a stack trace (the log keeps events short).
   static String _head(StackTrace st, [int lines = 5]) => st.toString().trim().split('\n').take(lines).join('\n');

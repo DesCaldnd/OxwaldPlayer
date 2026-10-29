@@ -246,7 +246,7 @@ class EmbeddingBlobs {
 }
 
 /// Decodes [rows] into recommender vectors: normalized mood vector, style from the stored blob or projected from the
-/// backbone with [projectorBytes] ([StyleProjector.toBytes]); rows that cannot be decoded are skipped. Top-level and
+/// backbone with [projectorBytes] ([StyleProjector.toBytes]); rows that cannot be decoded or hold NaN / Inf are skipped. Top-level and
 /// free of captured state, so it can run in an isolate.
 Map<int, TrackVectors> decodeEmbeddings(List<EmbeddingBlobs> rows, Uint8List? projectorBytes) {
   final projector = projectorBytes == null ? null : StyleProjector.fromBytes(projectorBytes);
@@ -258,12 +258,13 @@ Map<int, TrackVectors> decodeEmbeddings(List<EmbeddingBlobs> rows, Uint8List? pr
           : (projector != null && r.backbone.isNotEmpty
                 ? projector.project(Float16.decode(r.backbone))
                 : Float32List(0));
-      out[r.trackId] = TrackVectors(
+      final v = TrackVectors(
         mood: MoodVector.normalize(Float16.decode(r.mood), r.valence, r.arousal),
         style: style,
         valence: r.valence,
         arousal: r.arousal,
       );
+      if (v.isFinite) out[r.trackId] = v; // NaN / Inf rows (bad analyses) must not poison similarity
     } on Object {
       continue;
     }

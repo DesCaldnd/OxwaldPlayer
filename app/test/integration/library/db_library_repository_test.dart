@@ -364,6 +364,21 @@ void main() {
   });
 
   group('writes', () {
+    test('lastPlayedTrackId: latest counted play among visible music; null when none', () async {
+      expect(await repo.lastPlayedTrackId(), isNull);
+      final ids = await add([t('/1'), t('/2'), t('/3', hidden: true), t('/4', kind: TrackKind.book)]);
+      Future<void> played(int id, int at) => db
+          .into(db.trackStats)
+          .insertOnConflictUpdate(
+            TrackStatsCompanion(trackId: Value(id), plays: const Value(1), lastPlayed: Value(at)),
+          );
+      await played(ids[0], 100);
+      await played(ids[1], 50);
+      await played(ids[2], 300);
+      await played(ids[3], 400);
+      expect(await repo.lastPlayedTrackId(), ids[0]);
+    });
+
     test('tracksByIds keeps order and skips unknown', () async {
       final ids = await add([t('/1', title: 'A'), t('/2', title: 'B')]);
       expect(

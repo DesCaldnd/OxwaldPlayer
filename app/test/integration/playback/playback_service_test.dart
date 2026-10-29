@@ -734,7 +734,7 @@ void main() {
       await h.service.setSourceMode(QueueSourceMode.recommendations);
       await h.settle();
       expect(requests.first.seeds, [ids[0]]);
-      expect(requests.first.excludeIds, [ids[0], ids[1]]);
+      expect(requests.first.excludeIds, [ids[0]]);
       expect(requests.first.count, 20);
       expect(requests.first.toString(), contains('count: 20'));
       final items = h.service.queue.state.items;

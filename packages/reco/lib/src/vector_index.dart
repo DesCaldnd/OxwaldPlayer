@@ -33,7 +33,14 @@ class VectorIndex {
   /// Builds the index from [vectors] (track id → vectors).
   factory VectorIndex(Map<int, TrackVectors> vectors, {double alpha = defaultMoodWeight}) {
     checkMoodWeight(alpha);
-    final ids = Int32List.fromList(vectors.keys.toList()..sort());
+    // Tracks whose stored vectors contain NaN / Inf (a bad analysis result) are left out: one such row would turn
+    // every cosine it takes part in into NaN.
+    final ids = Int32List.fromList(
+      [
+        for (final e in vectors.entries)
+          if (e.value.isFinite) e.key,
+      ]..sort(),
+    );
     final first = ids.isEmpty ? null : vectors[ids.first]!;
     final dm = first?.mood.length ?? 0, ds = first?.style.length ?? 0;
     final mood = Float32List(ids.length * dm), style = Float32List(ids.length * ds);
@@ -148,7 +155,7 @@ class VectorIndex {
 
   static void _putNormalized(Float32List dst, int off, Float32List v) {
     final n = norm(v);
-    if (n == 0) return;
+    if (n == 0 || !n.isFinite) return;
     for (var i = 0; i < v.length; i++) {
       dst[off + i] = v[i] / n;
     }
@@ -168,7 +175,7 @@ class _Query {
   static Float64List _scaled(Float32List v, int dims, double w) {
     final out = Float64List(dims);
     final n = norm(v);
-    if (n == 0) return out;
+    if (n == 0 || !n.isFinite) return out;
     for (var i = 0; i < math.min(dims, v.length); i++) {
       out[i] = v[i] * w / n;
     }

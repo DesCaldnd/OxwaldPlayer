@@ -788,6 +788,8 @@
   "@queueRepeatOff": {},
   "queueNowPlaying": "СЕЙЧАС ИГРАЕТ",
   "@queueNowPlaying": {},
+  "queueHistory": "Прослушано",
+  "@queueHistory": {},
   "queueAddedByYou": "ДОБАВЛЕНО ВАМИ · {count}",
   "@queueAddedByYou": {
     "placeholders": {

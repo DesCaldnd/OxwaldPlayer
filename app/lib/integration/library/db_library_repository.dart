@@ -178,6 +178,19 @@ class DbLibraryRepository implements LibraryRepository {
   Future<List<Track>> tracksByIds(List<int> ids) => _db.tracksDao.byIds(ids);
 
   @override
+  Future<int?> lastPlayedTrackId() async {
+    final row = await _db
+        .customSelect(
+          'SELECT s.track_id AS id FROM track_stats s JOIN track t ON t.id = s.track_id '
+          "WHERE s.last_played IS NOT NULL AND t.kind = 'music' AND NOT t.hidden AND t.missing_since IS NULL "
+          'ORDER BY s.last_played DESC LIMIT 1',
+          readsFrom: {_db.trackStats, _db.tracks},
+        )
+        .getSingleOrNull();
+    return row?.read<int>('id');
+  }
+
+  @override
   Future<void> setHidden(List<int> ids, bool hidden) async {
     if (ids.isEmpty) return;
     await _db.tracksDao.setHidden(ids, hidden);

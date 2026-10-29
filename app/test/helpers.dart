@@ -41,3 +41,16 @@ Finder findIconButton(String label) => find.byWidgetPredicate(
   (w) => w is AppIconButton && w.semanticLabel == label,
   description: 'AppIconButton "$label"',
 );
+
+/// Phone sizes the full-screen players must fit without scrolling.
+const phoneSizes = [Size(360, 640), Size(390, 844), Size(412, 915)];
+
+/// Asserts that nothing on screen can scroll (every [Scrollable] has no extent) and nothing overflowed.
+void expectNothingScrolls(WidgetTester tester) {
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final position = Scrollable.of(element).position;
+    expect(position.maxScrollExtent, 0, reason: 'scrollable in ${element.widget} can scroll');
+    expect(position.minScrollExtent, 0);
+  }
+  expect(tester.takeException(), isNull);
+}

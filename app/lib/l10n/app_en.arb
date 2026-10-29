@@ -230,6 +230,7 @@
   "queueRepeatAll": "Repeat: all",
   "queueRepeatOff": "Repeat: off",
   "queueNowPlaying": "NOW PLAYING",
+  "queueHistory": "Played",
   "queueAddedByYou": "ADDED BY YOU · {count}",
   "queueCountedInWave": "counted in wave",
   "queueWaveByTracks": "{count, plural, =0{WAVE · FROM {count} TRACKS} one{WAVE · FROM {count} TRACK} other{WAVE · FROM {count} TRACKS}}",

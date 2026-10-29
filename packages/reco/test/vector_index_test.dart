@@ -132,4 +132,30 @@ void main() {
       expect(const Neighbor(1, 0.5).toString(), 'Neighbor(1, 0.5000)');
     });
   });
+
+  group('non-finite vectors', () {
+    test('NaN / Inf tracks are left out of the index and never poison rankings', () {
+      final index = VectorIndex({
+        1: TrackVectors.of([1, 0], [1, 0]),
+        2: TrackVectors.of([double.nan, 0], [1, 0]),
+        3: TrackVectors.of([0.9, 0.1], [1, 0]),
+        4: TrackVectors.of([1, 0], [1, 0], valence: double.nan),
+        5: TrackVectors.of([1, 0], [double.infinity, 0]),
+      });
+      expect(index.ids.toList(), [1, 3]);
+      final sims = index.similarities(TrackVectors.of([1, 0], [1, 0]));
+      expect(sims.every((v) => v.isFinite), isTrue);
+      expect(index.knn(TrackVectors.of([1, 0], [1, 0]), 5).map((n) => n.id), [1, 3]);
+    });
+
+    test('a non-finite query scores 0 instead of NaN', () {
+      final index = VectorIndex({
+        1: TrackVectors.of([1, 0], [1, 0]),
+        2: TrackVectors.of([0, 1], [0, 1]),
+      });
+      final q = TrackVectors.of([double.nan, 1], [1, 0]);
+      expect(index.similarities(q).every((v) => v.isFinite), isTrue);
+      expect(index.multiSeedSimilarities([q]).every((v) => v.isFinite), isTrue);
+    });
+  });
 }

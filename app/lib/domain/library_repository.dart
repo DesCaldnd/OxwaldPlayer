@@ -113,6 +113,9 @@ abstract interface class LibraryRepository {
   Stream<LibraryCounts> watchCounts(TrackKind kind);
 
   Future<List<Track>> tracksByIds(List<int> ids);
+
+  /// Visible music track with the latest counted play, or null when nothing was played yet.
+  Future<int?> lastPlayedTrackId();
   Future<void> setHidden(List<int> ids, bool hidden);
   Future<void> setRating(int trackId, Rating rating);
   Future<void> setKind(List<int> ids, TrackKind kind);

@@ -367,6 +367,53 @@ void main() {
     });
   });
 
+  group('history', () {
+    double topOf(WidgetTester t, String text) => t.getTopLeft(find.text(text)).dy;
+
+    testWidgets('no history before the first track', (tester) async {
+      sourceQueue();
+      await pump(tester);
+      expect(find.text(l10n.queueHistory.toUpperCase()), findsNothing);
+    });
+
+    testWidgets('played items sit above «Сейчас играет»; it opens at the top; tap jumps', (tester) async {
+      sourceQueue(count: 30);
+      final third = q.state.items[3].uid;
+      q.jumpTo(third);
+      await pump(tester, library: 40);
+
+      // «Сейчас играет» is at the top of the viewport, history is scrolled out above.
+      expect(find.text('СЕЙЧАС ИГРАЕТ'), findsOneWidget);
+      expect(find.text(l10n.queueHistory.toUpperCase()), findsNothing);
+      expect(find.text('Track 1'), findsNothing);
+
+      await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
+      await tester.pump();
+      expect(find.text(l10n.queueHistory.toUpperCase()), findsOneWidget);
+      expect(find.text('Track 1'), findsOneWidget);
+      expect(topOf(tester, l10n.queueHistory.toUpperCase()), lessThan(topOf(tester, 'СЕЙЧАС ИГРАЕТ')));
+      expect(topOf(tester, 'Track 3'), lessThan(topOf(tester, 'Track 4')));
+      expect(tester.widget<Opacity>(find.byKey(ValueKey('history-${q.state.items[0].uid}'))).opacity, lessThan(1));
+
+      await tester.tap(find.text('Track 2'));
+      await tester.pump();
+      expect(playback.lastOf('jumpTo')!.args['queueUid'], q.state.items[1].uid);
+    });
+
+    testWidgets('shown in hidden mode too', (tester) async {
+      sourceQueue(count: 30);
+      q
+        ..setOrder(QueueOrder.shuffle)
+        ..setHidden(true);
+      q.jumpTo(q.state.active[2].uid);
+      await pump(tester, library: 40);
+      expect(q.view.concealed, isTrue);
+      await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
+      await tester.pump();
+      expect(find.text(l10n.queueHistory.toUpperCase()), findsOneWidget);
+    });
+  });
+
   group('hidden mode', () {
     testWidgets('only current, added by you, surprise card; show once; hide again', (tester) async {
       q.setQueue(queueTracks([for (var i = 1; i <= 214; i++) i]));

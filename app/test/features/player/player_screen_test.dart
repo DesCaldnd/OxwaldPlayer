@@ -354,6 +354,38 @@ void main() {
     });
   }
 
+  for (final size in phoneSizes) {
+    testWidgets('fits ${size.width.toInt()}×${size.height.toInt()} without scrolling', (tester) async {
+      playback.update(current: demoTrack(title: 'Очень длинное название трека, чтобы проверить перенос строк'));
+      await pumpWithPlayback(
+        tester,
+        playback,
+        const PlayerScreen(),
+        size: size,
+        overrides: [
+          listeningContextProvider.overrideWithValue(_context),
+          currentMoodLabelProvider.overrideWithValue('тёмное · эпичное'),
+        ],
+      );
+      expectNothingScrolls(tester);
+      expect(tester.getSize(find.byType(SwipeableCover)).width, greaterThanOrEqualTo(64));
+      expect(tester.getRect(find.text('очередь')).bottom, lessThanOrEqualTo(size.height));
+    });
+  }
+
+  testWidgets('large text may scroll and still closes on top overscroll', (tester) async {
+    await pumpWithPlayback(tester, playback, const _Launcher(), textScale: 2.0, size: const Size(360, 640));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Scrollable), findsWidgets);
+    final position = Scrollable.of(tester.element(find.byType(SwipeableCover))).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(position.physics, isA<AlwaysScrollableScrollPhysics>());
+    await tester.drag(find.text('Северный Свет'), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerScreen), findsNothing);
+  });
+
   testWidgets('English locale', (tester) async {
     await pumpWithPlayback(tester, playback, const PlayerScreen(), locale: const Locale('en'));
     expect(find.text('WAVE'), findsOneWidget);

@@ -19,6 +19,7 @@ import 'player_format.dart';
 import 'player_providers.dart';
 import 'sheets/player_sheets.dart';
 import 'widgets/control_dock.dart';
+import 'widgets/fit_screen_body.dart';
 import 'widgets/mood_background.dart';
 import 'widgets/swipeable_cover.dart';
 import 'widgets/transport_controls.dart';
@@ -51,7 +52,6 @@ class PlayerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlayerScreenState extends ConsumerState<PlayerScreen> {
-  double _pull = 0;
   bool _closing = false;
 
   PlaybackFacade get _facade => ref.read(playbackProvider);
@@ -60,15 +60,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (_closing) return;
     _closing = true;
     Navigator.of(context).maybePop();
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (n is ScrollStartNotification) _pull = 0;
-    if (n is OverscrollNotification && n.overscroll < 0) {
-      _pull -= n.overscroll;
-      if (_pull >= PlayerScreen.closeDistance) _close();
-    }
-    return false;
   }
 
   void _openQueue() {
@@ -136,25 +127,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         intensity: settings.intensity,
         animate: settings.enabled,
         child: SafeArea(
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.gutter,
-                      AppSpacing.s8,
-                      AppSpacing.gutter,
-                      AppSpacing.bottomSafe,
-                    ),
-                    child: snap == null || track == null ? _empty(context) : _body(context, snap, track),
-                  ),
-                ),
-              ],
+          child: FitScreenBody(
+            closeDistance: PlayerScreen.closeDistance,
+            onClose: _close,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.gutter,
+              AppSpacing.s8,
+              AppSpacing.gutter,
+              AppSpacing.bottomSafe,
             ),
+            builder: (context, fit) =>
+                snap == null || track == null ? _empty(context) : _body(context, snap, track, fit: fit),
           ),
         ),
       ),
@@ -184,12 +167,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  Widget _body(BuildContext context, PlaybackSnapshot s, Track track) {
+  Widget _body(BuildContext context, PlaybackSnapshot s, Track track, {required bool fit}) {
     final t = context.tokens;
     final l10n = context.l10n;
     final facade = _facade;
     final size = MediaQuery.sizeOf(context);
     final coverSize = max(120.0, min(310.0, min(size.width - 2 * AppSpacing.gutter, size.height * 0.42)));
+
+    Widget cover(double side) => SwipeableCover(
+      trackKey: track.id,
+      size: side,
+      seed: '${track.id}',
+      coverRef: track.coverRef,
+      audioPath: track.path,
+      onNext: facade.next,
+      onPrevious: facade.previous,
+    );
     final chips = ref.watch(listeningContextProvider)?.chips(l10n) ?? const <String>[];
     final mood = ref.watch(currentMoodLabelProvider);
     final timer = ref.watch(sleepTimerStateProvider).value ?? facade.sleepTimer.state;
@@ -247,17 +240,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.s22),
-        Center(
-          child: SwipeableCover(
-            trackKey: track.id,
-            size: coverSize,
-            seed: '${track.id}',
-            coverRef: track.coverRef,
-            audioPath: track.path,
-            onNext: facade.next,
-            onPrevious: facade.previous,
-          ),
-        ),
+        if (fit)
+          // The cover takes whatever height is left, so the page never needs to scroll.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Center(child: cover(max(0.0, min(310.0, min(box.maxWidth, box.maxHeight))))),
+            ),
+          )
+        else
+          Center(child: cover(coverSize)),
         const SizedBox(height: AppSpacing.s24),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +335,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           onCycleRepeat: () => facade.setRepeat(nextRepeatMode(s.repeat)),
           onOpenModes: () => showPlayModesSheet(context),
         ),
-        const Spacer(),
+        if (!fit) const Spacer(),
         const SizedBox(height: AppSpacing.s18),
         ControlDock(
           items: [

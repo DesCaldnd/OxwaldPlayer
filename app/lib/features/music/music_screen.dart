@@ -506,7 +506,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
       slivers = [
         MusicHeaderSliver(key: _headerKey),
         SliverPadding(
-          padding: const EdgeInsets.only(top: _listPadTop, bottom: AppSpacing.s16),
+          padding: EdgeInsets.only(top: _listPadTop, bottom: context.contentBottomOf(AppSpacing.s16)),
           sliver: SliverFixedExtentList.builder(
             itemExtent: _extent,
             itemCount: list.items.length,

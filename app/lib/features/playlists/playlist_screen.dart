@@ -163,7 +163,7 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
                 : ReorderableListView.builder(
                     key: const ValueKey('playlistTracks'),
                     buildDefaultDragHandles: false,
-                    padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+                    padding: EdgeInsets.only(bottom: context.contentBottomPadding),
                     header: _Header(
                       playlist: summary,
                       onPlay: () => ref.read(playlistActionsProvider).play(_id, summary.name, ids: _ids(shown)),

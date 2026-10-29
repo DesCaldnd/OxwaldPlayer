@@ -35,6 +35,17 @@ final class EmbedTimings {
   String toString() => 'decode $decodeMs ms, infer $inferMs ms';
 }
 
+/// A model produced NaN / Inf ([where] names the tensor). Never stored: it would poison similarity and the database.
+final class NonFiniteOutputException implements Exception {
+  const NonFiniteOutputException(this.where, this.count, this.total);
+
+  final String where;
+  final int count, total;
+
+  @override
+  String toString() => 'non-finite model output ($where: $count of $total values)';
+}
+
 /// Outcome of [MoodEmbedder.embed].
 sealed class EmbedResult {
   const EmbedResult(this.fragmentFailures, {this.timings = EmbedTimings.none});
@@ -57,9 +68,22 @@ final class EmbedSuccess extends EmbedResult {
 
 /// The track could not be analysed: every fragment failed to decode, or inference failed ([error]).
 final class EmbedFailure extends EmbedResult {
-  const EmbedFailure(this.reason, super.fragmentFailures, {this.error, this.stackTrace, super.timings});
+  const EmbedFailure(
+    this.reason,
+    super.fragmentFailures, {
+    this.error,
+    this.stackTrace,
+    super.timings,
+    this.decodedFormats = const [],
+  });
 
   final String reason;
+
+  /// Decoded formats of the fragments («44100 Hz, 2 ch, PCM_16BIT»), so a report explains itself.
+  final List<String> decodedFormats;
+
+  /// The file's data (not the environment) is at fault: the same input would fail again on any device.
+  bool get isDataError => error is NonFiniteOutputException;
   final Object? error;
   final StackTrace? stackTrace;
 
@@ -67,7 +91,9 @@ final class EmbedFailure extends EmbedResult {
   Object? get cause => error ?? (fragmentFailures.isEmpty ? null : fragmentFailures.first.error);
 
   @override
-  String toString() => 'EmbedFailure($reason${cause == null ? '' : ': $cause'})';
+  String toString() =>
+      'EmbedFailure($reason${cause == null ? '' : ': $cause'}'
+      '${decodedFormats.isEmpty ? '' : '; decoded: ${decodedFormats.toSet().join(' | ')}'})';
 }
 
 /// Spec §7.1 mood pipeline for one track:
@@ -165,6 +191,7 @@ final class MoodEmbedder {
     final failures = <FragmentFailure>[];
     final used = <AudioFragment>[];
     final audio = <Float32List>[];
+    final formats = <String>[];
     List<DecodedPcm>? batch;
     final batchDecode = decodeWindows;
     if (batchDecode != null) {
@@ -179,8 +206,10 @@ final class MoodEmbedder {
       final f = planned[k];
       try {
         final pcm = batch?[k] ?? await decoder.decode(path, startMs: f.startMs, durationMs: f.lengthMs);
+        formats.add(pcm.format);
         final mono = mel.toMono16k(pcm.samples, sampleRate: pcm.sampleRate, channels: pcm.channels);
         if (mono.isEmpty) throw StateError('no samples decoded');
+        sanitizeSamples(mono);
         audio.add(mono);
         used.add(f);
       } catch (e) {
@@ -189,7 +218,12 @@ final class MoodEmbedder {
     }
     final decodeMs = clock.elapsedMilliseconds;
     if (audio.isEmpty) {
-      return EmbedFailure('no fragment could be decoded', failures, timings: EmbedTimings(decodeMs: decodeMs));
+      return EmbedFailure(
+        'no fragment could be decoded',
+        failures,
+        timings: EmbedTimings(decodeMs: decodeMs),
+        decodedFormats: formats,
+      );
     }
     try {
       final embedding = await embedAudio(audio);
@@ -201,11 +235,12 @@ final class MoodEmbedder {
       );
     } catch (e, st) {
       return EmbedFailure(
-        'inference failed',
+        e is NonFiniteOutputException ? '$e' : 'inference failed',
         failures,
         error: e,
         stackTrace: st,
         timings: EmbedTimings(decodeMs: decodeMs, inferMs: clock.elapsedMilliseconds - decodeMs),
+        decodedFormats: formats,
       );
     }
   }
@@ -234,13 +269,21 @@ final class MoodEmbedder {
     raw.setRange(MoodVector.themeOffset, MoodVector.rawLength, theme);
     final av = manifest[avHead];
     final avOut = await _runHead(av, mncMeans);
-    return TrackEmbedding(
-      backbone: _meanRows(effMeans),
-      headProbs: raw,
-      valence: avOut[av.classIndex('valence')],
-      arousal: avOut[av.classIndex('arousal')],
-      modelVer: modelVer,
-    );
+    final backbone = _meanRows(effMeans);
+    final valence = avOut[av.classIndex('valence')], arousal = avOut[av.classIndex('arousal')];
+    _requireFinite('backbone', backbone);
+    _requireFinite('heads', raw);
+    _requireFinite('$avHead.valence', [valence]);
+    _requireFinite('$avHead.arousal', [arousal]);
+    return TrackEmbedding(backbone: backbone, headProbs: raw, valence: valence, arousal: arousal, modelVer: modelVer);
+  }
+
+  static void _requireFinite(String where, List<double> x) {
+    var bad = 0;
+    for (final v in x) {
+      if (!v.isFinite) bad++;
+    }
+    if (bad > 0) throw NonFiniteOutputException(where, bad, x.length);
   }
 
   /// Runs [backbone] on all patches of all fragments in one batch; returns the per-fragment mean embeddings
@@ -282,14 +325,20 @@ final class MoodEmbedder {
   }
 
   Future<Tensor> _run(ModelSpec model, Tensor input, String output, int rows, int dim) async {
-    final t = await _runOnce(model, input, output);
+    final t = _checked(model, output, await _runOnce(model, input, output));
     if (t.data.length == rows * dim && t.rows == rows) return t;
     if (rows > 1 && t.rows == 1 && t.data.length == dim) {
       // Some execution providers (XNNPACK on device) collapse a dynamic batch to 1 row; run row by row instead.
       _rowByRow.add(model.id);
-      return _runRows(model, input, output, rows, dim);
+      return _checked(model, output, await _runRows(model, input, output, rows, dim));
     }
     throw StateError('${model.id}.$output has shape ${t.shape}, expected [$rows, $dim]');
+  }
+
+  /// [t] itself, or throws [NonFiniteOutputException] naming the model output.
+  Tensor _checked(ModelSpec model, String output, Tensor t) {
+    _requireFinite('${model.id}.$output', t.data);
+    return t;
   }
 
   /// Models that needed the row-by-row fallback (kept for the rest of the run to skip the failed batch call).
@@ -335,6 +384,19 @@ final class MoodEmbedder {
     }
     return Float32List.fromList([for (final v in acc) v / t.rows]);
   }
+}
+
+/// Replaces NaN / Inf in [x] by 0 in place (the native decoder already clamps to [-1, 1]); returns how many.
+int sanitizeSamples(Float32List x) {
+  var n = 0;
+  for (var i = 0; i < x.length; i++) {
+    final v = x[i];
+    if (!v.isFinite) {
+      x[i] = 0;
+      n++;
+    }
+  }
+  return n;
 }
 
 /// Smallest number of 16 kHz samples that gives at least [frames] mel frames (`ceil((n + 256) / 256) ≥ frames`).

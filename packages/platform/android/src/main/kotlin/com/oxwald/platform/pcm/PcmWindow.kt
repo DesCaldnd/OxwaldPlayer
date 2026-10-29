@@ -83,6 +83,31 @@ enum class PcmEncoding(val wire: Int, val bytesPerSample: Int) {
     }
 }
 
+/** Counts of samples [PcmConvert] had to repair; [nonFinite] were NaN / Inf (written as 0), [clipped] were beyond ±1. */
+class PcmStats {
+    var samples: Long = 0
+    var nonFinite: Long = 0
+    var clipped: Long = 0
+
+    /** True when more than [WARN_FRACTION] of the samples were not finite. */
+    val suspicious: Boolean get() = samples > 0 && nonFinite > samples * WARN_FRACTION
+
+    fun add(other: PcmStats) {
+        samples += other.samples
+        nonFinite += other.nonFinite
+        clipped += other.clipped
+    }
+
+    override fun toString() = "samples=$samples nonFinite=$nonFinite clipped=$clipped"
+
+    companion object {
+        const val WARN_FRACTION = 0.001
+    }
+}
+
+/** Decoder output that cannot be what the reported encoding says (e.g. integer PCM read as float). */
+class PcmFormatMismatch(message: String) : Exception(message)
+
 /** Converts decoder output to interleaved floats in [-1, 1] (channel layout is kept as the decoder delivers it). */
 object PcmConvert {
     /**
@@ -97,6 +122,7 @@ object PcmConvert {
         takeFrames: Int,
         dest: FloatArray,
         destOffset: Int,
+        stats: PcmStats? = null,
     ): Int {
         if (takeFrames <= 0) return 0
         val b = src.duplicate().order(ByteOrder.LITTLE_ENDIAN)
@@ -129,10 +155,7 @@ object PcmConvert {
             }
             PcmEncoding.PCM_FLOAT -> {
                 b.asFloatBuffer().get(dest, o, n)
-                for (i in o until o + n) {
-                    val v = dest[i]
-                    if (v > 1f) dest[i] = 1f else if (v < -1f) dest[i] = -1f
-                }
+                sanitize(dest, o, n, stats)
             }
             PcmEncoding.PCM_24BIT_PACKED -> {
                 val tmp = ByteArray(minOf(CHUNK, n) * 3)
@@ -164,6 +187,30 @@ object PcmConvert {
         return n
     }
 
+    /** Replaces NaN / Inf by 0 and clamps to [-1, 1] (NaN fails every comparison, so it is tested explicitly). */
+    fun sanitize(x: FloatArray, from: Int, count: Int, stats: PcmStats? = null) {
+        var bad = 0L
+        var clipped = 0L
+        for (i in from until from + count) {
+            val v = x[i]
+            if (v.isNaN() || v.isInfinite()) {
+                x[i] = 0f
+                bad++
+            } else if (v > 1f) {
+                x[i] = 1f
+                clipped++
+            } else if (v < -1f) {
+                x[i] = -1f
+                clipped++
+            }
+        }
+        if (stats != null) {
+            stats.samples += count
+            stats.nonFinite += bad
+            stats.clipped += clipped
+        }
+    }
+
     private const val CHUNK = 4096
     private const val INV_16 = 1f / 32768f
 
@@ -178,6 +225,13 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
     var frames: Int = 0
         private set
 
+    /** Repairs done while converting float PCM (see [PcmStats]). */
+    val stats = PcmStats()
+
+    /** Encoding of the last appended buffer (for the log / wire). */
+    var encoding: PcmEncoding? = null
+        private set
+
     val capacityFrames: Int get() = if (channels == 0) 0 else data.size / channels
     val isFull: Boolean get() = frames >= capacityFrames
 
@@ -186,7 +240,15 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
         val available = PcmConvert.framesIn(src.remaining(), encoding, channels)
         val (skip, take) = window.slice(ptsUs, available, sampleRate, frames)
         val kept = minOf(take, capacityFrames - frames)
-        PcmConvert.toFloat(src, encoding, channels, skip, kept, data, frames * channels)
+        val from = frames * channels
+        val repairedBefore = stats.nonFinite + stats.clipped
+        PcmConvert.toFloat(src, encoding, channels, skip, kept, data, from, stats)
+        // Integer PCM mistaken for float shows up as NaN / Inf / huge values in the very first buffer.
+        val repaired = stats.nonFinite + stats.clipped - repairedBefore
+        if (this.encoding == null && encoding == PcmEncoding.PCM_FLOAT && repaired > kept.toLong() * channels / 100) {
+            throw PcmFormatMismatch("Decoder output is not float PCM ($stats)")
+        }
+        this.encoding = encoding
         frames += kept
         return kept
     }
@@ -206,7 +268,7 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
             out = PcmResample.decimate(out, ch, rate, options.targetSampleRate)
             rate = options.targetSampleRate
         }
-        return PcmChunk(out, rate, ch)
+        return PcmChunk(out, rate, ch, encoding, stats)
     }
 
     /** Little-endian IEEE-754 floats (Dart views them as a Float32List). */
@@ -217,18 +279,37 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
     }
 
     fun toWire(): Map<String, Any> =
-        mapOf("pcm" to toLittleEndianBytes(), "sampleRate" to sampleRate, "channels" to channels)
+        mapOf(
+            "pcm" to toLittleEndianBytes(),
+            "sampleRate" to sampleRate,
+            "channels" to channels,
+            "encoding" to (encoding?.name ?: "none"),
+            "nonFinite" to stats.nonFinite.toInt(),
+        )
 }
 
 /** Optional native post-processing that shrinks the channel payload: mono downmix and decimation (never upsamples). */
 data class PcmOptions(val mono: Boolean = false, val targetSampleRate: Int = 0)
 
 /** Processed samples ready for the channel. */
-class PcmChunk(val samples: FloatArray, val sampleRate: Int, val channels: Int) {
+class PcmChunk(
+    val samples: FloatArray,
+    val sampleRate: Int,
+    val channels: Int,
+    val sourceEncoding: PcmEncoding? = null,
+    val stats: PcmStats = PcmStats(),
+) {
+    /** Wire map; `encoding` / `nonFinite` describe the decoder output before downmix (for the analysis log). */
     fun toWire(): Map<String, Any> {
         val out = ByteBuffer.allocate(samples.size * 4).order(ByteOrder.LITTLE_ENDIAN)
         out.asFloatBuffer().put(samples)
-        return mapOf("pcm" to out.array(), "sampleRate" to sampleRate, "channels" to channels)
+        return mapOf(
+            "pcm" to out.array(),
+            "sampleRate" to sampleRate,
+            "channels" to channels,
+            "encoding" to (sourceEncoding?.name ?: "none"),
+            "nonFinite" to stats.nonFinite.toInt(),
+        )
     }
 }
 

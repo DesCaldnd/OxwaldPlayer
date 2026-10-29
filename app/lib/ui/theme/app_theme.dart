@@ -6,6 +6,7 @@ import 'oxwald_tokens.dart';
 
 export 'app_colors.dart';
 export 'app_dimens.dart';
+export 'content_insets.dart';
 export 'app_typography.dart';
 export 'oxwald_tokens.dart';
 

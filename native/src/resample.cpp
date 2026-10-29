@@ -59,8 +59,7 @@ const std::vector<double>& sinc_table() {
 }
 
 inline double sanitize(float v) {
-  if (!(v == v) || std::isinf(v)) return 0.0;
-  return v > 1.0f ? 1.0 : (v < -1.0f ? -1.0 : static_cast<double>(v));
+  return std::isfinite(v) ? static_cast<double>(v) : 0.0;
 }
 
 inline double kernel(const std::vector<double>& table, double u) {
@@ -87,8 +86,7 @@ int64_t oxw_resample_to_16k_mono(const float* interleaved, int64_t n_frames, int
   const int64_t needed = oxw_resample_num_out(n_frames, in_rate);
   if (needed < 0 || out == nullptr || out_capacity < needed) return needed;
 
-  // Downmix (mean of channels), in double for the accumulation. Non-finite samples count as silence and the rest is
-  // clamped to [-1, 1]: a single NaN would otherwise spread through the filter, the FFT and every model.
+  // Downmix (mean of channels), in double for the accumulation. Non-finite samples count as silence: a single NaN would otherwise spread through the filter, the FFT and every model.
   std::vector<float> mono_buf(static_cast<std::size_t>(n_frames));
   const float* mono = mono_buf.data();
   for (int64_t i = 0; i < n_frames; ++i) {

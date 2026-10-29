@@ -51,7 +51,12 @@ class SettingsScreen extends ConsumerWidget {
           Expanded(
             child: ListView(
               key: const PageStorageKey<String>('settings'),
-              padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s8, AppSpacing.gutter, AppSpacing.s32),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.gutter,
+                AppSpacing.s8,
+                AppSpacing.gutter,
+                context.contentBottomOf(AppSpacing.s32),
+              ),
               children: [
                 const _LibraryGroup(),
                 gap,

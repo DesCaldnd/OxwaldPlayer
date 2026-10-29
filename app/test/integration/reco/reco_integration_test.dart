@@ -85,17 +85,88 @@ void main() {
       expect(h.engine.next, isNotNull, reason: 'the first recommendation is preloaded');
     });
 
-    test('the «Волна» switch on a playing library queue seeds from the current track', () async {
+    test(
+      'the «Волна» switch on a playing library queue seeds from the current track and drops the list tail',
+      () async {
+        await boot();
+        await h.service.playTracks(lib.ids.sublist(0, 5), startIndex: 2);
+        await h.settle();
+        await h.service.setSourceMode(QueueSourceMode.recommendations);
+        await h.settle();
+        expect(reco.dynamicQueue.seeds, [lib.ids[2]]);
+        expect(recTracks(), hasLength(20));
+        expect(h.currentTrackId, lib.ids[2]);
+        // tracks 3 and 4 of the list are gone from the queue (they may come back only as recommendations)
+        expect(
+          [
+            for (final i in q().items)
+              if (i.origin == QueueOrigin.source) i.trackId,
+          ],
+          [lib.ids[0], lib.ids[1], lib.ids[2]],
+        );
+      },
+    );
+
+    test('starting from the 3rd of 10 tracks in wave mode queues only that track and recommendations', () async {
       await boot();
-      await h.service.playTracks(lib.ids.sublist(0, 5), startIndex: 2);
-      await h.settle();
       await h.service.setSourceMode(QueueSourceMode.recommendations);
+      final list = lib.ids.sublist(0, 10);
+      await h.service.playTracks(list, startIndex: 2, source: PlaySource.library);
       await h.settle();
-      expect(reco.dynamicQueue.seeds, [lib.ids[2]]);
+      expect(h.currentTrackId, list[2]);
+      expect(q().items.first.trackId, list[2]);
+      expect(
+        [
+          for (final i in q().items)
+            if (!i.isRecommendation) i.trackId,
+        ],
+        [list[2]],
+      );
       expect(recTracks(), hasLength(20));
-      // the upcoming library tracks are not offered again
-      expect(recTracks().toSet().intersection(lib.ids.sublist(0, 5).toSet()), isEmpty);
+      expect(q().seeds, [list[2]]);
+      expect(reco.dynamicQueue.seeds, [list[2]]);
     });
+
+    test('manual play-next during the wave goes before the recommendations and becomes a seed', () async {
+      await boot();
+      await h.service.setSourceMode(QueueSourceMode.recommendations);
+      await h.service.playTracks(lib.ids.sublist(0, 10), startIndex: 2);
+      await h.settle();
+      await h.service.playNext([lib.ids[20]]);
+      await h.settle();
+      expect(q().upcoming.first.trackId, lib.ids[20]);
+      expect(q().upcoming.first.isManual, isTrue);
+      expect(q().upcoming.skip(1).every((i) => i.isRecommendation), isTrue);
+      expect(reco.dynamicQueue.seeds, [lib.ids[2], lib.ids[20]]);
+      expect(recTracks().contains(lib.ids[20]), isFalse);
+    });
+
+    test(
+      'turning the wave on mid-list keeps manual items and drops the rest of the list; off removes the wave',
+      () async {
+        await boot();
+        await h.service.playTracks(lib.ids.sublist(0, 10), startIndex: 2);
+        await h.settle();
+        await h.service.playNext([lib.ids[20]]);
+        await h.service.setSourceMode(QueueSourceMode.recommendations);
+        await h.settle();
+        expect(h.currentTrackId, lib.ids[2]);
+        expect(
+          [
+            for (final i in q().upcoming)
+              if (!i.isRecommendation) (i.trackId, i.isManual),
+          ],
+          [(lib.ids[20], true)],
+        );
+        expect(recTracks(), hasLength(20));
+        expect(q().items.where((i) => i.origin == QueueOrigin.source).length, 3); // tracks 0..2 only
+
+        await h.service.setSourceMode(QueueSourceMode.normal);
+        await h.settle();
+        expect(recTracks(), isEmpty);
+        expect([for (final i in q().upcoming) i.trackId], [lib.ids[20]]); // the list tail does not come back
+      },
+    );
 
     test('adding two tracks rebuilds the unseen tail from three seeds; manual items stay', () async {
       await boot();
@@ -211,7 +282,8 @@ void main() {
       await h.settle();
       expect(seen, isNotEmpty);
       expect(seen.last, reco.freshShare);
-      expect(reco.recommender!.lastNewShare, reco.freshShare);
+      // A snapshot rebuilt after the play event has no draw yet.
+      expect(reco.recommender!.lastNewShare, anyOf(isNull, reco.freshShare));
     });
   });
 
