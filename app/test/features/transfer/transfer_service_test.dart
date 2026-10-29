@@ -1,5 +1,4 @@
 // ignore_for_file: depend_on_referenced_packages
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +61,7 @@ void main() {
   );
 
   List<FileSystemEntity> leftovers(String side) =>
-      Directory('${tmp.path}/$side').listSync().where((e) => e is File).toList();
+      Directory('${tmp.path}/$side').listSync().whereType<File>().toList();
 
   test('overview counts what will be transferred and lists scan roots', () async {
     await seedLibrary(src);
