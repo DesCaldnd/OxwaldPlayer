@@ -2230,6 +2230,60 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get discoverArtistsSection => 'ИСПОЛНИТЕЛИ';
+
+  @override
+  String get discoverRefresh => 'Обновить';
+
+  @override
+  String get discoverConsentTitle => 'Рекомендации из интернета';
+
+  @override
+  String get discoverConsentBody =>
+      'Чтобы предложить новую музыку, приложение отправит в MusicBrainz, ListenBrainz, Jamendo и Internet Archive только имена ваших любимых исполнителей и названия альбомов. Файлы, теги, статистика и плейлисты остаются на телефоне. Ответы сохраняются на 7 дней, чтобы раздел работал без сети. Отключить можно в любой момент.';
+
+  @override
+  String get discoverConsentAllow => 'Разрешить';
+
+  @override
+  String get discoverConsentRevoke => 'Отключить рекомендации из интернета';
+
+  @override
+  String get discoverLoading => 'Ищем по вашей библиотеке…';
+
+  @override
+  String get discoverEmpty =>
+      'Пока нечего предложить. Послушайте больше музыки — и список появится.';
+
+  @override
+  String get discoverOffline => 'Нет сети — показано из сохранённых данных';
+
+  @override
+  String get discoverError => 'Не удалось собрать список';
+
+  @override
+  String get discoverRetry => 'Повторить';
+
+  @override
+  String get discoverCopied => 'Скопировано';
+
+  @override
+  String discoverCopyLine(String line) {
+    return 'Скачать: $line';
+  }
+
+  @override
+  String get discoverDownloadFailed => 'Не удалось скачать';
+
+  @override
+  String get discoverDownloaded => 'Скачано';
+
+  @override
+  String discoverDownloadingPercent(String percent) {
+    return 'Скачивание, $percent';
+  }
+
+  @override
   String get transferTitle => 'Перенос на новый телефон';
 
   @override

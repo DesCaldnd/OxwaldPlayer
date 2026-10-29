@@ -76,7 +76,10 @@ List<RankedArtist> rankSimilarArtists({
         name: a.name,
         mbid: a.mbid,
         score: a.score,
-        because: (a.parts.entries.toList()..sort((x, y) => y.value.compareTo(x.value))).take(2).map((e) => e.key).toList(),
+        because: (a.parts.entries.toList()..sort((x, y) => y.value.compareTo(x.value)))
+            .take(2)
+            .map((e) => e.key)
+            .toList(),
       ),
   ];
 }

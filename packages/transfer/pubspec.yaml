@@ -1,0 +1,16 @@
+name: oxwald_transfer
+description: OxwaldPlayer data transfer — .oxbak export/import and resumable chunked transfer (§11.2).
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  archive: ^3.6.1
+  crypto: ^3.0.6
+  oxwald_core: any
+  oxwald_data: any
+  oxwald_library: any
+  oxwald_stats: any
+dev_dependencies:
+  drift: ^2.28.0
+  test: ^1.25.0

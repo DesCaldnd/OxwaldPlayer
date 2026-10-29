@@ -78,7 +78,9 @@ class ArchiveClient {
       if (!name.toLowerCase().endsWith('.mp3') || !fmt.contains('mp3') || '${f['source']}' == 'metadata') continue;
       mp3.add((
         name: name,
-        title: _str(f['title']) ?? name.substring(name.lastIndexOf('/') + 1).replaceAll(RegExp(r'\.mp3$', caseSensitive: false), ''),
+        title:
+            _str(f['title']) ??
+            name.substring(name.lastIndexOf('/') + 1).replaceAll(RegExp(r'\.mp3$', caseSensitive: false), ''),
         track: int.tryParse(_str(f['track']) ?? ''),
       ));
     }
@@ -88,11 +90,7 @@ class ArchiveClient {
     });
     return [
       for (final (i, f) in mp3.take(max).indexed)
-        RemoteAudio(
-          url: Uri.https(host, '/download/$identifier/${f.name}'),
-          title: f.title,
-          trackNo: f.track ?? i + 1,
-        ),
+        RemoteAudio(url: Uri.https(host, '/download/$identifier/${f.name}'), title: f.title, trackNo: f.track ?? i + 1),
     ];
   }
 }

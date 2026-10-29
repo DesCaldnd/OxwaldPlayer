@@ -3328,6 +3328,102 @@ abstract class AppLocalizations {
   /// **'(сингл, {year})'**
   String discoverSingleYear(String year);
 
+  /// No description provided for @discoverArtistsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИСПОЛНИТЕЛИ'**
+  String get discoverArtistsSection;
+
+  /// No description provided for @discoverRefresh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить'**
+  String get discoverRefresh;
+
+  /// No description provided for @discoverConsentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендации из интернета'**
+  String get discoverConsentTitle;
+
+  /// No description provided for @discoverConsentBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы предложить новую музыку, приложение отправит в MusicBrainz, ListenBrainz, Jamendo и Internet Archive только имена ваших любимых исполнителей и названия альбомов. Файлы, теги, статистика и плейлисты остаются на телефоне. Ответы сохраняются на 7 дней, чтобы раздел работал без сети. Отключить можно в любой момент.'**
+  String get discoverConsentBody;
+
+  /// No description provided for @discoverConsentAllow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешить'**
+  String get discoverConsentAllow;
+
+  /// No description provided for @discoverConsentRevoke.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить рекомендации из интернета'**
+  String get discoverConsentRevoke;
+
+  /// No description provided for @discoverLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем по вашей библиотеке…'**
+  String get discoverLoading;
+
+  /// No description provided for @discoverEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нечего предложить. Послушайте больше музыки — и список появится.'**
+  String get discoverEmpty;
+
+  /// No description provided for @discoverOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет сети — показано из сохранённых данных'**
+  String get discoverOffline;
+
+  /// No description provided for @discoverError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось собрать список'**
+  String get discoverError;
+
+  /// No description provided for @discoverRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get discoverRetry;
+
+  /// No description provided for @discoverCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировано'**
+  String get discoverCopied;
+
+  /// No description provided for @discoverCopyLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать: {line}'**
+  String discoverCopyLine(String line);
+
+  /// No description provided for @discoverDownloadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось скачать'**
+  String get discoverDownloadFailed;
+
+  /// No description provided for @discoverDownloaded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачано'**
+  String get discoverDownloaded;
+
+  /// No description provided for @discoverDownloadingPercent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивание, {percent}'**
+  String discoverDownloadingPercent(String percent);
+
   /// No description provided for @transferTitle.
   ///
   /// In ru, this message translates to:

@@ -42,7 +42,10 @@ class DiscoverFetcher {
     }
     try {
       await limiter?.acquire();
-      final r = await http.get(url, headers: {'User-Agent': discoverUserAgent, 'Accept': 'application/json', ...headers});
+      final r = await http.get(
+        url,
+        headers: {'User-Agent': discoverUserAgent, 'Accept': 'application/json', ...headers},
+      );
       if (!r.ok) throw DiscoverException('HTTP ${r.status} for ${url.host}');
       final v = _decode(r.body);
       if (v == null) throw DiscoverException('Bad JSON from ${url.host}');

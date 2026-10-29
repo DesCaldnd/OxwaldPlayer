@@ -11,6 +11,7 @@ workspace:
   - packages/ml
   - packages/context
   - packages/stats
+  - packages/transfer
   - packages/infra
   - packages/reco
   - app

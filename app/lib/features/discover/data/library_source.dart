@@ -1,6 +1,3 @@
-import 'package:oxwald_core/oxwald_core.dart';
-import 'package:oxwald_stats/oxwald_stats.dart' show StatsPeriod;
-
 import '../../../domain/discover.dart';
 import '../../../domain/library_repository.dart';
 import '../../../domain/stats.dart';
@@ -34,9 +31,5 @@ Future<DiscoverLibrary> loadDiscoverLibrary(LibraryRepository library, StatsRepo
   for (final a in albums) {
     (owned[a.artist] ??= []).add(a.title);
   }
-  return DiscoverLibrary(
-    topArtists: seeds,
-    ownedArtists: {for (final a in artists) a.name},
-    ownedAlbums: owned,
-  );
+  return DiscoverLibrary(topArtists: seeds, ownedArtists: {for (final a in artists) a.name}, ownedAlbums: owned);
 }

@@ -161,11 +161,7 @@ class SeedArtist {
 
 /// What the engine knows about the local library.
 class DiscoverLibrary {
-  const DiscoverLibrary({
-    this.topArtists = const [],
-    this.ownedArtists = const {},
-    this.ownedAlbums = const {},
-  });
+  const DiscoverLibrary({this.topArtists = const [], this.ownedArtists = const {}, this.ownedAlbums = const {}});
 
   /// Top artists, heaviest first (the engine takes the first 20).
   final List<SeedArtist> topArtists;

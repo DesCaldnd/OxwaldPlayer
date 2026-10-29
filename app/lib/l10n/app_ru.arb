@@ -1898,6 +1898,50 @@
       }
     }
   },
+  "discoverArtistsSection": "ИСПОЛНИТЕЛИ",
+  "@discoverArtistsSection": {},
+  "discoverRefresh": "Обновить",
+  "@discoverRefresh": {},
+  "discoverConsentTitle": "Рекомендации из интернета",
+  "@discoverConsentTitle": {},
+  "discoverConsentBody": "Чтобы предложить новую музыку, приложение отправит в MusicBrainz, ListenBrainz, Jamendo и Internet Archive только имена ваших любимых исполнителей и названия альбомов. Файлы, теги, статистика и плейлисты остаются на телефоне. Ответы сохраняются на 7 дней, чтобы раздел работал без сети. Отключить можно в любой момент.",
+  "@discoverConsentBody": {},
+  "discoverConsentAllow": "Разрешить",
+  "@discoverConsentAllow": {},
+  "discoverConsentRevoke": "Отключить рекомендации из интернета",
+  "@discoverConsentRevoke": {},
+  "discoverLoading": "Ищем по вашей библиотеке…",
+  "@discoverLoading": {},
+  "discoverEmpty": "Пока нечего предложить. Послушайте больше музыки — и список появится.",
+  "@discoverEmpty": {},
+  "discoverOffline": "Нет сети — показано из сохранённых данных",
+  "@discoverOffline": {},
+  "discoverError": "Не удалось собрать список",
+  "@discoverError": {},
+  "discoverRetry": "Повторить",
+  "@discoverRetry": {},
+  "discoverCopied": "Скопировано",
+  "@discoverCopied": {},
+  "discoverCopyLine": "Скачать: {line}",
+  "@discoverCopyLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverDownloadFailed": "Не удалось скачать",
+  "@discoverDownloadFailed": {},
+  "discoverDownloaded": "Скачано",
+  "@discoverDownloaded": {},
+  "discoverDownloadingPercent": "Скачивание, {percent}",
+  "@discoverDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "transferTitle": "Перенос на новый телефон",
   "@transferTitle": {},
   "transferSend": "Отправить",

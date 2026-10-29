@@ -4,12 +4,9 @@ import 'dart:async';
 ///
 /// Calls are served in order; [now] / [sleep] are injectable for fake-clock tests.
 class RateLimiter {
-  RateLimiter(
-    this.interval, {
-    DateTime Function()? now,
-    Future<void> Function(Duration)? sleep,
-  }) : _now = now ?? DateTime.now,
-       _sleep = sleep ?? ((d) => Future<void>.delayed(d));
+  RateLimiter(this.interval, {DateTime Function()? now, Future<void> Function(Duration)? sleep})
+    : _now = now ?? DateTime.now,
+      _sleep = sleep ?? ((d) => Future<void>.delayed(d));
 
   final Duration interval;
   final DateTime Function() _now;

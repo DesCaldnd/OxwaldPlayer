@@ -2178,6 +2178,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get discoverArtistsSection => 'ARTISTS';
+
+  @override
+  String get discoverRefresh => 'Refresh';
+
+  @override
+  String get discoverConsentTitle => 'Online recommendations';
+
+  @override
+  String get discoverConsentBody =>
+      'To suggest new music the app will send only the names of your favourite artists and album titles to MusicBrainz, ListenBrainz, Jamendo and the Internet Archive. Files, tags, statistics and playlists stay on the phone. Answers are kept for 7 days so this tab works offline. You can turn it off at any time.';
+
+  @override
+  String get discoverConsentAllow => 'Allow';
+
+  @override
+  String get discoverConsentRevoke => 'Turn off online recommendations';
+
+  @override
+  String get discoverLoading => 'Searching based on your library…';
+
+  @override
+  String get discoverEmpty =>
+      'Nothing to suggest yet. Listen to more music and the list will appear.';
+
+  @override
+  String get discoverOffline => 'Offline — showing saved data';
+
+  @override
+  String get discoverError => 'Could not build the list';
+
+  @override
+  String get discoverRetry => 'Retry';
+
+  @override
+  String get discoverCopied => 'Copied';
+
+  @override
+  String discoverCopyLine(String line) {
+    return 'Download: $line';
+  }
+
+  @override
+  String get discoverDownloadFailed => 'Download failed';
+
+  @override
+  String get discoverDownloaded => 'Downloaded';
+
+  @override
+  String discoverDownloadingPercent(String percent) {
+    return 'Downloading, $percent';
+  }
+
+  @override
   String get transferTitle => 'Move to a new phone';
 
   @override

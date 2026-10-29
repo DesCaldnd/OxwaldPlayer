@@ -98,7 +98,7 @@ class AnalysisRunner {
     this.log,
     int Function()? microsClock,
   }) : store = store ?? AnalysisStore(db),
-       _reindex = reindex ?? (() async => void await LibraryIndexer(db, extras: embeddingExtras(db)).reindex()),
+       _reindex = reindex ?? (() => _libraryReindex(db)),
        _micros = microsClock ?? _systemMicros;
 
   final OxwaldDatabase db;
@@ -140,16 +140,7 @@ class AnalysisRunner {
     if (!_progress.isClosed) _progress.add(p);
   }
 
-  Future<int> analyzedCount(String modelVer) async {
-    final r = await db
-        .customSelect(
-          'SELECT COUNT(*) AS c FROM embedding e JOIN track t ON t.id = e.track_id '
-          'WHERE e.model_ver = ? AND t.kind = \'music\' AND t.hidden = 0 AND t.missing_since IS NULL',
-          variables: [Variable<String>(modelVer)],
-        )
-        .getSingle();
-    return r.read<int>('c');
-  }
+  Future<int> analyzedCount(String modelVer) => store.analyzedCount(modelVer);
 
   Future<AnalysisRunStats> _run() async {
     _cancelled = false;
@@ -404,6 +395,10 @@ class AnalysisRunner {
       });
     }
   }
+}
+
+Future<void> _libraryReindex(OxwaldDatabase db) async {
+  await LibraryIndexer(db, extras: embeddingExtras(db)).reindex();
 }
 
 /// True when the style projection must be (re)fitted: [analyzed] reached [AnalysisConfig.minTracksForPca] and either

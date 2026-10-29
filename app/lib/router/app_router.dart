@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/books/book_player_screen.dart';
 import '../features/books/books_screen.dart';
+import '../features/discover/discover_screen.dart';
 import '../features/equalizer/eq_screen.dart';
 import '../features/lyrics/lyrics_screen.dart';
 import '../features/music/music_screen.dart';
@@ -18,6 +19,8 @@ import '../features/settings/transfer_stub_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../features/tag_editor/tag_editor_screen.dart';
 import '../features/stats/track_stats_screen.dart';
+import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
+import '../integration/ui_callbacks/ui_callbacks_providers.dart' show musicCallbacksProvider;
 import '../ui/screens/placeholder_tab_screen.dart';
 import '../ui/shell/app_shell.dart';
 import 'app_routes.dart';
@@ -161,12 +164,14 @@ GoRouter buildAppRouter({
 }
 
 /// App-wide router instance.
-final appRouterProvider = Provider<GoRouter>((ref) {
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final router = buildAppRouter(
+    navigatorKey: ref.read(rootNavigatorKeyProvider),
     tabBuilders: {
-      AppTab.music: (_) => const MusicScreen(),
+      AppTab.music: (_) => Consumer(builder: (_, ref, _) => MusicScreen(callbacks: ref.watch(musicCallbacksProvider))),
       AppTab.books: (_) => const BooksScreen(),
       AppTab.playlists: (_) => const PlaylistsScreen(),
+      AppTab.discover: (_) => const DiscoverScreen(),
       AppTab.me: (_) => const MeTabPlaceholder(),
     },
   );

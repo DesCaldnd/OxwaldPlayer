@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:oxwald_data/oxwald_data.dart';
 
 import 'analysis_models.dart';
@@ -20,6 +21,29 @@ class AnalysisStore {
   static const ctxMetaKey = 'analysis.ctx_model_meta';
 
   SettingsDao get _s => db.settingsDao;
+
+  /// Music tracks with an embedding of [modelVer].
+  Future<int> analyzedCount(String modelVer) async {
+    final r = await db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM embedding e JOIN track t ON t.id = e.track_id '
+          "WHERE e.model_ver = ? AND t.kind = 'music' AND t.hidden = 0 AND t.missing_since IS NULL",
+          variables: [Variable<String>(modelVer)],
+        )
+        .getSingle();
+    return r.read<int>('c');
+  }
+
+  /// Music tracks the analysis applies to (same filter as `EmbeddingsDao.pendingTrackIds`).
+  Future<int> analyzableCount() async {
+    final r = await db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM track WHERE kind = 'music' AND hidden = 0 AND missing_since IS NULL "
+          'AND drm_protected = 0',
+        )
+        .getSingle();
+    return r.read<int>('c');
+  }
 
   // ---------------------------------------------------------------- style projector
 

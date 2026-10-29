@@ -2,7 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_infra/oxwald_infra.dart' show AppSettings;
 import 'package:oxwald_platform/oxwald_platform.dart' show OutputDevice;
 
+import '../features/discover/data/dao_cache.dart';
+import '../features/discover/data/io_ports.dart';
+import '../features/discover/data/library_source.dart';
+import '../features/discover/logic/discover_wiring.dart';
 import 'books.dart';
+import 'discover.dart';
 import 'equalizer.dart';
 import 'library_repository.dart';
 import 'lyrics.dart';
@@ -48,3 +53,28 @@ final equalizerBookModeProvider = Provider<Stream<bool>>((ref) => const Stream.e
 
 /// Batch tag editor (screen 04); `tag_editor.dart` is imported directly. Override with `DbTagEditorRepository`.
 final tagEditorRepositoryProvider = Provider<TagEditorRepository>((ref) => throw UnimplementedError('override'));
+
+/// «Обзор» (screen 19); `discover.dart` is imported directly. Network, cache and file ports have working defaults
+/// (dart:io, `download_cache` table); `discoverAfterDownloadProvider` must be overridden to rescan + analyse.
+final discoverHttpProvider = Provider<DiscoverHttp>((ref) => IoDiscoverHttp());
+final discoverCacheProvider = Provider<DiscoverCacheStore>(
+  (ref) => DaoDiscoverCache(ref.watch(appSettingsProvider).db.downloadCacheDao),
+);
+final discoverDownloaderProvider = Provider<DiscoverDownloader>((ref) => IoDiscoverDownloader());
+
+/// The device `Music` directory; downloads go to `<root>/OxwaldPlayer/<artist>/<album>/`.
+final discoverMusicRootProvider = Provider<String>((ref) => '/storage/emulated/0/Music');
+
+/// Library rescan + analysis after a download (override in bootstrap; default: nothing).
+final discoverAfterDownloadProvider = Provider<DiscoverAfterDownload>((ref) => (_) async {});
+
+final discoverRepositoryProvider = Provider<DiscoverRepository>(
+  (ref) => buildDiscoverRepository(
+    http: ref.watch(discoverHttpProvider),
+    cache: ref.watch(discoverCacheProvider),
+    downloader: ref.watch(discoverDownloaderProvider),
+    library: () => loadDiscoverLibrary(ref.read(libraryRepositoryProvider), ref.read(statsRepositoryProvider)),
+    musicRoot: ref.watch(discoverMusicRootProvider),
+    afterDownload: (paths) => ref.read(discoverAfterDownloadProvider)(paths),
+  ),
+);

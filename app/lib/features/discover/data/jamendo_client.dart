@@ -74,7 +74,7 @@ class JamendoClient {
       'imagesize': '300',
       'audiodownload_allowed': 'true',
       'audiodlformat': 'mp32',
-      if (artistName != null) 'artist_name': artistName,
+      'artist_name': ?artistName,
       if (tags.isNotEmpty) 'tags': tags.join('+'),
     });
     return parseTracks(await fetcher.getJson(url));
@@ -116,10 +116,7 @@ class JamendoClient {
     );
   }
 
-  static List<JamendoTrack> parseTracks(Object? json) => [
-    for (final e in _results(json))
-      if (_track(e) case final t?) t,
-  ];
+  static List<JamendoTrack> parseTracks(Object? json) => [for (final e in _results(json)) ?_track(e)];
 
   static List<JamendoAlbum> parseAlbums(Object? json) {
     final out = <JamendoAlbum>[];
@@ -128,15 +125,13 @@ class JamendoClient {
       final artist = (a['artist_name'] as String?) ?? '';
       final tracks = [
         for (final t in (a['tracks'] is List ? a['tracks'] as List : const []))
-          if (_track(
-                t is Map ? {...t, 'artist_name': t['artist_name'] ?? artist} : t,
-                albumName: a['name'] as String,
-                albumId: '${a['id']}',
-                albumImage: a['image'] as String?,
-                albumDate: a['releasedate'] as String?,
-              )
-              case final tr?)
-            tr,
+          ?_track(
+            t is Map ? {...t, 'artist_name': t['artist_name'] ?? artist} : t,
+            albumName: a['name'] as String,
+            albumId: '${a['id']}',
+            albumImage: a['image'] as String?,
+            albumDate: a['releasedate'] as String?,
+          ),
       ];
       out.add(
         JamendoAlbum(

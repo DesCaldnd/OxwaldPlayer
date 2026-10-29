@@ -19,9 +19,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     print('d $values');
+    print('d1');
     await sub.cancel();
+    print('d2');
     await tester.pumpWidget(const SizedBox());
-    await s.db.close();
+    print('d3');
+    await tester.runAsync(() => s.db.close());
     await tester.pump(const Duration(seconds: 1));
     print('e');
   });
