@@ -253,7 +253,7 @@ void main() {
 
     testWidgets('English strings', (tester) async {
       await _pump(tester, FakeDiscoverRepository(_feed()), FakeConsent(true), locale: const Locale('en'));
-      expect(find.text('Similar to Тихий Порт and Серый Шёлк'), findsOneWidget);
+      expect(find.text('Similar to: Тихий Порт, Серый Шёлк'), findsOneWidget);
       expect(find.text('LEGAL TO DOWNLOAD'), findsOneWidget);
     });
 

@@ -54,8 +54,9 @@ class FakeBackend implements OrtBackend {
   }) async {
     await Future<void>.delayed(delay);
     if (failAlways != null) throw failAlways!;
-    if (failFor.any((f) => f.length == providers.length && f.first == providers.first))
+    if (failFor.any((f) => f.length == providers.length && f.first == providers.first)) {
       throw StateError('xnnpack unsupported');
+    }
     final s = FakeSession(assetKey, providers);
     created.add(s);
     return s;

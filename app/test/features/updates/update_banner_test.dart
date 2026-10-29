@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/features/updates/update_banner.dart';
@@ -26,6 +27,9 @@ Widget app(HttpResult r, List<Uri> opened, {String cur = '1.0.0', bool custom = 
     }),
   ],
   child: MaterialApp(
+    locale: const Locale('ru'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: custom ? const UpdateBanner(titleBuilder: _t, actionLabel: 'Get') : const UpdateBanner(),
     ),

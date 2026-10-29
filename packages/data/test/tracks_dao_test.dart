@@ -281,8 +281,8 @@ void main() {
     final db = openTestDb();
     addTearDown(db.close);
     final ids = await db.tracksDao.upsertAll([
-      Track(id: 0, path: '/a.mp3', size: 1, mtime: 1, durationMs: 1000, title: 'a', addedAt: 0),
-      Track(id: 0, path: '/b.mp3', size: 1, mtime: 1, durationMs: 1000, title: 'b', addedAt: 0, hidden: true),
+      const Track(id: 0, path: '/a.mp3', size: 1, mtime: 1, durationMs: 1000, title: 'a', addedAt: 0),
+      const Track(id: 0, path: '/b.mp3', size: 1, mtime: 1, durationMs: 1000, title: 'b', addedAt: 0, hidden: true),
     ]);
     await db.tracksDao.markMissing([ids.first], 5);
     final all = await db.tracksDao.all(const TrackFilter(hidden: null, includeMissing: true));

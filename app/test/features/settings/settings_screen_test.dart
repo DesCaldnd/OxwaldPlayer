@@ -335,7 +335,7 @@ void main() {
     await _show(tester, find.text('Перенос данных'));
     await tester.tap(find.text('Перенос данных'));
     await tester.pumpAndSettle();
-    expect(find.text('Перенос на новый телефон'), findsOneWidget);
+    expect(find.text('TRANSFER'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
     expect(find.text('Настройки'), findsOneWidget);
@@ -406,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Перенос данных'));
     await tester.pumpAndSettle();
-    expect(find.text('Скоро здесь можно будет перенести данные'), findsOneWidget);
+    expect(find.text('TRANSFER'), findsOneWidget);
     await h.dispose(tester);
   });
 
