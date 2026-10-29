@@ -9,11 +9,7 @@ import 'vectors.dart';
 /// 0 from [zero] on, in between a smoothstep over *log* time (so the penalty
 /// fades quickly during the first day and slowly afterwards). 0 when never
 /// played ([ageMs] null). Negative ages (clock skew) count as «just now».
-double recentPenalty(
-  int? ageMs, {
-  Duration full = const Duration(hours: 2),
-  Duration zero = const Duration(days: 3),
-}) {
+double recentPenalty(int? ageMs, {Duration full = const Duration(hours: 2), Duration zero = const Duration(days: 3)}) {
   if (ageMs == null) return 0;
   final f = full.inMilliseconds, z = zero.inMilliseconds;
   if (ageMs < f) return 1;

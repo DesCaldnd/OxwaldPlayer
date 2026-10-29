@@ -57,13 +57,7 @@ class Pca {
   /// [random] (or evenly spaced when [random] is null), keeping the cost
   /// bounded for a whole library. [iterations] of subspace iteration are
   /// run (more = more precise for close eigenvalues).
-  static Pca fit(
-    List<List<double>> samples,
-    int k, {
-    int maxSamples = 2000,
-    int iterations = 30,
-    math.Random? random,
-  }) {
+  static Pca fit(List<List<double>> samples, int k, {int maxSamples = 2000, int iterations = 30, math.Random? random}) {
     if (samples.isEmpty) throw ArgumentError('no samples');
     final d = samples.first.length;
     for (final s in samples) {
@@ -240,7 +234,7 @@ class Eigen {
 Eigen symmetricTopEigen(Float64List a, int m, int k, {int iterations = 60}) {
   if (k <= 0 || k > m) throw RangeError.range(k, 1, m, 'k');
   // Oversample the subspace a little: faster, more robust convergence.
-  final p = math.min(m, k + math.min(8, k));
+  final p = math.min<int>(m, k + math.min<int>(8, k));
   // Start: deterministic pseudo-random matrix (fixed LCG), orthonormalized.
   var q = Float64List(p * m);
   var seed = 0x2545F491;

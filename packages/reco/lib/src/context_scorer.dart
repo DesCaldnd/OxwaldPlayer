@@ -65,9 +65,10 @@ class LiftContextScorer implements ContextScorer {
       final v = _vectors[trackId];
       if (v == null) return own ?? ContextProfile.empty;
       final nn = _index.knn(v, neighbours, exclude: {trackId});
-      final blended = ContextProfile.blend([for (final n in nn) profiles[n.id]!], [
-        for (final n in nn) math.max(0.0, n.similarity),
-      ]);
+      final blended = ContextProfile.blend(
+        [for (final n in nn) profiles[n.id]!],
+        [for (final n in nn) math.max(0.0, n.similarity)],
+      );
       return blended.total > 0 ? blended : own ?? ContextProfile.empty;
     });
   }

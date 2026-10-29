@@ -18,7 +18,7 @@ class RankedCandidate {
 }
 
 /// Normalized artist key: trimmed, lower-case.
-String artistKey(String artist) => artist.trim().toLowerCase();
+String normalizeArtist(String artist) => artist.trim().toLowerCase();
 
 /// Whether position [i] (0-based) should come from the «new» pool so that
 /// after `i + 1` picks the number of new ones is `round(q·(i + 1))`, given
@@ -51,8 +51,14 @@ List<RankedCandidate> diversify({
   List<String> recentArtists = const [],
 }) {
   final pools = [
-    _Pool([for (final c in candidates) if (!c.isNew) c]),
-    _Pool([for (final c in candidates) if (c.isNew) c]),
+    _Pool([
+      for (final c in candidates)
+        if (!c.isNew) c,
+    ]),
+    _Pool([
+      for (final c in candidates)
+        if (c.isNew) c,
+    ]),
   ];
   final out = <RankedCandidate>[];
   final artists = [...recentArtists];
@@ -98,10 +104,11 @@ class _Pick {
 
 class _Pool {
   _Pool(List<RankedCandidate> items)
-    : items = [...items]..sort((a, b) {
-        final c = b.score.compareTo(a.score);
-        return c != 0 ? c : a.id.compareTo(b.id);
-      }),
+    : items = [...items]
+        ..sort((a, b) {
+          final c = b.score.compareTo(a.score);
+          return c != 0 ? c : a.id.compareTo(b.id);
+        }),
       taken = List<bool>.filled(items.length, false),
       maxSim = List<double>.filled(items.length, double.negativeInfinity) {
     if (this.items.isNotEmpty) {

@@ -331,6 +331,8 @@ void main() {
     tester.semantics.increase(seek);
     await tester.pump();
     expect(playback.lastOf('seekTo')!.args['positionMs'], 117000);
+    await tester.pump();
+    expect(find.text('1:57'), findsOneWidget);
     tester.semantics.decrease(seek);
     await tester.pump();
     expect(playback.lastOf('seekTo')!.args['positionMs'], 107000);

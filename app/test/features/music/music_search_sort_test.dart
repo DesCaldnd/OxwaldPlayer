@@ -141,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(AppBottomSheet))).pop();
       await tester.pumpAndSettle();
-      expect(_visibleTitles(tester).first, 'Время стали'); // Железный Сад
+      expect(_visibleTitles(tester).take(3), ['1999', 'Alpha', 'Вьюга']); // Prince, Zed, Дальний Берег
       expect(find.bySemanticsLabel('Алфавитный указатель'), findsOneWidget);
     });
 
