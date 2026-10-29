@@ -76,9 +76,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonProgressOf(int done, int total) {
-    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
     final String doneString = doneNumberFormat.format(done);
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
     return '$doneString / $totalString';
@@ -101,7 +104,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonTracks(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -116,7 +120,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonAlbums(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -131,7 +136,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonFolders(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -146,7 +152,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonFiles(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -161,7 +168,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonBooks(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -176,7 +184,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonAudiobooks(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -191,7 +200,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonEvents(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -221,7 +231,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonDaysAgo(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -236,7 +247,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String commonMinutesAgo(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -415,7 +427,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicDeleteConfirmTitle(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -428,7 +441,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get musicDeleteConfirmBody => 'Files will be removed from the device. This can\'t be undone.';
+  String get musicDeleteConfirmBody =>
+      'Files will be removed from the device. This can\'t be undone.';
 
   @override
   String get musicSelectionActions => 'Actions on selected';
@@ -444,7 +458,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foldersTracksInFolder(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'TRACKS IN FOLDER · $countString';
@@ -464,7 +479,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicArtistsCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -491,7 +507,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicTracksSection(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Tracks · $countString';
@@ -508,7 +525,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String selectionCount(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Selected: $countString';
@@ -539,12 +557,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectionNewPlaylist => 'New playlist';
 
   @override
-  String selectionDuplicateHint(String playlist, int existing, int total, int rest) {
-    final intl.NumberFormat existingNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+  String selectionDuplicateHint(
+    String playlist,
+    int existing,
+    int total,
+    int rest,
+  ) {
+    final intl.NumberFormat existingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String existingString = existingNumberFormat.format(existing);
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
-    final intl.NumberFormat restNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat restNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
     final String restString = restNumberFormat.format(rest);
 
     return '“$playlist” already has $existingString of $totalString — add the other $restString?';
@@ -557,7 +584,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tagEditorChangedFields(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Fields changed: $countString';
@@ -601,7 +629,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tagEditorAndMore(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -616,7 +645,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tagEditorSaveToFiles(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -633,7 +663,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTitle => 'Let\'s find your music';
 
   @override
-  String get onboardingSubtitle => 'Everything is stored and analysed only on your phone.';
+  String get onboardingSubtitle =>
+      'Everything is stored and analysed only on your phone.';
 
   @override
   String get onboardingAudioAccess => 'Audio access';
@@ -656,7 +687,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContext => 'Context for recommendations';
 
   @override
-  String get onboardingContextCaption => 'Weather, time, place — to guess the mood';
+  String get onboardingContextCaption =>
+      'Weather, time, place — to guess the mood';
 
   @override
   String get onboardingLocationWeather => 'Location and weather';
@@ -683,7 +715,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String playerWaveSource(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -842,7 +875,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String playerTimerTracksLeft(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -855,7 +889,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get playerTimerEndOfTrackActive => 'Stops at the end of the track or chapter';
+  String get playerTimerEndOfTrackActive =>
+      'Stops at the end of the track or chapter';
 
   @override
   String get playerTimerCancel => 'Cancel';
@@ -890,13 +925,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerModesSourceNormalHint => 'Plays only what you picked.';
 
   @override
-  String get playerModesSourceWaveHint => 'When the queue ends, the wave continues with similar tracks.';
+  String get playerModesSourceWaveHint =>
+      'When the queue ends, the wave continues with similar tracks.';
 
   @override
-  String get playerModesOrderInOrderHint => 'As in the album, folder or playlist.';
+  String get playerModesOrderInOrderHint =>
+      'As in the album, folder or playlist.';
 
   @override
-  String get playerModesOrderShuffleHint => 'Honest shuffle: every track plays once.';
+  String get playerModesOrderShuffleHint =>
+      'Honest shuffle: every track plays once.';
 
   @override
   String get playerModesRepeatOffHint => 'Playback stops after the last track.';
@@ -955,7 +993,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String queueAddedByYou(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'ADDED BY YOU · $countString';
@@ -966,7 +1005,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String queueWaveByTracks(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1029,7 +1069,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueHideShuffled => 'Hide shuffled queue';
 
   @override
-  String get queueHideShuffledCaption => 'The next track is hidden in the notification too';
+  String get queueHideShuffledCaption =>
+      'The next track is hidden in the notification too';
 
   @override
   String queueNextFrom(String source) {
@@ -1198,7 +1239,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get modesBalanceFootnote => 'The balance adjusts itself to what you listen to the end.';
+  String get modesBalanceFootnote =>
+      'The balance adjusts itself to what you listen to the end.';
 
   @override
   String get eqTitle => 'Equalizer';
@@ -1246,7 +1288,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eqPreamp => 'Preamp';
 
   @override
-  String get eqPreampCaption => 'Lowers the volume so the bass boost does not distort.';
+  String get eqPreampCaption =>
+      'Lowers the volume so the bass boost does not distort.';
 
   @override
   String get eqProfileCar => 'Car';
@@ -1341,7 +1384,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String booksChapterOf(int current, int total) {
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
     return 'Chapter $current of $totalString';
@@ -1359,7 +1403,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String booksFilterListening(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Listening · $countString';
@@ -1367,7 +1412,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String booksFilterNotStarted(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Not started · $countString';
@@ -1375,7 +1421,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String booksFilterFinished(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Finished · $countString';
@@ -1413,7 +1460,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookPlayerWholeBook => 'Whole book';
 
   @override
-  String bookPlayerRemainingAtSpeed(String time, String timeAtSpeed, String speed) {
+  String bookPlayerRemainingAtSpeed(
+    String time,
+    String timeAtSpeed,
+    String speed,
+  ) {
     return '$time left ($timeAtSpeed at $speed×)';
   }
 
@@ -1430,7 +1481,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookPlayerBack(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1445,7 +1497,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookPlayerForward(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1489,7 +1542,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get booksDeleteConfirmTitle => 'Delete the book?';
 
   @override
-  String get booksDeleteConfirmBody => 'The book\'s files will be deleted from the phone.';
+  String get booksDeleteConfirmBody =>
+      'The book\'s files will be deleted from the phone.';
 
   @override
   String get booksEmpty => 'No audiobooks yet';
@@ -1698,10 +1752,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsPlaysLabel(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'plays', one: 'play', zero: 'plays');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plays',
+      one: 'play',
+      zero: 'plays',
+    );
     return '$_temp0';
   }
 
@@ -1744,10 +1805,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackStatsPlaysLabel(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'plays', one: 'play', zero: 'plays');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plays',
+      one: 'play',
+      zero: 'plays',
+    );
     return '$_temp0';
   }
 
@@ -1756,7 +1824,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackStatsQuickSkipsLabel(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -1798,7 +1867,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackStatsHome => 'At home';
 
   @override
-  String get trackStatsProfileHint => 'Distinct profile: the wave plays it in the evening and in bad weather.';
+  String get trackStatsProfileHint =>
+      'Distinct profile: the wave plays it in the evening and in bad weather.';
 
   @override
   String get trackStatsWaveFromTrack => 'Wave from this track';
@@ -1819,7 +1889,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsUniqueTracksLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'unique tracks', one: 'unique track');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'unique tracks',
+      one: 'unique track',
+    );
     return '$_temp0';
   }
 
@@ -1827,7 +1902,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsHoursPerMonth => 'Hours per month';
 
   @override
-  String statsChartSemantics(String title, String total, String peak, String date) {
+  String statsChartSemantics(
+    String title,
+    String total,
+    String peak,
+    String date,
+  ) {
     return '$title: $total in total. Peak $peak on $date.';
   }
 
@@ -1911,7 +1991,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsListensCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count listens', one: '$count listen');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listens',
+      one: '$count listen',
+    );
     return '$_temp0';
   }
 
@@ -1920,7 +2005,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsBooksFinishedLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'books finished', one: 'book finished');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'books finished',
+      one: 'book finished',
+    );
     return '$_temp0';
   }
 
@@ -1939,13 +2029,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trackStatsProfileStrong => 'Distinct profile: the wave plays it at moments like these.';
+  String get trackStatsProfileStrong =>
+      'Distinct profile: the wave plays it at moments like these.';
 
   @override
   String get trackStatsProfileWeak => 'Even profile: it plays at any time.';
 
   @override
-  String get trackStatsContextEmpty => 'Not enough listens yet to tell when it plays.';
+  String get trackStatsContextEmpty =>
+      'Not enough listens yet to tell when it plays.';
 
   @override
   String trackStatsContextRow(String label, int percent) {
@@ -2016,7 +2108,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverTitle => 'Discover';
 
   @override
-  String get discoverSubtitle => 'What to download — based on your library. Updated today.';
+  String get discoverSubtitle =>
+      'What to download — based on your library. Updated today.';
 
   @override
   String get discoverLegalSection => 'LEGAL TO DOWNLOAD';
@@ -2050,7 +2143,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String discoverReasonHaveAlbums(int owned, int total) {
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2106,7 +2200,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverLoading => 'Searching based on your library…';
 
   @override
-  String get discoverEmpty => 'Nothing to suggest yet. Listen to more music and the list will appear.';
+  String get discoverEmpty =>
+      'Nothing to suggest yet. Listen to more music and the list will appear.';
 
   @override
   String get discoverOffline => 'Offline — showing saved data';
@@ -2242,7 +2337,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsModelTrained(int count, String when) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2278,7 +2374,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsFoldersExcluded(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2344,13 +2441,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMinDuration => 'Minimum duration';
 
   @override
-  String get settingsMinDurationCaption => 'Shorter files are not treated as music';
+  String get settingsMinDurationCaption =>
+      'Shorter files are not treated as music';
 
   @override
   String get settingsUseMediaStore => 'Use MediaStore';
 
   @override
-  String get settingsUseMediaStoreCaption => 'Fast system index; selected folders are walked in addition';
+  String get settingsUseMediaStoreCaption =>
+      'Fast system index; selected folders are walked in addition';
 
   @override
   String get settingsRescanCaption => 'Find new and changed files';
@@ -2366,9 +2465,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsRescanResult(int added, int removed) {
-    final intl.NumberFormat addedNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat addedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String addedString = addedNumberFormat.format(added);
-    final intl.NumberFormat removedNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat removedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String removedString = removedNumberFormat.format(removed);
 
     return 'New: $addedString, removed: $removedString';
@@ -2457,13 +2558,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsWeather => 'Weather';
 
   @override
-  String get settingsWeatherCaption => 'Requested for an approximate place, no account';
+  String get settingsWeatherCaption =>
+      'Requested for an approximate place, no account';
 
   @override
   String get settingsLocation => 'Location';
 
   @override
-  String get settingsLocationCaption => 'On the phone only: learns home and work. Never sent anywhere.';
+  String get settingsLocationCaption =>
+      'On the phone only: learns home and work. Never sent anywhere.';
 
   @override
   String get settingsTheme => 'Theme';
@@ -2517,7 +2620,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLicenses => 'Licenses';
 
   @override
-  String get settingsLicensesCaption => 'Essentia — CC BY-NC-SA 4.0, Onest and Unbounded fonts — OFL 1.1';
+  String get settingsLicensesCaption =>
+      'Essentia — CC BY-NC-SA 4.0, Onest and Unbounded fonts — OFL 1.1';
 
   @override
   String get settingsComingSoon => 'Data transfer is coming soon';
@@ -2526,7 +2630,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAllowAccess => 'Allow access';
 
   @override
-  String get onboardingAudioAccessCaption => 'To find music and audiobooks on the phone';
+  String get onboardingAudioAccessCaption =>
+      'To find music and audiobooks on the phone';
 
   @override
   String get onboardingDenied => 'Not granted';
@@ -2548,7 +2653,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNotifications => 'Notifications';
 
   @override
-  String get onboardingNotificationsCaption => 'Player controls in the notification shade';
+  String get onboardingNotificationsCaption =>
+      'Player controls in the notification shade';
 
   @override
   String onboardingRemoveFolder(String path) {
@@ -2584,16 +2690,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Placeholders: %artist% %title% %album% %track% %year% %disc%. The file extension is ignored.';
 
   @override
-  String get tagEditorPatternInvalid => 'Add at least one placeholder, e.g. %artist% - %title%';
+  String get tagEditorPatternInvalid =>
+      'Add at least one placeholder, e.g. %artist% - %title%';
 
   @override
   String get tagEditorApplyTemplate => 'Apply';
 
   @override
   String tagEditorTemplateResult(int matched, int total) {
-    final intl.NumberFormat matchedNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat matchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String matchedString = matchedNumberFormat.format(matched);
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
     return 'Matched $matchedString of $totalString files';
@@ -2628,9 +2737,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tagEditorReportSummary(int ok, int failed) {
-    final intl.NumberFormat okNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat okNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
     final String okString = okNumberFormat.format(ok);
-    final intl.NumberFormat failedNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat failedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String failedString = failedNumberFormat.format(failed);
 
     return 'Written: $okString, failed: $failedString';
@@ -2690,7 +2802,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferImporting => 'Importing data…';
 
   @override
-  String get transferSentDone => 'Done. The data has been sent to the new phone.';
+  String get transferSentDone =>
+      'Done. The data has been sent to the new phone.';
 
   @override
   String get transferSaved => 'File saved';
@@ -2702,7 +2815,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferRetry => 'Retry';
 
   @override
-  String get transferScanHint => 'Point the camera at the QR code on the old phone';
+  String get transferScanHint =>
+      'Point the camera at the QR code on the old phone';
 
   @override
   String get transferPickFile => 'Choose a file (.oxbak)';
@@ -2718,7 +2832,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferDone => 'Done';
 
   @override
-  String get transferCameraDenied => 'No camera access. Allow it in settings or choose a file.';
+  String get transferCameraDenied =>
+      'No camera access. Allow it in settings or choose a file.';
 
   @override
   String transferAudioRestored(int count) {
@@ -2762,7 +2877,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAnalysisLogNeverRun => 'Not run yet';
 
   @override
-  String get settingsAnalysisLogEmpty => 'The log is empty. It fills in once an analysis has run.';
+  String get settingsAnalysisLogEmpty =>
+      'The log is empty. It fills in once an analysis has run.';
 
   @override
   String get settingsAnalysisLogCopy => 'Copy';
@@ -2784,9 +2900,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicAnalysisOpenSettings(int done, int total) {
-    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
     final String doneString = doneNumberFormat.format(done);
-    final intl.NumberFormat totalNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
 
     return 'Mood analysis: $doneString of $totalString. Open settings';
