@@ -1073,6 +1073,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'The next track is hidden in the notification too';
 
   @override
+  String queueNextFrom(String source) {
+    return 'Next from: $source';
+  }
+
+  @override
+  String get queueNextUp => 'Up next';
+
+  @override
+  String get queueRecommendations => 'Recommendations';
+
+  @override
+  String get queueRepeatOne => 'Repeat: one';
+
+  @override
+  String get queuePlayNext => 'Play next';
+
+  @override
+  String get queueMoveToStart => 'To start';
+
+  @override
+  String get queueMoveToEnd => 'To end';
+
+  @override
+  String get queueMoveUp => 'Move up';
+
+  @override
+  String get queueMoveDown => 'Move down';
+
+  @override
+  String get queueSimilar => 'Similar';
+
+  @override
+  String get queueSaveAsPlaylist => 'Save as playlist';
+
+  @override
+  String queueRemoved(int count) {
+    return 'Removed from queue: $count';
+  }
+
+  @override
+  String get queueUndo => 'Undo';
+
+  @override
+  String get queueHideAgain => 'Hide again';
+
+  @override
+  String get queueEmpty => 'The queue is empty';
+
+  @override
   String get speedClose => 'Close';
 
   @override

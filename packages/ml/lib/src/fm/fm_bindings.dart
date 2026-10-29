@@ -8,82 +8,111 @@ final class OxwFm extends Opaque {}
 /// symbols still loads for the mel front-end (lookup then throws and [NativeFm.tryLoadBindings] returns `null`).
 final class FmNativeBindings {
   FmNativeBindings(DynamicLibrary lib)
-    : create = lib.lookupFunction<
-        Pointer<OxwFm> Function(Int32, Int32, Double, Uint64),
-        Pointer<OxwFm> Function(int, int, double, int)
-      >('oxw_fm_create'),
+    : create = lib
+          .lookupFunction<
+            Pointer<OxwFm> Function(Int32, Int32, Double, Uint64),
+            Pointer<OxwFm> Function(int, int, double, int)
+          >('oxw_fm_create'),
       freePtr = lib.lookup<NativeFunction<Void Function(Pointer<OxwFm>)>>('oxw_fm_free'),
-      nFeatures = lib.lookupFunction<Int32 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>(
-        'oxw_fm_n_features',
-      ),
+      free = lib.lookupFunction<Void Function(Pointer<OxwFm>), void Function(Pointer<OxwFm>)>('oxw_fm_free'),
+      nFeatures = lib.lookupFunction<Int32 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>('oxw_fm_n_features'),
       rank = lib.lookupFunction<Int32 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>('oxw_fm_rank'),
       trainedRows = lib.lookupFunction<Int64 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>(
         'oxw_fm_trained_rows',
       ),
-      setHyperparams = lib.lookupFunction<
-        Int32 Function(Pointer<OxwFm>, Double, Double, Double, Int32, Uint64),
-        int Function(Pointer<OxwFm>, double, double, double, int, int)
-      >('oxw_fm_set_hyperparams'),
-      getHyperparams = lib.lookupFunction<
-        Int32 Function(Pointer<OxwFm>, Pointer<Double>, Pointer<Double>, Pointer<Double>, Pointer<Int32>, Pointer<Uint64>),
-        int Function(Pointer<OxwFm>, Pointer<Double>, Pointer<Double>, Pointer<Double>, Pointer<Int32>, Pointer<Uint64>)
-      >('oxw_fm_get_hyperparams'),
-      train = lib.lookupFunction<
-        Int32 Function(
-          Pointer<OxwFm>,
-          Int64,
-          Pointer<Int64>,
-          Pointer<Int32>,
-          Pointer<Float>,
-          Pointer<Float>,
-          Pointer<Float>,
-          Pointer<Double>,
-          Int64,
-        ),
-        int Function(
-          Pointer<OxwFm>,
-          int,
-          Pointer<Int64>,
-          Pointer<Int32>,
-          Pointer<Float>,
-          Pointer<Float>,
-          Pointer<Float>,
-          Pointer<Double>,
-          int,
-        )
-      >('oxw_fm_train'),
-      predict = lib.lookupFunction<
-        Int64 Function(Pointer<OxwFm>, Int64, Pointer<Int64>, Pointer<Int32>, Pointer<Float>, Pointer<Double>, Int64),
-        int Function(Pointer<OxwFm>, int, Pointer<Int64>, Pointer<Int32>, Pointer<Float>, Pointer<Double>, int)
-      >('oxw_fm_predict'),
-      logit = lib.lookupFunction<
-        Int32 Function(Pointer<OxwFm>, Int64, Pointer<Int32>, Pointer<Float>, Pointer<Double>),
-        int Function(Pointer<OxwFm>, int, Pointer<Int32>, Pointer<Float>, Pointer<Double>)
-      >('oxw_fm_logit'),
-      numParams = lib.lookupFunction<Int64 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>(
-        'oxw_fm_num_params',
-      ),
-      getParams = lib.lookupFunction<
-        Int64 Function(Pointer<OxwFm>, Pointer<Double>, Int64),
-        int Function(Pointer<OxwFm>, Pointer<Double>, int)
-      >('oxw_fm_get_params'),
-      setParams = lib.lookupFunction<
-        Int32 Function(Pointer<OxwFm>, Pointer<Double>, Int64),
-        int Function(Pointer<OxwFm>, Pointer<Double>, int)
-      >('oxw_fm_set_params'),
-      serialize = lib.lookupFunction<
-        Int64 Function(Pointer<OxwFm>, Pointer<Uint8>, Int64),
-        int Function(Pointer<OxwFm>, Pointer<Uint8>, int)
-      >('oxw_fm_serialize'),
-      deserialize = lib.lookupFunction<
-        Pointer<OxwFm> Function(Pointer<Uint8>, Int64),
-        Pointer<OxwFm> Function(Pointer<Uint8>, int)
-      >('oxw_fm_deserialize');
+      setHyperparams = lib
+          .lookupFunction<
+            Int32 Function(Pointer<OxwFm>, Double, Double, Double, Int32, Uint64),
+            int Function(Pointer<OxwFm>, double, double, double, int, int)
+          >('oxw_fm_set_hyperparams'),
+      getHyperparams = lib
+          .lookupFunction<
+            Int32 Function(
+              Pointer<OxwFm>,
+              Pointer<Double>,
+              Pointer<Double>,
+              Pointer<Double>,
+              Pointer<Int32>,
+              Pointer<Uint64>,
+            ),
+            int Function(
+              Pointer<OxwFm>,
+              Pointer<Double>,
+              Pointer<Double>,
+              Pointer<Double>,
+              Pointer<Int32>,
+              Pointer<Uint64>,
+            )
+          >('oxw_fm_get_hyperparams'),
+      train = lib
+          .lookupFunction<
+            Int32 Function(
+              Pointer<OxwFm>,
+              Int64,
+              Pointer<Int64>,
+              Pointer<Int32>,
+              Pointer<Float>,
+              Pointer<Float>,
+              Pointer<Float>,
+              Pointer<Double>,
+              Int64,
+            ),
+            int Function(
+              Pointer<OxwFm>,
+              int,
+              Pointer<Int64>,
+              Pointer<Int32>,
+              Pointer<Float>,
+              Pointer<Float>,
+              Pointer<Float>,
+              Pointer<Double>,
+              int,
+            )
+          >('oxw_fm_train'),
+      predict = lib
+          .lookupFunction<
+            Int64 Function(
+              Pointer<OxwFm>,
+              Int64,
+              Pointer<Int64>,
+              Pointer<Int32>,
+              Pointer<Float>,
+              Pointer<Double>,
+              Int64,
+            ),
+            int Function(Pointer<OxwFm>, int, Pointer<Int64>, Pointer<Int32>, Pointer<Float>, Pointer<Double>, int)
+          >('oxw_fm_predict'),
+      logit = lib
+          .lookupFunction<
+            Int32 Function(Pointer<OxwFm>, Int64, Pointer<Int32>, Pointer<Float>, Pointer<Double>),
+            int Function(Pointer<OxwFm>, int, Pointer<Int32>, Pointer<Float>, Pointer<Double>)
+          >('oxw_fm_logit'),
+      numParams = lib.lookupFunction<Int64 Function(Pointer<OxwFm>), int Function(Pointer<OxwFm>)>('oxw_fm_num_params'),
+      getParams = lib
+          .lookupFunction<
+            Int64 Function(Pointer<OxwFm>, Pointer<Double>, Int64),
+            int Function(Pointer<OxwFm>, Pointer<Double>, int)
+          >('oxw_fm_get_params'),
+      setParams = lib
+          .lookupFunction<
+            Int32 Function(Pointer<OxwFm>, Pointer<Double>, Int64),
+            int Function(Pointer<OxwFm>, Pointer<Double>, int)
+          >('oxw_fm_set_params'),
+      serialize = lib
+          .lookupFunction<
+            Int64 Function(Pointer<OxwFm>, Pointer<Uint8>, Int64),
+            int Function(Pointer<OxwFm>, Pointer<Uint8>, int)
+          >('oxw_fm_serialize'),
+      deserialize = lib
+          .lookupFunction<Pointer<OxwFm> Function(Pointer<Uint8>, Int64), Pointer<OxwFm> Function(Pointer<Uint8>, int)>(
+            'oxw_fm_deserialize',
+          );
 
   final Pointer<OxwFm> Function(int nFeatures, int rank, double initScale, int seed) create;
 
   /// `oxw_fm_free` (used as the native finalizer).
   final Pointer<NativeFunction<Void Function(Pointer<OxwFm>)>> freePtr;
+  final void Function(Pointer<OxwFm>) free;
   final int Function(Pointer<OxwFm>) nFeatures;
   final int Function(Pointer<OxwFm>) rank;
   final int Function(Pointer<OxwFm>) trainedRows;

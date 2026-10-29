@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
-import '../../domain/library_repository.dart';
 import '../../domain/providers.dart';
 import 'music_providers.dart';
 

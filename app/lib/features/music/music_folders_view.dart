@@ -101,10 +101,7 @@ class MusicFoldersView extends ConsumerWidget {
       const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
     ];
 
-    return CustomScrollView(
-      key: PageStorageKey(('music-folders', current?.id)),
-      slivers: slivers,
-    );
+    return CustomScrollView(key: PageStorageKey(('music-folders', current?.id)), slivers: slivers);
   }
 }
 
@@ -140,7 +137,10 @@ class _Breadcrumbs extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onTap(i),
                   borderRadius: AppRadii.all(AppRadii.r6),
-                  child: Padding(padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4), child: text),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
+                    child: text,
+                  ),
                 ),
               ),
       );

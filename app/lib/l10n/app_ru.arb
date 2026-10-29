@@ -856,6 +856,48 @@
   "@queueHideShuffled": {},
   "queueHideShuffledCaption": "Следующий трек не виден и в уведомлении",
   "@queueHideShuffledCaption": {},
+  "queueNextFrom": "Далее из: {source}",
+  "@queueNextFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "queueNextUp": "Далее",
+  "@queueNextUp": {},
+  "queueRecommendations": "Рекомендации",
+  "@queueRecommendations": {},
+  "queueRepeatOne": "Повтор: один",
+  "@queueRepeatOne": {},
+  "queuePlayNext": "Играть далее",
+  "@queuePlayNext": {},
+  "queueMoveToStart": "В начало",
+  "@queueMoveToStart": {},
+  "queueMoveToEnd": "В конец",
+  "@queueMoveToEnd": {},
+  "queueMoveUp": "Выше",
+  "@queueMoveUp": {},
+  "queueMoveDown": "Ниже",
+  "@queueMoveDown": {},
+  "queueSimilar": "Похожие",
+  "@queueSimilar": {},
+  "queueSaveAsPlaylist": "Сохранить как плейлист",
+  "@queueSaveAsPlaylist": {},
+  "queueRemoved": "Убрано из очереди: {count}",
+  "@queueRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueUndo": "Отменить",
+  "@queueUndo": {},
+  "queueHideAgain": "Скрыть снова",
+  "@queueHideAgain": {},
+  "queueEmpty": "Очередь пуста",
+  "@queueEmpty": {},
   "speedClose": "Закрыть",
   "@speedClose": {},
   "speedShort": "Скорость",

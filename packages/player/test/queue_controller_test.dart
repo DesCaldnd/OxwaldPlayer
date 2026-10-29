@@ -262,6 +262,73 @@ void main() {
       expect(q.snapshotTrackIds().length, 5);
       expect(q.snapshotTrackIds(includeRecommendations: true).length, 7);
     });
+
+    test('replaceRecommendations swaps only upcoming generated items, atomically', () {
+      final calls = <int>[];
+      final q = make(threshold: 2, needMore: calls.add)
+        ..setQueue(tracks([1, 2]))
+        ..setSourceMode(QueueSourceMode.recommendations)
+        ..appendRecommendations(tracks([100, 101, 102, 103]));
+      q.next(); // 2
+      q.next(); // 100 current
+      final rec = {for (final i in q.state.items) i.trackId: i.uid};
+      final states = <QueueState>[];
+      q.listen(states.add);
+      final rev = q.revision;
+      final added = q.replaceRecommendations([
+        rec[100]!,
+        rec[102]!,
+        rec[103]!,
+        q.state.items.first.uid,
+        999,
+      ], tracks([200, 201]));
+      expect(ids(added), [200, 201]);
+      expect(ids(q.state.items), [1, 2, 100, 101, 200, 201], reason: 'current and source items are kept');
+      expect(q.state.current!.trackId, 100);
+      expect(q.revision, rev + 1);
+      expect(states, hasLength(1));
+      expect(added.every((i) => i.isRecommendation), isTrue);
+      checkInvariants(q.state);
+    });
+
+    test('replaceRecommendations in shuffle mode updates both lists', () {
+      final q = make()
+        ..setQueue(tracks([1, 2, 3]))
+        ..setSourceMode(QueueSourceMode.recommendations)
+        ..appendRecommendations(tracks([100, 101]))
+        ..toggleShuffle();
+      final uid101 = q.state.items.last.uid;
+      q.replaceRecommendations([uid101], tracks([300]));
+      expect(ids(q.state.items), [1, 2, 3, 100, 300]);
+      expect(q.state.shuffled!.last.trackId, 300);
+      expect(q.state.shuffled!.map((i) => i.trackId), isNot(contains(101)));
+      checkInvariants(q.state);
+    });
+
+    test('shuffle with recommendations shuffles only the formed generated items, kept last', () {
+      final q = make(seed: 3)
+        ..setQueue(tracks([1, 2, 3, 4]))
+        ..setSourceMode(QueueSourceMode.recommendations)
+        ..appendRecommendations(tracks(List.generate(10, (i) => 100 + i)))
+        ..toggleShuffle();
+      final sh = ids(q.state.shuffled!);
+      expect(sh.first, 1);
+      expect(sh.sublist(1, 4).toSet(), {2, 3, 4});
+      expect(sh.sublist(4).toSet(), {for (var i = 0; i < 10; i++) 100 + i});
+      expect(sh.sublist(4), isNot(List.generate(10, (i) => 100 + i)), reason: 'generated items are shuffled');
+      expect(ids(q.state.items).sublist(4), List.generate(10, (i) => 100 + i), reason: 'original order untouched');
+      q.appendRecommendations(tracks([200, 201]));
+      expect(ids(q.state.shuffled!).sublist(14), [200, 201], reason: 'later items are appended in order');
+      // Only recommendations after the current item: shuffled after it.
+      final r = make(seed: 2)
+        ..setSourceMode(QueueSourceMode.recommendations)
+        ..appendRecommendations(tracks([10, 11, 12, 13]))
+        ..toggleShuffle();
+      expect(ids(r.state.shuffled!).first, 10);
+      expect(ids(r.state.shuffled!).toSet(), {10, 11, 12, 13});
+      checkInvariants(q.state);
+      checkInvariants(r.state);
+    });
   });
 
   group('§6.2 shuffle', () {

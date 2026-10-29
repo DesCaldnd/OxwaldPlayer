@@ -1597,6 +1597,96 @@ abstract class AppLocalizations {
   /// **'Следующий трек не виден и в уведомлении'**
   String get queueHideShuffledCaption;
 
+  /// No description provided for @queueNextFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее из: {source}'**
+  String queueNextFrom(String source);
+
+  /// No description provided for @queueNextUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get queueNextUp;
+
+  /// No description provided for @queueRecommendations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендации'**
+  String get queueRecommendations;
+
+  /// No description provided for @queueRepeatOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтор: один'**
+  String get queueRepeatOne;
+
+  /// No description provided for @queuePlayNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Играть далее'**
+  String get queuePlayNext;
+
+  /// No description provided for @queueMoveToStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'В начало'**
+  String get queueMoveToStart;
+
+  /// No description provided for @queueMoveToEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'В конец'**
+  String get queueMoveToEnd;
+
+  /// No description provided for @queueMoveUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выше'**
+  String get queueMoveUp;
+
+  /// No description provided for @queueMoveDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже'**
+  String get queueMoveDown;
+
+  /// No description provided for @queueSimilar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожие'**
+  String get queueSimilar;
+
+  /// No description provided for @queueSaveAsPlaylist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить как плейлист'**
+  String get queueSaveAsPlaylist;
+
+  /// No description provided for @queueRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрано из очереди: {count}'**
+  String queueRemoved(int count);
+
+  /// No description provided for @queueUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get queueUndo;
+
+  /// No description provided for @queueHideAgain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть снова'**
+  String get queueHideAgain;
+
+  /// No description provided for @queueEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь пуста'**
+  String get queueEmpty;
+
   /// No description provided for @speedClose.
   ///
   /// In ru, this message translates to:

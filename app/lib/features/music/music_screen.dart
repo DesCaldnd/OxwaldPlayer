@@ -9,8 +9,12 @@ import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'alphabet.dart';
+import 'music_albums_view.dart';
+import 'music_artists_view.dart';
 import 'music_format.dart';
 import 'music_grouping_body.dart';
+import 'music_grouping_providers.dart';
+import 'music_grouping_widgets.dart';
 import 'music_providers.dart';
 import 'music_selection.dart';
 import 'music_sheets.dart';
@@ -50,10 +54,48 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     setState(() => _searching = false);
   }
 
+  /// Track menu hooks: «Перейти к исполнителю / альбому» navigate inside
+  /// the tab, then notify the outer [MusicScreen.callbacks].
+  MusicCallbacks get _callbacks {
+    final outer = widget.callbacks;
+    return MusicCallbacks(
+      onAddToPlaylist: outer.onAddToPlaylist,
+      onEditTags: outer.onEditTags,
+      onOpenArtist: (artist) {
+        ref.read(musicPageStackProvider.notifier).openArtist(artist);
+        outer.onOpenArtist?.call(artist);
+      },
+      onOpenAlbum: (album, artist) {
+        ref.read(musicPageStackProvider.notifier).openAlbum(album, artist);
+        outer.onOpenAlbum?.call(album, artist);
+      },
+    );
+  }
+
+  /// Whether the all-tracks list is the visible content.
+  bool get _showsAll =>
+      ref.read(musicPageStackProvider).isEmpty && (_searching || ref.read(musicGroupingProvider) == MusicGrouping.all);
+
+  /// Ids of the track list currently on screen, in display order.
+  List<int> _visibleIds() {
+    final page = ref.read(musicPageStackProvider).lastOrNull;
+    final List<int>? ids = switch (page) {
+      MusicArtistRoute(:final artist) => ref.read(musicArtistTracksProvider(artist)).value?.ids,
+      MusicAlbumRoute(:final album, :final artist) => ref.read(musicAlbumTracksProvider((album, artist))).value?.ids,
+      null when _showsAll => ref.read(musicTracksProvider).value?.ids,
+      null => switch (ref.read(musicFolderPathProvider).lastOrNull) {
+        final folder? when ref.read(musicGroupingProvider) == MusicGrouping.folders =>
+          ref.read(musicFolderTracksProvider(folder.id)).value?.ids,
+        _ => null,
+      },
+    };
+    return ids ?? const <int>[];
+  }
+
   /// Selected ids in list order (plus any not currently visible).
   List<int> _selectedIds() {
     final selection = ref.read(musicSelectionProvider);
-    final listIds = ref.read(musicTracksProvider).value?.ids ?? const <int>[];
+    final listIds = _visibleIds();
     final ordered = [
       for (final id in listIds)
         if (selection.contains(id)) id,
@@ -80,7 +122,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
   }
 
   List<MusicSelectionAction> _selectionActions(AppLocalizations l10n) {
-    final showingHidden = ref.watch(musicQueryProvider.select((q) => q.filter == TrackFilterKind.hidden));
+    final showingHidden = _showsAll && ref.watch(musicQueryProvider.select((q) => q.filter == TrackFilterKind.hidden));
     final callbacks = widget.callbacks;
     return [
       MusicSelectionAction(
@@ -132,16 +174,23 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     final l10n = context.l10n;
     final selection = ref.watch(musicSelectionProvider);
     final grouping = ref.watch(musicGroupingProvider);
+    final pages = ref.watch(musicPageStackProvider);
+    final page = pages.lastOrNull;
+    final folderDepth = grouping == MusicGrouping.folders && !_searching
+        ? ref.watch(musicFolderPathProvider.select((p) => p.length))
+        : 0;
     final selecting = selection.isNotEmpty;
+    final callbacks = _callbacks;
 
     final Widget header;
     if (selecting) {
       header = MusicSelectionAppBar(
         count: selection.length,
         onCancel: ref.read(musicSelectionProvider.notifier).clear,
-        onSelectAll: () =>
-            ref.read(musicSelectionProvider.notifier).selectAll(ref.read(musicTracksProvider).value?.ids ?? const []),
+        onSelectAll: () => ref.read(musicSelectionProvider.notifier).selectAll(_visibleIds()),
       );
+    } else if (page != null) {
+      header = _PageHeader(route: page, onBack: ref.read(musicPageStackProvider.notifier).pop);
     } else if (_searching) {
       header = _SearchHeader(controller: _searchController, onClose: _closeSearch);
     } else {
@@ -159,6 +208,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
                   semanticLabel: l10n.musicSort,
                   onPressed: () => showSortFilterSheet(context),
                 ),
+              if (grouping == MusicGrouping.artists || grouping == MusicGrouping.albums)
+                _LayoutToggle(grouping: grouping),
             ],
           ),
           SegmentChips(
@@ -172,14 +223,27 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     }
 
     final showAll = grouping == MusicGrouping.all || _searching;
+    final Widget content = switch (page) {
+      MusicArtistRoute(:final artist) => MusicArtistPage(key: ValueKey(page), artist: artist, callbacks: callbacks),
+      MusicAlbumRoute(:final album, :final artist) => MusicAlbumPage(
+        key: ValueKey(page),
+        album: album,
+        artist: artist,
+        callbacks: callbacks,
+      ),
+      null when showAll => MusicAllTracksView(callbacks: callbacks, showSummary: !_searching),
+      null => MusicGroupingBody(grouping: grouping, callbacks: callbacks),
+    };
     return PopScope(
-      canPop: !selecting && !_searching,
+      canPop: !selecting && !_searching && pages.isEmpty && folderDepth == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (ref.read(musicSelectionProvider).isNotEmpty) {
           ref.read(musicSelectionProvider.notifier).clear();
         } else if (_searching) {
           _closeSearch();
+        } else if (!ref.read(musicPageStackProvider.notifier).pop()) {
+          ref.read(musicFolderPathProvider.notifier).pop();
         }
       },
       child: Scaffold(
@@ -187,15 +251,61 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            Expanded(
-              child: showAll
-                  ? MusicAllTracksView(callbacks: widget.callbacks, showSummary: !_searching)
-                  : MusicGroupingBody(grouping: grouping),
-            ),
+            Expanded(child: content),
             if (selecting) MusicSelectionActions(actions: _selectionActions(l10n)),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Header of a pushed artist / album page.
+class _PageHeader extends ConsumerWidget {
+  const _PageHeader({required this.route, required this.onBack});
+
+  final MusicRoute route;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    switch (route) {
+      case MusicArtistRoute(:final artist):
+        final tracks = ref.watch(musicArtistTracksProvider(artist)).value;
+        final albums = ref.watch(musicArtistAlbumsProvider(artist)).value;
+        return MusicPageHeader(
+          title: musicArtistName(l10n, artist),
+          subtitle: tracks == null || albums == null
+              ? null
+              : l10n.commonMetaJoin(l10n.commonAlbums(albums.length), l10n.commonTracks(tracks.items.length)),
+          onBack: onBack,
+        );
+      case MusicAlbumRoute(:final album, :final artist):
+        return MusicPageHeader(
+          title: musicAlbumName(l10n, album),
+          subtitle: musicArtistName(l10n, artist),
+          onBack: onBack,
+        );
+    }
+  }
+}
+
+/// «Вид: сетка или список» for artists / albums.
+class _LayoutToggle extends ConsumerWidget {
+  const _LayoutToggle({required this.grouping});
+
+  final MusicGrouping grouping;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = grouping == MusicGrouping.artists ? musicArtistLayoutProvider : musicAlbumLayoutProvider;
+    final layout = ref.watch(provider);
+    return AppIconButton(
+      icon: layout == MusicLayout.grid ? Icons.view_list_outlined : Icons.grid_view,
+      semanticLabel: context.l10n.albumsViewToggle,
+      onPressed: () =>
+          ref.read(provider.notifier).set(layout == MusicLayout.grid ? MusicLayout.list : MusicLayout.grid),
     );
   }
 }

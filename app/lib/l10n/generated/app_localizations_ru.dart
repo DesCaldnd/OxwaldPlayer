@@ -1108,6 +1108,55 @@ class AppLocalizationsRu extends AppLocalizations {
       'Следующий трек не виден и в уведомлении';
 
   @override
+  String queueNextFrom(String source) {
+    return 'Далее из: $source';
+  }
+
+  @override
+  String get queueNextUp => 'Далее';
+
+  @override
+  String get queueRecommendations => 'Рекомендации';
+
+  @override
+  String get queueRepeatOne => 'Повтор: один';
+
+  @override
+  String get queuePlayNext => 'Играть далее';
+
+  @override
+  String get queueMoveToStart => 'В начало';
+
+  @override
+  String get queueMoveToEnd => 'В конец';
+
+  @override
+  String get queueMoveUp => 'Выше';
+
+  @override
+  String get queueMoveDown => 'Ниже';
+
+  @override
+  String get queueSimilar => 'Похожие';
+
+  @override
+  String get queueSaveAsPlaylist => 'Сохранить как плейлист';
+
+  @override
+  String queueRemoved(int count) {
+    return 'Убрано из очереди: $count';
+  }
+
+  @override
+  String get queueUndo => 'Отменить';
+
+  @override
+  String get queueHideAgain => 'Скрыть снова';
+
+  @override
+  String get queueEmpty => 'Очередь пуста';
+
+  @override
   String get speedClose => 'Закрыть';
 
   @override

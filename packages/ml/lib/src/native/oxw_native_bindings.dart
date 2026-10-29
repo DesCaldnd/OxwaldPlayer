@@ -5,6 +5,9 @@ import 'dart:ffi';
 abstract final class OxwError {
   static const int invalidArg = -1;
   static const int overflow = -2;
+
+  /// FM training produced non-finite parameters (model restored).
+  static const int diverged = -3;
 }
 
 /// Raw C ABI of `liboxw_native`. Sizes are element counts; every "fill" function returns the number

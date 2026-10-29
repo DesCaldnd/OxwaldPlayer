@@ -195,7 +195,20 @@ class QueueController {
   }
 
   /// Appends generated recommendation items at the end of both lists.
-  List<QueueItem> appendRecommendations(List<QueueTrack> tracks) {
+  List<QueueItem> appendRecommendations(List<QueueTrack> tracks) => replaceRecommendations(const [], tracks);
+
+  /// Atomically replaces part of the generated tail (§8.1 dynamic queue):
+  /// removes those of [uids] that are *upcoming* recommendation items (the
+  /// current item, history and non-generated items are never touched) from
+  /// both lists, then appends [tracks] like [appendRecommendations]. One
+  /// structural change.
+  List<QueueItem> replaceRecommendations(Iterable<int> uids, List<QueueTrack> tracks) {
+    final cur = _currentIndex;
+    final requested = uids.toSet();
+    _removeUids({
+      for (var i = cur + 1; i < _active.length; i++)
+        if (_active[i].isRecommendation && requested.contains(_active[i].uid)) _active[i].uid,
+    });
     final added = [for (final t in tracks) _make(t, QueueOrigin.recommendation)];
     _items.addAll(added);
     _shuffled?.addAll(added);
@@ -455,12 +468,16 @@ class QueueController {
       for (final i in source)
         if (i.uid != current.uid && !i.isRecommendation) i,
     ];
-    return [
-      current,
-      ...honestShuffle(rest, _random, previousArtist: current.artistKey),
+    final shuffledRest = honestShuffle(rest, _random, previousArtist: current.artistKey);
+    // Recommendations source + shuffle (§8.1): only the already generated
+    // items are shuffled, among themselves, and stay after the rest; items
+    // generated later are appended in generation order.
+    final recs = [
       for (final i in source)
         if (i.uid != current.uid && i.isRecommendation) i,
     ];
+    final before = shuffledRest.isEmpty ? current : shuffledRest.last;
+    return [current, ...shuffledRest, ...honestShuffle(recs, _random, previousArtist: before.artistKey)];
   }
 
   QueueUndo? _removeUids(Set<int> uids) {
