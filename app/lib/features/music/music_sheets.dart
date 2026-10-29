@@ -12,7 +12,13 @@ import 'music_providers.dart';
 /// Navigation hooks the music screen cannot fulfil itself (wired by the app
 /// shell / other features). `null` = no-op.
 class MusicCallbacks {
-  const MusicCallbacks({this.onAddToPlaylist, this.onEditTags, this.onOpenArtist, this.onOpenAlbum});
+  const MusicCallbacks({
+    this.onAddToPlaylist,
+    this.onEditTags,
+    this.onOpenArtist,
+    this.onOpenAlbum,
+    this.onOpenAnalysis,
+  });
 
   /// «В плейлист» for the given track ids.
   final void Function(List<int> trackIds)? onAddToPlaylist;
@@ -25,6 +31,9 @@ class MusicCallbacks {
 
   /// «Перейти к альбому».
   final void Function(String album, String artist)? onOpenAlbum;
+
+  /// Tap on the thin analysis progress line: settings, analysis row.
+  final VoidCallback? onOpenAnalysis;
 }
 
 /// Asks to confirm deleting [count] files. Resolves to true on «Удалить».

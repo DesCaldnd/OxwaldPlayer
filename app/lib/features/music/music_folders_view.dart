@@ -6,12 +6,16 @@ import '../../domain/library_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
+import 'music_format.dart';
 import 'music_grouping_providers.dart';
 import 'music_grouping_widgets.dart';
+import 'music_header.dart';
+import 'music_providers.dart' show MusicTrackList, musicActionsProvider;
 import 'music_sheets.dart';
 
-/// «Папки» (design 01): breadcrumbs, «Играть папку» / «Вперемешку»,
-/// subfolders (with total track counters) and then the folder's own tracks.
+/// «Папки» (design 01). By default a flat list of the folders that directly contain music (name, parent path, track
+/// count); «Деревом» in the sort menu switches to the tree: breadcrumbs, subfolders (with total track counters) and
+/// then the folder's own tracks. Opening a folder shows its tracks with «Играть папку» / «Вперемешку».
 class MusicFoldersView extends ConsumerWidget {
   const MusicFoldersView({super.key, this.callbacks = const MusicCallbacks()});
 
@@ -25,32 +29,42 @@ class MusicFoldersView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final tree = ref.watch(musicFolderTreeProvider);
     final path = ref.watch(musicFolderPathProvider);
     final current = path.isEmpty ? null : path.last;
-    final folders = ref.watch(musicFoldersProvider(current?.id));
+    // Tree: children of the current folder; flat: the list of music folders at the top level, nothing inside a folder.
+    final folders = tree
+        ? ref.watch(musicFoldersProvider(current?.id))
+        : (current == null ? ref.watch(musicFlatFoldersProvider) : null);
     final tracks = current == null ? null : ref.watch(musicFolderTracksProvider(current.id));
     final sort = ref.watch(musicFolderSortProvider);
     final actions = ref.read(musicGroupingActionsProvider);
 
-    final folderList = folders.value;
+    final folderList = folders == null ? const <FolderNode>[] : folders.value;
     final trackList = tracks?.value;
-    final error = folders.hasError || (tracks?.hasError ?? false);
+    final error = (folders?.hasError ?? false) || (tracks?.hasError ?? false);
+    final showBar = folders != null && (current == null || (folderList?.length ?? 0) > 1);
 
     final slivers = <Widget>[
-      SliverToBoxAdapter(
-        child: _Breadcrumbs(
-          root: l10n.foldersStorageRoot,
-          path: path,
-          onTap: ref.read(musicFolderPathProvider.notifier).popTo,
+      const MusicHeaderSliver(),
+      if (tree || current != null)
+        SliverToBoxAdapter(
+          child: _Breadcrumbs(
+            root: l10n.foldersStorageRoot,
+            path: path,
+            onTap: ref.read(musicFolderPathProvider.notifier).popTo,
+          ),
         ),
-      ),
       if (current != null)
         SliverToBoxAdapter(
           child: MusicPlayButtons(
             playLabel: l10n.foldersPlayFolder,
             shuffleLabel: l10n.foldersShuffle,
-            onPlay: () => actions.playFolder(current),
-            onShuffle: () => actions.shuffleFolder(current),
+            // A flat folder plays exactly the tracks listed under it; a tree folder plays its subfolders too.
+            onPlay: () => tree ? actions.playFolder(current) : _playListed(actions, trackList, current),
+            onShuffle: () => tree
+                ? actions.shuffleFolder(current)
+                : ref.read(musicActionsProvider).shuffleAll(trackList?.ids ?? const []),
           ),
         ),
       if (error)
@@ -59,7 +73,7 @@ class MusicFoldersView extends ConsumerWidget {
         if (folderList.isEmpty && (trackList?.items.isEmpty ?? true))
           SliverToBoxAdapter(child: MusicMessage(l10n.musicFoldersEmpty))
         else ...[
-          if (folderList.length > 1)
+          if (showBar)
             SliverToBoxAdapter(
               child: MusicCountSortBar<FolderSort>(
                 count: l10n.commonFolders(folderList.length),
@@ -67,6 +81,7 @@ class MusicFoldersView extends ConsumerWidget {
                 options: FolderSort.values,
                 labelOf: (s) => sortLabel(l10n, s),
                 onChanged: ref.read(musicFolderSortProvider.notifier).set,
+                toggle: MusicMenuToggle(label: l10n.musicFoldersTree, value: tree, onChanged: actions.setFolderTree),
               ),
             ),
           SliverList.builder(
@@ -74,6 +89,7 @@ class MusicFoldersView extends ConsumerWidget {
             itemBuilder: (context, i) => _FolderTile(
               key: ValueKey(('folder', folderList[i].id)),
               folder: folderList[i],
+              showParent: !tree,
               onTap: () => ref.read(musicFolderPathProvider.notifier).open(folderList[i]),
             ),
           ),
@@ -101,8 +117,11 @@ class MusicFoldersView extends ConsumerWidget {
       const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
     ];
 
-    return CustomScrollView(key: PageStorageKey(('music-folders', current?.id)), slivers: slivers);
+    return CustomScrollView(key: PageStorageKey(('music-folders', tree, current?.id)), slivers: slivers);
   }
+
+  static Future<void> _playListed(MusicGroupingActions actions, MusicTrackList? tracks, FolderNode folder) =>
+      actions.play(tracks?.ids ?? const [], 0, PlaySource.folder, label: folder.name);
 }
 
 /// «Память › Music › Rock»: every segment but the last jumps up.
@@ -164,17 +183,23 @@ class _Breadcrumbs extends StatelessWidget {
 
 /// FolderTile: 44×44 r10 tile with the amber folder icon, name, counter, ›.
 class _FolderTile extends StatelessWidget {
-  const _FolderTile({super.key, required this.folder, required this.onTap});
+  const _FolderTile({super.key, required this.folder, required this.onTap, this.showParent = false});
 
   final FolderNode folder;
   final VoidCallback onTap;
 
+  /// Flat list: the parent path («Music/Rock») precedes the track count.
+  final bool showParent;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l10n = context.l10n;
+    final parent = showParent ? musicFolderParentPath(folder.path) : '';
+    final count = l10n.commonTracks(folder.trackCount);
     return MusicNavRow(
       title: folder.name,
-      subtitle: context.l10n.commonTracks(folder.trackCount),
+      subtitle: parent.isEmpty ? count : l10n.commonMetaJoin(parent, count),
       onTap: onTap,
       leading: DecoratedBox(
         decoration: BoxDecoration(color: t.surface2, borderRadius: AppRadii.all(AppRadii.r10)),

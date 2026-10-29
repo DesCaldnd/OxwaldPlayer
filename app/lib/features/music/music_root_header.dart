@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/library_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
@@ -10,7 +9,6 @@ import 'music_grouping_providers.dart';
 import 'music_header.dart';
 import 'music_providers.dart';
 import 'music_sheets.dart';
-import 'music_sort_sheet.dart';
 
 /// Compact header of the music tab root (replaces the big «Музыка» title + summary card):
 ///
@@ -179,7 +177,12 @@ class _AnalysisStrip extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.musicMoodAnalysisCharging, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                    child: Text(
+                      l10n.musicMoodAnalysisCharging,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.s8),
                   Text(l10n.commonProgressOf(counts.analyzed, counts.tracks), maxLines: 1, style: style),

@@ -135,6 +135,15 @@ final musicAlbumLayoutProvider = NotifierProvider<MusicOptionNotifier<MusicLayou
   () => MusicOptionNotifier(MusicLayout.grid),
 );
 
+/// «Деревом»: the folder tree instead of the flat list of folders with music (the default).
+final musicFolderTreeProvider = NotifierProvider<MusicOptionNotifier<bool>, bool>(() => MusicOptionNotifier(false));
+
+/// Flat list of the folders that directly contain music, in the current [musicFolderSortProvider].
+final musicFlatFoldersProvider = StreamProvider.autoDispose<List<FolderNode>>((ref) {
+  final byCount = ref.watch(musicFolderSortProvider) == FolderSort.count;
+  return ref.watch(libraryRepositoryProvider).watchMusicFolders(sortByCount: byCount);
+}, retry: _noRetry);
+
 /// Children of a folder (null = roots) in the current [musicFolderSortProvider].
 final musicFoldersProvider = StreamProvider.autoDispose.family<List<FolderNode>, int?>((ref, parentId) {
   final byCount = ref.watch(musicFolderSortProvider) == FolderSort.count;
@@ -234,6 +243,12 @@ class MusicGroupingActions {
 
     await walk(folderId);
     return result;
+  }
+
+  /// Switches between the flat list and the tree; always returns to the top level.
+  void setFolderTree(bool tree) {
+    _ref.read(musicFolderPathProvider.notifier).popTo(0);
+    _ref.read(musicFolderTreeProvider.notifier).set(tree);
   }
 
   /// «Играть папку»: all tracks recursively, in order.

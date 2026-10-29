@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
+import 'music_header.dart';
 
-/// SelectionAppBar (design 03): ✕ · «Выбрано: N» · «Все».
+/// SelectionAppBar (design 03): ✕ · «Выбрано: N» · «Все». Pinned header of the lists: exactly
+/// `MusicHeaderMetrics.top + MusicHeaderMetrics.selectionContent` high.
 class MusicSelectionAppBar extends StatelessWidget {
   const MusicSelectionAppBar({super.key, required this.count, required this.onCancel, required this.onSelectAll});
 
@@ -18,11 +20,10 @@ class MusicSelectionAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = context.tokens;
-    final top = math.max(AppSpacing.pushedHeaderTop, MediaQuery.paddingOf(context).top + AppSpacing.s8);
     return ColoredBox(
       color: t.surface1,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.s8, top, AppSpacing.s8, AppSpacing.s8),
+        padding: EdgeInsets.fromLTRB(AppSpacing.s8, MusicHeaderMetrics.top(context), AppSpacing.s8, AppSpacing.s4),
         child: Row(
           children: [
             AppIconButton(icon: Icons.close, semanticLabel: l10n.selectionCancel, onPressed: onCancel),

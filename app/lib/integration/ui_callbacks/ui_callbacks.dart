@@ -10,6 +10,7 @@ import '../../features/playlists/add_to_playlist_sheet.dart';
 import '../../features/playlists/playlists_screen.dart' show guardPlaylistAction;
 import '../../features/playlists/playlists_widgets.dart';
 import '../../features/queue/queue_providers.dart';
+import '../../features/settings/settings_screen.dart' show SettingsScreen;
 import '../../features/tag_editor/tag_editor_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../router/app_routes.dart';
@@ -69,6 +70,9 @@ class UiCallbacks {
     router().push<void>(TagEditorScreen.location, extra: List<int>.of(trackIds));
   }
 
+  /// Tap on the analysis progress line of the music tab: settings (the «Анализ настроения» row lives there).
+  void openAnalysisSettings() => router().push<void>(SettingsScreen.location);
+
   /// Leaves the full-screen routes for the music tab and opens the artist page there.
   void openArtist(String artist) {
     router().go(AppTab.music.path);
@@ -89,7 +93,8 @@ class UiCallbacks {
   }
 
   /// For `MusicScreen(callbacks: ...)`; the screen itself opens artist / album pages inside its tab.
-  MusicCallbacks musicCallbacks() => MusicCallbacks(onAddToPlaylist: addToPlaylist, onEditTags: editTags);
+  MusicCallbacks musicCallbacks() =>
+      MusicCallbacks(onAddToPlaylist: addToPlaylist, onEditTags: editTags, onOpenAnalysis: openAnalysisSettings);
 
   /// For [queueCallbacksProvider].
   QueueCallbacks queueCallbacks() => QueueCallbacks(

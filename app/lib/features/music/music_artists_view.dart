@@ -8,6 +8,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'music_grouping_providers.dart';
 import 'music_grouping_widgets.dart';
+import 'music_header.dart';
 import 'music_providers.dart';
 import 'music_sheets.dart';
 
@@ -35,13 +36,16 @@ class MusicArtistsView extends ConsumerWidget {
     void open(String name) => ref.read(musicPageStackProvider.notifier).openArtist(name);
 
     if (list == null) {
-      return artists.hasError ? MusicMessage(l10n.musicLoadError) : const SizedBox.expand();
+      return MusicHeaderedMessage(
+        child: artists.hasError ? MusicMessage(l10n.musicLoadError) : const SizedBox.expand(),
+      );
     }
-    if (list.isEmpty) return MusicMessage(l10n.musicEmpty);
+    if (list.isEmpty) return MusicHeaderedMessage(child: MusicMessage(l10n.musicEmpty));
 
     return CustomScrollView(
       key: const PageStorageKey('music-artists'),
       slivers: [
+        const MusicHeaderSliver(),
         SliverToBoxAdapter(
           child: MusicCountSortBar<ArtistSort>(
             count: l10n.musicArtistsCount(list.length),

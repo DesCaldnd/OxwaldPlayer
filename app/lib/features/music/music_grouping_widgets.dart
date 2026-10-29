@@ -220,6 +220,15 @@ class _Button extends StatelessWidget {
   );
 }
 
+/// A checkable entry of the sort menu.
+class MusicMenuToggle {
+  const MusicMenuToggle({required this.label, required this.value, required this.onChanged});
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+}
+
 /// Count text + «По году ▾» sort dropdown (ListSummaryBar, albums variant).
 class MusicCountSortBar<T> extends StatelessWidget {
   const MusicCountSortBar({
@@ -230,6 +239,7 @@ class MusicCountSortBar<T> extends StatelessWidget {
     required this.labelOf,
     required this.onChanged,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s10, AppSpacing.s8, 0),
+    this.toggle,
   });
 
   /// Left text («386 альбомов»).
@@ -239,6 +249,9 @@ class MusicCountSortBar<T> extends StatelessWidget {
   final String Function(T option) labelOf;
   final ValueChanged<T> onChanged;
   final EdgeInsetsGeometry padding;
+
+  /// Extra checkable item below the sort options of the menu (folders: «Деревом»).
+  final MusicMenuToggle? toggle;
 
   @override
   Widget build(BuildContext context) {
@@ -269,6 +282,14 @@ class MusicCountSortBar<T> extends StatelessWidget {
                     style: AppTypography.body.copyWith(color: o == value ? t.accent : t.textPrimary),
                   ),
                 ),
+              if (toggle case final toggle?) ...[
+                const PopupMenuDivider(),
+                CheckedPopupMenuItem<T>(
+                  checked: toggle.value,
+                  onTap: () => toggle.onChanged(!toggle.value),
+                  child: Text(toggle.label, style: AppTypography.body.copyWith(color: t.textPrimary)),
+                ),
+              ],
             ],
             child: Semantics(
               button: true,

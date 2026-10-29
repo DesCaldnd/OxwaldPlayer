@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
@@ -12,11 +13,12 @@ import '../../ui/widgets/widgets.dart';
 import 'alphabet.dart';
 import 'music_albums_view.dart';
 import 'music_artists_view.dart';
-import 'music_format.dart';
 import 'music_grouping_body.dart';
 import 'music_grouping_providers.dart';
 import 'music_grouping_widgets.dart';
+import 'music_header.dart';
 import 'music_providers.dart';
+import 'music_root_header.dart';
 import 'music_selection.dart';
 import 'music_sheets.dart';
 
@@ -183,44 +185,37 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
     final selecting = selection.isNotEmpty;
     final callbacks = _callbacks;
 
-    final Widget header;
-    if (selecting) {
-      header = MusicSelectionAppBar(
-        count: selection.length,
-        onCancel: ref.read(musicSelectionProvider.notifier).clear,
-        onSelectAll: () => ref.read(musicSelectionProvider.notifier).selectAll(_visibleIds()),
-      );
-    } else if (page != null) {
-      header = _PageHeader(route: page, onBack: ref.read(musicPageStackProvider.notifier).pop);
+    final status = ref.watch(musicHeaderStatusProvider);
+    final selectionBar = selecting
+        ? MusicSelectionAppBar(
+            count: selection.length,
+            onCancel: ref.read(musicSelectionProvider.notifier).clear,
+            onSelectAll: () => ref.read(musicSelectionProvider.notifier).selectAll(_visibleIds()),
+          )
+        : null;
+
+    // Pages (artist / album) keep a static header above their own scroll view; every other header is the first sliver
+    // of the scroll view of the grouping: floating + snapping (root), pinned (search, multiselect).
+    Widget? pageHeader;
+    Widget? sliverHeader;
+    var extent = 0.0;
+    var pinned = true;
+    if (page != null) {
+      pageHeader = selectionBar ?? _PageHeader(route: page, onBack: ref.read(musicPageStackProvider.notifier).pop);
+    } else if (selectionBar != null) {
+      sliverHeader = selectionBar;
+      extent = MusicHeaderMetrics.top(context) + MusicHeaderMetrics.selectionContent(context);
     } else if (_searching) {
-      header = _SearchHeader(controller: _searchController, onClose: _closeSearch);
+      sliverHeader = _SearchHeader(controller: _searchController, onClose: _closeSearch);
+      extent = MusicHeaderMetrics.top(context) + MusicHeaderMetrics.searchContent(context);
     } else {
-      header = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TabRootHeader(
-            title: l10n.musicTitle,
-            actions: [
-              AppIconButton(icon: Icons.search, semanticLabel: l10n.commonSearch, onPressed: _openSearch),
-              if (grouping == MusicGrouping.all)
-                AppIconButton(
-                  icon: Icons.filter_list,
-                  semanticLabel: l10n.musicSort,
-                  onPressed: () => showSortFilterSheet(context),
-                ),
-              if (grouping == MusicGrouping.artists || grouping == MusicGrouping.albums)
-                _LayoutToggle(grouping: grouping),
-            ],
-          ),
-          SegmentChips(
-            semanticLabel: l10n.musicGrouping,
-            labels: [l10n.musicGroupAll, l10n.musicGroupFolders, l10n.musicGroupArtists, l10n.musicGroupAlbums],
-            selectedIndex: grouping.index,
-            onSelected: (i) => ref.read(musicGroupingProvider.notifier).select(MusicGrouping.values[i]),
-          ),
-        ],
+      sliverHeader = MusicRootHeader(grouping: grouping, onSearch: _openSearch, callbacks: widget.callbacks);
+      extent = MusicHeaderMetrics.root(
+        context,
+        summary: MusicRootHeader.hasSummary(grouping, status),
+        analysis: status == MusicHeaderStatus.analyzing,
       );
+      pinned = false;
     }
 
     final showAll = grouping == MusicGrouping.all || _searching;
@@ -232,7 +227,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
         artist: artist,
         callbacks: callbacks,
       ),
-      null when showAll => MusicAllTracksView(callbacks: callbacks, showSummary: !_searching),
+      null when showAll => MusicAllTracksView(callbacks: callbacks),
       null => MusicGroupingBody(grouping: grouping, callbacks: callbacks),
     };
     return PopScope(
@@ -248,13 +243,18 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
         }
       },
       child: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            Expanded(child: content),
-            if (selecting) MusicSelectionActions(actions: _selectionActions(l10n)),
-          ],
+        body: MusicHeaderScope(
+          header: sliverHeader,
+          extent: extent,
+          pinned: pinned,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?pageHeader,
+              Expanded(child: content),
+              if (selecting) MusicSelectionActions(actions: _selectionActions(l10n)),
+            ],
+          ),
         ),
       ),
     );
@@ -292,25 +292,6 @@ class _PageHeader extends ConsumerWidget {
   }
 }
 
-/// «Вид: сетка или список» for artists / albums.
-class _LayoutToggle extends ConsumerWidget {
-  const _LayoutToggle({required this.grouping});
-
-  final MusicGrouping grouping;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = grouping == MusicGrouping.artists ? musicArtistLayoutProvider : musicAlbumLayoutProvider;
-    final layout = ref.watch(provider);
-    return AppIconButton(
-      icon: layout == MusicLayout.grid ? Icons.view_list_outlined : Icons.grid_view,
-      semanticLabel: context.l10n.albumsViewToggle,
-      onPressed: () =>
-          ref.read(provider.notifier).set(layout == MusicLayout.grid ? MusicLayout.list : MusicLayout.grid),
-    );
-  }
-}
-
 class _SearchHeader extends ConsumerWidget {
   const _SearchHeader({required this.controller, required this.onClose});
 
@@ -321,9 +302,8 @@ class _SearchHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final t = context.tokens;
-    final top = math.max(AppSpacing.pushedHeaderTop, MediaQuery.paddingOf(context).top + AppSpacing.s8);
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, top, AppSpacing.s8, AppSpacing.s4),
+      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, MusicHeaderMetrics.top(context), AppSpacing.s8, AppSpacing.s4),
       child: Row(
         children: [
           Expanded(
@@ -349,51 +329,15 @@ class _SearchHeader extends ConsumerWidget {
   }
 }
 
-/// «Все» content: summary row, analysis progress, the track list with the
-/// alphabet index.
-///
-/// The summary (library counts, which change with every analysed file) and the list are separate widgets: a counts
-/// update rebuilds only the header, never the rows.
+/// «Все» content: the track list with the alphabet index. The header (chips, summary, analysis line) is the first
+/// sliver of its scroll view; its counts update rebuilds only the header, never the rows.
 class MusicAllTracksView extends StatelessWidget {
-  const MusicAllTracksView({super.key, this.callbacks = const MusicCallbacks(), this.showSummary = true});
+  const MusicAllTracksView({super.key, this.callbacks = const MusicCallbacks()});
 
   final MusicCallbacks callbacks;
 
-  /// Summary row and analysis card (hidden while searching).
-  final bool showSummary;
-
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (showSummary) const _SummaryHeader(),
-      SizedBox(height: showSummary ? AppSpacing.s8 : 0),
-      Expanded(child: _AllTracksList(callbacks: callbacks)),
-    ],
-  );
-}
-
-/// Summary row + analysis card; hidden until the counts are known.
-class _SummaryHeader extends ConsumerWidget {
-  const _SummaryHeader();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final counts = ref.watch(musicCountsProvider).value;
-    if (counts == null) return const SizedBox.shrink();
-    List<int> ids() => ref.read(musicTracksProvider).value?.ids ?? const [];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SummaryRow(
-          counts: counts,
-          onShuffle: () => ref.read(musicActionsProvider).shuffleAll(ids()),
-          onWave: () => ref.read(musicActionsProvider).wave(ids()),
-        ),
-        if (counts.tracks > 0 && counts.analyzed < counts.tracks) _AnalysisCard(counts: counts),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _AllTracksList(callbacks: callbacks);
 }
 
 class _AllTracksList extends ConsumerStatefulWidget {
@@ -410,6 +354,12 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
   final _currentLetter = ValueNotifier<String?>(null);
   MusicTrackList? _list;
   double _extent = AppSizes.trackRow;
+
+  /// Height of the header sliver and whether it stays on screen; the rows start below it.
+  double _headerExtent = 0;
+  bool _headerPinned = false;
+
+  static const _listPadTop = AppSpacing.s4;
 
   @override
   void initState() {
@@ -428,7 +378,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
     final list = _list;
     if (list == null) return;
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-    _currentLetter.value = list.letterAt((offset / _extent).floor());
+    _currentLetter.value = list.letterAt(math.max(0, ((offset - _headerExtent - _listPadTop) / _extent).floor()));
   }
 
   /// Low-priority thumbnails of the first rows, so the top of the list is ready before the user scrolls.
@@ -446,7 +396,13 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
     final index = _list?.firstIndexOf(letter);
     if (index == null || !_scroll.hasClients) return;
     final position = _scroll.position;
-    _scroll.jumpTo(math.min(index * _extent, position.maxScrollExtent));
+    var target = _headerExtent + _listPadTop + index * _extent;
+    // The row must land below the header: a pinned header covers the top of the viewport; a floating one hides on a
+    // jump down and is revealed by a jump up that follows a downward drag of the finger.
+    if (_headerPinned || (target < position.pixels && position.userScrollDirection == ScrollDirection.forward)) {
+      target -= _headerExtent;
+    }
+    _scroll.jumpTo(target.clamp(0.0, position.maxScrollExtent));
     _currentLetter.value = letter;
   }
 
@@ -503,55 +459,77 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
       });
     }
 
-    final Widget body;
+    _headerExtent = MusicHeaderScope.extentOf(context);
+    _headerPinned = MusicHeaderScope.pinnedOf(context);
+
+    final List<Widget> slivers;
+    var showIndex = false;
     if (list == null) {
-      body = tracks.hasError ? _Message(l10n.musicLoadError) : const SizedBox.expand();
+      slivers = [
+        const MusicHeaderSliver(),
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: tracks.hasError ? _Message(l10n.musicLoadError) : const SizedBox(),
+        ),
+      ];
     } else if (list.items.isEmpty) {
       final searching = ref.watch(musicQueryProvider.select((q) => q.search.isNotEmpty));
-      body = _Message(searching ? l10n.musicSearchEmpty : l10n.musicEmpty);
+      slivers = [
+        const MusicHeaderSliver(),
+        SliverFillRemaining(hasScrollBody: false, child: _Message(searching ? l10n.musicSearchEmpty : l10n.musicEmpty)),
+      ];
     } else {
-      final showIndex = list.letters.length > 1 && !selecting;
+      showIndex = list.letters.length > 1 && !selecting;
       final tilePadding = EdgeInsets.only(
         left: AppSpacing.gutter,
         right: showIndex ? AppSpacing.s28 : AppSpacing.gutter,
       );
-      body = Stack(
-        children: [
-          Positioned.fill(
-            child: ListView.builder(
-              key: const PageStorageKey('music-all-tracks'),
-              controller: _scroll,
-              itemExtent: _extent,
-              itemCount: list.items.length,
-              padding: const EdgeInsets.only(top: AppSpacing.s4, bottom: AppSpacing.s16),
-              itemBuilder: (context, i) => MusicTrackRow(
-                key: ValueKey(list.items[i].track.id),
-                item: list.items[i],
-                index: i,
-                padding: tilePadding,
-                callbacks: widget.callbacks,
-                onPlay: (index) => ref.read(musicActionsProvider).playFrom(list.ids, index),
-              ),
+      slivers = [
+        const MusicHeaderSliver(),
+        SliverPadding(
+          padding: const EdgeInsets.only(top: _listPadTop, bottom: AppSpacing.s16),
+          sliver: SliverFixedExtentList.builder(
+            itemExtent: _extent,
+            itemCount: list.items.length,
+            itemBuilder: (context, i) => MusicTrackRow(
+              key: ValueKey(list.items[i].track.id),
+              item: list.items[i],
+              index: i,
+              padding: tilePadding,
+              callbacks: widget.callbacks,
+              onPlay: (index) => ref.read(musicActionsProvider).playFrom(list.ids, index),
             ),
           ),
+        ),
+      ];
+    }
+
+    final scroll = CustomScrollView(
+      key: const PageStorageKey('music-all-tracks'),
+      controller: _scroll,
+      slivers: slivers,
+    );
+    return ColoredBox(
+      color: t.bg,
+      child: Stack(
+        children: [
+          Positioned.fill(child: scroll),
           if (showIndex)
             Positioned(
-              top: 0,
+              top: _headerExtent,
               bottom: 0,
               right: AppSpacing.s4,
               child: RepaintBoundary(
                 child: ValueListenableBuilder<String?>(
                   valueListenable: _currentLetter,
                   builder: (context, current, _) =>
-                      AlphabetIndex(letters: list.letters, current: current, onLetter: _jumpToLetter),
+                      AlphabetIndex(letters: list!.letters, current: current, onLetter: _jumpToLetter),
                 ),
               ),
             ),
         ],
-      );
-    }
-
-    return ColoredBox(color: t.bg, child: body);
+      ),
+    );
   }
 }
 
@@ -572,160 +550,4 @@ class _Message extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// ListSummaryBar: «4 830 треков · 312 ч» + «Перемешать» + «Волна».
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.counts, required this.onShuffle, required this.onWave});
-
-  final LibraryCounts counts;
-  final VoidCallback onShuffle;
-  final VoidCallback onWave;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s14, AppSpacing.gutter, 0),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: AppSpacing.s8,
-        spacing: AppSpacing.s8,
-        children: [
-          Text(musicSummaryText(l10n, counts), style: AppTypography.meta.copyWith(color: t.textSecondary)),
-          Wrap(
-            spacing: AppSpacing.s8,
-            runSpacing: AppSpacing.s8,
-            children: [
-              _SmallButton(
-                icon: Icons.shuffle,
-                label: l10n.musicShuffle,
-                background: t.surface2,
-                foreground: t.textPrimary,
-                onTap: onShuffle,
-              ),
-              _SmallButton(
-                icon: Icons.auto_awesome,
-                label: l10n.musicWave,
-                background: t.accentTint,
-                foreground: t.accentOnTint,
-                strong: true,
-                onTap: onWave,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 36h r10 button with an 18px leading icon.
-class _SmallButton extends StatelessWidget {
-  const _SmallButton({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.onTap,
-    this.strong = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color background;
-  final Color foreground;
-  final VoidCallback onTap;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Material(
-        color: background,
-        borderRadius: AppRadii.all(AppRadii.r10),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: AppSizes.iconXS, color: foreground),
-                  const SizedBox(width: AppSpacing.s6),
-                  Text(
-                    label,
-                    style: (strong ? AppTypography.metaStrong : AppTypography.meta).copyWith(color: foreground),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// InlineProgressCard «Анализ настроения · на зарядке  3 120 / 4 830».
-class _AnalysisCard extends StatelessWidget {
-  const _AnalysisCard({required this.counts});
-
-  final LibraryCounts counts;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = context.tokens;
-    final style = AppTypography.small;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s12, AppSpacing.gutter, 0),
-      child: Semantics(
-        container: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.surfaceInset,
-            borderRadius: AppRadii.all(AppRadii.r12),
-            border: Border.all(color: t.surfaceInsetBorder),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: AppSpacing.s8,
-                  children: [
-                    Text(l10n.musicMoodAnalysisCharging, style: style.copyWith(color: t.textSecondaryStrong)),
-                    Text(
-                      l10n.commonProgressOf(counts.analyzed, counts.tracks),
-                      style: style.copyWith(color: t.textSecondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                ClipRRect(
-                  borderRadius: AppRadii.all(AppRadii.r2),
-                  child: LinearProgressIndicator(
-                    value: counts.analyzed / counts.tracks,
-                    minHeight: 4,
-                    color: t.accent,
-                    backgroundColor: t.track,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
