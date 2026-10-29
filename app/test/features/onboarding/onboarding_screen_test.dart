@@ -258,14 +258,14 @@ void main() {
   testO('semantics: headers, toggles, labelled buttons', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester);
-    expect(tester.getSemantics(find.text('Найдём вашу музыку')), containsSemantics(isHeader: true));
+    expect(tester.getSemantics(find.text('Найдём вашу музыку')), isSemantics(isHeader: true));
     expect(find.bySemanticsLabel('OxwaldPlayer'), findsOneWidget);
     expect(find.bySemanticsLabel('Убрать папку /Music'), findsOneWidget);
     expect(
       tester.getSemantics(
         find.ancestor(of: find.text('Геопозиция и погода'), matching: find.byType(MergeSemantics)).first,
       ),
-      containsSemantics(label: 'Геопозиция и погода', isToggled: true),
+      isSemantics(label: 'Геопозиция и погода', isToggled: true),
     );
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();

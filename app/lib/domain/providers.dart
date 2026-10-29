@@ -6,6 +6,7 @@ import '../features/discover/data/dao_cache.dart';
 import '../features/discover/data/io_ports.dart';
 import '../features/discover/data/library_source.dart';
 import '../features/discover/logic/discover_wiring.dart';
+import '../features/transfer/data/transfer_wiring.dart';
 import 'books.dart';
 import 'discover.dart';
 import 'equalizer.dart';
@@ -15,6 +16,7 @@ import 'playback.dart';
 import 'playlists.dart';
 import 'stats.dart';
 import 'tag_editor.dart';
+import 'transfer.dart';
 
 export 'books.dart';
 export 'library_repository.dart';
@@ -78,3 +80,6 @@ final discoverRepositoryProvider = Provider<DiscoverRepository>(
     afterDownload: (paths) => ref.read(discoverAfterDownloadProvider)(paths),
   ),
 );
+
+/// Data transfer (screen 20); `transfer.dart` is imported directly. Works out of the box (database, LAN, files).
+final transferServiceProvider = Provider<TransferService>(buildTransferService);

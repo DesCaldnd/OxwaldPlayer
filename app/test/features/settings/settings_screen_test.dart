@@ -379,16 +379,16 @@ void main() {
     final handle = tester.ensureSemantics();
     await h.pump(tester, locale: const Locale('en'));
     expect(find.text('Settings'), findsOneWidget);
-    expect(tester.getSemantics(find.text('LIBRARY')), containsSemantics(isHeader: true));
-    expect(tester.getSemantics(find.text('Folders')), containsSemantics(isButton: true));
+    expect(tester.getSemantics(find.text('LIBRARY')), isSemantics(isHeader: true));
+    expect(tester.getSemantics(find.text('Folders')), isSemantics(isButton: true));
     expect(
       tester.getSemantics(find.byType(Slider).first),
-      containsSemantics(label: 'Minimum duration', value: '30 s', isSlider: true),
+      isSemantics(label: 'Minimum duration', value: '30 s', isSlider: true),
     );
     await _show(tester, find.text('Gapless'));
     expect(
       tester.getSemantics(find.ancestor(of: find.text('Gapless'), matching: find.byType(MergeSemantics)).first),
-      containsSemantics(label: 'Gapless\nNo pause between album tracks', isToggled: true, hasToggledState: true),
+      isSemantics(label: 'Gapless\nNo pause between album tracks', isToggled: true, hasToggledState: true),
     );
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
