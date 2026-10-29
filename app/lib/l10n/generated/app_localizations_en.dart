@@ -1456,6 +1456,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookPlayerDockBookmark => 'bookmark';
 
   @override
+  String get booksActions => 'Book actions';
+
+  @override
+  String get booksMarkFinished => 'Mark as finished';
+
+  @override
+  String get booksMarkNotStarted => 'Mark as not started';
+
+  @override
+  String get booksDeleteConfirmTitle => 'Delete the book?';
+
+  @override
+  String get booksDeleteConfirmBody =>
+      'The book\'s files will be deleted from the phone.';
+
+  @override
+  String get booksEmpty => 'No audiobooks yet';
+
+  @override
+  String get booksEmptyFilter => 'Nothing here yet';
+
+  @override
+  String booksDurationFinished(String duration) {
+    return '$duration · finished';
+  }
+
+  @override
+  String get booksOpenPlayer => 'Open book player';
+
+  @override
+  String get bookPlayerChapters => 'Chapters';
+
+  @override
+  String get bookPlayerAddBookmark => 'Add bookmark';
+
+  @override
+  String get bookPlayerBookmarkNote => 'Note';
+
+  @override
+  String get bookPlayerBookmarkSave => 'Save';
+
+  @override
+  String get bookPlayerNoBookmarks => 'No bookmarks yet';
+
+  @override
+  String get bookPlayerDeleteBookmark => 'Delete bookmark';
+
+  @override
+  String get bookPlayerBookSeek => 'Position in the book';
+
+  @override
+  String get bookPlayerChapterSeek => 'Position in the chapter';
+
+  @override
+  String get bookPlayerNotFound => 'Book not found';
+
+  @override
   String get playlistsTitle => 'Playlists';
 
   @override

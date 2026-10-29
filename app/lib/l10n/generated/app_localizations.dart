@@ -2177,6 +2177,114 @@ abstract class AppLocalizations {
   /// **'закладка'**
   String get bookPlayerDockBookmark;
 
+  /// No description provided for @booksActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с книгой'**
+  String get booksActions;
+
+  /// No description provided for @booksMarkFinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить прослушанной'**
+  String get booksMarkFinished;
+
+  /// No description provided for @booksMarkNotStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить не начатой'**
+  String get booksMarkNotStarted;
+
+  /// No description provided for @booksDeleteConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить книгу?'**
+  String get booksDeleteConfirmTitle;
+
+  /// No description provided for @booksDeleteConfirmBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы книги будут удалены с телефона.'**
+  String get booksDeleteConfirmBody;
+
+  /// No description provided for @booksEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аудиокниг пока нет'**
+  String get booksEmpty;
+
+  /// No description provided for @booksEmptyFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пока пусто'**
+  String get booksEmptyFilter;
+
+  /// No description provided for @booksDurationFinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'{duration} · прослушана'**
+  String booksDurationFinished(String duration);
+
+  /// No description provided for @booksOpenPlayer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть плеер книги'**
+  String get booksOpenPlayer;
+
+  /// No description provided for @bookPlayerChapters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главы'**
+  String get bookPlayerChapters;
+
+  /// No description provided for @bookPlayerAddBookmark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить закладку'**
+  String get bookPlayerAddBookmark;
+
+  /// No description provided for @bookPlayerBookmarkNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get bookPlayerBookmarkNote;
+
+  /// No description provided for @bookPlayerBookmarkSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get bookPlayerBookmarkSave;
+
+  /// No description provided for @bookPlayerNoBookmarks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладок пока нет'**
+  String get bookPlayerNoBookmarks;
+
+  /// No description provided for @bookPlayerDeleteBookmark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить закладку'**
+  String get bookPlayerDeleteBookmark;
+
+  /// No description provided for @bookPlayerBookSeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция в книге'**
+  String get bookPlayerBookSeek;
+
+  /// No description provided for @bookPlayerChapterSeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция в главе'**
+  String get bookPlayerChapterSeek;
+
+  /// No description provided for @bookPlayerNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книга не найдена'**
+  String get bookPlayerNotFound;
+
   /// No description provided for @playlistsTitle.
   ///
   /// In ru, this message translates to:

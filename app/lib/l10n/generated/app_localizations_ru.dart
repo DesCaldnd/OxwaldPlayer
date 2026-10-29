@@ -1496,6 +1496,62 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bookPlayerDockBookmark => 'закладка';
 
   @override
+  String get booksActions => 'Действия с книгой';
+
+  @override
+  String get booksMarkFinished => 'Отметить прослушанной';
+
+  @override
+  String get booksMarkNotStarted => 'Отметить не начатой';
+
+  @override
+  String get booksDeleteConfirmTitle => 'Удалить книгу?';
+
+  @override
+  String get booksDeleteConfirmBody => 'Файлы книги будут удалены с телефона.';
+
+  @override
+  String get booksEmpty => 'Аудиокниг пока нет';
+
+  @override
+  String get booksEmptyFilter => 'Здесь пока пусто';
+
+  @override
+  String booksDurationFinished(String duration) {
+    return '$duration · прослушана';
+  }
+
+  @override
+  String get booksOpenPlayer => 'Открыть плеер книги';
+
+  @override
+  String get bookPlayerChapters => 'Главы';
+
+  @override
+  String get bookPlayerAddBookmark => 'Добавить закладку';
+
+  @override
+  String get bookPlayerBookmarkNote => 'Заметка';
+
+  @override
+  String get bookPlayerBookmarkSave => 'Сохранить';
+
+  @override
+  String get bookPlayerNoBookmarks => 'Закладок пока нет';
+
+  @override
+  String get bookPlayerDeleteBookmark => 'Удалить закладку';
+
+  @override
+  String get bookPlayerBookSeek => 'Позиция в книге';
+
+  @override
+  String get bookPlayerChapterSeek => 'Позиция в главе';
+
+  @override
+  String get bookPlayerNotFound => 'Книга не найдена';
+
+  @override
   String get playlistsTitle => 'Плейлисты';
 
   @override
