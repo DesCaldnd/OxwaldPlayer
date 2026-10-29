@@ -18,3 +18,6 @@ linter:
     - sort_child_properties_last
     - use_super_parameters
     - require_trailing_commas
+
+formatter:
+  page_width: 120
