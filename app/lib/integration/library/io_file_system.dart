@@ -65,6 +65,5 @@ class IoFileSystem implements FileSystemPort {
   }
 
   @override
-  Future<bool> exists(String path) async =>
-      await FileSystemEntity.type(path) != FileSystemEntityType.notFound;
+  Future<bool> exists(String path) async => await FileSystemEntity.type(path) != FileSystemEntityType.notFound;
 }

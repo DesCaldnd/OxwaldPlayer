@@ -21,9 +21,10 @@ class IoFileDeleter implements FileDeleter {
   Future<Set<String>> delete(List<String> paths) async {
     final gone = <String>{};
     for (final path in paths) {
-      final file = File(path);
       try {
-        if (await file.exists()) await file.delete();
+        await File(path).delete();
+        gone.add(path);
+      } on PathNotFoundException {
         gone.add(path);
       } on FileSystemException {
         // Permission denied, read-only storage, a directory…: keep the track.

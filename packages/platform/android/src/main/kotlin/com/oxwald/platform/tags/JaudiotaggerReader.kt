@@ -8,7 +8,9 @@ import org.jaudiotagger.tag.Tag
 import org.jaudiotagger.tag.TagOptionSingleton
 import org.jaudiotagger.tag.id3.AbstractID3v2Frame
 import org.jaudiotagger.tag.id3.framebody.FrameBodySYLT
+import org.jaudiotagger.tag.id3.framebody.FrameBodyTXXX
 import java.io.File
+import java.util.Locale
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -33,6 +35,7 @@ object JaudiotaggerReader {
         for (key in Lyrics.fieldsFor(ext)) {
             lyricFields[key] = when (key) {
                 "SYLT" -> (af as? MP3File)?.let { syncedLyrics(it) }
+                "TXXX" -> (af as? MP3File)?.let { userTextLyrics(it) }
                 "USLT", "©lyr" -> field(FieldKey.LYRICS)
                 else -> raw(key)
             }
@@ -72,6 +75,16 @@ object JaudiotaggerReader {
             Lyrics.syltToLrc(body.textEncoding.toInt(), body.timeStampFormat, data)?.let { return it }
         }
         return null
+    }
+
+    /** ffmpeg writes `-metadata lyrics=…` as `TXXX:USLT` / `TXXX:LYRICS`, not as a USLT frame. */
+    private fun userTextLyrics(mp3: MP3File): String? {
+        val tag = mp3.iD3v2Tag ?: return null
+        val frames = listOf("TXXX", "TXX").flatMap { id -> runCatching { tag.getFrame(id) }.getOrNull().orEmpty() }
+        return frames.firstNotNullOfOrNull { f ->
+            val body = (f as? AbstractID3v2Frame)?.body as? FrameBodyTXXX
+            body?.takeIf { it.description.uppercase(Locale.ROOT) in Lyrics.userTextDescriptions }?.firstTextValue
+        }
     }
 
     /** First embedded picture, or null. */

@@ -30,7 +30,9 @@ class RecommendationSeenTracker {
   final double minVisibleFraction;
 
   final _probes = <int, BuildContext>{};
-  final _timers = <int, Timer>{};
+
+  /// Rows on screen but not yet confirmed → the dwell batch they belong to.
+  final _pending = <int, _Batch>{};
   final _confirmed = <int>{};
   int _reported = -1;
   bool _scheduled = false;
@@ -61,27 +63,36 @@ class RecommendationSeenTracker {
       ..ensureVisualUpdate();
   }
 
-  /// Measures all probes now: starts dwell timers for rows that came on
-  /// screen and cancels them for rows that left it.
+  /// Measures all probes now: rows that came on screen start a dwell timer
+  /// (one per batch of rows that appeared together); rows that left the
+  /// screen drop out of their batch.
   void check() {
     if (_disposed) return;
     final visible = <int>{
       for (final e in _probes.entries)
         if (_isVisible(e.value)) e.key,
     };
-    for (final uid in _timers.keys.toList()) {
-      if (!visible.contains(uid)) _timers.remove(uid)!.cancel();
+    for (final uid in _pending.keys.toList()) {
+      if (!visible.contains(uid)) _pending.remove(uid)!.drop(uid);
     }
-    for (final uid in visible) {
-      if (_confirmed.contains(uid) || _timers.containsKey(uid)) continue;
-      _timers[uid] = Timer(dwell, () => _confirm(uid));
+    final fresh = <int>{
+      for (final uid in visible)
+        if (!_confirmed.contains(uid) && !_pending.containsKey(uid)) uid,
+    };
+    if (fresh.isEmpty) return;
+    final batch = _Batch(fresh);
+    batch.timer = Timer(dwell, () => _confirm(batch));
+    for (final uid in fresh) {
+      _pending[uid] = batch;
     }
   }
 
-  void _confirm(int uid) {
-    _timers.remove(uid);
+  void _confirm(_Batch batch) {
     if (_disposed) return;
-    _confirmed.add(uid);
+    for (final uid in batch.uids) {
+      _pending.remove(uid);
+    }
+    _confirmed.addAll(batch.uids);
     var last = -1;
     for (final u in _confirmed) {
       last = math.max(last, indexOf(u) ?? -1);
@@ -107,11 +118,23 @@ class RecommendationSeenTracker {
 
   void dispose() {
     _disposed = true;
-    for (final t in _timers.values) {
-      t.cancel();
+    for (final b in _pending.values) {
+      b.timer?.cancel();
     }
-    _timers.clear();
+    _pending.clear();
     _probes.clear();
+  }
+}
+
+class _Batch {
+  _Batch(this.uids);
+
+  final Set<int> uids;
+  Timer? timer;
+
+  void drop(int uid) {
+    uids.remove(uid);
+    if (uids.isEmpty) timer?.cancel();
   }
 }
 

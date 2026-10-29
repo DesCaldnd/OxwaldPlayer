@@ -9,7 +9,8 @@ import org.junit.Test
 class LyricsTest {
     @Test
     fun fieldsPerFormat() {
-        assertEquals(listOf("SYLT", "USLT"), Lyrics.fieldsFor("mp3"))
+        assertEquals(listOf("SYLT", "USLT", "TXXX"), Lyrics.fieldsFor("mp3"))
+        assertEquals(listOf("USLT"), Lyrics.fieldsFor("wav"))
         assertEquals(listOf("LYRICS", "UNSYNCEDLYRICS"), Lyrics.fieldsFor("flac"))
         assertEquals(listOf("LYRICS", "UNSYNCEDLYRICS"), Lyrics.fieldsFor("ogg"))
         assertEquals(listOf("©lyr"), Lyrics.fieldsFor("m4a"))

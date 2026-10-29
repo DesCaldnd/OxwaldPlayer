@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/features/player/player_providers.dart';
-import 'package:oxwald_app/features/queue/queue_screen.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
 import 'package:oxwald_core/oxwald_core.dart';
@@ -417,6 +416,8 @@ void main() {
       await tester.tap(find.text('Track 31'));
       await tester.pump();
       expect(q.state.current!.trackId, 31);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.bySemanticsLabel(RegExp(l10n.queueHideShuffled)));
       await tester.pump();
@@ -475,20 +476,22 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(rec.seen, isEmpty, reason: 'recommendations are below the fold');
 
-      final list = find.byType(CustomScrollView);
-      await tester.drag(list, const Offset(0, -5000));
-      await tester.pumpAndSettle();
+      final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      Future<void> jump(double to) async {
+        position.jumpTo(to);
+        await tester.pump();
+      }
+
+      await jump(position.maxScrollExtent);
       expect(find.text('Track 100'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.drag(list, const Offset(0, 5000));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 900));
+      await jump(0);
       await tester.pump(const Duration(seconds: 2));
       expect(rec.seen, isEmpty);
 
-      await tester.drag(list, const Offset(0, -5000));
-      await tester.pumpAndSettle();
+      await jump(position.maxScrollExtent);
       await tester.pump(const Duration(milliseconds: 1100));
-      expect(rec.seen, [41]);
+      expect(rec.seen, [42]);
     });
 
     testWidgets('hidden queue never reports', (tester) async {
@@ -504,8 +507,8 @@ void main() {
     testWidgets('large font 2.0 renders without overflow', (tester) async {
       sourceQueue();
       q
-        ..playNext(queueTracks([10]))
-        ..setOrder(QueueOrder.shuffle);
+        ..setOrder(QueueOrder.shuffle)
+        ..playNext(queueTracks([10]));
       await pump(tester, textScale: 2.0);
       expect(tester.takeException(), isNull);
       await tester.longPress(find.text('Track 10'));
@@ -527,24 +530,12 @@ void main() {
       expect(find.bySemanticsLabel(l10n.queueDrag), findsNWidgets(5));
       expect(find.bySemanticsLabel(l10n.queueBackToPlayer), findsOneWidget);
 
-      final node = tester.getSemantics(find.descendant(of: rowOf('Track 3'), matching: find.text('Track 3')));
-      SemanticsNode? withActions = node;
-      while (withActions != null && (withActions.getSemanticsData().customSemanticsActionIds?.isEmpty ?? true)) {
-        withActions = withActions.parent;
-      }
-      expect(withActions, isNotNull);
-      final ids = withActions!.getSemanticsData().customSemanticsActionIds!;
-      final labels = [for (final id in ids) CustomSemanticsAction.getAction(id)!.label];
+      final labels = customActionLabels(tester, 'Track 3');
       expect(labels, containsAll([l10n.queuePlayNext, l10n.queueRemove, l10n.queueMoveUp, l10n.queueMoveDown]));
+      expect(customActionLabels(tester, 'Track 2'), isNot(contains(l10n.queueMoveUp)));
+      expect(customActionLabels(tester, 'Track 6'), isNot(contains(l10n.queueMoveDown)));
 
-      void perform(String label) {
-        final id = ids.firstWhere((i) => CustomSemanticsAction.getAction(i)!.label == label);
-        withActions!.owner!.performAction(
-          withActions.id,
-          SemanticsAction.customAction,
-          id,
-        );
-      }
+      void perform(String label) => performCustomAction(tester, 'Track 3', label);
 
       perform(l10n.queueMoveDown);
       await tester.pump();
@@ -562,14 +553,7 @@ void main() {
       final handle = tester.ensureSemantics();
       sourceQueue(count: 3);
       await pump(tester);
-      var node = tester.getSemantics(find.text('Track 3'));
-      while (node.getSemanticsData().customSemanticsActionIds?.isEmpty ?? true) {
-        node = node.parent!;
-      }
-      final id = node.getSemanticsData().customSemanticsActionIds!.firstWhere(
-        (i) => CustomSemanticsAction.getAction(i)!.label == l10n.queueRemove,
-      );
-      node.owner!.performAction(node.id, SemanticsAction.customAction, id);
+      performCustomAction(tester, 'Track 3', l10n.queueRemove);
       await tester.pumpAndSettle();
       expect(upcomingIds(q), [2]);
       handle.dispose();
@@ -585,4 +569,27 @@ void main() {
     expect(find.byType(Dismissible).evaluate().length, lessThan(40));
     expect(tester.takeException(), isNull);
   });
+}
+
+SemanticsNode _actionNode(WidgetTester tester, String title) {
+  var node = tester.getSemantics(find.text(title));
+  while (node.getSemanticsData().customSemanticsActionIds?.isEmpty ?? true) {
+    node = node.parent!;
+  }
+  return node;
+}
+
+/// Custom semantics action labels of the row showing [title].
+List<String> customActionLabels(WidgetTester tester, String title) => [
+  for (final id in _actionNode(tester, title).getSemanticsData().customSemanticsActionIds!)
+    CustomSemanticsAction.getAction(id)!.label!,
+];
+
+/// Performs the custom action [label] on the row showing [title].
+void performCustomAction(WidgetTester tester, String title, String label) {
+  final node = _actionNode(tester, title);
+  final id = node.getSemanticsData().customSemanticsActionIds!.firstWhere(
+    (i) => CustomSemanticsAction.getAction(i)!.label == label,
+  );
+  node.owner!.performAction(node.id, SemanticsAction.customAction, id);
 }

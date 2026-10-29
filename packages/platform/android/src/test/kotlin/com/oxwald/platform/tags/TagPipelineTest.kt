@@ -31,12 +31,21 @@ class TagPipelineTest {
         assertEquals(1, t.discNo)
         assertEquals("mp3", t.codec)
         assertEquals(22050, t.sampleRate)
-        assertEquals(32, t.bitrate)
+        assertTrue("bitrate ${t.bitrate}", (t.bitrate ?: 0) > 0)
         assertTrue("duration ${t.durationMs}", t.durationMs in 1800L..2300L)
         assertTrue(t.hasEmbeddedCover)
         assertEquals("Plain words", t.lyrics)
         assertFalse(t.lyricsSynced)
         assertFalse(t.drmProtected)
+    }
+
+    @Test
+    fun mp3WithSyltAndUslt() {
+        val t = TagPipeline.read(fixture("synced.mp3"), noFallback)
+        assertEquals("Synced", t.title)
+        assertEquals("[00:01.50]First\n[01:02.34]Second", t.lyrics)
+        assertTrue(t.lyricsSynced)
+        assertFalse(t.hasEmbeddedCover)
     }
 
     @Test

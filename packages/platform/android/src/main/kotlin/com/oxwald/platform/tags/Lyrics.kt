@@ -9,9 +9,16 @@ data class LyricsResult(val text: String, val synced: Boolean)
 object Lyrics {
     private val lrcLine = Regex("""^\s*\[\d{1,3}:\d{2}([.:]\d{1,3})?]""", RegexOption.MULTILINE)
 
-    /** Tag fields consulted per format, by priority. `SYLT` is the decoded ID3 synced frame (LRC). */
+    /** `TXXX` descriptions treated as lyrics (ffmpeg and some taggers write lyrics as a user text frame). */
+    val userTextDescriptions = setOf("LYRICS", "UNSYNCEDLYRICS", "USLT")
+
+    /**
+     * Tag fields consulted per format, by priority. `SYLT` is the decoded ID3 synced frame (LRC); `TXXX` a user text
+     * frame whose description is one of [userTextDescriptions].
+     */
     fun fieldsFor(ext: String): List<String> = when (ext) {
-        "mp3", "mp2", "wav", "aif", "aiff", "aifc", "dsf", "dff" -> listOf("SYLT", "USLT")
+        "mp3", "mp2" -> listOf("SYLT", "USLT", "TXXX")
+        "wav", "aif", "aiff", "aifc", "dsf", "dff" -> listOf("USLT")
         "flac", "ogg", "oga", "opus" -> listOf("LYRICS", "UNSYNCEDLYRICS")
         "m4a", "m4b", "m4p", "mp4" -> listOf("©lyr")
         else -> listOf("LYRICS")
