@@ -4,6 +4,7 @@ import 'package:oxwald_data/oxwald_data.dart';
 import '../../domain/library_repository.dart';
 import 'file_deleter.dart';
 import 'library_collation.dart';
+import 'track_list_view.dart';
 
 /// [LibraryRepository] over the drift database.
 ///
@@ -26,77 +27,24 @@ class DbLibraryRepository implements LibraryRepository {
 
   // ------------------------------------------------------------------ tracks
 
+  /// Tracks come from a `track`-only query; plays/ratings and analysis
+  /// state are separate small queries joined in Dart (see [TrackListView]),
+  /// so a rating or a finished analysis does not re-read 20 000 rows.
   @override
-  Stream<List<TrackListItem>> watchTracks(TrackQuery query) {
-    final filter = switch (query.filter) {
-      TrackFilterKind.all => TrackFilter(kind: query.kind),
-      TrackFilterKind.neverPlayed => TrackFilter(kind: query.kind, neverPlayed: true),
-      TrackFilterKind.liked => TrackFilter(kind: query.kind, likedOnly: true),
-      TrackFilterKind.hidden => TrackFilter(kind: query.kind, hidden: true),
-    };
-    return _db.tracksDao
-        .watchListing(
-          filter: filter,
-          search: query.search,
-          folderId: query.folderId,
-          artist: query.artist,
-          album: query.album,
-        )
-        .map((rows) => sortTracks(rows, query.sort, descending: query.descending));
-  }
-
-  /// Orders [rows] by [sort]; ties fall back to title, then id (ascending
-  /// whatever [descending] says). Exposed for benchmarks and tests.
-  List<TrackListItem> sortTracks(List<TrackListRow> rows, TrackSort sort, {bool descending = false}) {
-    final entries = [for (final r in rows) _Entry(r, _collator.key(r.track.title))];
-    final sign = descending ? -1 : 1;
-    int byTitle(_Entry a, _Entry b) {
-      final c = a.title.compareTo(b.title);
-      return c != 0 ? c : a.row.track.id.compareTo(b.row.track.id);
-    }
-
-    int Function(_Entry, _Entry) primary(int Function(TrackListRow) value) => (a, b) {
-      final c = value(a.row).compareTo(value(b.row)) * sign;
-      return c != 0 ? c : byTitle(a, b);
-    };
-
-    final int Function(_Entry, _Entry) compare;
-    switch (sort) {
-      case TrackSort.title:
-        compare = (a, b) {
-          final c = a.title.compareTo(b.title) * sign;
-          return c != 0 ? c : a.row.track.id.compareTo(b.row.track.id);
-        };
-      case TrackSort.artist:
-        for (final e in entries) {
-          e.artist = _collator.key(e.row.track.displayArtist);
-          e.album = _collator.key(e.row.track.album);
-        }
-        compare = (a, b) {
-          var c = a.artist.compareTo(b.artist) * sign;
-          if (c != 0) return c;
-          c = a.album.compareTo(b.album);
-          if (c != 0) return c;
-          c = (a.row.track.discNo ?? 0).compareTo(b.row.track.discNo ?? 0);
-          if (c != 0) return c;
-          c = (a.row.track.trackNo ?? 0).compareTo(b.row.track.trackNo ?? 0);
-          return c != 0 ? c : byTitle(a, b);
-        };
-      case TrackSort.dateAdded:
-        compare = primary((r) => r.track.addedAt);
-      case TrackSort.plays:
-        compare = primary((r) => r.plays);
-      case TrackSort.duration:
-        compare = primary((r) => r.track.durationMs);
-      case TrackSort.rating:
-        compare = primary((r) => r.rating.value);
-    }
-    entries.sort(compare);
-    return [
-      for (final e in entries)
-        TrackListItem(track: e.row.track, plays: e.row.plays, rating: e.row.rating, analyzed: e.row.analyzed),
-    ];
-  }
+  Stream<List<TrackListItem>> watchTracks(TrackQuery query) => TrackListView.watch(
+    query: query,
+    collator: _collator,
+    tracks: _db.tracksDao.watchListingTracks(
+      kind: query.kind,
+      hidden: query.filter == TrackFilterKind.hidden,
+      search: query.search,
+      folderId: query.folderId,
+      artist: query.artist,
+      album: query.album,
+    ),
+    stats: _db.statsDao.watchPlaysAndRatings(),
+    analyzed: _db.embeddingsDao.watchAnalyzedIds(),
+  );
 
   // ----------------------------------------------------------------- folders
 
@@ -246,13 +194,4 @@ class DbLibraryRepository implements LibraryRepository {
     ];
     if (doomed.isNotEmpty) await _db.tracksDao.deleteByIds(doomed);
   }
-}
-
-class _Entry {
-  _Entry(this.row, this.title);
-
-  final TrackListRow row;
-  final String title;
-  String artist = '';
-  String album = '';
 }

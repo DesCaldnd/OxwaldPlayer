@@ -1929,4 +1929,278 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsVersion(String version) {
     return 'OxwaldPlayer $version · check for updates';
   }
+
+  @override
+  String get settingsOff => 'off';
+
+  @override
+  String get settingsQueueSection => 'QUEUE';
+
+  @override
+  String get settingsTimerSection => 'SLEEP TIMER';
+
+  @override
+  String get settingsAppearanceSection => 'APPEARANCE';
+
+  @override
+  String get settingsDataSection => 'DATA';
+
+  @override
+  String get settingsAboutSection => 'ABOUT';
+
+  @override
+  String get settingsScanFolders => 'Scan folders';
+
+  @override
+  String get settingsExcludedFolders => 'Excluded folders';
+
+  @override
+  String get settingsAddFolder => 'Add folder';
+
+  @override
+  String get settingsExcludeFolder => 'Exclude folder';
+
+  @override
+  String settingsRemoveFolder(String path) {
+    return 'Remove $path';
+  }
+
+  @override
+  String get settingsNoFolders => 'None — music is found via MediaStore';
+
+  @override
+  String get settingsNoExcluded => 'Nothing excluded';
+
+  @override
+  String get settingsMinDuration => 'Minimum duration';
+
+  @override
+  String get settingsMinDurationCaption =>
+      'Shorter files are not treated as music';
+
+  @override
+  String get settingsUseMediaStore => 'Use MediaStore';
+
+  @override
+  String get settingsUseMediaStoreCaption =>
+      'Fast system index; selected folders are walked in addition';
+
+  @override
+  String get settingsRescanCaption => 'Find new and changed files';
+
+  @override
+  String get settingsScanPhaseEnumerating => 'Looking for files…';
+
+  @override
+  String get settingsScanPhaseProcessing => 'Reading tags…';
+
+  @override
+  String get settingsScanPhaseFinishing => 'Saving…';
+
+  @override
+  String settingsRescanResult(int added, int removed) {
+    final intl.NumberFormat addedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String addedString = addedNumberFormat.format(added);
+    final intl.NumberFormat removedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String removedString = removedNumberFormat.format(removed);
+
+    return 'New: $addedString, removed: $removedString';
+  }
+
+  @override
+  String get settingsScanFailed => 'Scan failed';
+
+  @override
+  String get settingsFocusPause => 'Pause';
+
+  @override
+  String get settingsFocusDuck => 'Lower volume';
+
+  @override
+  String get settingsFocusCallsNote => 'Music always pauses during calls';
+
+  @override
+  String get settingsDuckLevel => 'Lowered volume';
+
+  @override
+  String get settingsGaplessCaption => 'No pause between album tracks';
+
+  @override
+  String get settingsReplayGainOff => 'Off';
+
+  @override
+  String get settingsReplayGainTrack => 'By track';
+
+  @override
+  String get settingsSkipBack => 'Skip back';
+
+  @override
+  String get settingsSkipForward => 'Skip forward';
+
+  @override
+  String get settingsResumeRewind => 'Rewind on resume';
+
+  @override
+  String get settingsBooksCaption => 'For audiobooks and notification buttons';
+
+  @override
+  String get settingsDislikedExcluded => 'Keep disliked tracks out of shuffle';
+
+  @override
+  String get settingsSleepFade => 'Fade out';
+
+  @override
+  String get settingsSimilarity => 'Wave similarity';
+
+  @override
+  String get settingsSimilarityMood => 'by mood';
+
+  @override
+  String get settingsSimilaritySound => 'by sound';
+
+  @override
+  String settingsMoodAnalyzing(String progress) {
+    return '$progress · analysing';
+  }
+
+  @override
+  String get settingsOnlineReco => 'Online recommendations';
+
+  @override
+  String get settingsOnlineRecoCaption =>
+      'Off: everything works offline. On: only artists and track titles are sent — no files, stats or location.';
+
+  @override
+  String get settingsOnlineRecoDialogTitle => 'Turn on online recommendations?';
+
+  @override
+  String get settingsOnlineRecoDialogBody =>
+      'To suggest what to download, the app will send the artists and titles of your favourite tracks to open music catalogues. Files, listening history and location are never sent. You can turn it off at any time.';
+
+  @override
+  String get settingsAllow => 'Allow';
+
+  @override
+  String get settingsAutoLyrics => 'Fetch lyrics on Wi‑Fi';
+
+  @override
+  String get settingsAutoLyricsCaption => 'Saved as .lrc next to the track';
+
+  @override
+  String get settingsWeather => 'Weather';
+
+  @override
+  String get settingsWeatherCaption =>
+      'Requested for an approximate place, no account';
+
+  @override
+  String get settingsLocation => 'Location';
+
+  @override
+  String get settingsLocationCaption =>
+      'On the phone only: learns home and work. Never sent anywhere.';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsMaterialYou => 'Material You colours';
+
+  @override
+  String get settingsMaterialYouCaption => 'Accent taken from the wallpaper';
+
+  @override
+  String get settingsDynamicBackground => 'Dynamic player background';
+
+  @override
+  String get settingsDynamicBackgroundCaption => 'Colour from artwork and mood';
+
+  @override
+  String get settingsBackgroundIntensity => 'Background intensity';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System';
+
+  @override
+  String get settingsLanguageRu => 'Русский';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsTransferCaption => 'To a new phone or as an .oxbak file';
+
+  @override
+  String get settingsCheckUpdates => 'Check for updates';
+
+  @override
+  String get settingsAppVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsLicensesCaption =>
+      'Essentia — CC BY-NC-SA 4.0, Onest and Unbounded fonts — OFL 1.1';
+
+  @override
+  String get settingsComingSoon => 'Data transfer is coming soon';
+
+  @override
+  String get onboardingAllowAccess => 'Allow access';
+
+  @override
+  String get onboardingAudioAccessCaption =>
+      'To find music and audiobooks on the phone';
+
+  @override
+  String get onboardingDenied => 'Not granted';
+
+  @override
+  String get onboardingOpenSettings => 'Open settings';
+
+  @override
+  String get onboardingAllFiles => 'All files';
+
+  @override
+  String get onboardingAllFilesCaption =>
+      'Optional. Needed for .nomedia folders and rare formats Android does not index.';
+
+  @override
+  String get onboardingAllFilesAction => 'Open';
+
+  @override
+  String get onboardingNotifications => 'Notifications';
+
+  @override
+  String get onboardingNotificationsCaption =>
+      'Player controls in the notification shade';
+
+  @override
+  String onboardingRemoveFolder(String path) {
+    return 'Remove folder $path';
+  }
+
+  @override
+  String get onboardingStartScan => 'Start scanning';
+
+  @override
+  String get onboardingScanDone => 'Done';
+
+  @override
+  String get onboardingSkip => 'Skip';
 }

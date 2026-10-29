@@ -4,22 +4,13 @@ import 'package:drift/drift.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../mappers.dart';
+import 'embeddings_dao.dart';
 import 'folders_dao.dart';
+import 'stats_dao.dart';
 import 'tracks_dao.dart';
 
-/// A track plus the per-track numbers library lists show (§3.3).
-class TrackListRow {
-  const TrackListRow(this.track, {this.plays = 0, this.rating = Rating.none, this.analyzed = false});
-
-  final Track track;
-
-  /// Counted plays (0 without a stats row).
-  final int plays;
-  final Rating rating;
-
-  /// Has an embedding (of any model version).
-  final bool analyzed;
-}
+/// Counted plays and rating of one track.
+typedef PlaysAndRating = ({int plays, Rating rating});
 
 /// One artist of the library: tracks grouped by display artist (track
 /// artist, else album artist).
@@ -76,36 +67,31 @@ const _listColumns =
 final _kinds = {for (final k in TrackKind.values) k.name: k};
 final _ratings = {for (final r in Rating.values) r.value: r};
 
-TrackListRow _listRow(Map<String, Object?> d) => TrackListRow(
-  Track(
-    id: d['id']! as int,
-    path: d['path']! as String,
-    size: d['size']! as int,
-    mtime: d['mtime']! as int,
-    headHash: d['head_hash'] as String?,
-    durationMs: d['duration_ms']! as int,
-    title: d['title']! as String,
-    artist: d['artist']! as String,
-    albumArtist: d['album_artist']! as String,
-    album: d['album']! as String,
-    year: d['year'] as int?,
-    genre: d['genre']! as String,
-    trackNo: d['track_no'] as int?,
-    discNo: d['disc_no'] as int?,
-    format: d['format']! as String,
-    bitrate: d['bitrate'] as int?,
-    sampleRate: d['sample_rate'] as int?,
-    coverRef: d['cover_ref'] as String?,
-    folderId: d['folder_id'] as int?,
-    kind: _kinds[d['kind']]!,
-    kindManual: d['kind_manual'] != 0,
-    hidden: d['hidden'] != 0,
-    drmProtected: d['drm_protected'] != 0,
-    addedAt: d['added_at']! as int,
-  ),
-  plays: d['plays']! as int,
-  rating: _ratings[d['rating']] ?? Rating.none,
-  analyzed: d['analyzed'] != 0,
+Track _trackOf(Map<String, Object?> d) => Track(
+  id: d['id']! as int,
+  path: d['path']! as String,
+  size: d['size']! as int,
+  mtime: d['mtime']! as int,
+  headHash: d['head_hash'] as String?,
+  durationMs: d['duration_ms']! as int,
+  title: d['title']! as String,
+  artist: d['artist']! as String,
+  albumArtist: d['album_artist']! as String,
+  album: d['album']! as String,
+  year: d['year'] as int?,
+  genre: d['genre']! as String,
+  trackNo: d['track_no'] as int?,
+  discNo: d['disc_no'] as int?,
+  format: d['format']! as String,
+  bitrate: d['bitrate'] as int?,
+  sampleRate: d['sample_rate'] as int?,
+  coverRef: d['cover_ref'] as String?,
+  folderId: d['folder_id'] as int?,
+  kind: _kinds[d['kind']]!,
+  kindManual: d['kind_manual'] != 0,
+  hidden: d['hidden'] != 0,
+  drmProtected: d['drm_protected'] != 0,
+  addedAt: d['added_at']! as int,
 );
 
 const _visibleSql = 't.kind = ? AND t.hidden = 0 AND t.missing_since IS NULL';
@@ -114,28 +100,32 @@ const _visibleSql = 't.kind = ? AND t.hidden = 0 AND t.missing_since IS NULL';
 /// tracks whose file is missing.
 extension LibraryListingQueries on TracksDao {
   /// Tracks matching all given criteria, unordered (callers sort with their
-  /// own collation). [search] works like [TracksDao.search] (every word must
+  /// own collation). [hidden]: false = only visible, true = only hidden,
+  /// null = both. [search] works like [TracksDao.search] (every word must
   /// match; empty = no constraint). [artist] matches the display artist,
   /// [folderId] only tracks directly in that folder.
-  Stream<List<TrackListRow>> watchListing({
-    TrackFilter filter = const TrackFilter(),
+  ///
+  /// Reads only the `track` table, so play/rating/analysis updates do not
+  /// re-run it; combine with [StatsListingQueries.watchPlaysAndRatings] and
+  /// [EmbeddingListingQueries.watchAnalyzedIds]. Raw SQL with direct row
+  /// mapping: ~3x faster than a typed select for 20 000 rows.
+  Stream<List<Track>> watchListingTracks({
+    TrackKind? kind,
+    bool? hidden = false,
+    bool includeMissing = false,
     String search = '',
     int? folderId,
     String? artist,
     String? album,
   }) {
-    // Raw SQL with direct row mapping: ~3x faster than a typed join for
-    // 20 000 rows (no intermediate TrackRow / TrackStatsRow objects).
     final conds = <String>[];
     final vars = <Variable<Object>>[];
-    if (!filter.includeMissing) conds.add('t.missing_since IS NULL');
-    if (filter.kind case final k?) {
+    if (!includeMissing) conds.add('t.missing_since IS NULL');
+    if (kind != null) {
       conds.add('t.kind = ?');
-      vars.add(Variable.withString(k.name));
+      vars.add(Variable.withString(kind.name));
     }
-    if (filter.hidden case final h?) conds.add('t.hidden = ${h ? 1 : 0}');
-    if (filter.likedOnly) conds.add('s.rating = ${Rating.like.value}');
-    if (filter.neverPlayed) conds.add('COALESCE(s.plays, 0) = 0');
+    if (hidden != null) conds.add('t.hidden = ${hidden ? 1 : 0}');
     if (folderId != null) {
       conds.add('t.folder_id = ?');
       vars.add(Variable.withInt(folderId));
@@ -153,13 +143,10 @@ extension LibraryListingQueries on TracksDao {
       vars.add(Variable.withString('%${escapeLike(w)}%'));
     }
     return customSelect(
-      'SELECT $_listColumns, COALESCE(s.plays, 0) AS plays, COALESCE(s.rating, 0) AS rating, '
-      'e.track_id IS NOT NULL AS analyzed FROM track t '
-      'LEFT JOIN track_stats s ON s.track_id = t.id LEFT JOIN embedding e ON e.track_id = t.id'
-      '${conds.isEmpty ? '' : ' WHERE ${conds.join(' AND ')}'}',
+      'SELECT $_listColumns FROM track t${conds.isEmpty ? '' : ' WHERE ${conds.join(' AND ')}'}',
       variables: vars,
-      readsFrom: {tracks, trackStats, embeddings},
-    ).watch().map((rows) => [for (final r in rows) _listRow(r.data)]);
+      readsFrom: {tracks},
+    ).watch().map((rows) => [for (final r in rows) _trackOf(r.data)]);
   }
 
   /// Visible (not hidden) tracks of [kind] grouped by display artist,
@@ -219,6 +206,34 @@ extension LibraryListingQueries on TracksDao {
       ).watchSingle().map(
         (r) => TrackTotals(count: r.read<int>('n'), totalMs: r.read<int>('ms'), analyzed: r.read<int>('analyzed')),
       );
+}
+
+/// Reactive stats queries for list views.
+extension StatsListingQueries on StatsDao {
+  /// Track id → plays and rating, for tracks with a play or a rating
+  /// (others are absent: 0 plays, [Rating.none]).
+  Stream<Map<int, PlaysAndRating>> watchPlaysAndRatings() =>
+      customSelect(
+        'SELECT track_id, plays, rating FROM track_stats WHERE plays <> 0 OR rating <> 0',
+        readsFrom: {trackStats},
+      ).watch().map(
+        (rows) => {
+          for (final r in rows)
+            r.data['track_id']! as int: (
+              plays: r.data['plays']! as int,
+              rating: _ratings[r.data['rating']] ?? Rating.none,
+            ),
+        },
+      );
+}
+
+/// Reactive embedding queries for list views.
+extension EmbeddingListingQueries on EmbeddingsDao {
+  /// Ids of tracks with an embedding of any model version.
+  Stream<Set<int>> watchAnalyzedIds() => customSelect(
+    'SELECT track_id FROM embedding',
+    readsFrom: {embeddings},
+  ).watch().map((rows) => {for (final r in rows) r.data['track_id']! as int});
 }
 
 /// Reactive folder queries.

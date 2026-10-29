@@ -148,7 +148,12 @@ class FakeBooksRepository implements BooksRepository {
       BookStatus.finished => b.totalMs,
       BookStatus.listening => b.positionMs,
     };
-    put(BookListItem(book: b.copyWith(status: status, positionMs: pos), chapterCount: _books[i].chapterCount));
+    put(
+      BookListItem(
+        book: b.copyWith(status: status, positionMs: pos),
+        chapterCount: _books[i].chapterCount,
+      ),
+    );
   }
 
   @override

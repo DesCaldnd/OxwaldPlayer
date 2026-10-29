@@ -8,8 +8,10 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_bottom_sheet.dart';
 
 /// Long-press menu of a book: mark finished / not started, «Это музыка», delete.
-Future<void> showBookActionsSheet(BuildContext context, BookListItem item) =>
-    showAppBottomSheet<void>(context: context, builder: (_) => BookActionsSheet(item: item));
+Future<void> showBookActionsSheet(BuildContext context, BookListItem item) => showAppBottomSheet<void>(
+  context: context,
+  builder: (_) => BookActionsSheet(item: item),
+);
 
 class BookActionsSheet extends ConsumerWidget {
   const BookActionsSheet({super.key, required this.item});
@@ -42,7 +44,11 @@ class BookActionsSheet extends ConsumerWidget {
             if (item.status != BookStatus.finished)
               action(l10n.booksMarkFinished, Icons.done_all_rounded, () => repo.setStatus(id, BookStatus.finished)),
             if (item.status != BookStatus.notStarted)
-              action(l10n.booksMarkNotStarted, Icons.restart_alt_rounded, () => repo.setStatus(id, BookStatus.notStarted)),
+              action(
+                l10n.booksMarkNotStarted,
+                Icons.restart_alt_rounded,
+                () => repo.setStatus(id, BookStatus.notStarted),
+              ),
             action(l10n.booksIsMusic, Icons.music_note_rounded, () => repo.markAsMusic(id)),
             ListTile(
               leading: Icon(Icons.delete_outline_rounded, color: t.danger),

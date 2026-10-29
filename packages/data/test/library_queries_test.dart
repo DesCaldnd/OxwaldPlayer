@@ -30,8 +30,8 @@ void main() {
     ),
   );
 
-  group('watchListing', () {
-    test('joins stats and embedding presence, applies every criterion', () async {
+  group('watchListingTracks', () {
+    test('applies every criterion', () async {
       final f = await db.foldersDao.ensurePath('/m/a');
       final ids = await dao.upsertAll([
         track('/m/a/1.mp3', title: 'Один', artist: 'Кино', album: 'Звезда', folderId: f),
@@ -51,45 +51,43 @@ void main() {
         track('/m/5.mp3', title: 'Gone'),
       ]);
       await dao.markMissing([ids[4]], 5);
-      await plays(ids[0], 3);
-      await db.statsDao.setRating(ids[1], Rating.like);
-      await analyze(ids[0]);
 
       Future<List<int>> run({
-        TrackFilter filter = const TrackFilter(hidden: null),
+        TrackKind? kind,
+        bool? hidden,
+        bool includeMissing = false,
         String search = '',
         int? folderId,
         String? artist,
         String? album,
       }) async => [
-        for (final r
+        for (final t
             in await dao
-                .watchListing(filter: filter, search: search, folderId: folderId, artist: artist, album: album)
+                .watchListingTracks(
+                  kind: kind,
+                  hidden: hidden,
+                  includeMissing: includeMissing,
+                  search: search,
+                  folderId: folderId,
+                  artist: artist,
+                  album: album,
+                )
                 .first)
-          r.track.id,
+          t.id,
       ]..sort();
 
-      final all = await dao.watchListing(filter: const TrackFilter(hidden: null)).first;
-      expect(all.map((r) => r.track.id).toSet(), {ids[0], ids[1], ids[2], ids[3]});
-      final first = all.firstWhere((r) => r.track.id == ids[0]);
-      expect((first.plays, first.rating, first.analyzed), (3, Rating.none, true));
-      final second = all.firstWhere((r) => r.track.id == ids[1]);
-      expect((second.plays, second.rating, second.analyzed), (0, Rating.like, false));
-
-      expect(await run(filter: const TrackFilter()), [ids[0], ids[1], ids[2]]);
-      expect(await run(filter: const TrackFilter(includeMissing: true)), [ids[0], ids[1], ids[2], ids[4]]);
-      expect(await run(filter: const TrackFilter(kind: TrackKind.book)), [ids[2]]);
-      expect(await run(filter: const TrackFilter(hidden: true)), [ids[3]]);
-      expect(await run(filter: const TrackFilter(likedOnly: true)), [ids[1]]);
-      expect(await run(filter: const TrackFilter(neverPlayed: true)), [ids[1], ids[2]]);
+      expect([for (final t in await dao.watchListingTracks().first) t.id]..sort(), [ids[0], ids[1], ids[2]]);
+      expect(await run(), [ids[0], ids[1], ids[2], ids[3]]);
+      expect(await run(includeMissing: true), [ids[0], ids[1], ids[2], ids[3], ids[4]]);
+      expect(await run(kind: TrackKind.book), [ids[2]]);
+      expect(await run(hidden: true), [ids[3]]);
+      expect(await run(hidden: false), [ids[0], ids[1], ids[2]]);
       expect(await run(folderId: f), [ids[0]]);
       expect(await run(artist: 'Кино'), [ids[0], ids[1], ids[3]]);
       expect(await run(album: 'Звезда'), [ids[0], ids[1]]);
       expect(await run(search: 'КИНО звезд'), [ids[0], ids[1]]);
       expect(await run(search: '_%'), [ids[2]]);
       expect(await run(search: '   '), [ids[0], ids[1], ids[2], ids[3]]);
-      final unfiltered = await dao.watchListing(filter: const TrackFilter(hidden: null, includeMissing: true)).first;
-      expect(unfiltered, hasLength(5));
     });
 
     test('maps every track column', () async {
@@ -122,24 +120,52 @@ void main() {
       final id = (await dao.upsertAll([full.copyWith(folderId: f)])).single;
       await dao.setKindManual([id], TrackKind.book);
       await dao.setHidden([id], true);
-      final row = (await dao.watchListing(filter: const TrackFilter(hidden: null)).first).single;
-      expect(row.track, full.copyWith(id: id, folderId: f));
-      expect((row.plays, row.rating, row.analyzed), (0, Rating.none, false));
+      final t = (await dao.watchListingTracks(hidden: null).first).single;
+      expect(t, full.copyWith(id: id, folderId: f));
     });
 
-    test('re-emits on track, stats and embedding changes', () async {
+    test('re-emits on track changes only', () async {
       final ids = await dao.upsertAll([track('/1'), track('/2')]);
-      final stream = dao.watchListing().map((rows) => rows.where((r) => r.analyzed || r.plays > 0).length);
       final seen = <int>[];
-      final sub = stream.listen(seen.add);
+      final sub = dao.watchListingTracks().listen((l) => seen.add(l.length));
       await pumpEventQueue();
       await plays(ids[0], 1);
-      await pumpEventQueue();
       await analyze(ids[1]);
       await pumpEventQueue();
+      await dao.setHidden([ids[0]], true);
+      await pumpEventQueue();
       await sub.cancel();
-      expect(seen, [0, 1, 2]);
+      expect(seen, [2, 1]);
     });
+  });
+
+  test('watchPlaysAndRatings lists tracks with a play or a rating; re-emits', () async {
+    final ids = await dao.upsertAll([track('/1'), track('/2'), track('/3')]);
+    await plays(ids[0], 4);
+    await db.statsDao.setRating(ids[1], Rating.dislike);
+    await db.statsDao.setRating(ids[2], Rating.none);
+    final seen = <Map<int, PlaysAndRating>>[];
+    final sub = db.statsDao.watchPlaysAndRatings().listen(seen.add);
+    await pumpEventQueue();
+    await db.statsDao.setRating(ids[0], Rating.like);
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(seen.first, {ids[0]: (plays: 4, rating: Rating.none), ids[1]: (plays: 0, rating: Rating.dislike)});
+    expect(seen.last[ids[0]], (plays: 4, rating: Rating.like));
+  });
+
+  test('watchAnalyzedIds re-emits on embedding changes', () async {
+    final ids = await dao.upsertAll([track('/1'), track('/2')]);
+    final seen = <Set<int>>[];
+    final sub = db.embeddingsDao.watchAnalyzedIds().listen(seen.add);
+    await pumpEventQueue();
+    await analyze(ids[1]);
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(seen, [
+      <int>{},
+      {ids[1]},
+    ]);
   });
 
   test('watchArtistAggregates groups by display artist', () async {

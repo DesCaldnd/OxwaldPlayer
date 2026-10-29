@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oxwald_infra/oxwald_infra.dart' show AppSettings;
 
 import 'books.dart';
 import 'library_repository.dart';
 import 'playback.dart';
+import 'stats.dart';
 
 export 'books.dart';
 export 'library_repository.dart';
@@ -16,3 +18,9 @@ final playbackProvider = Provider<PlaybackFacade>((ref) => throw UnimplementedEr
 final booksRepositoryProvider = Provider<BooksRepository>((ref) => throw UnimplementedError('override'));
 
 final bookPlaybackProvider = Provider<BookPlayback>((ref) => throw UnimplementedError('override'));
+
+/// Listening statistics (screens 17, 18); `stats.dart` is imported directly (not re-exported).
+final statsRepositoryProvider = Provider<StatsRepository>((ref) => throw UnimplementedError('override'));
+
+/// Typed app settings over the database (screens 05, 21).
+final appSettingsProvider = Provider<AppSettings>((ref) => throw UnimplementedError('override'));

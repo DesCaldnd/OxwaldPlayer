@@ -94,3 +94,12 @@ class BookView {
   /// Chapter of an absolute position.
   int chapterOf(int absMs) => timeline.fromAbsolute(absMs).chapterIdx;
 }
+
+/// [BookView] of a book: null while it loads or when it is gone.
+final bookViewProvider = Provider.family<BookView?, int>((ref, id) {
+  final item = ref.watch(bookItemProvider(id)).value;
+  if (item == null) return null;
+  final chapters = ref.watch(bookChaptersProvider(id)).value ?? const <BookChapter>[];
+  final live = ref.watch(bookPlaybackStateProvider).value;
+  return BookView(item: item, chapters: chapters, live: live);
+});

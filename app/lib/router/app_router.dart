@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/books/book_player_screen.dart';
+import '../features/books/books_screen.dart';
 import '../features/music/music_screen.dart';
 import '../features/player/player_screen.dart';
 import '../features/queue/queue_screen.dart';
@@ -70,13 +72,30 @@ GoRouter buildAppRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: BookPlayerScreen.routePath,
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: BookPlayerScreen(bookId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1),
+          transitionsBuilder: (context, animation, secondary, child) => SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: child,
+          ),
+        ),
+      ),
     ],
   );
 }
 
 /// App-wide router instance.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter(tabBuilders: {AppTab.music: (_) => const MusicScreen()});
+  final router = buildAppRouter(
+    tabBuilders: {AppTab.music: (_) => const MusicScreen(), AppTab.books: (_) => const BooksScreen()},
+  );
   ref.onDispose(router.dispose);
   return router;
 });

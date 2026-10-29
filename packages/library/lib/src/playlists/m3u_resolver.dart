@@ -110,8 +110,7 @@ class M3uResolver {
   static final _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
   /// Lower case, `ё`→`е`, punctuation and repeated spaces collapsed.
-  static String normalizeTag(String s) =>
-      s.toLowerCase().replaceAll('ё', 'е').replaceAll(_nonWord, ' ').trim();
+  static String normalizeTag(String s) => s.toLowerCase().replaceAll('ё', 'е').replaceAll(_nonWord, ' ').trim();
 
   /// Resolves [playlist] read from [playlistPath] (needed for relative entries).
   M3uResolution resolve(M3uPlaylist playlist, {required String playlistPath}) {

@@ -2902,6 +2902,504 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'OxwaldPlayer {version} · проверить обновления'**
   String settingsVersion(String version);
+
+  /// No description provided for @settingsOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'выкл'**
+  String get settingsOff;
+
+  /// No description provided for @settingsQueueSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОЧЕРЕДЬ'**
+  String get settingsQueueSection;
+
+  /// No description provided for @settingsTimerSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ТАЙМЕР СНА'**
+  String get settingsTimerSection;
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ВИД'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsDataSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'ДАННЫЕ'**
+  String get settingsDataSection;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'О ПРИЛОЖЕНИИ'**
+  String get settingsAboutSection;
+
+  /// No description provided for @settingsScanFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать папки'**
+  String get settingsScanFolders;
+
+  /// No description provided for @settingsExcludedFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключённые папки'**
+  String get settingsExcludedFolders;
+
+  /// No description provided for @settingsAddFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить папку'**
+  String get settingsAddFolder;
+
+  /// No description provided for @settingsExcludeFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исключить папку'**
+  String get settingsExcludeFolder;
+
+  /// No description provided for @settingsRemoveFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать {path}'**
+  String settingsRemoveFolder(String path);
+
+  /// No description provided for @settingsNoFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выбраны — музыка ищется через MediaStore'**
+  String get settingsNoFolders;
+
+  /// No description provided for @settingsNoExcluded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не исключено'**
+  String get settingsNoExcluded;
+
+  /// No description provided for @settingsMinDuration.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальная длительность'**
+  String get settingsMinDuration;
+
+  /// No description provided for @settingsMinDurationCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы короче не считаются музыкой'**
+  String get settingsMinDurationCaption;
+
+  /// No description provided for @settingsUseMediaStore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Использовать MediaStore'**
+  String get settingsUseMediaStore;
+
+  /// No description provided for @settingsUseMediaStoreCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый системный индекс; выбранные папки обходятся дополнительно'**
+  String get settingsUseMediaStoreCaption;
+
+  /// No description provided for @settingsRescanCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти новые и изменённые файлы'**
+  String get settingsRescanCaption;
+
+  /// No description provided for @settingsScanPhaseEnumerating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем файлы…'**
+  String get settingsScanPhaseEnumerating;
+
+  /// No description provided for @settingsScanPhaseProcessing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Читаем теги…'**
+  String get settingsScanPhaseProcessing;
+
+  /// No description provided for @settingsScanPhaseFinishing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняем…'**
+  String get settingsScanPhaseFinishing;
+
+  /// No description provided for @settingsRescanResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых: {added}, удалено: {removed}'**
+  String settingsRescanResult(int added, int removed);
+
+  /// No description provided for @settingsScanFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось просканировать'**
+  String get settingsScanFailed;
+
+  /// No description provided for @settingsFocusPause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get settingsFocusPause;
+
+  /// No description provided for @settingsFocusDuck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приглушить'**
+  String get settingsFocusDuck;
+
+  /// No description provided for @settingsFocusCallsNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Во время звонков музыка всегда ставится на паузу'**
+  String get settingsFocusCallsNote;
+
+  /// No description provided for @settingsDuckLevel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Громкость при приглушении'**
+  String get settingsDuckLevel;
+
+  /// No description provided for @settingsGaplessCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без паузы между треками альбома'**
+  String get settingsGaplessCaption;
+
+  /// No description provided for @settingsReplayGainOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выкл'**
+  String get settingsReplayGainOff;
+
+  /// No description provided for @settingsReplayGainTrack.
+  ///
+  /// In ru, this message translates to:
+  /// **'По треку'**
+  String get settingsReplayGainTrack;
+
+  /// No description provided for @settingsSkipBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемотка назад'**
+  String get settingsSkipBack;
+
+  /// No description provided for @settingsSkipForward.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перемотка вперёд'**
+  String get settingsSkipForward;
+
+  /// No description provided for @settingsResumeRewind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмотать при продолжении'**
+  String get settingsResumeRewind;
+
+  /// No description provided for @settingsBooksCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для аудиокниг и кнопок в уведомлении'**
+  String get settingsBooksCaption;
+
+  /// No description provided for @settingsDislikedExcluded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не включать дизлайки в рандом'**
+  String get settingsDislikedExcluded;
+
+  /// No description provided for @settingsSleepFade.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плавное затихание'**
+  String get settingsSleepFade;
+
+  /// No description provided for @settingsSimilarity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожесть в волне'**
+  String get settingsSimilarity;
+
+  /// No description provided for @settingsSimilarityMood.
+  ///
+  /// In ru, this message translates to:
+  /// **'по настроению'**
+  String get settingsSimilarityMood;
+
+  /// No description provided for @settingsSimilaritySound.
+  ///
+  /// In ru, this message translates to:
+  /// **'по звучанию'**
+  String get settingsSimilaritySound;
+
+  /// progress = commonProgressOf
+  ///
+  /// In ru, this message translates to:
+  /// **'{progress} · идёт анализ'**
+  String settingsMoodAnalyzing(String progress);
+
+  /// No description provided for @settingsOnlineReco.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн-рекомендации'**
+  String get settingsOnlineReco;
+
+  /// No description provided for @settingsOnlineRecoCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выкл: всё работает без сети. Вкл: отправляются только исполнители и названия треков — без файлов, статистики и места.'**
+  String get settingsOnlineRecoCaption;
+
+  /// No description provided for @settingsOnlineRecoDialogTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить онлайн-рекомендации?'**
+  String get settingsOnlineRecoDialogTitle;
+
+  /// No description provided for @settingsOnlineRecoDialogBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы подсказать, что скачать, приложение будет отправлять исполнителей и названия ваших любимых треков в открытые музыкальные каталоги. Файлы, история прослушиваний и геопозиция не передаются. Отключить можно в любой момент.'**
+  String get settingsOnlineRecoDialogBody;
+
+  /// No description provided for @settingsAllow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешить'**
+  String get settingsAllow;
+
+  /// No description provided for @settingsAutoLyrics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загружать тексты по Wi‑Fi'**
+  String get settingsAutoLyrics;
+
+  /// No description provided for @settingsAutoLyricsCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняются как .lrc рядом с треком'**
+  String get settingsAutoLyricsCaption;
+
+  /// No description provided for @settingsWeather.
+  ///
+  /// In ru, this message translates to:
+  /// **'Погода'**
+  String get settingsWeather;
+
+  /// No description provided for @settingsWeatherCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрашивается по примерному месту, без аккаунта'**
+  String get settingsWeatherCaption;
+
+  /// No description provided for @settingsLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Геопозиция'**
+  String get settingsLocation;
+
+  /// No description provided for @settingsLocationCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только на телефоне: узнаёт дом и работу. Никуда не отправляется.'**
+  String get settingsLocationCaption;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в системе'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsMaterialYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвета Material You'**
+  String get settingsMaterialYou;
+
+  /// No description provided for @settingsMaterialYouCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акцент берётся из обоев'**
+  String get settingsMaterialYouCaption;
+
+  /// No description provided for @settingsDynamicBackground.
+  ///
+  /// In ru, this message translates to:
+  /// **'Живой фон плеера'**
+  String get settingsDynamicBackground;
+
+  /// No description provided for @settingsDynamicBackgroundCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет по обложке и настроению'**
+  String get settingsDynamicBackgroundCaption;
+
+  /// No description provided for @settingsBackgroundIntensity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Яркость фона'**
+  String get settingsBackgroundIntensity;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в системе'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageRu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский'**
+  String get settingsLanguageRu;
+
+  /// No description provided for @settingsLanguageEn.
+  ///
+  /// In ru, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEn;
+
+  /// No description provided for @settingsTransferCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'На новый телефон или файлом .oxbak'**
+  String get settingsTransferCaption;
+
+  /// No description provided for @settingsCheckUpdates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить обновления'**
+  String get settingsCheckUpdates;
+
+  /// No description provided for @settingsAppVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия'**
+  String get settingsAppVersion;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензии'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsLicensesCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Essentia — CC BY-NC-SA 4.0, шрифты Onest и Unbounded — OFL 1.1'**
+  String get settingsLicensesCaption;
+
+  /// No description provided for @settingsComingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скоро здесь можно будет перенести данные'**
+  String get settingsComingSoon;
+
+  /// No description provided for @onboardingAllowAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешить доступ'**
+  String get onboardingAllowAccess;
+
+  /// No description provided for @onboardingAudioAccessCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы найти музыку и аудиокниги на телефоне'**
+  String get onboardingAudioAccessCaption;
+
+  /// No description provided for @onboardingDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ не выдан'**
+  String get onboardingDenied;
+
+  /// No description provided for @onboardingOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get onboardingOpenSettings;
+
+  /// No description provided for @onboardingAllFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все файлы'**
+  String get onboardingAllFiles;
+
+  /// No description provided for @onboardingAllFilesCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно. Нужен для папок с .nomedia и редких форматов, которые Android не индексирует.'**
+  String get onboardingAllFilesCaption;
+
+  /// No description provided for @onboardingAllFilesAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get onboardingAllFilesAction;
+
+  /// No description provided for @onboardingNotifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get onboardingNotifications;
+
+  /// No description provided for @onboardingNotificationsCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление плеером из шторки'**
+  String get onboardingNotificationsCaption;
+
+  /// No description provided for @onboardingRemoveFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать папку {path}'**
+  String onboardingRemoveFolder(String path);
+
+  /// No description provided for @onboardingStartScan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать сканирование'**
+  String get onboardingStartScan;
+
+  /// No description provided for @onboardingScanDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get onboardingScanDone;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get onboardingSkip;
 }
 
 class _AppLocalizationsDelegate

@@ -241,9 +241,15 @@ class _SkipButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Transform.flip(flipX: mirror, child: Icon(icon, size: 28, color: color)),
+              Transform.flip(
+                flipX: mirror,
+                child: Icon(icon, size: 28, color: color),
+              ),
               FittedBox(
-                child: Text('$seconds', style: AppTypography.dockLabel.copyWith(color: color, fontWeight: FontWeight.w700)),
+                child: Text(
+                  '$seconds',
+                  style: AppTypography.dockLabel.copyWith(color: color, fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ),

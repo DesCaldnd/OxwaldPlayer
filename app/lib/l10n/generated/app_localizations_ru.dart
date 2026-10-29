@@ -1978,4 +1978,277 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsVersion(String version) {
     return 'OxwaldPlayer $version · проверить обновления';
   }
+
+  @override
+  String get settingsOff => 'выкл';
+
+  @override
+  String get settingsQueueSection => 'ОЧЕРЕДЬ';
+
+  @override
+  String get settingsTimerSection => 'ТАЙМЕР СНА';
+
+  @override
+  String get settingsAppearanceSection => 'ВИД';
+
+  @override
+  String get settingsDataSection => 'ДАННЫЕ';
+
+  @override
+  String get settingsAboutSection => 'О ПРИЛОЖЕНИИ';
+
+  @override
+  String get settingsScanFolders => 'Сканировать папки';
+
+  @override
+  String get settingsExcludedFolders => 'Исключённые папки';
+
+  @override
+  String get settingsAddFolder => 'Добавить папку';
+
+  @override
+  String get settingsExcludeFolder => 'Исключить папку';
+
+  @override
+  String settingsRemoveFolder(String path) {
+    return 'Убрать $path';
+  }
+
+  @override
+  String get settingsNoFolders => 'Не выбраны — музыка ищется через MediaStore';
+
+  @override
+  String get settingsNoExcluded => 'Ничего не исключено';
+
+  @override
+  String get settingsMinDuration => 'Минимальная длительность';
+
+  @override
+  String get settingsMinDurationCaption => 'Файлы короче не считаются музыкой';
+
+  @override
+  String get settingsUseMediaStore => 'Использовать MediaStore';
+
+  @override
+  String get settingsUseMediaStoreCaption =>
+      'Быстрый системный индекс; выбранные папки обходятся дополнительно';
+
+  @override
+  String get settingsRescanCaption => 'Найти новые и изменённые файлы';
+
+  @override
+  String get settingsScanPhaseEnumerating => 'Ищем файлы…';
+
+  @override
+  String get settingsScanPhaseProcessing => 'Читаем теги…';
+
+  @override
+  String get settingsScanPhaseFinishing => 'Сохраняем…';
+
+  @override
+  String settingsRescanResult(int added, int removed) {
+    final intl.NumberFormat addedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String addedString = addedNumberFormat.format(added);
+    final intl.NumberFormat removedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String removedString = removedNumberFormat.format(removed);
+
+    return 'Новых: $addedString, удалено: $removedString';
+  }
+
+  @override
+  String get settingsScanFailed => 'Не удалось просканировать';
+
+  @override
+  String get settingsFocusPause => 'Пауза';
+
+  @override
+  String get settingsFocusDuck => 'Приглушить';
+
+  @override
+  String get settingsFocusCallsNote =>
+      'Во время звонков музыка всегда ставится на паузу';
+
+  @override
+  String get settingsDuckLevel => 'Громкость при приглушении';
+
+  @override
+  String get settingsGaplessCaption => 'Без паузы между треками альбома';
+
+  @override
+  String get settingsReplayGainOff => 'Выкл';
+
+  @override
+  String get settingsReplayGainTrack => 'По треку';
+
+  @override
+  String get settingsSkipBack => 'Перемотка назад';
+
+  @override
+  String get settingsSkipForward => 'Перемотка вперёд';
+
+  @override
+  String get settingsResumeRewind => 'Отмотать при продолжении';
+
+  @override
+  String get settingsBooksCaption => 'Для аудиокниг и кнопок в уведомлении';
+
+  @override
+  String get settingsDislikedExcluded => 'Не включать дизлайки в рандом';
+
+  @override
+  String get settingsSleepFade => 'Плавное затихание';
+
+  @override
+  String get settingsSimilarity => 'Похожесть в волне';
+
+  @override
+  String get settingsSimilarityMood => 'по настроению';
+
+  @override
+  String get settingsSimilaritySound => 'по звучанию';
+
+  @override
+  String settingsMoodAnalyzing(String progress) {
+    return '$progress · идёт анализ';
+  }
+
+  @override
+  String get settingsOnlineReco => 'Онлайн-рекомендации';
+
+  @override
+  String get settingsOnlineRecoCaption =>
+      'Выкл: всё работает без сети. Вкл: отправляются только исполнители и названия треков — без файлов, статистики и места.';
+
+  @override
+  String get settingsOnlineRecoDialogTitle => 'Включить онлайн-рекомендации?';
+
+  @override
+  String get settingsOnlineRecoDialogBody =>
+      'Чтобы подсказать, что скачать, приложение будет отправлять исполнителей и названия ваших любимых треков в открытые музыкальные каталоги. Файлы, история прослушиваний и геопозиция не передаются. Отключить можно в любой момент.';
+
+  @override
+  String get settingsAllow => 'Разрешить';
+
+  @override
+  String get settingsAutoLyrics => 'Загружать тексты по Wi‑Fi';
+
+  @override
+  String get settingsAutoLyricsCaption => 'Сохраняются как .lrc рядом с треком';
+
+  @override
+  String get settingsWeather => 'Погода';
+
+  @override
+  String get settingsWeatherCaption =>
+      'Запрашивается по примерному месту, без аккаунта';
+
+  @override
+  String get settingsLocation => 'Геопозиция';
+
+  @override
+  String get settingsLocationCaption =>
+      'Только на телефоне: узнаёт дом и работу. Никуда не отправляется.';
+
+  @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsThemeLight => 'Светлая';
+
+  @override
+  String get settingsThemeSystem => 'Как в системе';
+
+  @override
+  String get settingsMaterialYou => 'Цвета Material You';
+
+  @override
+  String get settingsMaterialYouCaption => 'Акцент берётся из обоев';
+
+  @override
+  String get settingsDynamicBackground => 'Живой фон плеера';
+
+  @override
+  String get settingsDynamicBackgroundCaption => 'Цвет по обложке и настроению';
+
+  @override
+  String get settingsBackgroundIntensity => 'Яркость фона';
+
+  @override
+  String get settingsLanguage => 'Язык';
+
+  @override
+  String get settingsLanguageSystem => 'Как в системе';
+
+  @override
+  String get settingsLanguageRu => 'Русский';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsTransferCaption => 'На новый телефон или файлом .oxbak';
+
+  @override
+  String get settingsCheckUpdates => 'Проверить обновления';
+
+  @override
+  String get settingsAppVersion => 'Версия';
+
+  @override
+  String get settingsLicenses => 'Лицензии';
+
+  @override
+  String get settingsLicensesCaption =>
+      'Essentia — CC BY-NC-SA 4.0, шрифты Onest и Unbounded — OFL 1.1';
+
+  @override
+  String get settingsComingSoon => 'Скоро здесь можно будет перенести данные';
+
+  @override
+  String get onboardingAllowAccess => 'Разрешить доступ';
+
+  @override
+  String get onboardingAudioAccessCaption =>
+      'Чтобы найти музыку и аудиокниги на телефоне';
+
+  @override
+  String get onboardingDenied => 'Доступ не выдан';
+
+  @override
+  String get onboardingOpenSettings => 'Открыть настройки';
+
+  @override
+  String get onboardingAllFiles => 'Все файлы';
+
+  @override
+  String get onboardingAllFilesCaption =>
+      'Необязательно. Нужен для папок с .nomedia и редких форматов, которые Android не индексирует.';
+
+  @override
+  String get onboardingAllFilesAction => 'Открыть';
+
+  @override
+  String get onboardingNotifications => 'Уведомления';
+
+  @override
+  String get onboardingNotificationsCaption => 'Управление плеером из шторки';
+
+  @override
+  String onboardingRemoveFolder(String path) {
+    return 'Убрать папку $path';
+  }
+
+  @override
+  String get onboardingStartScan => 'Начать сканирование';
+
+  @override
+  String get onboardingScanDone => 'Готово';
+
+  @override
+  String get onboardingSkip => 'Пропустить';
 }

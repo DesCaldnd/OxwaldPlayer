@@ -124,11 +124,7 @@ class ContinueBookCard extends StatelessWidget {
                       onTap: onPlay,
                       child: SizedBox.square(
                         dimension: AppSizes.hitTarget,
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: t.bgBook,
-                          semanticLabel: l10n.commonPlay,
-                        ),
+                        child: Icon(Icons.play_arrow_rounded, color: t.bgBook, semanticLabel: l10n.commonPlay),
                       ),
                     ),
                   ),
@@ -159,7 +155,8 @@ class BookTile extends StatelessWidget {
     final subtitle = l10n.bookTileSubtitle(item);
     return Semantics(
       button: true,
-      label: '${book.title}${book.author.isEmpty ? '' : ', ${book.author}'}. $subtitle. ${l10n.commonPercent(p.percent)}',
+      label:
+          '${book.title}${book.author.isEmpty ? '' : ', ${book.author}'}. $subtitle. ${l10n.commonPercent(p.percent)}',
       onLongPressHint: l10n.booksActions,
       child: InkWell(
         key: ValueKey('bookTile-${book.id}'),

@@ -1,0 +1,260 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import '../mel/mel_frontend.dart';
+import 'model_manifest.dart';
+import 'mood_vector.dart';
+import 'ports.dart';
+import 'track_embedding.dart';
+
+/// A fragment that could not be decoded.
+final class FragmentFailure {
+  const FragmentFailure(this.fragment, this.error);
+
+  final AudioFragment fragment;
+  final Object error;
+
+  @override
+  String toString() => 'FragmentFailure($fragment: $error)';
+}
+
+/// Outcome of [MoodEmbedder.embed].
+sealed class EmbedResult {
+  const EmbedResult(this.fragmentFailures);
+
+  /// Fragments that failed to decode (the others were used).
+  final List<FragmentFailure> fragmentFailures;
+}
+
+/// The track was analysed (possibly from fewer fragments than planned, see [fragmentFailures]).
+final class EmbedSuccess extends EmbedResult {
+  const EmbedSuccess(this.embedding, this.fragments, super.fragmentFailures);
+
+  final TrackEmbedding embedding;
+
+  /// Fragments that went into [embedding].
+  final List<AudioFragment> fragments;
+}
+
+/// The track could not be analysed: every fragment failed to decode, or inference failed ([error]).
+final class EmbedFailure extends EmbedResult {
+  const EmbedFailure(this.reason, super.fragmentFailures, {this.error, this.stackTrace});
+
+  final String reason;
+  final Object? error;
+  final StackTrace? stackTrace;
+
+  @override
+  String toString() => 'EmbedFailure($reason${error == null ? '' : ': $error'})';
+}
+
+/// Spec §7.1 mood pipeline for one track:
+///
+/// 1. fragments: 3 × 10 s at 25/50/75 % ([MelFrontend.fragments]; one 10 s fragment from 0 when the duration is
+///    unknown); each is decoded ([PcmDecoderPort]), mixed to 16 kHz mono and, if shorter than one MusiCNN patch
+///    (187 frames ≈ 2.97 s), padded by repeating it; a fragment that fails to decode is skipped;
+/// 2. log-mel → EffNet patches (128/62) and MusiCNN patches (187/93) of every fragment;
+/// 3. EffNet on all patches of all fragments in one batch → per-patch 1280-d embeddings → mean per fragment;
+///    MusiCNN likewise → 200-d fragment means;
+/// 4. heads run on the fragment means (`[F,1280]`, `[F,200]`), as Essentia does per fragment (docs/ml/MODELS.md
+///    §Препроцессинг 10), and their outputs are averaged over fragments; the backbone vector is the mean of the
+///    fragment means (= mean over all patches when the fragments are equally long);
+/// 5. binary heads give the probability of their positive class looked up *by name* in the manifest; the
+///    mood/theme head its 56 sigmoids; DEAM valence/arousal (1…9) by class name. Layout and normalization:
+///    [MoodVector].
+final class MoodEmbedder {
+  MoodEmbedder({
+    required this.decoder,
+    required this.inference,
+    required this.manifest,
+    MelFrontend? mel,
+    this.avHead = defaultAvHead,
+  }) : mel = mel ?? MelFrontend.create();
+
+  static const String defaultAvHead = 'arousal_valence_deam';
+  static const String effnetId = 'effnet';
+  static const String musicnnId = 'musicnn';
+
+  final PcmDecoderPort decoder;
+  final InferencePort inference;
+  final ModelManifest manifest;
+  final MelFrontend mel;
+
+  /// Arousal/valence head (`arousal_valence_deam` or `arousal_valence_emomusic`).
+  final String avHead;
+
+  Future<void>? _loading;
+
+  /// All models the pipeline runs, by manifest id.
+  List<String> get modelIds => [
+    effnetId,
+    musicnnId,
+    for (final b in MoodVector.binaryHeads) b.head,
+    MoodVector.themeHead,
+    avHead,
+  ];
+
+  /// Value for `embedding.model_ver`.
+  String get modelVer => manifest.versionOf(modelIds);
+
+  ModelSpec get _effnet => manifest[effnetId];
+  ModelSpec get _musicnn => manifest[musicnnId];
+
+  PatchSpec get effnetPatch => PatchSpec(_effnet.patchFrames ?? 128, _effnet.patchHopFrames ?? 62);
+  PatchSpec get musicnnPatch => PatchSpec(_musicnn.patchFrames ?? 187, _musicnn.patchHopFrames ?? 93);
+
+  /// Validates the manifest and loads every model (once; later calls return the same future).
+  Future<void> init() => _loading ??= _load();
+
+  Future<void> _load() async {
+    try {
+      for (final b in MoodVector.binaryHeads) {
+        manifest[b.head].classIndex(b.positive);
+      }
+      final theme = manifest[MoodVector.themeHead];
+      if (theme.classes.length != MoodVector.themeCount) {
+        throw StateError('${theme.id} has ${theme.classes.length} classes, expected ${MoodVector.themeCount}');
+      }
+      manifest[avHead]
+        ..classIndex('valence')
+        ..classIndex('arousal');
+      for (final id in modelIds) {
+        await inference.load(manifest[id]);
+      }
+    } catch (_) {
+      _loading = null; // allow a retry
+      rethrow;
+    }
+  }
+
+  /// Analyses the track at [path] of [durationMs]. Never throws: failures are reported as [EmbedFailure].
+  Future<EmbedResult> embed(String path, int durationMs) async {
+    final planned = durationMs > 0 ? mel.fragments(durationMs) : const [AudioFragment(0, MelFrontend.fragmentMs)];
+    final failures = <FragmentFailure>[];
+    final used = <AudioFragment>[];
+    final audio = <Float32List>[];
+    for (final f in planned) {
+      try {
+        final pcm = await decoder.decode(path, startMs: f.startMs, durationMs: f.lengthMs);
+        final mono = mel.toMono16k(pcm.samples, sampleRate: pcm.sampleRate, channels: pcm.channels);
+        if (mono.isEmpty) throw StateError('no samples decoded');
+        audio.add(mono);
+        used.add(f);
+      } catch (e) {
+        failures.add(FragmentFailure(f, e));
+      }
+    }
+    if (audio.isEmpty) return EmbedFailure('no fragment could be decoded', failures);
+    try {
+      return EmbedSuccess(await embedAudio(audio), used, failures);
+    } catch (e, st) {
+      return EmbedFailure('inference failed', failures, error: e, stackTrace: st);
+    }
+  }
+
+  /// Steps 2–5 for already decoded 16 kHz mono fragments (non-empty). Throws on inference errors.
+  Future<TrackEmbedding> embedAudio(List<Float32List> fragments) async {
+    if (fragments.isEmpty) throw ArgumentError('no fragments');
+    await init();
+    final minFrames = math.max(effnetPatch.frames, musicnnPatch.frames);
+    final effnetIn = <Float32List>[], musicnnIn = <Float32List>[];
+    for (final x in fragments) {
+      final m = mel.logMel(padByRepetition(x, minSamplesForFrames(minFrames)));
+      effnetIn.add(mel.patches(m, effnetPatch));
+      musicnnIn.add(mel.patches(m, musicnnPatch));
+    }
+    final effMeans = await _backboneMeans(_effnet, effnetIn, effnetPatch);
+    final mncMeans = await _backboneMeans(_musicnn, musicnnIn, musicnnPatch);
+
+    final raw = Float32List(MoodVector.rawLength);
+    for (var i = 0; i < MoodVector.binaryHeads.length; i++) {
+      final b = MoodVector.binaryHeads[i];
+      final head = manifest[b.head];
+      raw[i] = (await _runHead(head, effMeans))[head.classIndex(b.positive)];
+    }
+    final theme = await _runHead(manifest[MoodVector.themeHead], effMeans);
+    raw.setRange(MoodVector.themeOffset, MoodVector.rawLength, theme);
+    final av = manifest[avHead];
+    final avOut = await _runHead(av, mncMeans);
+    return TrackEmbedding(
+      backbone: _meanRows(effMeans),
+      headProbs: raw,
+      valence: avOut[av.classIndex('valence')],
+      arousal: avOut[av.classIndex('arousal')],
+      modelVer: modelVer,
+    );
+  }
+
+  /// Runs [backbone] on all patches of all fragments in one batch; returns the per-fragment mean embeddings
+  /// `[F, dim]`.
+  Future<Tensor> _backboneMeans(ModelSpec backbone, List<Float32List> patches, PatchSpec spec) async {
+    final perPatch = spec.frames * MelFrontend.bands;
+    final counts = [for (final p in patches) p.length ~/ perPatch];
+    final total = counts.fold(0, (a, b) => a + b);
+    final batch = Float32List(total * perPatch);
+    var o = 0;
+    for (final p in patches) {
+      batch.setAll(o, p);
+      o += p.length;
+    }
+    final outName = backbone.embeddingOutput ?? 'embeddings';
+    final dim = backbone.outputs.firstWhere((t) => t.name == outName).rowLength;
+    final emb = await _run(backbone, Tensor(batch, [total, spec.frames, MelFrontend.bands]), outName, total, dim);
+    final means = Float32List(patches.length * dim);
+    var row = 0;
+    for (var f = 0; f < patches.length; f++) {
+      final acc = Float64List(dim);
+      for (var r = 0; r < counts[f]; r++, row++) {
+        final e = emb.row(row);
+        for (var i = 0; i < dim; i++) {
+          acc[i] += e[i];
+        }
+      }
+      for (var i = 0; i < dim; i++) {
+        means[f * dim + i] = acc[i] / counts[f];
+      }
+    }
+    return Tensor(means, [patches.length, dim]);
+  }
+
+  /// Runs [head] on the fragment means and averages its output rows over fragments.
+  Future<Float32List> _runHead(ModelSpec head, Tensor input) async {
+    final out = await _run(head, input, head.output, input.rows, head.outputs.first.rowLength);
+    return _meanRows(out);
+  }
+
+  Future<Tensor> _run(ModelSpec model, Tensor input, String output, int rows, int dim) async {
+    final res = await inference.run(model.id, {model.input.name: input}, outputs: [output]);
+    final t = res[output];
+    if (t == null) throw StateError('${model.id} returned no "$output" (got ${res.keys.toList()})');
+    if (t.data.length != rows * dim || t.rows != rows) {
+      throw StateError('${model.id}.$output has shape ${t.shape}, expected [$rows, $dim]');
+    }
+    return t;
+  }
+
+  static Float32List _meanRows(Tensor t) {
+    final dim = t.rowLength;
+    final acc = Float64List(dim);
+    for (var r = 0; r < t.rows; r++) {
+      final row = t.row(r);
+      for (var i = 0; i < dim; i++) {
+        acc[i] += row[i];
+      }
+    }
+    return Float32List.fromList([for (final v in acc) v / t.rows]);
+  }
+}
+
+/// Smallest number of 16 kHz samples that gives at least [frames] mel frames (`ceil((n + 256) / 256) ≥ frames`).
+int minSamplesForFrames(int frames) => math.max(1, (frames - 1) * MelFrontend.hopSize - (MelFrontend.hopSize - 1));
+
+/// [x] repeated (tiled) up to at least [minLength] samples; [x] itself when it is long enough or empty.
+Float32List padByRepetition(Float32List x, int minLength) {
+  if (x.isEmpty || x.length >= minLength) return x;
+  final out = Float32List(minLength);
+  for (var o = 0; o < minLength; o += x.length) {
+    out.setRange(o, math.min(minLength, o + x.length), x);
+  }
+  return out;
+}
