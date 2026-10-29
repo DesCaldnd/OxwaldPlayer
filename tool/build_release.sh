@@ -15,6 +15,7 @@ APKSIGNER="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigne
 mkdir -p "$ROOT/dist"
 for apk in build/app/outputs/flutter-apk/app-*release.apk; do
   "$APKSIGNER" verify --print-certs "$apk" | grep -q "CN=OxwaldPlayer" || { echo "bad signature: $apk" >&2; exit 1; }
+  "$ROOT/tool/check_apk_jni.sh" "$apk"
   cp "$apk" "$ROOT/dist/"
 done
 ls -la "$ROOT/dist"
