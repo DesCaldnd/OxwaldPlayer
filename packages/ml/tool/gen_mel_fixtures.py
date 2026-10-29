@@ -110,10 +110,9 @@ def make_signal(n, comps, clip):
 
 def essentia_mel(x):
     import essentia.standard as es
-    fc = es.FrameCutter(frameSize=512, hopSize=256)
     tf = es.TensorflowInputMusiCNN()
     pool = []
-    fc.configure(frameSize=512, hopSize=256)
+    # FrameGenerator == FrameCutter(frameSize=512, hopSize=256) defaults (first frame centred on 0).
     for frame in es.FrameGenerator(x, frameSize=512, hopSize=256):
         pool.append(tf(frame))
     return np.array(pool, dtype=np.float32)

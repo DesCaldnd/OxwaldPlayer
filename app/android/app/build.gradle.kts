@@ -15,7 +15,15 @@ plugins {
 android {
     namespace = "com.oxwald.player"
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "28.2.13676358"
+
+    // C++ core (mel spectrogram etc.) from /native, built by Gradle for every ABI.
+    externalNativeBuild {
+        cmake {
+            path = file("../../../native/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
 
     buildFeatures {
         resValues = true
@@ -39,6 +47,11 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         resValue("string", "app_name", "OxwaldPlayer")
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DOXW_BUILD_TESTS=OFF", "-DANDROID_STL=c++_static")
+            }
+        }
     }
 
     signingConfigs {

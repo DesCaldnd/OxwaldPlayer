@@ -18,3 +18,4 @@ app/assets/models/*
 __pycache__/
 *.pyc
 .kotlin/
+app/android/app/src/main/jniLibs/
