@@ -17,6 +17,16 @@ constexpr int kPhases = 512;            // table points per zero crossing
 constexpr double kRolloff = 0.92;       // cutoff as a fraction of the lower Nyquist frequency
 constexpr double kKaiserBeta = 8.6;     // ~80 dB stopband
 constexpr double kPi = 3.14159265358979323846;
+constexpr int64_t kMaxTableSize = int64_t{1} << 18;  // precomputed polyphase coefficients (doubles)
+
+int64_t gcd64(int64_t a, int64_t b) {
+  while (b != 0) {
+    const int64_t t = a % b;
+    a = b;
+    b = t;
+  }
+  return a;
+}
 
 double bessel_i0(double x) {
   double sum = 1.0, term = 1.0;
@@ -95,17 +105,50 @@ int64_t oxw_resample_to_16k_mono(const float* interleaved, int64_t n_frames, int
   const double fc = 0.5 * kRolloff * (ratio < 1.0 ? ratio : 1.0);
   const double gain = 2.0 * fc;
   const double half_width = kZeroCrossings / (2.0 * fc);  // in input samples
+  const int64_t width = static_cast<int64_t>(std::floor(2.0 * half_width)) + 2;
+
+  // Output sample i sits at input time i * in_rate / 16000 = whole + frac, frac = phase * g / 16000.
+  // There are only L = 16000 / g distinct fractions, so for common rates (44.1k: L = 160,
+  // 48k: L = 1) all coefficients are precomputed once; otherwise they are computed per output
+  // sample with exactly the same arithmetic.
+  const int64_t g = gcd64(in_rate, OXW_MEL_SAMPLE_RATE);
+  const int64_t phases = OXW_MEL_SAMPLE_RATE / g;
+  const bool precompute = phases * width <= kMaxTableSize;
+  std::vector<double> coefs(static_cast<std::size_t>(precompute ? phases * width : width));
+  std::vector<int64_t> kmins(static_cast<std::size_t>(precompute ? phases : 1));
+  std::vector<int64_t> counts(kmins.size());
+  // Taps k (relative to `whole`) with |frac - k| <= half_width, and their weights.
+  auto fill = [&](int64_t rem, double* c, int64_t& kmin, int64_t& count) {
+    const double frac = static_cast<double>(rem) / OXW_MEL_SAMPLE_RATE;
+    kmin = static_cast<int64_t>(std::ceil(frac - half_width));
+    const int64_t kmax = static_cast<int64_t>(std::floor(frac + half_width));
+    count = kmax - kmin + 1;
+    for (int64_t k = 0; k < count; ++k) c[k] = kernel(table, 2.0 * fc * (frac - static_cast<double>(kmin + k)));
+  };
+  if (precompute) {
+    for (int64_t p = 0; p < phases; ++p) fill(p * g, &coefs[p * width], kmins[p], counts[p]);
+  }
   for (int64_t i = 0; i < needed; ++i) {
-    // Exact position of output sample i on the input time axis: i * in_rate / 16000.
     const int64_t num = i * in_rate;
     const int64_t whole = num / OXW_MEL_SAMPLE_RATE;
-    const double t = static_cast<double>(whole) + static_cast<double>(num % OXW_MEL_SAMPLE_RATE) / OXW_MEL_SAMPLE_RATE;
-    int64_t j0 = static_cast<int64_t>(std::ceil(t - half_width));
-    int64_t j1 = static_cast<int64_t>(std::floor(t + half_width));
-    if (j0 < 0) j0 = 0;
-    if (j1 > n_frames - 1) j1 = n_frames - 1;
+    const int64_t rem = num % OXW_MEL_SAMPLE_RATE;
+    const double* c;
+    int64_t kmin, count;
+    if (precompute) {
+      const int64_t p = rem / g;
+      c = &coefs[p * width];
+      kmin = kmins[p];
+      count = counts[p];
+    } else {
+      fill(rem, coefs.data(), kmin, count);
+      c = coefs.data();
+    }
+    int64_t k0 = 0, k1 = count;  // clip taps to the input (outside is zero)
+    if (whole + kmin < 0) k0 = -(whole + kmin);
+    if (whole + kmin + k1 > n_frames) k1 = n_frames - whole - kmin;
+    const int64_t base = whole + kmin;
     double acc = 0.0;
-    for (int64_t j = j0; j <= j1; ++j) acc += mono[j] * kernel(table, 2.0 * fc * (t - static_cast<double>(j)));
+    for (int64_t k = k0; k < k1; ++k) acc += mono[base + k] * c[k];
     out[i] = static_cast<float>(acc * gain);
   }
   return needed;

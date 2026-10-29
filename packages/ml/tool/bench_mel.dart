@@ -21,8 +21,7 @@ double medianMs(void Function() fn, int runs) {
 void main() {
   final rng = math.Random(1);
   final sig = Float32List.fromList([
-    for (var i = 0; i < 160000; i++)
-      0.3 * math.sin(2 * math.pi * 220 * i / 16000) + 0.05 * (rng.nextDouble() * 2 - 1),
+    for (var i = 0; i < 160000; i++) 0.3 * math.sin(2 * math.pi * 220 * i / 16000) + 0.05 * (rng.nextDouble() * 2 - 1),
   ]);
   final pcm = Float32List(441000 * 2);
   for (var i = 0; i < pcm.length; i++) {

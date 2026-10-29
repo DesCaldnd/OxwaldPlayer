@@ -336,6 +336,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicAlphabetIndex => 'Alphabet index';
 
   @override
+  String get musicSearchHint => 'Title, artist, album, path';
+
+  @override
+  String get musicSearchClose => 'Close search';
+
+  @override
+  String get musicSearchEmpty => 'Nothing found';
+
+  @override
+  String get musicEmpty => 'No tracks here yet';
+
+  @override
+  String get musicLoadError => 'Couldn\'t load the library';
+
+  @override
+  String get musicSortSheetTitle => 'Sort and filter';
+
+  @override
+  String get musicSortSection => 'Sort by';
+
+  @override
+  String get musicSortByTitle => 'Title';
+
+  @override
+  String get musicSortByArtist => 'Artist';
+
+  @override
+  String get musicSortByDateAdded => 'Date added';
+
+  @override
+  String get musicSortByPlays => 'Plays';
+
+  @override
+  String get musicSortByDuration => 'Duration';
+
+  @override
+  String get musicSortByRating => 'Rating';
+
+  @override
+  String get musicSortAscending => 'Ascending';
+
+  @override
+  String get musicSortDescending => 'Descending';
+
+  @override
+  String get musicFilterSection => 'Show';
+
+  @override
+  String get musicFilterAll => 'All';
+
+  @override
+  String get musicFilterNeverPlayed => 'Never played';
+
+  @override
+  String get musicFilterLiked => 'Liked';
+
+  @override
+  String get musicFilterHidden => 'Hidden';
+
+  @override
+  String get musicMenuPlayNext => 'Play next';
+
+  @override
+  String get musicMenuAddToEnd => 'Add to end of queue';
+
+  @override
+  String get musicMenuAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get musicMenuGoToArtist => 'Go to artist';
+
+  @override
+  String get musicMenuGoToAlbum => 'Go to album';
+
+  @override
+  String get musicMenuLike => 'Like';
+
+  @override
+  String get musicMenuUnlike => 'Remove like';
+
+  @override
+  String get musicMenuHide => 'Hide';
+
+  @override
+  String get musicMenuUnhide => 'Unhide';
+
+  @override
+  String get musicMenuDeleteFile => 'Delete file';
+
+  @override
+  String musicDeleteConfirmTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $countString files?',
+      one: 'Delete $countString file?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicDeleteConfirmBody =>
+      'Files will be removed from the device. This can\'t be undone.';
+
+  @override
+  String get musicSelectionActions => 'Actions on selected';
+
+  @override
   String get foldersStorageRoot => 'Storage';
 
   @override
@@ -626,6 +738,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerDockQueue => 'queue';
+
+  @override
+  String get playerPlayingFrom => 'PLAYING FROM';
+
+  @override
+  String get playerLongNotHeard => 'Not heard in a while';
+
+  @override
+  String get playerOpenArtist => 'Open artist';
+
+  @override
+  String get playerSeek => 'Track position';
+
+  @override
+  String get playerContextMorning => 'Morning';
+
+  @override
+  String get playerContextDay => 'Day';
+
+  @override
+  String get playerContextNight => 'Night';
+
+  @override
+  String get playerContextWeekend => 'Weekend';
+
+  @override
+  String get playerContextHoliday => 'Holiday';
+
+  @override
+  String get playerWeatherClear => 'Clear';
+
+  @override
+  String get playerWeatherRain => 'Rain';
+
+  @override
+  String get playerWeatherSnow => 'Snow';
+
+  @override
+  String playerContextWeatherSigned(String condition, String temperature) {
+    return '$condition, $temperature°';
+  }
+
+  @override
+  String get playerTimerActive => 'Timer is on';
+
+  @override
+  String playerTimerRemaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String playerTimerTracksLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tracks left',
+      one: '$countString track left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playerTimerEndOfTrackActive =>
+      'Stops at the end of the track or chapter';
+
+  @override
+  String get playerTimerCancel => 'Cancel';
+
+  @override
+  String playerTimerExtend(int minutes) {
+    return '+$minutes min';
+  }
+
+  @override
+  String playerTimerExtendLabel(int minutes) {
+    return 'Extend by $minutes min';
+  }
+
+  @override
+  String playerTimerHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String get playerTimerFadeInfo => 'The volume fades out before stopping';
+
+  @override
+  String playerDockTimerTracks(int count) {
+    return '$count tr.';
+  }
+
+  @override
+  String get playerDockTimerEnd => 'end';
+
+  @override
+  String get playerModesSourceNormalHint => 'Plays only what you picked.';
+
+  @override
+  String get playerModesSourceWaveHint =>
+      'When the queue ends, the wave continues with similar tracks.';
+
+  @override
+  String get playerModesOrderInOrderHint =>
+      'As in the album, folder or playlist.';
+
+  @override
+  String get playerModesOrderShuffleHint =>
+      'Honest shuffle: every track plays once.';
+
+  @override
+  String get playerModesRepeatOffHint => 'Playback stops after the last track.';
+
+  @override
+  String get playerModesRepeatAllHint => 'The queue starts over.';
+
+  @override
+  String get playerModesRepeatOneHint => 'The current track loops.';
+
+  @override
+  String get playerModesRepeatOnePriority =>
+      '“Repeat: one” beats order and source: while it is on, the current track plays.';
 
   @override
   String get moodDark => 'dark';

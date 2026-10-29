@@ -118,7 +118,7 @@ void main() {
     expect(r.created, hasLength(2));
     final folderBook = r.bookIdByKey[bookDir]!;
     expect((await db.booksDao.chapters(folderBook)).map((c) => c.trackId), ids.take(4));
-    expect(r.bookIdByKey['/sd/Music/long.mp3'], isNotNull);
+    expect(r.bookIdByKey['/sd/Music'], isNotNull, reason: 'sole track of its folder');
   });
 
   test('books whose tracks are gone are removed; missing tracks keep the book', () async {

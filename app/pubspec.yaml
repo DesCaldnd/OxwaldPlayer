@@ -23,6 +23,7 @@ dependencies:
   flutter_riverpod: ^3.4.3
   go_router: ^18.1.1
   intl: ^0.20.3
+  oxwald_platform: any
 
 dev_dependencies:
   flutter_test:

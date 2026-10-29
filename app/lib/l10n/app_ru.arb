@@ -285,6 +285,79 @@
   "@musicTrackNeverPlayed": {},
   "musicAlphabetIndex": "Алфавитный указатель",
   "@musicAlphabetIndex": {},
+  "musicSearchHint": "Название, исполнитель, альбом, путь",
+  "@musicSearchHint": {},
+  "musicSearchClose": "Закрыть поиск",
+  "@musicSearchClose": {},
+  "musicSearchEmpty": "Ничего не найдено",
+  "@musicSearchEmpty": {},
+  "musicEmpty": "Здесь пока нет треков",
+  "@musicEmpty": {},
+  "musicLoadError": "Не удалось загрузить библиотеку",
+  "@musicLoadError": {},
+  "musicSortSheetTitle": "Сортировка и фильтр",
+  "@musicSortSheetTitle": {},
+  "musicSortSection": "Сортировать по",
+  "@musicSortSection": {},
+  "musicSortByTitle": "Название",
+  "@musicSortByTitle": {},
+  "musicSortByArtist": "Исполнитель",
+  "@musicSortByArtist": {},
+  "musicSortByDateAdded": "Дата добавления",
+  "@musicSortByDateAdded": {},
+  "musicSortByPlays": "Прослушивания",
+  "@musicSortByPlays": {},
+  "musicSortByDuration": "Длительность",
+  "@musicSortByDuration": {},
+  "musicSortByRating": "Рейтинг",
+  "@musicSortByRating": {},
+  "musicSortAscending": "По возрастанию",
+  "@musicSortAscending": {},
+  "musicSortDescending": "По убыванию",
+  "@musicSortDescending": {},
+  "musicFilterSection": "Показывать",
+  "@musicFilterSection": {},
+  "musicFilterAll": "Все",
+  "@musicFilterAll": {},
+  "musicFilterNeverPlayed": "Ни разу не играли",
+  "@musicFilterNeverPlayed": {},
+  "musicFilterLiked": "С лайком",
+  "@musicFilterLiked": {},
+  "musicFilterHidden": "Скрытые",
+  "@musicFilterHidden": {},
+  "musicMenuPlayNext": "Играть далее",
+  "@musicMenuPlayNext": {},
+  "musicMenuAddToEnd": "В конец очереди",
+  "@musicMenuAddToEnd": {},
+  "musicMenuAddToPlaylist": "В плейлист",
+  "@musicMenuAddToPlaylist": {},
+  "musicMenuGoToArtist": "Перейти к исполнителю",
+  "@musicMenuGoToArtist": {},
+  "musicMenuGoToAlbum": "Перейти к альбому",
+  "@musicMenuGoToAlbum": {},
+  "musicMenuLike": "Лайк",
+  "@musicMenuLike": {},
+  "musicMenuUnlike": "Убрать лайк",
+  "@musicMenuUnlike": {},
+  "musicMenuHide": "Скрыть",
+  "@musicMenuHide": {},
+  "musicMenuUnhide": "Вернуть из скрытых",
+  "@musicMenuUnhide": {},
+  "musicMenuDeleteFile": "Удалить файл",
+  "@musicMenuDeleteFile": {},
+  "musicDeleteConfirmTitle": "{count, plural, one{Удалить {count} файл?} few{Удалить {count} файла?} many{Удалить {count} файлов?} other{Удалить {count} файла?}}",
+  "@musicDeleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicDeleteConfirmBody": "Файлы будут удалены с устройства. Это нельзя отменить.",
+  "@musicDeleteConfirmBody": {},
+  "musicSelectionActions": "Действия с выбранными",
+  "@musicSelectionActions": {},
   "foldersStorageRoot": "Память",
   "@foldersStorageRoot": {},
   "foldersPlayFolder": "Играть папку",
@@ -517,6 +590,118 @@
   "@playerDockWave": {},
   "playerDockQueue": "очередь",
   "@playerDockQueue": {},
+  "playerPlayingFrom": "ИГРАЕТ ИЗ",
+  "@playerPlayingFrom": {},
+  "playerLongNotHeard": "Давно не слушали",
+  "@playerLongNotHeard": {},
+  "playerOpenArtist": "Открыть исполнителя",
+  "@playerOpenArtist": {},
+  "playerSeek": "Позиция в треке",
+  "@playerSeek": {},
+  "playerContextMorning": "Утро",
+  "@playerContextMorning": {},
+  "playerContextDay": "День",
+  "@playerContextDay": {},
+  "playerContextNight": "Ночь",
+  "@playerContextNight": {},
+  "playerContextWeekend": "Выходной",
+  "@playerContextWeekend": {},
+  "playerContextHoliday": "Праздник",
+  "@playerContextHoliday": {},
+  "playerWeatherClear": "Ясно",
+  "@playerWeatherClear": {},
+  "playerWeatherRain": "Дождь",
+  "@playerWeatherRain": {},
+  "playerWeatherSnow": "Снег",
+  "@playerWeatherSnow": {},
+  "playerContextWeatherSigned": "{condition}, {temperature}°",
+  "@playerContextWeatherSigned": {
+    "description": "Weather chip; temperature already signed (+6, −3)",
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerActive": "Таймер включён",
+  "@playerTimerActive": {},
+  "playerTimerRemaining": "Осталось {time}",
+  "@playerTimerRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerTracksLeft": "{count, plural, =0{Осталось {count} треков} one{Остался {count} трек} few{Осталось {count} трека} many{Осталось {count} треков} other{Осталось {count} трека}}",
+  "@playerTimerTracksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "playerTimerEndOfTrackActive": "Остановится в конце трека или главы",
+  "@playerTimerEndOfTrackActive": {},
+  "playerTimerCancel": "Отменить",
+  "@playerTimerCancel": {},
+  "playerTimerExtend": "+{minutes} мин",
+  "@playerTimerExtend": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTimerExtendLabel": "Продлить на {minutes} мин",
+  "@playerTimerExtendLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTimerHours": "{value} ч",
+  "@playerTimerHours": {
+    "description": "Fractional hours preset, value localized (1,5)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerFadeInfo": "Громкость плавно снижается перед остановкой",
+  "@playerTimerFadeInfo": {},
+  "playerDockTimerTracks": "{count} тр.",
+  "@playerDockTimerTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerDockTimerEnd": "конец",
+  "@playerDockTimerEnd": {},
+  "playerModesSourceNormalHint": "Играет только то, что вы выбрали.",
+  "@playerModesSourceNormalHint": {},
+  "playerModesSourceWaveHint": "Когда очередь закончится, волна продолжит похожими треками.",
+  "@playerModesSourceWaveHint": {},
+  "playerModesOrderInOrderHint": "Как в альбоме, папке или плейлисте.",
+  "@playerModesOrderInOrderHint": {},
+  "playerModesOrderShuffleHint": "Честный рандом: каждый трек прозвучит один раз.",
+  "@playerModesOrderShuffleHint": {},
+  "playerModesRepeatOffHint": "После последнего трека воспроизведение остановится.",
+  "@playerModesRepeatOffHint": {},
+  "playerModesRepeatAllHint": "Очередь начнётся заново.",
+  "@playerModesRepeatAllHint": {},
+  "playerModesRepeatOneHint": "Текущий трек играет по кругу.",
+  "@playerModesRepeatOneHint": {},
+  "playerModesRepeatOnePriority": "«Повтор: один» главнее порядка и источника: пока он включён, звучит текущий трек.",
+  "@playerModesRepeatOnePriority": {},
   "moodDark": "тёмное",
   "@moodDark": {},
   "moodEpic": "эпичное",

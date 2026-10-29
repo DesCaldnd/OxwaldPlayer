@@ -269,6 +269,7 @@ final class _SincResampler {
   static const _phases = 512;
   static const _rolloff = 0.92;
   static const _beta = 8.6;
+  static const _maxTableSize = 1 << 18;
 
   final table = Float64List(_zeroCrossings * _phases + 2);
 
@@ -290,22 +291,68 @@ final class _SincResampler {
     final fc = 0.5 * _rolloff * (ratio < 1 ? ratio : 1.0);
     final gain = 2 * fc;
     final halfWidth = _zeroCrossings / (2 * fc);
+    final width = (2 * halfWidth).floor() + 2;
+    // Same polyphase scheme as native/src/resample.cpp (identical arithmetic).
+    final g = _gcd(rate, outRate);
+    final phases = outRate ~/ g;
+    final precompute = phases * width <= _maxTableSize;
+    final coefs = Float64List(precompute ? phases * width : width);
+    final kmins = Int64List(precompute ? phases : 1);
+    final counts = Int64List(kmins.length);
+    void fill(int rem, int offset, int slot) {
+      final frac = rem / outRate;
+      final kmin = (frac - halfWidth).ceil();
+      final count = (frac + halfWidth).floor() - kmin + 1;
+      kmins[slot] = kmin;
+      counts[slot] = count;
+      for (var k = 0; k < count; k++) {
+        coefs[offset + k] = _kernel(2 * fc * (frac - (kmin + k)));
+      }
+    }
+
+    if (precompute) {
+      for (var p = 0; p < phases; p++) {
+        fill(p * g, p * width, p);
+      }
+    }
     final out = Float32List(outLen);
     for (var i = 0; i < outLen; i++) {
       final num = i * rate;
-      final t = (num ~/ outRate) + (num % outRate) / outRate;
-      final j0 = math.max(0, (t - halfWidth).ceil());
-      final j1 = math.min(n - 1, (t + halfWidth).floor());
+      final whole = num ~/ outRate;
+      final rem = num % outRate;
+      var slot = 0, offset = 0;
+      if (precompute) {
+        slot = rem ~/ g;
+        offset = slot * width;
+      } else {
+        fill(rem, 0, 0);
+      }
+      final base = whole + kmins[slot];
+      final k0 = base < 0 ? -base : 0;
+      final k1 = math.min(counts[slot], n - base);
       var acc = 0.0;
-      for (var j = j0; j <= j1; j++) {
-        var u = (2 * fc * (t - j)).abs() * _phases;
-        final idx = u.toInt();
-        if (idx + 1 >= table.length) continue;
-        u -= idx;
-        acc += mono[j] * (table[idx] + u * (table[idx + 1] - table[idx]));
+      for (var k = k0; k < k1; k++) {
+        acc += mono[base + k] * coefs[offset + k];
       }
       out[i] = acc * gain;
     }
     return out;
+  }
+
+  double _kernel(double u) {
+    u = u.abs() * _phases;
+    final idx = u.toInt();
+    if (idx + 1 >= table.length) return 0.0;
+    final f = u - idx;
+    return table[idx] + f * (table[idx + 1] - table[idx]);
+  }
+
+  static int _gcd(int a, int b) {
+    while (b != 0) {
+      final t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
   }
 }

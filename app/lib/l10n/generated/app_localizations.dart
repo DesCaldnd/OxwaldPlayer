@@ -458,6 +458,204 @@ abstract class AppLocalizations {
   /// **'Алфавитный указатель'**
   String get musicAlphabetIndex;
 
+  /// No description provided for @musicSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, исполнитель, альбом, путь'**
+  String get musicSearchHint;
+
+  /// No description provided for @musicSearchClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть поиск'**
+  String get musicSearchClose;
+
+  /// No description provided for @musicSearchEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get musicSearchEmpty;
+
+  /// No description provided for @musicEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пока нет треков'**
+  String get musicEmpty;
+
+  /// No description provided for @musicLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить библиотеку'**
+  String get musicLoadError;
+
+  /// No description provided for @musicSortSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка и фильтр'**
+  String get musicSortSheetTitle;
+
+  /// No description provided for @musicSortSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировать по'**
+  String get musicSortSection;
+
+  /// No description provided for @musicSortByTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get musicSortByTitle;
+
+  /// No description provided for @musicSortByArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнитель'**
+  String get musicSortByArtist;
+
+  /// No description provided for @musicSortByDateAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата добавления'**
+  String get musicSortByDateAdded;
+
+  /// No description provided for @musicSortByPlays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прослушивания'**
+  String get musicSortByPlays;
+
+  /// No description provided for @musicSortByDuration.
+  ///
+  /// In ru, this message translates to:
+  /// **'Длительность'**
+  String get musicSortByDuration;
+
+  /// No description provided for @musicSortByRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рейтинг'**
+  String get musicSortByRating;
+
+  /// No description provided for @musicSortAscending.
+  ///
+  /// In ru, this message translates to:
+  /// **'По возрастанию'**
+  String get musicSortAscending;
+
+  /// No description provided for @musicSortDescending.
+  ///
+  /// In ru, this message translates to:
+  /// **'По убыванию'**
+  String get musicSortDescending;
+
+  /// No description provided for @musicFilterSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать'**
+  String get musicFilterSection;
+
+  /// No description provided for @musicFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get musicFilterAll;
+
+  /// No description provided for @musicFilterNeverPlayed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ни разу не играли'**
+  String get musicFilterNeverPlayed;
+
+  /// No description provided for @musicFilterLiked.
+  ///
+  /// In ru, this message translates to:
+  /// **'С лайком'**
+  String get musicFilterLiked;
+
+  /// No description provided for @musicFilterHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрытые'**
+  String get musicFilterHidden;
+
+  /// No description provided for @musicMenuPlayNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Играть далее'**
+  String get musicMenuPlayNext;
+
+  /// No description provided for @musicMenuAddToEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'В конец очереди'**
+  String get musicMenuAddToEnd;
+
+  /// No description provided for @musicMenuAddToPlaylist.
+  ///
+  /// In ru, this message translates to:
+  /// **'В плейлист'**
+  String get musicMenuAddToPlaylist;
+
+  /// No description provided for @musicMenuGoToArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к исполнителю'**
+  String get musicMenuGoToArtist;
+
+  /// No description provided for @musicMenuGoToAlbum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к альбому'**
+  String get musicMenuGoToAlbum;
+
+  /// No description provided for @musicMenuLike.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лайк'**
+  String get musicMenuLike;
+
+  /// No description provided for @musicMenuUnlike.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать лайк'**
+  String get musicMenuUnlike;
+
+  /// No description provided for @musicMenuHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть'**
+  String get musicMenuHide;
+
+  /// No description provided for @musicMenuUnhide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из скрытых'**
+  String get musicMenuUnhide;
+
+  /// No description provided for @musicMenuDeleteFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить файл'**
+  String get musicMenuDeleteFile;
+
+  /// No description provided for @musicDeleteConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Удалить {count} файл?} few{Удалить {count} файла?} many{Удалить {count} файлов?} other{Удалить {count} файла?}}'**
+  String musicDeleteConfirmTitle(int count);
+
+  /// No description provided for @musicDeleteConfirmBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы будут удалены с устройства. Это нельзя отменить.'**
+  String get musicDeleteConfirmBody;
+
+  /// No description provided for @musicSelectionActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с выбранными'**
+  String get musicSelectionActions;
+
   /// No description provided for @foldersStorageRoot.
   ///
   /// In ru, this message translates to:
@@ -876,6 +1074,198 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'очередь'**
   String get playerDockQueue;
+
+  /// No description provided for @playerPlayingFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИГРАЕТ ИЗ'**
+  String get playerPlayingFrom;
+
+  /// No description provided for @playerLongNotHeard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Давно не слушали'**
+  String get playerLongNotHeard;
+
+  /// No description provided for @playerOpenArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть исполнителя'**
+  String get playerOpenArtist;
+
+  /// No description provided for @playerSeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позиция в треке'**
+  String get playerSeek;
+
+  /// No description provided for @playerContextMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утро'**
+  String get playerContextMorning;
+
+  /// No description provided for @playerContextDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get playerContextDay;
+
+  /// No description provided for @playerContextNight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ночь'**
+  String get playerContextNight;
+
+  /// No description provided for @playerContextWeekend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выходной'**
+  String get playerContextWeekend;
+
+  /// No description provided for @playerContextHoliday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Праздник'**
+  String get playerContextHoliday;
+
+  /// No description provided for @playerWeatherClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ясно'**
+  String get playerWeatherClear;
+
+  /// No description provided for @playerWeatherRain.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дождь'**
+  String get playerWeatherRain;
+
+  /// No description provided for @playerWeatherSnow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снег'**
+  String get playerWeatherSnow;
+
+  /// Weather chip; temperature already signed (+6, −3)
+  ///
+  /// In ru, this message translates to:
+  /// **'{condition}, {temperature}°'**
+  String playerContextWeatherSigned(String condition, String temperature);
+
+  /// No description provided for @playerTimerActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таймер включён'**
+  String get playerTimerActive;
+
+  /// No description provided for @playerTimerRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {time}'**
+  String playerTimerRemaining(String time);
+
+  /// No description provided for @playerTimerTracksLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{Осталось {count} треков} one{Остался {count} трек} few{Осталось {count} трека} many{Осталось {count} треков} other{Осталось {count} трека}}'**
+  String playerTimerTracksLeft(int count);
+
+  /// No description provided for @playerTimerEndOfTrackActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановится в конце трека или главы'**
+  String get playerTimerEndOfTrackActive;
+
+  /// No description provided for @playerTimerCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get playerTimerCancel;
+
+  /// No description provided for @playerTimerExtend.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{minutes} мин'**
+  String playerTimerExtend(int minutes);
+
+  /// No description provided for @playerTimerExtendLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлить на {minutes} мин'**
+  String playerTimerExtendLabel(int minutes);
+
+  /// Fractional hours preset, value localized (1,5)
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} ч'**
+  String playerTimerHours(String value);
+
+  /// No description provided for @playerTimerFadeInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Громкость плавно снижается перед остановкой'**
+  String get playerTimerFadeInfo;
+
+  /// No description provided for @playerDockTimerTracks.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} тр.'**
+  String playerDockTimerTracks(int count);
+
+  /// No description provided for @playerDockTimerEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'конец'**
+  String get playerDockTimerEnd;
+
+  /// No description provided for @playerModesSourceNormalHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Играет только то, что вы выбрали.'**
+  String get playerModesSourceNormalHint;
+
+  /// No description provided for @playerModesSourceWaveHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда очередь закончится, волна продолжит похожими треками.'**
+  String get playerModesSourceWaveHint;
+
+  /// No description provided for @playerModesOrderInOrderHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как в альбоме, папке или плейлисте.'**
+  String get playerModesOrderInOrderHint;
+
+  /// No description provided for @playerModesOrderShuffleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Честный рандом: каждый трек прозвучит один раз.'**
+  String get playerModesOrderShuffleHint;
+
+  /// No description provided for @playerModesRepeatOffHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'После последнего трека воспроизведение остановится.'**
+  String get playerModesRepeatOffHint;
+
+  /// No description provided for @playerModesRepeatAllHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь начнётся заново.'**
+  String get playerModesRepeatAllHint;
+
+  /// No description provided for @playerModesRepeatOneHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий трек играет по кругу.'**
+  String get playerModesRepeatOneHint;
+
+  /// No description provided for @playerModesRepeatOnePriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Повтор: один» главнее порядка и источника: пока он включён, звучит текущий трек.'**
+  String get playerModesRepeatOnePriority;
 
   /// No description provided for @moodDark.
   ///

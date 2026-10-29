@@ -1,0 +1,56 @@
+import 'dart:math' as math;
+
+import 'package:oxwald_core/oxwald_core.dart';
+
+/// WGS-84 point in degrees.
+class GeoPoint {
+  const GeoPoint(this.lat, this.lon);
+  final double lat;
+  final double lon;
+
+  @override
+  bool operator ==(Object other) => other is GeoPoint && other.lat == lat && other.lon == lon;
+
+  @override
+  int get hashCode => Object.hash(lat, lon);
+
+  @override
+  String toString() => 'GeoPoint($lat, $lon)';
+}
+
+const double _earthRadiusM = 6371008.8;
+
+/// Great-circle distance in metres (haversine formula, mean Earth radius).
+double haversineMeters(GeoPoint a, GeoPoint b) {
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(b.lat - a.lat);
+  final dLon = rad(b.lon - a.lon);
+  final h = math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLon / 2), 2);
+  return 2 * _earthRadiusM * math.asin(math.min(1, math.sqrt(h)));
+}
+
+/// One location fix from the platform. Lives in memory only — never persisted.
+class LocationSample {
+  const LocationSample(this.point, this.time, {this.accuracyMeters});
+  final GeoPoint point;
+
+  /// Local time of the fix.
+  final DateTime time;
+  final double? accuracyMeters;
+}
+
+/// A place cluster: centroid plus aggregate presence counters.
+class PlaceCluster {
+  PlaceCluster({required this.id, required this.centroid, this.samples = 0, this.nightSamples = 0, this.workSamples = 0});
+
+  final int id;
+  GeoPoint centroid;
+  int samples;
+
+  /// Samples at night (00:00–05:59).
+  int nightSamples;
+
+  /// Samples on working days 10:00–16:59.
+  int workSamples;
+}
+

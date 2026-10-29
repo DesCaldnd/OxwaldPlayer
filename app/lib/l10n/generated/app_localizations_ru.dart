@@ -354,6 +354,120 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicAlphabetIndex => 'Алфавитный указатель';
 
   @override
+  String get musicSearchHint => 'Название, исполнитель, альбом, путь';
+
+  @override
+  String get musicSearchClose => 'Закрыть поиск';
+
+  @override
+  String get musicSearchEmpty => 'Ничего не найдено';
+
+  @override
+  String get musicEmpty => 'Здесь пока нет треков';
+
+  @override
+  String get musicLoadError => 'Не удалось загрузить библиотеку';
+
+  @override
+  String get musicSortSheetTitle => 'Сортировка и фильтр';
+
+  @override
+  String get musicSortSection => 'Сортировать по';
+
+  @override
+  String get musicSortByTitle => 'Название';
+
+  @override
+  String get musicSortByArtist => 'Исполнитель';
+
+  @override
+  String get musicSortByDateAdded => 'Дата добавления';
+
+  @override
+  String get musicSortByPlays => 'Прослушивания';
+
+  @override
+  String get musicSortByDuration => 'Длительность';
+
+  @override
+  String get musicSortByRating => 'Рейтинг';
+
+  @override
+  String get musicSortAscending => 'По возрастанию';
+
+  @override
+  String get musicSortDescending => 'По убыванию';
+
+  @override
+  String get musicFilterSection => 'Показывать';
+
+  @override
+  String get musicFilterAll => 'Все';
+
+  @override
+  String get musicFilterNeverPlayed => 'Ни разу не играли';
+
+  @override
+  String get musicFilterLiked => 'С лайком';
+
+  @override
+  String get musicFilterHidden => 'Скрытые';
+
+  @override
+  String get musicMenuPlayNext => 'Играть далее';
+
+  @override
+  String get musicMenuAddToEnd => 'В конец очереди';
+
+  @override
+  String get musicMenuAddToPlaylist => 'В плейлист';
+
+  @override
+  String get musicMenuGoToArtist => 'Перейти к исполнителю';
+
+  @override
+  String get musicMenuGoToAlbum => 'Перейти к альбому';
+
+  @override
+  String get musicMenuLike => 'Лайк';
+
+  @override
+  String get musicMenuUnlike => 'Убрать лайк';
+
+  @override
+  String get musicMenuHide => 'Скрыть';
+
+  @override
+  String get musicMenuUnhide => 'Вернуть из скрытых';
+
+  @override
+  String get musicMenuDeleteFile => 'Удалить файл';
+
+  @override
+  String musicDeleteConfirmTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $countString файла?',
+      many: 'Удалить $countString файлов?',
+      few: 'Удалить $countString файла?',
+      one: 'Удалить $countString файл?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicDeleteConfirmBody =>
+      'Файлы будут удалены с устройства. Это нельзя отменить.';
+
+  @override
+  String get musicSelectionActions => 'Действия с выбранными';
+
+  @override
   String get foldersStorageRoot => 'Память';
 
   @override
@@ -650,6 +764,136 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get playerDockQueue => 'очередь';
+
+  @override
+  String get playerPlayingFrom => 'ИГРАЕТ ИЗ';
+
+  @override
+  String get playerLongNotHeard => 'Давно не слушали';
+
+  @override
+  String get playerOpenArtist => 'Открыть исполнителя';
+
+  @override
+  String get playerSeek => 'Позиция в треке';
+
+  @override
+  String get playerContextMorning => 'Утро';
+
+  @override
+  String get playerContextDay => 'День';
+
+  @override
+  String get playerContextNight => 'Ночь';
+
+  @override
+  String get playerContextWeekend => 'Выходной';
+
+  @override
+  String get playerContextHoliday => 'Праздник';
+
+  @override
+  String get playerWeatherClear => 'Ясно';
+
+  @override
+  String get playerWeatherRain => 'Дождь';
+
+  @override
+  String get playerWeatherSnow => 'Снег';
+
+  @override
+  String playerContextWeatherSigned(String condition, String temperature) {
+    return '$condition, $temperature°';
+  }
+
+  @override
+  String get playerTimerActive => 'Таймер включён';
+
+  @override
+  String playerTimerRemaining(String time) {
+    return 'Осталось $time';
+  }
+
+  @override
+  String playerTimerTracksLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $countString трека',
+      many: 'Осталось $countString треков',
+      few: 'Осталось $countString трека',
+      one: 'Остался $countString трек',
+      zero: 'Осталось $countString треков',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playerTimerEndOfTrackActive =>
+      'Остановится в конце трека или главы';
+
+  @override
+  String get playerTimerCancel => 'Отменить';
+
+  @override
+  String playerTimerExtend(int minutes) {
+    return '+$minutes мин';
+  }
+
+  @override
+  String playerTimerExtendLabel(int minutes) {
+    return 'Продлить на $minutes мин';
+  }
+
+  @override
+  String playerTimerHours(String value) {
+    return '$value ч';
+  }
+
+  @override
+  String get playerTimerFadeInfo =>
+      'Громкость плавно снижается перед остановкой';
+
+  @override
+  String playerDockTimerTracks(int count) {
+    return '$count тр.';
+  }
+
+  @override
+  String get playerDockTimerEnd => 'конец';
+
+  @override
+  String get playerModesSourceNormalHint => 'Играет только то, что вы выбрали.';
+
+  @override
+  String get playerModesSourceWaveHint =>
+      'Когда очередь закончится, волна продолжит похожими треками.';
+
+  @override
+  String get playerModesOrderInOrderHint =>
+      'Как в альбоме, папке или плейлисте.';
+
+  @override
+  String get playerModesOrderShuffleHint =>
+      'Честный рандом: каждый трек прозвучит один раз.';
+
+  @override
+  String get playerModesRepeatOffHint =>
+      'После последнего трека воспроизведение остановится.';
+
+  @override
+  String get playerModesRepeatAllHint => 'Очередь начнётся заново.';
+
+  @override
+  String get playerModesRepeatOneHint => 'Текущий трек играет по кругу.';
+
+  @override
+  String get playerModesRepeatOnePriority =>
+      '«Повтор: один» главнее порядка и источника: пока он включён, звучит текущий трек.';
 
   @override
   String get moodDark => 'тёмное';
