@@ -89,6 +89,18 @@ void main() {
       expect(h.engine.current!.endMs, isNull);
     });
 
+    test('seekBook moves across chapters and bookPosition follows; both are inert without a book', () async {
+      await h.service.seekBook(1000);
+      expect(h.service.bookPosition, isNull);
+      final b = await _m4b(h);
+      await h.service.playBook(b.bookId);
+      await h.settle();
+      await h.service.seekBook(100000);
+      await h.settle();
+      expect(h.service.bookPosition, (bookId: b.bookId, chapterIdx: 1, positionMs: 100000, totalMs: 200000));
+      expect(h.service.snapshot.playing, isTrue);
+    });
+
     test('fromChapter starts inside that chapter without rewind; unknown books are reported', () async {
       final b = await _m4b(h, savedMs: 100000);
       await h.service.playBook(b.bookId, fromChapter: 2, positionMs: 5000);

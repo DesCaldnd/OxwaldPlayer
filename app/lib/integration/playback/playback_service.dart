@@ -261,6 +261,27 @@ class PlaybackService implements PlaybackFacade {
     await _loadCurrentOrSkip(play: true, positionMs: start.msInChapter);
   });
 
+  /// Moves to absolute position [absoluteMs] of the playing book (may load another chapter, keeping the
+  /// play/pause state). Does nothing when no book chapter is loaded.
+  Future<void> seekBook(int absoluteMs) => _serial(() async {
+    final book = _book;
+    if (book == null || book.chapterOf(_loadedUid) == null) return;
+    await _seekBook(book.timeline.clamp(absoluteMs), play: _playing);
+  });
+
+  /// Where the playing book is (as of the latest [snapshot]); null when no book chapter is loaded.
+  ({int bookId, int chapterIdx, int positionMs, int totalMs})? get bookPosition {
+    final book = _book;
+    final idx = book?.chapterOf(_loadedUid);
+    if (book == null || idx == null) return null;
+    return (
+      bookId: book.bookId,
+      chapterIdx: idx,
+      positionMs: book.absolute(idx, _positionMs),
+      totalMs: book.timeline.totalMs,
+    );
+  }
+
   /// Returns to the music queue put aside by [playBook] (items, modes, position, source) and plays
   /// it. False when there is none.
   Future<bool> resumeMusic() => _serial(() async {
