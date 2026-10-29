@@ -373,18 +373,20 @@ class TagBottomBar extends StatelessWidget {
         AppSpacing.gutter,
         MediaQuery.paddingOf(context).bottom + AppSpacing.s16,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: button(const ValueKey('bar-secondary'), secondaryLabel, onSecondary, t.surface1, t.textPrimary),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          Expanded(
-            flex: 2,
-            child: button(const ValueKey('bar-primary'), primaryLabel, onPrimary, t.accent, t.textOnLight),
-          ),
-        ],
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: button(const ValueKey('bar-secondary'), secondaryLabel, onSecondary, t.surface1, t.textPrimary),
+            ),
+            const SizedBox(width: AppSpacing.s8),
+            Expanded(
+              flex: 2,
+              child: button(const ValueKey('bar-primary'), primaryLabel, onPrimary, t.accent, t.textOnLight),
+            ),
+          ],
+        ),
       ),
     );
   }

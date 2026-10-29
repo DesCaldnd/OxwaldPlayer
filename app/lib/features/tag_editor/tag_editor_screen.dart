@@ -113,19 +113,17 @@ class _TagEditorScreenState extends ConsumerState<TagEditorScreen> {
       isScrollControlled: true,
       builder: (context) => AppBottomSheet(
         title: context.l10n.tagEditorPickTrackTitle,
-        child: Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final t in form.tracks)
-                ListTile(
-                  key: ValueKey('pick-${t.id}'),
-                  title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(t.displayArtist, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  onTap: () => Navigator.of(context).pop(t),
-                ),
-            ],
-          ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final t in form.tracks)
+              ListTile(
+                key: ValueKey('pick-${t.id}'),
+                title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(t.displayArtist, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.of(context).pop(t),
+              ),
+          ],
         ),
       ),
     );

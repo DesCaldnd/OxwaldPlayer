@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -202,7 +203,7 @@ void main() {
     await pumpEditor(tester, FakeTagEditorRepository(sample()));
     await tester.tap(find.byKey(const ValueKey('pill-filename')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Отмена'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Отмена')));
     await tester.pumpAndSettle();
     expect(find.text('Изменено полей: 0'), findsOneWidget);
 
@@ -315,7 +316,8 @@ void main() {
   });
 
   testWidgets('progress is shown while writing', (tester) async {
-    final repo = FakeTagEditorRepository(sample());
+    final gate = Completer<void>();
+    final repo = FakeTagEditorRepository(sample())..applyGate = gate;
     await pumpEditor(tester, repo);
     await tester.enterText(fieldOf('genre'), 'Rock');
     await tester.pump();
@@ -325,6 +327,7 @@ void main() {
     await tester.pump();
     expect(find.text('Записываем теги…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    gate.complete();
     await tester.pumpAndSettle();
     expect(find.text('Записываем теги…'), findsNothing);
   });
@@ -422,6 +425,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Изменено полей: 0'), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 6)); // the snack bar covers the bottom bar
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('cover-remove')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('bar-primary')));
@@ -433,7 +438,11 @@ void main() {
     final repo = FakeTagEditorRepository([sample().first], covers: {1: tinyPng});
     await pumpEditor(tester, repo, ids: const [1]);
     expect(find.text('Теги · 1 трек'), findsOneWidget);
-    expect(find.byType(Image), findsWidgets);
+    expect(
+      find.byWidgetPredicate((w) => w is DecoratedBox && (w.decoration as BoxDecoration).image != null),
+      findsOneWidget,
+    );
+    expect(await const NoTagImagePicker().pickImage(), isNull);
   });
 
   testWidgets('load failures and empty selections show an error', (tester) async {

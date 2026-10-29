@@ -2,6 +2,7 @@ package com.oxwald.platform
 
 import android.os.Handler
 import android.os.Looper
+import com.oxwald.platform.equalizer.EqualizerController
 import com.oxwald.platform.media.MediaConsent
 import com.oxwald.platform.media.MediaFileOps
 import com.oxwald.platform.media.MediaStoreRows
@@ -39,6 +40,8 @@ import java.util.concurrent.Executors
  *  - MethodChannel `oxwald/media_files`: writeTags({edits: [{path, fields, cover?, removeCover?}]}) and
  *    deleteFiles({paths}) → [{path, ok, code?, error?}] (one consent dialog per call on API 30+; errors: no_activity |
  *    busy | consent_failed | bad_args); resolveUris({paths}) → {path: contentUri}.
+ *  - MethodChannel `oxwald/equalizer`: isAvailable() → bool, attach({sessionId}), detach(), deviceBandFrequencies() →
+ *    [Hz], apply({frequenciesHz, gainsDb, preampDb}), setEnabled({enabled}) (§5.4).
  */
 class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private lateinit var focusMethods: MethodChannel
@@ -60,6 +63,8 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     private lateinit var pcmMethods: MethodChannel
     private lateinit var fileMethods: MethodChannel
     private var pcm: PcmDecoder? = null
+    private lateinit var equalizerMethods: MethodChannel
+    private var equalizer: EqualizerController? = null
     private val consent = MediaConsent()
     private var fileOps: MediaFileOps? = null
     private var activityBinding: ActivityPluginBinding? = null
@@ -123,6 +128,34 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         pcmMethods = MethodChannel(messenger, PCM_METHODS).also { it.setMethodCallHandler(::onPcmCall) }
         fileOps = MediaFileOps(context, consent)
         fileMethods = MethodChannel(messenger, FILE_METHODS).also { it.setMethodCallHandler(::onFileCall) }
+        equalizer = EqualizerController()
+        equalizerMethods = MethodChannel(messenger, EQUALIZER_METHODS).also { it.setMethodCallHandler(::onEqualizerCall) }
+    }
+
+    private fun onEqualizerCall(call: MethodCall, result: MethodChannel.Result) {
+        val eq = equalizer ?: return result.error("detached", "Plugin is not attached", null)
+        fun doubles(key: String) = call.argument<List<Any?>>(key).orEmpty().filterIsInstance<Number>().map { it.toDouble() }
+        when (call.method) {
+            "isAvailable" -> result.success(eq.isAvailable())
+            "attach" -> {
+                eq.attach(call.argument<Number>("sessionId")?.toInt() ?: 0)
+                result.success(null)
+            }
+            "detach" -> {
+                eq.detach()
+                result.success(null)
+            }
+            "deviceBandFrequencies" -> result.success(eq.deviceBandFrequencies())
+            "apply" -> {
+                eq.apply(doubles("frequenciesHz"), doubles("gainsDb"), call.argument<Number>("preampDb")?.toDouble() ?: 0.0)
+                result.success(null)
+            }
+            "setEnabled" -> {
+                eq.setEnabled(call.argument<Boolean>("enabled") ?: false)
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
     }
 
     private fun onPcmCall(call: MethodCall, result: MethodChannel.Result) {
@@ -267,6 +300,9 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         tagMethods.setMethodCallHandler(null)
         pcmMethods.setMethodCallHandler(null)
         fileMethods.setMethodCallHandler(null)
+        equalizerMethods.setMethodCallHandler(null)
+        equalizer?.detach()
+        equalizer = null
         pcm?.dispose()
         fileOps?.dispose()
         pcm = null
@@ -312,5 +348,6 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         const val TAG_METHODS = "oxwald/tags"
         const val PCM_METHODS = "oxwald/pcm"
         const val FILE_METHODS = "oxwald/media_files"
+        const val EQUALIZER_METHODS = "oxwald/equalizer"
     }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:oxwald_app/domain/tag_editor.dart';
@@ -31,6 +32,7 @@ class FakeTagEditorRepository implements TagEditorRepository {
   BatchInfo? last;
   BatchReport? nextReport;
   Object? applyError;
+  Completer<void>? applyGate;
   List<TrackTagEdit>? applied;
   int undoCalls = 0;
   bool loadFails = false;
@@ -48,6 +50,7 @@ class FakeTagEditorRepository implements TagEditorRepository {
   @override
   Future<BatchReport> apply(List<TrackTagEdit> edits) async {
     applied = edits;
+    await applyGate?.future;
     if (applyError != null) throw applyError!;
     last = BatchInfo(batchId: 'b', createdAt: DateTime(2026, 10, 29), trackCount: edits.length);
     return nextReport ??
