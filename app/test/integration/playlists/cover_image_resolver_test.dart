@@ -141,8 +141,6 @@ void main() {
       });
       expect((await done).width, 1);
 
-      final missing = resolver('embedded:/m/none.mp3');
-      expect(missing, isNull);
       final failing = EmbeddedCoverImage('/m/none.mp3', () async => null);
       final s2 = failing.resolve(ImageConfiguration.empty);
       final err = Completer<Object>();

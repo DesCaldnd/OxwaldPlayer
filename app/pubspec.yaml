@@ -52,6 +52,9 @@ flutter:
   assets:
     - assets/models/
 
+  shaders:
+    - shaders/mood.frag
+
   fonts:
     - family: Onest
       fonts:
