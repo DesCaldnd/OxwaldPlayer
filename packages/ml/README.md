@@ -20,6 +20,28 @@ for (final f in fe.fragments(durationMs)) {   // 3 × 10 s at 25/50/75 % (fewer 
 - `DartMelFrontend` — pure-Dart implementation of the same algorithms (reference for tests and fallback
   when the library is missing). Both agree to ~1e-6 and match the NumPy reference to < 1e-5.
 
+## Mood embedder (§7.1)
+
+```dart
+final embedder = MoodEmbedder(decoder: pcmPort, inference: onnxPort, manifest: ModelManifest.parse(json));
+switch (await embedder.embed(path, durationMs)) {
+  case EmbedSuccess(:final embedding): db.put(embedding.toBlobs() /* f16 */, embedding.valence, ...);
+  case EmbedFailure(:final reason): log(reason);
+}
+final vectors = embedding.withStyle(projector /* null until fitted */).toVectors(); // reco TrackVectors
+final projector = StyleProjector.fitFromBackbones(libraryBackbones); // PCA 1280 → 64, toBytes()/fromBytes()
+```
+
+- Ports: `PcmDecoderPort` (MediaCodec on Android) and `InferencePort` (flutter_onnxruntime); tests use fakes.
+- Pipeline: 3 × 10 s fragments → 16 kHz mono (repeat-padded to ≥ 1 MusiCNN patch) → log-mel → EffNet and MusiCNN on
+  all patches in one batch each → mean embedding per fragment → heads on the fragment means, averaged over fragments.
+  A fragment that fails to decode is skipped; if all fail (or inference fails) the result is `EmbedFailure`.
+- Binary heads give P(positive class) looked up by class *name* (orders differ). Mood vector layout and the fixed
+  normalization: `MoodVector` (65 raw probabilities are stored; the 67-d normalized vector is derived on read).
+- Audiobook signals: `voiceScore` = P(voice), `musicality` = max P(party, danceable, electronic, aggressive).
+- Real-model check: `tool/gen_embed_fixtures.py` (onnxruntime in `/opt/sdk/mlvenv`) writes `test/fixtures/embed`;
+  `test/embed/embed_fixture_test.dart` replays the recorded outputs and must match the Python vectors to 1e-5.
+
 ## Context model `ctx(c)` — factorization machine (§8.4)
 
 Probability that the user finishes a track in the current context. Degree-2 FM, rank 16, logistic link, all
