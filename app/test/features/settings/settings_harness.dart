@@ -163,8 +163,14 @@ class SettingsHarness {
     router = GoRouter(
       initialLocation: initial,
       routes: [
-        GoRoute(path: '/music', builder: (_, _) => const Scaffold(body: Text('MUSIC'))),
-        GoRoute(path: '/me', builder: (_, _) => const Scaffold(body: Text('ME'))),
+        GoRoute(
+          path: '/music',
+          builder: (_, _) => const Scaffold(body: Text('MUSIC')),
+        ),
+        GoRoute(
+          path: '/me',
+          builder: (_, _) => const Scaffold(body: Text('ME')),
+        ),
         GoRoute(path: SettingsScreen.location, builder: (_, _) => const SettingsScreen()),
         GoRoute(path: SettingsScreen.transferLocation, builder: (_, _) => const TransferStubScreen()),
         GoRoute(path: OnboardingScreen.location, builder: (_, _) => const OnboardingScreen()),

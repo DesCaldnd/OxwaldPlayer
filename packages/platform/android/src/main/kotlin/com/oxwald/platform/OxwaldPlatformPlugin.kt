@@ -2,10 +2,15 @@ package com.oxwald.platform
 
 import android.os.Handler
 import android.os.Looper
+import com.oxwald.platform.media.MediaConsent
+import com.oxwald.platform.media.MediaFileOps
 import com.oxwald.platform.media.MediaStoreRows
 import com.oxwald.platform.media.MediaStoreSource
+import com.oxwald.platform.pcm.PcmDecoder
+import com.oxwald.platform.pcm.PcmErrors
 import com.oxwald.platform.permissions.StoragePermissions
 import com.oxwald.platform.tags.CoverSizing
+import com.oxwald.platform.tags.TagEdit
 import com.oxwald.platform.tags.TagReaderService
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -29,6 +34,11 @@ import java.util.concurrent.Executors
  *    openManageAllFilesSettings() / openAppSettings() → bool.
  *  - MethodChannel `oxwald/tags`: readTags({paths}) → [{path, tags} | {path, error}]; extractCover({path, maxPx}) →
  *    cached JPEG path or null; clearCoverCache() → deleted count.
+ *  - MethodChannel `oxwald/pcm`: decode({path, startMs, durationMs}) → {pcm: little-endian float32 bytes, sampleRate,
+ *    channels}; errors: bad_args | not_found | unsupported | timeout | decode_failed.
+ *  - MethodChannel `oxwald/media_files`: writeTags({edits: [{path, fields, cover?, removeCover?}]}) and
+ *    deleteFiles({paths}) → [{path, ok, code?, error?}] (one consent dialog per call on API 30+; errors: no_activity |
+ *    busy | consent_failed | bad_args); resolveUris({paths}) → {path: contentUri}.
  */
 class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private lateinit var focusMethods: MethodChannel
@@ -47,6 +57,11 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     private var mediaStore: MediaStoreSource? = null
     private var permissions: StoragePermissions? = null
     private var tags: TagReaderService? = null
+    private lateinit var pcmMethods: MethodChannel
+    private lateinit var fileMethods: MethodChannel
+    private var pcm: PcmDecoder? = null
+    private val consent = MediaConsent()
+    private var fileOps: MediaFileOps? = null
     private var activityBinding: ActivityPluginBinding? = null
     private var io: ExecutorService? = null
     private val main = Handler(Looper.getMainLooper())
@@ -104,6 +119,54 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
             .also { it.setMethodCallHandler(::onPermissionCall) }
         tags = TagReaderService(context)
         tagMethods = MethodChannel(messenger, TAG_METHODS).also { it.setMethodCallHandler(::onTagCall) }
+        pcm = PcmDecoder()
+        pcmMethods = MethodChannel(messenger, PCM_METHODS).also { it.setMethodCallHandler(::onPcmCall) }
+        fileOps = MediaFileOps(context, consent)
+        fileMethods = MethodChannel(messenger, FILE_METHODS).also { it.setMethodCallHandler(::onFileCall) }
+    }
+
+    private fun onPcmCall(call: MethodCall, result: MethodChannel.Result) {
+        val decoder = pcm ?: return result.error("detached", "Plugin is not attached", null)
+        when (call.method) {
+            "decode" -> {
+                val path = call.argument<String>("path") ?: return result.error("bad_args", "path is required", null)
+                val start = call.argument<Number>("startMs")?.toLong() ?: 0L
+                val duration = call.argument<Number>("durationMs")?.toLong()
+                    ?: return result.error("bad_args", "durationMs is required", null)
+                decoder.decode(path, start, duration) { r ->
+                    r.fold({ result.success(it) }, { result.error(PcmErrors.code(it), it.message, null) })
+                }
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun onFileCall(call: MethodCall, result: MethodChannel.Result) {
+        val ops = fileOps ?: return result.error("detached", "Plugin is not attached", null)
+        val reply: (Result<Any?>) -> Unit = { r ->
+            r.fold({ result.success(it) }, { e ->
+                val code = (e as? MediaConsent.ConsentException)?.code ?: "failed"
+                result.error(code, e.message, null)
+            })
+        }
+        when (call.method) {
+            "writeTags" -> {
+                val edits = try {
+                    call.argument<List<Any?>>("edits").orEmpty().map(TagEdit::fromWire)
+                } catch (e: IllegalArgumentException) {
+                    return result.error("bad_args", e.message, null)
+                }
+                if (edits.isEmpty()) return result.success(emptyList<Any>())
+                ops.writeTags(edits, reply)
+            }
+            "deleteFiles" -> {
+                val paths = call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>()
+                if (paths.isEmpty()) return result.success(emptyList<Any>())
+                ops.deleteFiles(paths, reply)
+            }
+            "resolveUris" -> ops.resolveUris(call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>(), reply)
+            else -> result.notImplemented()
+        }
     }
 
     private fun onMediaCall(call: MethodCall, result: MethodChannel.Result) {
@@ -160,6 +223,8 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activityBinding = binding
+        consent.activity = binding.activity
+        binding.addActivityResultListener(consent)
         permissions?.let {
             it.activity = binding.activity
             binding.addRequestPermissionsResultListener(it)
@@ -173,6 +238,8 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     override fun onDetachedFromActivity() = detachActivity(configChange = false)
 
     private fun detachActivity(configChange: Boolean) {
+        activityBinding?.removeActivityResultListener(consent)
+        consent.detach(configChange)
         permissions?.let { p ->
             activityBinding?.removeRequestPermissionsResultListener(p)
             p.detach(configChange)
@@ -195,6 +262,12 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         mediaEvents.setStreamHandler(null)
         permissionMethods.setMethodCallHandler(null)
         tagMethods.setMethodCallHandler(null)
+        pcmMethods.setMethodCallHandler(null)
+        fileMethods.setMethodCallHandler(null)
+        pcm?.dispose()
+        fileOps?.dispose()
+        pcm = null
+        fileOps = null
         mediaStore?.stopWatching()
         tags?.dispose()
         io?.shutdownNow()
@@ -234,5 +307,7 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         const val MEDIA_EVENTS = "oxwald/media_store/changes"
         const val PERMISSION_METHODS = "oxwald/permissions"
         const val TAG_METHODS = "oxwald/tags"
+        const val PCM_METHODS = "oxwald/pcm"
+        const val FILE_METHODS = "oxwald/media_files"
     }
 }

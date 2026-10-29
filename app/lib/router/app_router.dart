@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/books/book_player_screen.dart';
 import '../features/books/books_screen.dart';
+import '../features/lyrics/lyrics_screen.dart';
 import '../features/music/music_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_screen.dart';
@@ -11,6 +12,8 @@ import '../features/queue/queue_screen.dart';
 import '../features/settings/me_tab_placeholder.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/transfer_stub_screen.dart';
+import '../features/stats/stats_screen.dart';
+import '../features/stats/track_stats_screen.dart';
 import '../ui/screens/placeholder_tab_screen.dart';
 import '../ui/shell/app_shell.dart';
 import 'app_routes.dart';
@@ -102,6 +105,31 @@ GoRouter buildAppRouter({
         path: SettingsScreen.transferLocation,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const TransferStubScreen(),
+      ),
+      GoRoute(
+        path: StatsScreen.location,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const StatsScreen(),
+      ),
+      GoRoute(
+        path: TrackStatsScreen.routePattern,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => TrackStatsScreen(trackId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1),
+      ),
+      GoRoute(
+        path: LyricsScreen.location,
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const LyricsScreen(),
+          transitionsBuilder: (context, animation, secondary, child) => SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: child,
+          ),
+        ),
       ),
       GoRoute(
         path: OnboardingScreen.location,

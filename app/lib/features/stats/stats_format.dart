@@ -120,7 +120,8 @@ String formatAudioMeta(Track t, String locale, AppLocalizations l10n) {
     if (t.format.isNotEmpty) t.format.toUpperCase(),
     if (t.sampleRate != null && t.sampleRate! > 0)
       l10n.trackStatsSampleRate(NumberFormat('0.#', locale).format(t.sampleRate! / 1000)),
-    if (t.bitrate != null && t.bitrate! > 0) l10n.trackStatsBitrate(t.bitrate! >= 10000 ? t.bitrate! ~/ 1000 : t.bitrate!),
+    if (t.bitrate != null && t.bitrate! > 0)
+      l10n.trackStatsBitrate(t.bitrate! >= 10000 ? t.bitrate! ~/ 1000 : t.bitrate!),
   ];
   return parts.join(' · ');
 }

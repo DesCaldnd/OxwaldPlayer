@@ -191,16 +191,18 @@ void main() {
       expect(find.bySemanticsLabel('Пауза'), findsOneWidget);
       final book = tester.getSemantics(find.byKey(const ValueKey('bookSeekBar')));
       expect(book.label, 'Позиция в книге');
-      expect(book.value, startsWith('42% · осталось'));
+      expect(book.value, '40% · осталось 7 ч 7 мин (при 1,25× — 5 ч 42 мин)');
       final chapter = tester.getSemantics(find.byKey(const ValueKey('chapterSeekBar')));
       expect(chapter.value, '5:00 главы');
       expect(chapter.increasedValue, '5:45 главы');
 
-      final owner = tester.binding.pipelineOwner.semanticsOwner!;
-      owner.performAction(book.id, SemanticsAction.increase);
-      owner.performAction(book.id, SemanticsAction.decrease);
-      owner.performAction(chapter.id, SemanticsAction.increase);
-      owner.performAction(chapter.id, SemanticsAction.decrease);
+      void act(SemanticsNode node, SemanticsAction action) => tester.binding.platformDispatcher.onSemanticsActionEvent!(
+        SemanticsActionEvent(type: action, viewId: tester.view.viewId, nodeId: node.id),
+      );
+      act(book, SemanticsAction.increase);
+      act(book, SemanticsAction.decrease);
+      act(chapter, SemanticsAction.increase);
+      act(chapter, SemanticsAction.decrease);
       await settle(tester);
       expect(h.books.methods, ['seekBook', 'seekBook', 'skipForward', 'skipBack']);
       expect(h.books.calls[0].args['positionMs'], chapter16 + chapterMs);

@@ -17,6 +17,7 @@ import 'fake_playback_facade.dart';
 export 'fake_books.dart';
 export 'fake_library_repository.dart';
 export 'fake_playback_facade.dart';
+export 'fake_stats.dart';
 
 /// Overrides [libraryRepositoryProvider] / [playbackProvider] with fakes.
 List<Override> fakeOverrides(FakeLibraryRepository repo, [FakePlaybackFacade? playback]) => [

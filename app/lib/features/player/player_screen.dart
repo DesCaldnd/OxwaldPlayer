@@ -6,8 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_player/oxwald_player.dart';
 
+import '../../domain/lyrics.dart' show LyricsLookupStatus;
 import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
+import '../lyrics/lyrics_providers.dart';
+import '../lyrics/lyrics_screen.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
 import '../../ui/widgets/pills.dart';
@@ -86,6 +89,37 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       case PlayerMenuAction.timer:
         await _openTimer();
     }
+  }
+
+  /// Lyrics button: opens screen 13 when lyrics exist, else «Найти текст онлайн» when a lookup is allowed.
+  Widget? _lyricsEntry(AppLocalizations l10n) {
+    final lookup = ref.watch(currentLyricsProvider);
+    if (lookup.isLoading) return null;
+    final has = lookup.value?.result != null;
+    if (!has && !(ref.watch(lyricsOnlineAllowedProvider).value ?? false)) return null;
+    return AppIconButton(
+      key: const ValueKey('playerLyrics'),
+      icon: has ? Icons.lyrics_outlined : Icons.search_rounded,
+      semanticLabel: has ? l10n.lyricsOpen : l10n.lyricsFindOnline,
+      onPressed: () async {
+        if (!has) {
+          final found = await ref.read(currentLyricsProvider.notifier).findOnline();
+          if (!mounted) return;
+          if (found?.result == null) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  found?.status == LyricsLookupStatus.failed ? l10n.lyricsOffline : l10n.lyricsNotFound,
+                ),
+              ),
+            );
+            return;
+          }
+        }
+        if (!mounted) return;
+        await GoRouter.maybeOf(context)?.push<void>(LyricsScreen.location);
+      },
+    );
   }
 
   Future<void> _openTimer() => showSleepTimerSheet(context, onShakeToExtendChanged: widget.onShakeToExtendChanged);
@@ -195,6 +229,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 ),
               ),
             ),
+            ?_lyricsEntry(l10n),
             AppIconButton(icon: Icons.more_horiz_rounded, semanticLabel: l10n.playerTrackMenu, onPressed: _openMenu),
           ],
         ),

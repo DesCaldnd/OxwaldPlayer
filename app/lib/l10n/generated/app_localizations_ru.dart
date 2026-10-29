@@ -1339,6 +1339,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lyricsTapHint => 'тап по строке — перемотка';
 
   @override
+  String get lyricsTitle => 'Текст песни';
+
+  @override
+  String get lyricsFindOnline => 'Найти текст онлайн';
+
+  @override
+  String get lyricsSearching => 'Ищем текст…';
+
+  @override
+  String get lyricsNotFound => 'Текст не найден';
+
+  @override
+  String get lyricsOffline => 'Нет соединения';
+
+  @override
+  String get lyricsSourceEmbedded => 'Из файла';
+
+  @override
+  String get lyricsSourceFile => 'Файл .lrc';
+
+  @override
+  String get lyricsOpen => 'Открыть текст';
+
+  @override
   String get booksTitle => 'Книги';
 
   @override

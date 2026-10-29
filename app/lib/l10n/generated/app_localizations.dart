@@ -2005,6 +2005,54 @@ abstract class AppLocalizations {
   /// **'тап по строке — перемотка'**
   String get lyricsTapHint;
 
+  /// No description provided for @lyricsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст песни'**
+  String get lyricsTitle;
+
+  /// No description provided for @lyricsFindOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти текст онлайн'**
+  String get lyricsFindOnline;
+
+  /// No description provided for @lyricsSearching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищем текст…'**
+  String get lyricsSearching;
+
+  /// No description provided for @lyricsNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст не найден'**
+  String get lyricsNotFound;
+
+  /// No description provided for @lyricsOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения'**
+  String get lyricsOffline;
+
+  /// No description provided for @lyricsSourceEmbedded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из файла'**
+  String get lyricsSourceEmbedded;
+
+  /// No description provided for @lyricsSourceFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл .lrc'**
+  String get lyricsSourceFile;
+
+  /// No description provided for @lyricsOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть текст'**
+  String get lyricsOpen;
+
   /// No description provided for @booksTitle.
   ///
   /// In ru, this message translates to:

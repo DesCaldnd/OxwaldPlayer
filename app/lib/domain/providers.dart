@@ -3,6 +3,7 @@ import 'package:oxwald_infra/oxwald_infra.dart' show AppSettings;
 
 import 'books.dart';
 import 'library_repository.dart';
+import 'lyrics.dart';
 import 'playback.dart';
 import 'stats.dart';
 
@@ -24,3 +25,6 @@ final statsRepositoryProvider = Provider<StatsRepository>((ref) => throw Unimple
 
 /// Typed app settings over the database (screens 05, 21).
 final appSettingsProvider = Provider<AppSettings>((ref) => throw UnimplementedError('override'));
+
+/// Lyrics source chain (screen 13); `lyrics.dart` is imported directly. Defaults to "no lyrics".
+final lyricsRepositoryProvider = Provider<LyricsRepository>((ref) => const NoLyricsRepository());

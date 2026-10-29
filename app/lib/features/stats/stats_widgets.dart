@@ -197,10 +197,14 @@ class _BarChartCardState extends State<BarChartCard> {
                   ExcludeSemantics(
                     child: Row(
                       children: [
-                        Flexible(child: Text(widget.labels.first, style: axis, overflow: TextOverflow.ellipsis)),
+                        Flexible(
+                          child: Text(widget.labels.first, style: axis, overflow: TextOverflow.ellipsis),
+                        ),
                         const Spacer(),
                         if (widget.labels.length > 1)
-                          Flexible(child: Text(widget.labels.last, style: axis, overflow: TextOverflow.ellipsis)),
+                          Flexible(
+                            child: Text(widget.labels.last, style: axis, overflow: TextOverflow.ellipsis),
+                          ),
                       ],
                     ),
                   ),
@@ -250,10 +254,7 @@ class StatsNavCard extends StatelessWidget {
                     children: [
                       Text(title, style: AppTypography.listTitleStrong.copyWith(color: t.textPrimary)),
                       const SizedBox(height: AppSpacing.s2),
-                      Text(
-                        caption,
-                        style: AppTypography.caption.copyWith(color: warn ? t.warnText : t.textSecondary),
-                      ),
+                      Text(caption, style: AppTypography.caption.copyWith(color: warn ? t.warnText : t.textSecondary)),
                     ],
                   ),
                 ),
@@ -363,7 +364,9 @@ class StatsShareRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(caption, style: AppTypography.meta.copyWith(color: t.textSecondaryStrong))),
+              Expanded(
+                child: Text(caption, style: AppTypography.meta.copyWith(color: t.textSecondaryStrong)),
+              ),
               Text(percentText, style: AppTypography.metaStrong.copyWith(color: t.textPrimary)),
             ],
           ),
@@ -388,8 +391,12 @@ class StatsAppBar extends StatelessWidget {
     final t = context.tokens;
     final top = MediaQuery.paddingOf(context).top + AppSpacing.s4;
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.s8, top < AppSpacing.pushedHeaderTop ? AppSpacing.pushedHeaderTop : top,
-          AppSpacing.s8, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s8,
+        top < AppSpacing.pushedHeaderTop ? AppSpacing.pushedHeaderTop : top,
+        AppSpacing.s8,
+        0,
+      ),
       child: Row(
         children: [
           AppIconButton(

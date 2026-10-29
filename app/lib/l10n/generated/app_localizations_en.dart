@@ -1303,6 +1303,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lyricsTapHint => 'tap a line to seek';
 
   @override
+  String get lyricsTitle => 'Lyrics';
+
+  @override
+  String get lyricsFindOnline => 'Find lyrics online';
+
+  @override
+  String get lyricsSearching => 'Searching lyrics…';
+
+  @override
+  String get lyricsNotFound => 'Lyrics not found';
+
+  @override
+  String get lyricsOffline => 'No connection';
+
+  @override
+  String get lyricsSourceEmbedded => 'Embedded in file';
+
+  @override
+  String get lyricsSourceFile => 'Saved .lrc file';
+
+  @override
+  String get lyricsOpen => 'Open lyrics';
+
+  @override
   String get booksTitle => 'Books';
 
   @override

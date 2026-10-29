@@ -146,10 +146,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       style: AppTypography.body.copyWith(color: t.textSecondary),
                     ),
                     const SizedBox(height: AppSpacing.s12),
-                    TextButton(
-                      onPressed: () => ref.invalidate(userStatsProvider(sel)),
-                      child: Text(l10n.statsRetry),
-                    ),
+                    TextButton(onPressed: () => ref.invalidate(userStatsProvider(sel)), child: Text(l10n.statsRetry)),
                   ],
                 ),
               ),
@@ -170,10 +167,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final l10n = context.l10n;
     final t = context.tokens;
     final empty = s.totalListenedMs == 0 && s.listens == 0;
-    Widget pad(Widget child, {double top = AppSpacing.s12}) => Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, top, AppSpacing.gutter, 0),
-      child: child,
-    );
+    Widget pad(Widget child, {double top = AppSpacing.s12}) =>
+        Padding(padding: EdgeInsets.fromLTRB(AppSpacing.gutter, top, AppSpacing.gutter, 0), child: child);
 
     return [
       pad(
@@ -229,16 +224,20 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final values = [for (final b in s.chart) bucketValue(b, g)];
     final labels = [for (final b in s.chart) dates.bucket(b.startMs, g)];
     final title = g == ChartGranularity.day ? l10n.statsMinutesPerDay : l10n.statsHoursPerMonth;
-    String valueLabel(double v) => g == ChartGranularity.day
-        ? l10n.commonDurationM(v.round())
-        : formatHours(v, locale, l10n);
+    String valueLabel(double v) =>
+        g == ChartGranularity.day ? l10n.commonDurationM(v.round()) : formatHours(v, locale, l10n);
     var peak = 0;
     for (var i = 1; i < values.length; i++) {
       if (values[i] > values[peak]) peak = i;
     }
     final semantics = values.isEmpty
         ? title
-        : l10n.statsChartSemantics(title, formatListened(s.totalListenedMs, l10n), valueLabel(values[peak]), labels[peak]);
+        : l10n.statsChartSemantics(
+            title,
+            formatListened(s.totalListenedMs, l10n),
+            valueLabel(values[peak]),
+            labels[peak],
+          );
     return BarChartCard(
       key: const ValueKey('statsChart'),
       title: title,
@@ -280,9 +279,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               trackId: null,
             ),
         ],
-        _TopTab.folders => [
-          for (final e in s.topFolders) (name: _folderName(e.key), ms: e.listenedMs, trackId: null),
-        ],
+        _TopTab.folders => [for (final e in s.topFolders) (name: _folderName(e.key), ms: e.listenedMs, trackId: null)],
       },
     ].take(5).toList();
 
@@ -683,7 +680,11 @@ class MoodMiniMap extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               CustomPaint(
-                painter: MoodMapPainter(dots: dots, crossColor: t.textPrimary.withValues(alpha: 0.12), ringColor: t.surface1),
+                painter: MoodMapPainter(
+                  dots: dots,
+                  crossColor: t.textPrimary.withValues(alpha: 0.12),
+                  ringColor: t.surface1,
+                ),
               ),
               Positioned(left: 6, top: 4, child: Text(l10n.statsMoodEnergetic, style: corner)),
               Positioned(right: 6, bottom: 4, child: Text(l10n.statsMoodBright, style: corner)),
@@ -709,6 +710,7 @@ class _HeatmapCard extends StatelessWidget {
     final label = AppTypography.micro.copyWith(color: t.textTertiary, fontWeight: FontWeight.w400);
     final rowH = math.max(12.0, MediaQuery.textScalerOf(context).scale(10.5) * 1.3);
     const gap = 2.0;
+    final labelW = MediaQuery.textScalerOf(context).scale(10.5) * 2.2;
     var best = 0;
     for (var i = 1; i < heatmap.cells.length; i++) {
       if (heatmap.cells[i] > heatmap.cells[best]) best = i;
@@ -725,17 +727,20 @@ class _HeatmapCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var d = 0; d < 7; d++)
-                      Container(
-                        height: rowH,
-                        margin: EdgeInsets.only(bottom: d < 6 ? gap : 0),
-                        alignment: Alignment.centerLeft,
-                        child: Text(dates.weekday(d), style: label.copyWith(height: 1)),
-                      ),
-                  ],
+                SizedBox(
+                  width: labelW,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var d = 0; d < 7; d++)
+                        Container(
+                          height: rowH,
+                          margin: EdgeInsets.only(bottom: d < 6 ? gap : 0),
+                          alignment: Alignment.centerLeft,
+                          child: Text(dates.weekday(d), maxLines: 1, style: label.copyWith(height: 1)),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.s6),
                 Expanded(
@@ -749,9 +754,9 @@ class _HeatmapCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s4),
             Row(
               children: [
-                SizedBox(width: MediaQuery.textScalerOf(context).scale(10.5) * 2 + AppSpacing.s6),
-                for (final h in const [0, 6, 12, 18])
-                  Expanded(child: Text('$h', style: label)),
+                const SizedBox(width: AppSpacing.s6),
+                SizedBox(width: labelW),
+                for (final h in const [0, 6, 12, 18]) Expanded(child: Text('$h', style: label)),
               ],
             ),
           ],
