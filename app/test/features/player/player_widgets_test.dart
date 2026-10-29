@@ -132,18 +132,10 @@ void main() {
     });
   });
 
-  testWidgets('MoodBackground paints three blobs and the child', (tester) async {
-    await pumpApp(tester, const MoodBackground(child: Text('x')));
+  testWidgets('MoodBackground shows the child over the default ambient palette', (tester) async {
+    await pumpApp(tester, MoodBackground(palette: MoodPalette.defaultAmbient, animate: false, child: const Text('x')));
     expect(find.text('x'), findsOneWidget);
-    final boxes = tester.widgetList<DecoratedBox>(
-      find.descendant(of: find.byType(MoodBackground), matching: find.byType(DecoratedBox)),
-    );
-    expect(boxes.where((b) => (b.decoration as BoxDecoration).gradient is RadialGradient), hasLength(3));
-    final blob = boxes.firstWhere((b) => (b.decoration as BoxDecoration).gradient is RadialGradient);
-    expect(
-      ((blob.decoration as BoxDecoration).gradient! as RadialGradient).colors.first.toARGB32() & 0xFFFFFF,
-      AppColors.ambientBlobs.first.toARGB32() & 0xFFFFFF,
-    );
+    expect(find.byKey(const ValueKey('moodCanvas')), findsOneWidget);
   });
 
   testWidgets('SwipeableCover fling uses velocity', (tester) async {

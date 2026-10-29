@@ -5,7 +5,13 @@ import 'dart:ui';
 ///
 /// Pixels with alpha below [alphaMin] are ignored. Returns up to [count] colours ordered by population (largest
 /// first); fewer when the image has fewer distinct regions; empty for an empty/transparent image.
-List<Color> medianCutPalette(Uint8List rgba, {required int width, required int height, int count = 5, int alphaMin = 128}) {
+List<Color> medianCutPalette(
+  Uint8List rgba, {
+  required int width,
+  required int height,
+  int count = 5,
+  int alphaMin = 128,
+}) {
   assert(rgba.length >= width * height * 4, 'buffer too small');
   final px = <int>[];
   for (var i = 0; i < width * height; i++) {
@@ -88,7 +94,12 @@ Future<List<Color>> coverColorsFromBytes(Uint8List encoded, {int count = 5, int 
     frame.image.dispose();
     codec.dispose();
     if (data == null) return const [];
-    return medianCutPalette(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), width: w, height: h, count: count);
+    return medianCutPalette(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      width: w,
+      height: h,
+      count: count,
+    );
   } on Exception {
     return const [];
   }

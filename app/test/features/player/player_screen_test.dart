@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oxwald_app/domain/providers.dart';
+import 'package:oxwald_app/features/player/background/mood_providers.dart';
 import 'package:oxwald_app/features/player/player_providers.dart';
 import 'package:oxwald_app/features/player/player_screen.dart';
 import 'package:oxwald_app/features/player/sheets/player_sheets.dart';
@@ -285,7 +286,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           key: ValueKey(withQueue),
-          overrides: [playbackProvider.overrideWithValue(playback)],
+          overrides: [
+            playbackProvider.overrideWithValue(playback),
+            moodBackgroundSettingsProvider.overrideWith(StaticMoodSettings.new),
+          ],
           child: MaterialApp.router(
             theme: buildDarkTheme(),
             locale: const Locale('ru'),

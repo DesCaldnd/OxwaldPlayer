@@ -78,7 +78,8 @@ PlaybackSnapshot playingSnapshot({
   sourceHint: hint,
 );
 
-class _StaticMood extends MoodBackgroundSettingsNotifier {
+/// Settings with the animated background switched off.
+class StaticMoodSettings extends MoodBackgroundSettingsNotifier {
   @override
   MoodBackgroundSettings build() => const MoodBackgroundSettings(enabled: false);
 }
@@ -101,7 +102,7 @@ Future<void> pumpWithPlayback(
       overrides: [
         playbackProvider.overrideWithValue(playback),
         // The ambient background ticks forever; keep pumpAndSettle working.
-        moodBackgroundSettingsProvider.overrideWith(_StaticMood.new),
+        moodBackgroundSettingsProvider.overrideWith(StaticMoodSettings.new),
         ...overrides,
       ],
       child: MaterialApp(

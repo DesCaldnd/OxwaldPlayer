@@ -14,10 +14,14 @@ import 'package:oxwald_app/features/player/background/oklab.dart';
 import 'package:oxwald_app/features/player/widgets/mood_background.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
 
-Uint8List solid(List<List<int>> pixels) => Uint8List.fromList([for (final p in pixels) ...[p[0], p[1], p[2], p.length > 3 ? p[3] : 255]]);
+Uint8List solid(List<List<int>> pixels) => Uint8List.fromList([
+  for (final p in pixels) ...[p[0], p[1], p[2], p.length > 3 ? p[3] : 255],
+]);
+
+final _theme = buildDarkTheme();
 
 Widget host(Widget child, {bool disableAnimations = false}) => MaterialApp(
-  theme: buildDarkTheme(),
+  theme: _theme,
   home: MediaQuery(
     data: MediaQueryData(disableAnimations: disableAnimations),
     child: SizedBox(width: 300, height: 600, child: child),
@@ -40,7 +44,7 @@ void main() {
       final wild = MoodPalette.fromMood(valence: 5, arousal: 9);
       expect(calm.periodSeconds, 40);
       expect(wild.periodSeconds, 20);
-      final sat = (Color c) => HSVColor.fromColor(c).saturation;
+      double sat(Color c) => HSVColor.fromColor(c).saturation;
       expect(sat(wild.colors[0]), greaterThan(sat(calm.colors[0])));
       expect(hueOf(MoodPalette.fromMood(valence: 1, arousal: 5).colors[0]), closeTo(250, 2));
     });
@@ -101,13 +105,20 @@ void main() {
     });
 
     test('default ambient is the design blobs', () {
-      expect(MoodPalette.defaultAmbient.colors.take(3).toList(), const [Color(0xFF5A45C8), Color(0xFF1F5C7A), Color(0xFF7A3E8F)]);
+      expect(MoodPalette.defaultAmbient.colors.take(3).toList(), const [
+        Color(0xFF5A45C8),
+        Color(0xFF1F5C7A),
+        Color(0xFF7A3E8F),
+      ]);
     });
   });
 
   group('median cut', () {
     test('two flat colours', () {
-      final rgba = solid([for (var i = 0; i < 30; i++) [255, 0, 0], for (var i = 0; i < 10; i++) [0, 0, 255]]);
+      final rgba = solid([
+        for (var i = 0; i < 30; i++) [255, 0, 0],
+        for (var i = 0; i < 10; i++) [0, 0, 255],
+      ]);
       final c = medianCutPalette(rgba, width: 10, height: 4, count: 2);
       expect(c, [const Color(0xFFFF0000), const Color(0xFF0000FF)]);
     });
@@ -123,21 +134,77 @@ void main() {
       expect(c.length, 4);
       expect(c.first, const Color(0xFFFA0000));
       expect(c, containsAll([const Color(0xFF00FA00), const Color(0xFF0000FA), const Color(0xFFFAFA00)]));
-      final flat = medianCutPalette(solid([for (var i = 0; i < 9; i++) [9, 9, 9]]), width: 3, height: 3);
+      final flat = medianCutPalette(
+        solid([
+          for (var i = 0; i < 9; i++) [9, 9, 9],
+        ]),
+        width: 3,
+        height: 3,
+      );
       expect(flat, [const Color(0xFF090909)]);
-      final gray = medianCutPalette(solid([for (var i = 0; i < 64; i++) [i * 4, i * 4, i * 4]]), width: 8, height: 8, count: 3);
+      final gray = medianCutPalette(
+        solid([
+          for (var i = 0; i < 64; i++) [i * 4, i * 4, i * 4],
+        ]),
+        width: 8,
+        height: 8,
+        count: 3,
+      );
       expect(gray.length, 3);
     });
 
     test('splits on green and blue spreads; ignores transparent; empty cases', () {
-      final g = medianCutPalette(solid([[0, 0, 0], [0, 200, 0]]), width: 2, height: 1, count: 2);
+      final g = medianCutPalette(
+        solid([
+          [0, 0, 0],
+          [0, 200, 0],
+        ]),
+        width: 2,
+        height: 1,
+        count: 2,
+      );
       expect(g.length, 2);
-      final b = medianCutPalette(solid([[0, 0, 0], [0, 0, 200]]), width: 2, height: 1, count: 2);
+      final b = medianCutPalette(
+        solid([
+          [0, 0, 0],
+          [0, 0, 200],
+        ]),
+        width: 2,
+        height: 1,
+        count: 2,
+      );
       expect(b.length, 2);
-      final t = medianCutPalette(solid([[255, 0, 0, 0], [0, 255, 0, 255]]), width: 2, height: 1, count: 2);
+      final t = medianCutPalette(
+        solid([
+          [255, 0, 0, 0],
+          [0, 255, 0, 255],
+        ]),
+        width: 2,
+        height: 1,
+        count: 2,
+      );
       expect(t, [const Color(0xFF00FF00)]);
-      expect(medianCutPalette(solid([[1, 1, 1, 0]]), width: 1, height: 1), isEmpty);
-      expect(medianCutPalette(solid([[1, 1, 1]]), width: 1, height: 1, count: 0), isEmpty);
+      expect(
+        medianCutPalette(
+          solid([
+            [1, 1, 1, 0],
+          ]),
+          width: 1,
+          height: 1,
+        ),
+        isEmpty,
+      );
+      expect(
+        medianCutPalette(
+          solid([
+            [1, 1, 1],
+          ]),
+          width: 1,
+          height: 1,
+          count: 0,
+        ),
+        isEmpty,
+      );
     });
 
     testWidgets('coverColorsFromBytes decodes a real image', (tester) async {
@@ -167,9 +234,9 @@ void main() {
       c.read(moodInputProvider.notifier).set(const MoodInput(valence: 8, arousal: 7, dominantTag: 'happy'));
       final mood = c.read(currentMoodPaletteProvider);
       expect(mood, MoodPalette.fromMood(valence: 8, arousal: 7, dominantTag: 'happy'));
-      c.read(moodInputProvider.notifier).set(
-        const MoodInput(valence: 8, arousal: 7, dominantTag: 'happy', coverColors: [Color(0xFF3366CC)]),
-      );
+      c
+          .read(moodInputProvider.notifier)
+          .set(const MoodInput(valence: 8, arousal: 7, dominantTag: 'happy', coverColors: [Color(0xFF3366CC)]));
       expect(c.read(currentMoodPaletteProvider), MoodPalette.blend(mood, cover, coverBlendWeight));
       expect(const MoodInput(valence: 1).hasMood, isFalse);
     });
@@ -178,9 +245,9 @@ void main() {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       expect(c.read(moodBackgroundSettingsProvider).intensity, 1);
-      c.read(moodBackgroundSettingsProvider.notifier).set(
-        c.read(moodBackgroundSettingsProvider).copyWith(intensity: 0.3, enabled: false),
-      );
+      c
+          .read(moodBackgroundSettingsProvider.notifier)
+          .set(c.read(moodBackgroundSettingsProvider).copyWith(intensity: 0.3, enabled: false));
       expect(c.read(moodBackgroundSettingsProvider).enabled, isFalse);
       expect(c.read(moodBackgroundSettingsProvider).intensity, 0.3);
     });
@@ -201,7 +268,6 @@ void main() {
   group('widget', () {
     final p1 = MoodPalette.fromMood(valence: 2, arousal: 3);
     final p2 = MoodPalette.fromMood(valence: 8, arousal: 8, dominantTag: 'aggressive');
-
 
     testWidgets('fallback painter renders and animates; child is shown', (tester) async {
       await tester.pumpWidget(
@@ -236,7 +302,9 @@ void main() {
       await tester.pumpWidget(host(MoodBackground(palette: p2, animate: false, shaderLoader: () async => null)));
       expect(tester.binding.transientCallbackCount, 0);
 
-      await tester.pumpWidget(host(disableAnimations: true, MoodBackground(palette: p1, shaderLoader: () async => null)));
+      await tester.pumpWidget(
+        host(disableAnimations: true, MoodBackground(palette: p1, shaderLoader: () async => null)),
+      );
       expect(tester.binding.transientCallbackCount, 0);
 
       await tester.pumpWidget(host(MoodBackground(palette: p1, intensity: 0, shaderLoader: () async => null)));
@@ -289,10 +357,11 @@ void main() {
       final a = MoodPainter(frame: f, intensity: 0);
       a.paint(Canvas(ui.PictureRecorder()), const Size(100, 100));
       MoodPainter(frame: f, intensity: 1).paint(Canvas(ui.PictureRecorder()), Size.zero);
-      MoodPainter(frame: f, intensity: 0.8, loudness: ValueNotifier(0.5)).paint(
-        Canvas(ui.PictureRecorder()),
-        const Size(100, 100),
-      );
+      MoodPainter(
+        frame: f,
+        intensity: 0.8,
+        loudness: ValueNotifier(0.5),
+      ).paint(Canvas(ui.PictureRecorder()), const Size(100, 100));
       expect(a.shouldRepaint(MoodPainter(frame: f, intensity: 1)), isTrue);
       expect(a.shouldRepaint(MoodPainter(frame: f, intensity: 0)), isFalse);
       f.update(phase: 1);

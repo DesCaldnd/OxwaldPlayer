@@ -71,7 +71,8 @@ final class MoodPalette {
     final hue = hueForValence(valence);
     final sat = saturationForArousal(arousal);
     final a01 = ((arousal - 1) / 8).clamp(0.0, 1.0);
-    Color hsv(double h, double s, double v) => HSVColor.fromAHSV(1, (h % 360 + 360) % 360, s.clamp(0.0, 1.0), v).toColor();
+    Color hsv(double h, double s, double v) =>
+        HSVColor.fromAHSV(1, (h % 360 + 360) % 360, s.clamp(0.0, 1.0), v).toColor();
     final accent = accentForTag(dominantTag);
     final c0 = hsv(hue, sat, 0.72);
     return MoodPalette(
@@ -100,7 +101,9 @@ final class MoodPalette {
     final given = base.length;
     for (var i = given; i < count; i++) {
       final h = HSVColor.fromColor(base[i % given]);
-      base.add(h.withHue((h.hue + 28.0 * (i - given + 1)) % 360).withValue((h.value * 0.85).clamp(0.4, 0.85)).toColor());
+      base.add(
+        h.withHue((h.hue + 28.0 * (i - given + 1)) % 360).withValue((h.value * 0.85).clamp(0.4, 0.85)).toColor(),
+      );
     }
     return MoodPalette(colors: base);
   }
@@ -116,8 +119,7 @@ final class MoodPalette {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is MoodPalette && other.motion == motion && listEquals(other.colors, colors);
+  bool operator ==(Object other) => other is MoodPalette && other.motion == motion && listEquals(other.colors, colors);
 
   @override
   int get hashCode => Object.hash(motion, Object.hashAll(colors));
