@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/playlists.dart';
 import 'package:oxwald_app/features/playlists/playlist_screen.dart';
 import 'package:oxwald_app/features/playlists/playlists_screen.dart';
-import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../../fakes/fakes.dart';
@@ -135,7 +134,6 @@ void main() {
   testWidgets('tile play button plays the playlist', (tester) async {
     final h = seeded();
     await h.pump(tester, const PlaylistsScreen());
-    final l10n = await loadL10n('ru');
     await tester.tap(find.byIcon(Icons.play_arrow_rounded).first);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 10));
@@ -200,7 +198,7 @@ void main() {
       final l10n = await loadL10n('ru');
       expect(tester.takeException(), isNull);
       expect(find.bySemanticsLabel(l10n.playlistsNew), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('${l10n.playlistsLiked}')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp(l10n.playlistsLiked)), findsWidgets);
       expect(find.bySemanticsLabel(l10n.playlistsPlay), findsWidgets);
       handle.dispose();
     });

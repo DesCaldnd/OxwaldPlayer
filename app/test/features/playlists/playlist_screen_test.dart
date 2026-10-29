@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/playlists.dart';
 import 'package:oxwald_app/features/playlists/playlist_screen.dart';
 import 'package:oxwald_app/features/playlists/playlists_providers.dart';
-import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../../helpers.dart';
@@ -148,7 +147,15 @@ void main() {
         final id = n.getSemanticsData().customSemanticsActionIds!.first;
         if (CustomSemanticsAction.getAction(id)!.label == l10n.commonDelete && n.label.contains('Song 4')) {
           found = true;
-          tester.binding.pipelineOwner.semanticsOwner!.performAction(n.id, SemanticsAction.customAction, id);
+          // ignore: invalid_use_of_protected_member
+          SemanticsBinding.instance.performSemanticsAction(
+            SemanticsActionEvent(
+              type: SemanticsAction.customAction,
+              viewId: tester.view.viewId,
+              nodeId: n.id,
+              arguments: id,
+            ),
+          );
         }
       }
       n.visitChildren((c) {

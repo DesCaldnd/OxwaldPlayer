@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/playlists.dart';
 import 'package:oxwald_app/features/playlists/add_to_playlist_sheet.dart';
-import 'package:oxwald_app/l10n/l10n.dart';
 
 import '../../helpers.dart';
 import 'playlists_harness.dart';
