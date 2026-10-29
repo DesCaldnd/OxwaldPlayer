@@ -252,6 +252,8 @@ BootstrapFactories testFactories({
   List<OxwaldAudioHandler>? sessions,
   bool fakeLyrics = true,
   FakeHttp? http,
+  AnalysisStarter? analysis,
+  List<Uri>? opened,
 }) => BootstrapFactories(
   openDatabase: db.open,
   platform: platform.bindings,
@@ -268,4 +270,11 @@ BootstrapFactories testFactories({
   clock: FakeClock(DateTime.utc(2026, 3, 2, 12)),
   lyrics: fakeLyrics ? (_, _) => FakeLyrics() : null,
   scanDebounce: const Duration(milliseconds: 10),
+  analysis: analysis,
+  reco: null,
+  version: () async => '1.2.3',
+  openUrl: (url) async {
+    opened?.add(url);
+    return true;
+  },
 );

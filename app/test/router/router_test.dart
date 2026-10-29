@@ -7,6 +7,9 @@ import 'package:oxwald_app/state/now_playing.dart';
 import 'package:oxwald_app/features/player/player_screen.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
 
+import 'package:oxwald_app/features/player/background/mood_providers.dart';
+
+import '../features/player/player_test_utils.dart' show StaticMoodSettings;
 import '../helpers.dart';
 
 class _Counter extends StatefulWidget {
@@ -37,6 +40,8 @@ Future<ProviderContainer> _pump(
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
+      // The animated mood background never settles; tests use the static gradient.
+      moodBackgroundSettingsProvider.overrideWith(StaticMoodSettings.new),
       appRouterProvider.overrideWith((ref) {
         final r = buildAppRouter(tabBuilders: tabBuilders);
         ref.onDispose(r.dispose);

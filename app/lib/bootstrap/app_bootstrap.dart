@@ -10,7 +10,6 @@ import '../features/equalizer/eq_providers.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/background/mood_providers.dart';
 import '../features/settings/settings_ports.dart';
-import '../features/updates/update_banner.dart';
 import '../features/updates/update_checker.dart' show UpdateCheckStatus;
 import '../features/updates/update_providers.dart';
 import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
@@ -163,7 +162,7 @@ class _OxwaldRootState extends State<OxwaldRoot> {
     final ru = Localizations.localeOf(ctx).languageCode == 'ru';
     // TODO(l10n): move these strings to the ARB files.
     final text = switch (result.status) {
-      UpdateCheckStatus.available when info != null => UpdateBanner.defaultTitle(info.version),
+      UpdateCheckStatus.available when info != null => ru ? 'Доступна версия ${info.version}' : 'Version ${info.version} is available',
       UpdateCheckStatus.upToDate => ru ? 'Установлена последняя версия' : 'You have the latest version',
       _ => ru ? 'Не удалось проверить обновления' : 'Could not check for updates',
     };

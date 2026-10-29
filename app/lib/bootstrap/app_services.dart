@@ -291,6 +291,9 @@ class AppServices {
     );
 
     await _guard('settings', applier.start);
+    // Recommendations bind to the queue before the saved queue comes back.
+    final reco = f.reco;
+    if (reco != null) await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
     await _guard('restore', playback.restore);
     await _guard('settings', applier.reapplyQueue);
     final session = f.mediaSession;
@@ -313,8 +316,6 @@ class AppServices {
         services._analysisDispose = a?.dispose;
       });
     }
-    final reco = f.reco;
-    if (reco != null) await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
     await _guard('version', () async => services.version = await f.version());
     services.needsOnboarding = await _firstLaunch(settings);
     services.launchScan = scan.onLaunch().catchError((Object e) {
@@ -342,7 +343,8 @@ class AppServices {
 
   /// Provider overrides binding the UI ports to these services.
   List<Override> get overrides => [
-    ...uiCallbackOverrides(),
+    // uiCallbackOverrides() only binds queueCallbacksProvider; with reco the merged callbacks replace it.
+    if (reco == null) ...uiCallbackOverrides(),
     if (reco case final r?) ...[
       ...recoOverrides(r),
       queueCallbacksProvider.overrideWith((ref) => recoQueueCallbacks(r, ref.watch(uiCallbacksProvider).queueCallbacks())),
