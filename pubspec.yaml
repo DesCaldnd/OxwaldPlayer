@@ -1,0 +1,24 @@
+name: oxwald_workspace
+publish_to: none
+environment:
+  sdk: ^3.10.0
+workspace:
+  - packages/core
+  - packages/platform
+  - packages/data
+  - packages/library
+  - packages/player
+  - packages/ml
+  - packages/context
+  - packages/stats
+  - packages/transfer
+  - packages/infra
+  - packages/reco
+  - app
+dependency_overrides:
+  # Vendored just_audio with the FFmpeg extension renderer; see third_party/just_audio/PATCH.md.
+  just_audio:
+    path: third_party/just_audio
+
+dev_dependencies:
+  lints: ^6.0.0

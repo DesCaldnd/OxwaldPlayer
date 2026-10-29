@@ -1,0 +1,2431 @@
+{
+  "@@locale": "ru",
+  "appName": "OxwaldPlayer",
+  "@appName": {
+    "description": "Brand wordmark"
+  },
+  "commonBack": "Назад",
+  "@commonBack": {},
+  "commonClose": "Закрыть",
+  "@commonClose": {},
+  "commonCancel": "Отмена",
+  "@commonCancel": {},
+  "commonMore": "Ещё",
+  "@commonMore": {},
+  "commonSearch": "Поиск",
+  "@commonSearch": {},
+  "commonPlay": "Играть",
+  "@commonPlay": {},
+  "commonPause": "Пауза",
+  "@commonPause": {},
+  "commonNext": "Следующий",
+  "@commonNext": {},
+  "commonNextWithTitle": "Следующий: {title}",
+  "@commonNextWithTitle": {
+    "description": "Next button label when next track is visible",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "commonPrevious": "Предыдущий",
+  "@commonPrevious": {},
+  "commonShuffle": "Перемешать",
+  "@commonShuffle": {},
+  "commonWave": "Волна",
+  "@commonWave": {},
+  "commonCollapse": "Свернуть",
+  "@commonCollapse": {},
+  "commonDelete": "Удалить",
+  "@commonDelete": {},
+  "commonSettings": "Настройки",
+  "@commonSettings": {},
+  "commonTrackActions": "Действия с треком",
+  "@commonTrackActions": {
+    "description": "Overflow button on a track row"
+  },
+  "commonNewForYou": "Новое для вас",
+  "@commonNewForYou": {
+    "description": "NEW badge"
+  },
+  "commonMetaJoin": "{first} · {second}",
+  "@commonMetaJoin": {
+    "description": "Joins two meta parts with a middle dot",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "commonCommaJoin": "{first}, {second}",
+  "@commonCommaJoin": {
+    "description": "Joins two parts with a comma",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "commonProgressOf": "{done} / {total}",
+  "@commonProgressOf": {
+    "description": "Progress counter",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonPercent": "{percent}%",
+  "@commonPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "commonSpeed": "{value}×",
+  "@commonSpeed": {
+    "description": "Formatted speed, value already localized (1,25)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "commonRemainingTime": "−{time}",
+  "@commonRemainingTime": {
+    "description": "Remaining time with U+2212",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTracks": "{count, plural, =0{{count} треков} one{{count} трек} few{{count} трека} many{{count} треков} other{{count} трека}}",
+  "@commonTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonAlbums": "{count, plural, =0{{count} альбомов} one{{count} альбом} few{{count} альбома} many{{count} альбомов} other{{count} альбома}}",
+  "@commonAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonFolders": "{count, plural, =0{{count} папок} one{{count} папка} few{{count} папки} many{{count} папок} other{{count} папки}}",
+  "@commonFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonFiles": "{count, plural, =0{{count} файлов} one{{count} файл} few{{count} файла} many{{count} файлов} other{{count} файла}}",
+  "@commonFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonBooks": "{count, plural, =0{{count} книг} one{{count} книга} few{{count} книги} many{{count} книг} other{{count} книги}}",
+  "@commonBooks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonAudiobooks": "{count, plural, =0{{count} аудиокниг} one{{count} аудиокнига} few{{count} аудиокниги} many{{count} аудиокниг} other{{count} аудиокниги}}",
+  "@commonAudiobooks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonEvents": "{count, plural, =0{{count} событий} one{{count} событие} few{{count} события} many{{count} событий} other{{count} события}}",
+  "@commonEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonDurationHm": "{hours} ч {minutes} мин",
+  "@commonDurationHm": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDurationH": "{hours} ч",
+  "@commonDurationH": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDurationM": "{minutes} мин",
+  "@commonDurationM": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDaysAgo": "{count, plural, =0{{count} дней назад} one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
+  "@commonDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonMinutesAgo": "{count, plural, =0{{count} минут назад} one{{count} минуту назад} few{{count} минуты назад} many{{count} минут назад} other{{count} минуты назад}}",
+  "@commonMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "commonYesterday": "вчера",
+  "@commonYesterday": {},
+  "commonToday": "сегодня",
+  "@commonToday": {},
+  "navMusic": "Музыка",
+  "@navMusic": {},
+  "navBooks": "Книги",
+  "@navBooks": {},
+  "navPlaylists": "Плейлисты",
+  "@navPlaylists": {},
+  "navDiscover": "Обзор",
+  "@navDiscover": {},
+  "navMe": "Я",
+  "@navMe": {},
+  "navSections": "Разделы",
+  "@navSections": {
+    "description": "Semantic label of the bottom navigation"
+  },
+  "miniPlayerOpen": "Открыть плеер",
+  "@miniPlayerOpen": {
+    "description": "Semantic hint for tapping the mini player"
+  },
+  "miniPlayerNothing": "Ничего не играет",
+  "@miniPlayerNothing": {},
+  "musicTitle": "Музыка",
+  "@musicTitle": {},
+  "musicSort": "Сортировка",
+  "@musicSort": {},
+  "musicGrouping": "Группировка",
+  "@musicGrouping": {
+    "description": "Semantic label of segment chips"
+  },
+  "musicGroupAll": "Все",
+  "@musicGroupAll": {},
+  "musicGroupFolders": "Папки",
+  "@musicGroupFolders": {},
+  "musicGroupArtists": "Исполнители",
+  "@musicGroupArtists": {},
+  "musicGroupAlbums": "Альбомы",
+  "@musicGroupAlbums": {},
+  "musicSummary": "{tracks} · {hours} ч",
+  "@musicSummary": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "musicShuffle": "Перемешать",
+  "@musicShuffle": {},
+  "musicWave": "Волна",
+  "@musicWave": {},
+  "musicMoodAnalysisCharging": "Анализ настроения · на зарядке",
+  "@musicMoodAnalysisCharging": {},
+  "musicTrackLikedSuffix": "♥",
+  "@musicTrackLikedSuffix": {},
+  "musicTrackNeverPlayed": "не играл",
+  "@musicTrackNeverPlayed": {},
+  "musicAlphabetIndex": "Алфавитный указатель",
+  "@musicAlphabetIndex": {},
+  "musicSearchHint": "Название, исполнитель, альбом, путь",
+  "@musicSearchHint": {},
+  "musicSearchClose": "Закрыть поиск",
+  "@musicSearchClose": {},
+  "musicSearchEmpty": "Ничего не найдено",
+  "@musicSearchEmpty": {},
+  "musicEmpty": "Здесь пока нет треков",
+  "@musicEmpty": {},
+  "musicLoadError": "Не удалось загрузить библиотеку",
+  "@musicLoadError": {},
+  "musicSortSheetTitle": "Сортировка и фильтр",
+  "@musicSortSheetTitle": {},
+  "musicSortSection": "Сортировать по",
+  "@musicSortSection": {},
+  "musicSortByTitle": "Название",
+  "@musicSortByTitle": {},
+  "musicSortByArtist": "Исполнитель",
+  "@musicSortByArtist": {},
+  "musicSortByDateAdded": "Дата добавления",
+  "@musicSortByDateAdded": {},
+  "musicSortByPlays": "Прослушивания",
+  "@musicSortByPlays": {},
+  "musicSortByDuration": "Длительность",
+  "@musicSortByDuration": {},
+  "musicSortByRating": "Рейтинг",
+  "@musicSortByRating": {},
+  "musicSortAscending": "По возрастанию",
+  "@musicSortAscending": {},
+  "musicSortDescending": "По убыванию",
+  "@musicSortDescending": {},
+  "musicFilterSection": "Показывать",
+  "@musicFilterSection": {},
+  "musicFilterAll": "Все",
+  "@musicFilterAll": {},
+  "musicFilterNeverPlayed": "Ни разу не играли",
+  "@musicFilterNeverPlayed": {},
+  "musicFilterLiked": "С лайком",
+  "@musicFilterLiked": {},
+  "musicFilterHidden": "Скрытые",
+  "@musicFilterHidden": {},
+  "musicMenuPlayNext": "Играть далее",
+  "@musicMenuPlayNext": {},
+  "musicMenuAddToEnd": "В конец очереди",
+  "@musicMenuAddToEnd": {},
+  "musicMenuAddToPlaylist": "В плейлист",
+  "@musicMenuAddToPlaylist": {},
+  "musicMenuGoToArtist": "Перейти к исполнителю",
+  "@musicMenuGoToArtist": {},
+  "musicMenuGoToAlbum": "Перейти к альбому",
+  "@musicMenuGoToAlbum": {},
+  "musicMenuLike": "Лайк",
+  "@musicMenuLike": {},
+  "musicMenuUnlike": "Убрать лайк",
+  "@musicMenuUnlike": {},
+  "musicMenuHide": "Скрыть",
+  "@musicMenuHide": {},
+  "musicMenuUnhide": "Вернуть из скрытых",
+  "@musicMenuUnhide": {},
+  "musicMenuDeleteFile": "Удалить файл",
+  "@musicMenuDeleteFile": {},
+  "musicDeleteConfirmTitle": "{count, plural, one{Удалить {count} файл?} few{Удалить {count} файла?} many{Удалить {count} файлов?} other{Удалить {count} файла?}}",
+  "@musicDeleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicDeleteConfirmBody": "Файлы будут удалены с устройства. Это нельзя отменить.",
+  "@musicDeleteConfirmBody": {},
+  "musicSelectionActions": "Действия с выбранными",
+  "@musicSelectionActions": {},
+  "foldersStorageRoot": "Память",
+  "@foldersStorageRoot": {},
+  "foldersPlayFolder": "Играть папку",
+  "@foldersPlayFolder": {},
+  "foldersShuffle": "Вперемешку",
+  "@foldersShuffle": {},
+  "foldersTracksInFolder": "ТРЕКИ В ПАПКЕ · {count}",
+  "@foldersTracksInFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "albumsViewToggle": "Вид: сетка или список",
+  "@albumsViewToggle": {},
+  "albumsSortByYear": "По году",
+  "@albumsSortByYear": {},
+  "musicUnknownArtist": "Неизвестный исполнитель",
+  "@musicUnknownArtist": {},
+  "musicUnknownAlbum": "Без альбома",
+  "@musicUnknownAlbum": {},
+  "musicArtistsCount": "{count, plural, =0{{count} исполнителей} one{{count} исполнитель} few{{count} исполнителя} many{{count} исполнителей} other{{count} исполнителя}}",
+  "@musicArtistsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicSortOptionName": "По названию",
+  "@musicSortOptionName": {},
+  "musicSortOptionCount": "По числу треков",
+  "@musicSortOptionCount": {},
+  "musicSortOptionPlays": "По прослушиваниям",
+  "@musicSortOptionPlays": {},
+  "musicSortOptionArtist": "По исполнителю",
+  "@musicSortOptionArtist": {},
+  "musicTracksSection": "Треки · {count}",
+  "@musicTracksSection": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicFoldersEmpty": "Здесь нет папок",
+  "@musicFoldersEmpty": {},
+  "musicFolderPath": "Путь к папке",
+  "@musicFolderPath": {},
+  "selectionCancel": "Отменить выбор",
+  "@selectionCancel": {},
+  "selectionCount": "Выбрано: {count}",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "selectionSelectAll": "Выбрать все",
+  "@selectionSelectAll": {},
+  "selectionAll": "Все",
+  "@selectionAll": {},
+  "selectionPlay": "Играть",
+  "@selectionPlay": {},
+  "selectionPlayNext": "Далее",
+  "@selectionPlayNext": {},
+  "selectionPlayLast": "В конец",
+  "@selectionPlayLast": {},
+  "selectionTags": "Теги",
+  "@selectionTags": {},
+  "selectionAddToPlaylist": "Добавить в плейлист",
+  "@selectionAddToPlaylist": {},
+  "selectionNewPlaylist": "Новый плейлист",
+  "@selectionNewPlaylist": {},
+  "selectionDuplicateHint": "В «{playlist}» уже есть {existing} из {total} — добавить остальные {rest}?",
+  "@selectionDuplicateHint": {
+    "placeholders": {
+      "playlist": {
+        "type": "String"
+      },
+      "existing": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "rest": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "tagEditorTitle": "Теги · {tracks}",
+  "@tagEditorTitle": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      }
+    }
+  },
+  "tagEditorChangedFields": "Изменено полей: {count}",
+  "@tagEditorChangedFields": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "tagEditorFromGallery": "Из галереи",
+  "@tagEditorFromGallery": {},
+  "tagEditorCopyFromTrack": "Скопировать с трека…",
+  "@tagEditorCopyFromTrack": {},
+  "tagEditorRemoveCover": "Удалить обложку",
+  "@tagEditorRemoveCover": {},
+  "tagEditorArtist": "Исполнитель",
+  "@tagEditorArtist": {},
+  "tagEditorAlbum": "Альбом",
+  "@tagEditorAlbum": {},
+  "tagEditorTrackTitle": "Название",
+  "@tagEditorTrackTitle": {},
+  "tagEditorYear": "Год",
+  "@tagEditorYear": {},
+  "tagEditorGenre": "Жанр",
+  "@tagEditorGenre": {},
+  "tagEditorMixed": "‹разные›",
+  "@tagEditorMixed": {
+    "description": "Placeholder for mixed values"
+  },
+  "tagEditorNumberSequentially": "Номера по порядку",
+  "@tagEditorNumberSequentially": {},
+  "tagEditorFromFileName": "Из имени файла",
+  "@tagEditorFromFileName": {},
+  "tagEditorPreview": "Предпросмотр",
+  "@tagEditorPreview": {},
+  "tagEditorAndMore": "{count, plural, =0{и ещё {count} треков} one{и ещё {count} трек} few{и ещё {count} трека} many{и ещё {count} треков} other{и ещё {count} трека}}",
+  "@tagEditorAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "tagEditorSaveToFiles": "{count, plural, =0{Сохранить в {count} файлов} one{Сохранить в {count} файл} few{Сохранить в {count} файла} many{Сохранить в {count} файлов} other{Сохранить в {count} файла}}",
+  "@tagEditorSaveToFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "onboardingTitle": "Найдём вашу музыку",
+  "@onboardingTitle": {},
+  "onboardingSubtitle": "Всё хранится и анализируется только на телефоне.",
+  "@onboardingSubtitle": {},
+  "onboardingAudioAccess": "Доступ к аудио",
+  "@onboardingAudioAccess": {},
+  "onboardingGranted": "Разрешено",
+  "@onboardingGranted": {},
+  "onboardingScanFolders": "Папки для сканирования",
+  "@onboardingScanFolders": {},
+  "onboardingAddFolder": "+ Папка",
+  "@onboardingAddFolder": {},
+  "onboardingSkipShort": "Не считать музыкой файлы короче {seconds} с",
+  "@onboardingSkipShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingContext": "Контекст для рекомендаций",
+  "@onboardingContext": {},
+  "onboardingContextCaption": "Погода, время, место — чтобы угадывать настроение",
+  "@onboardingContextCaption": {},
+  "onboardingLocationWeather": "Геопозиция и погода",
+  "@onboardingLocationWeather": {},
+  "onboardingWorkCalendar": "Производственный календарь",
+  "@onboardingWorkCalendar": {},
+  "onboardingScanning": "Сканирование…",
+  "@onboardingScanning": {},
+  "onboardingFound": "Найдено: {tracks}, {books}",
+  "@onboardingFound": {
+    "description": "tracks = commonTracks, books = commonAudiobooks",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "books": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingGoToMusic": "Перейти к музыке",
+  "@onboardingGoToMusic": {},
+  "playerCollapse": "Свернуть",
+  "@playerCollapse": {},
+  "playerWaveOverline": "ВОЛНА",
+  "@playerWaveOverline": {},
+  "playerWaveSource": "{count, plural, =0{по {count} вашим трекам} one{по {count} вашему треку} few{по {count} вашим трекам} many{по {count} вашим трекам} other{по {count} вашим трекам}}",
+  "@playerWaveSource": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "playerTrackMenu": "Меню трека",
+  "@playerTrackMenu": {},
+  "playerContextEvening": "Вечер",
+  "@playerContextEvening": {},
+  "playerContextWeekday": "Будний",
+  "@playerContextWeekday": {},
+  "playerContextWeather": "{condition}, {temperature}°",
+  "@playerContextWeather": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "int"
+      }
+    }
+  },
+  "playerWeatherCloudy": "Пасмурно",
+  "@playerWeatherCloudy": {},
+  "playerDislike": "Дизлайк",
+  "@playerDislike": {},
+  "playerLike": "Лайк",
+  "@playerLike": {},
+  "playerShuffle": "Перемешать",
+  "@playerShuffle": {},
+  "playerPrevious": "Предыдущий",
+  "@playerPrevious": {},
+  "playerPause": "Пауза",
+  "@playerPause": {},
+  "playerPlay": "Играть",
+  "@playerPlay": {},
+  "playerNext": "Следующий",
+  "@playerNext": {},
+  "playerRepeatAll": "Повтор: все",
+  "@playerRepeatAll": {},
+  "playerRepeatOne": "Повтор: один",
+  "@playerRepeatOne": {},
+  "playerRepeatOff": "Повтор: выкл",
+  "@playerRepeatOff": {},
+  "playerDockSpeed": "скорость",
+  "@playerDockSpeed": {},
+  "playerDockTimer": "таймер",
+  "@playerDockTimer": {},
+  "playerDockWave": "волна",
+  "@playerDockWave": {},
+  "playerDockQueue": "очередь",
+  "@playerDockQueue": {},
+  "playerPlayingFrom": "ИГРАЕТ ИЗ",
+  "@playerPlayingFrom": {},
+  "playerLongNotHeard": "Давно не слушали",
+  "@playerLongNotHeard": {},
+  "playerOpenArtist": "Открыть исполнителя",
+  "@playerOpenArtist": {},
+  "playerSeek": "Позиция в треке",
+  "@playerSeek": {},
+  "playerContextMorning": "Утро",
+  "@playerContextMorning": {},
+  "playerContextDay": "День",
+  "@playerContextDay": {},
+  "playerContextNight": "Ночь",
+  "@playerContextNight": {},
+  "playerContextWeekend": "Выходной",
+  "@playerContextWeekend": {},
+  "playerContextHoliday": "Праздник",
+  "@playerContextHoliday": {},
+  "playerWeatherClear": "Ясно",
+  "@playerWeatherClear": {},
+  "playerWeatherRain": "Дождь",
+  "@playerWeatherRain": {},
+  "playerWeatherSnow": "Снег",
+  "@playerWeatherSnow": {},
+  "playerWeatherPartlyCloudy": "Облачно",
+  "@playerWeatherPartlyCloudy": {},
+  "playerWeatherFog": "Туман",
+  "@playerWeatherFog": {},
+  "playerContextShortened": "Сокращённый",
+  "@playerContextShortened": {},
+  "playerPlaceHome": "Дома",
+  "@playerPlaceHome": {},
+  "playerPlaceWork": "На работе",
+  "@playerPlaceWork": {},
+  "playerPlaceOnTheRoad": "В дороге",
+  "@playerPlaceOnTheRoad": {},
+  "playerPlaceOtherCity": "В другом городе",
+  "@playerPlaceOtherCity": {},
+  "playerPlaceAbroad": "За границей",
+  "@playerPlaceAbroad": {},
+  "playerOutputHeadphones": "Наушники",
+  "@playerOutputHeadphones": {},
+  "playerOutputBluetoothSpeaker": "Колонка",
+  "@playerOutputBluetoothSpeaker": {},
+  "playerOutputCar": "Машина",
+  "@playerOutputCar": {},
+  "playerOutputSpeaker": "Динамик",
+  "@playerOutputSpeaker": {},
+  "playerContextWeatherSigned": "{condition}, {temperature}°",
+  "@playerContextWeatherSigned": {
+    "description": "Weather chip; temperature already signed (+6, −3)",
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerActive": "Таймер включён",
+  "@playerTimerActive": {},
+  "playerTimerRemaining": "Осталось {time}",
+  "@playerTimerRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerTracksLeft": "{count, plural, =0{Осталось {count} треков} one{Остался {count} трек} few{Осталось {count} трека} many{Осталось {count} треков} other{Осталось {count} трека}}",
+  "@playerTimerTracksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "playerTimerEndOfTrackActive": "Остановится в конце трека или главы",
+  "@playerTimerEndOfTrackActive": {},
+  "playerTimerCancel": "Отменить",
+  "@playerTimerCancel": {},
+  "playerTimerExtend": "+{minutes} мин",
+  "@playerTimerExtend": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTimerExtendLabel": "Продлить на {minutes} мин",
+  "@playerTimerExtendLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTimerHours": "{value} ч",
+  "@playerTimerHours": {
+    "description": "Fractional hours preset, value localized (1,5)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTimerFadeInfo": "Громкость плавно снижается перед остановкой",
+  "@playerTimerFadeInfo": {},
+  "playerDockTimerTracks": "{count} тр.",
+  "@playerDockTimerTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerDockTimerEnd": "конец",
+  "@playerDockTimerEnd": {},
+  "playerModesSourceNormalHint": "Играет только то, что вы выбрали.",
+  "@playerModesSourceNormalHint": {},
+  "playerModesSourceWaveHint": "Когда очередь закончится, волна продолжит похожими треками.",
+  "@playerModesSourceWaveHint": {},
+  "playerModesOrderInOrderHint": "Как в альбоме, папке или плейлисте.",
+  "@playerModesOrderInOrderHint": {},
+  "playerModesOrderShuffleHint": "Честный рандом: каждый трек прозвучит один раз.",
+  "@playerModesOrderShuffleHint": {},
+  "playerModesRepeatOffHint": "После последнего трека воспроизведение остановится.",
+  "@playerModesRepeatOffHint": {},
+  "playerModesRepeatAllHint": "Очередь начнётся заново.",
+  "@playerModesRepeatAllHint": {},
+  "playerModesRepeatOneHint": "Текущий трек играет по кругу.",
+  "@playerModesRepeatOneHint": {},
+  "playerModesRepeatOnePriority": "«Повтор: один» главнее порядка и источника: пока он включён, звучит текущий трек.",
+  "@playerModesRepeatOnePriority": {},
+  "moodDark": "тёмное",
+  "@moodDark": {},
+  "moodEpic": "эпичное",
+  "@moodEpic": {},
+  "moodGloomy": "мрачное",
+  "@moodGloomy": {},
+  "moodMelancholic": "меланхоличное",
+  "@moodMelancholic": {},
+  "moodSlow": "медленное",
+  "@moodSlow": {},
+  "moodFemaleVocal": "женский вокал",
+  "@moodFemaleVocal": {},
+  "queueBackToPlayer": "Назад к плееру",
+  "@queueBackToPlayer": {},
+  "queueTitle": "Очередь",
+  "@queueTitle": {},
+  "queueMore": "Ещё",
+  "@queueMore": {},
+  "queueWave": "Волна",
+  "@queueWave": {},
+  "queueShuffle": "Рандом",
+  "@queueShuffle": {},
+  "queueRepeatAll": "Повтор: все",
+  "@queueRepeatAll": {},
+  "queueRepeatOff": "Повтор: выкл",
+  "@queueRepeatOff": {},
+  "queueNowPlaying": "СЕЙЧАС ИГРАЕТ",
+  "@queueNowPlaying": {},
+  "queueAddedByYou": "ДОБАВЛЕНО ВАМИ · {count}",
+  "@queueAddedByYou": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "queueCountedInWave": "учтено в волне",
+  "@queueCountedInWave": {},
+  "queueWaveByTracks": "{count, plural, =0{ВОЛНА · ПО {count} ТРЕКАМ} one{ВОЛНА · ПО {count} ТРЕКУ} few{ВОЛНА · ПО {count} ТРЕКАМ} many{ВОЛНА · ПО {count} ТРЕКАМ} other{ВОЛНА · ПО {count} ТРЕКАМ}}",
+  "@queueWaveByTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "queueNewShare": "новое ≈ {percent}%",
+  "@queueNewShare": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "queueDrag": "Перетащить",
+  "@queueDrag": {},
+  "queueDelete": "Удалить",
+  "@queueDelete": {},
+  "queueLongNotPlayed": "давно не слушали",
+  "@queueLongNotPlayed": {},
+  "queueNewForYou": "новое для вас",
+  "@queueNewForYou": {},
+  "queueClearNext": "Очистить следующие",
+  "@queueClearNext": {},
+  "queueToPlaylist": "В плейлист",
+  "@queueToPlaylist": {},
+  "queueNextLabel": "следующий",
+  "@queueNextLabel": {},
+  "queueRemove": "Убрать из очереди",
+  "@queueRemove": {},
+  "queueSurpriseTitle": "Дальше — сюрприз",
+  "@queueSurpriseTitle": {},
+  "queueSurpriseBody": "Ещё {tracks} из «{source}» в случайном порядке. Каждый прозвучит один раз.",
+  "@queueSurpriseBody": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "queueAllTracksSource": "Все треки",
+  "@queueAllTracksSource": {},
+  "queueShowOnce": "Показать один раз",
+  "@queueShowOnce": {},
+  "queueReshuffle": "Перемешать заново",
+  "@queueReshuffle": {},
+  "queueHideShuffled": "Скрывать перемешанную очередь",
+  "@queueHideShuffled": {},
+  "queueHideShuffledCaption": "Следующий трек не виден и в уведомлении",
+  "@queueHideShuffledCaption": {},
+  "queueNextFrom": "Далее из: {source}",
+  "@queueNextFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "queueNextUp": "Далее",
+  "@queueNextUp": {},
+  "queueRecommendations": "Рекомендации",
+  "@queueRecommendations": {},
+  "queueRepeatOne": "Повтор: один",
+  "@queueRepeatOne": {},
+  "queuePlayNext": "Играть далее",
+  "@queuePlayNext": {},
+  "queueMoveToStart": "В начало",
+  "@queueMoveToStart": {},
+  "queueMoveToEnd": "В конец",
+  "@queueMoveToEnd": {},
+  "queueMoveUp": "Выше",
+  "@queueMoveUp": {},
+  "queueMoveDown": "Ниже",
+  "@queueMoveDown": {},
+  "queueSimilar": "Похожие",
+  "@queueSimilar": {},
+  "queueSaveAsPlaylist": "Сохранить как плейлист",
+  "@queueSaveAsPlaylist": {},
+  "queueRemoved": "Убрано из очереди: {count}",
+  "@queueRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueUndo": "Отменить",
+  "@queueUndo": {},
+  "queueHideAgain": "Скрыть снова",
+  "@queueHideAgain": {},
+  "queueEmpty": "Очередь пуста",
+  "@queueEmpty": {},
+  "speedClose": "Закрыть",
+  "@speedClose": {},
+  "speedShort": "Скорость",
+  "@speedShort": {},
+  "speedTitle": "Скорость воспроизведения",
+  "@speedTitle": {},
+  "speedSlower": "Медленнее на {step}",
+  "@speedSlower": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "speedFaster": "Быстрее на {step}",
+  "@speedFaster": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "speedNormal": "Обычная",
+  "@speedNormal": {},
+  "speedKeepPitch": "Сохранять тон",
+  "@speedKeepPitch": {},
+  "speedKeepPitchCaption": "Голос не становится выше",
+  "@speedKeepPitchCaption": {},
+  "speedFootnote": "Для музыки — общая скорость. У каждой книги — своя.",
+  "@speedFootnote": {},
+  "timerTitle": "Таймер сна",
+  "@timerTitle": {},
+  "timerByTime": "По времени",
+  "@timerByTime": {},
+  "timerByTracks": "По трекам",
+  "@timerByTracks": {},
+  "timerMinutesUnit": "мин",
+  "@timerMinutesUnit": {},
+  "timerEndOfTrack": "Конец трека / главы",
+  "@timerEndOfTrack": {},
+  "timerStopAfterTracks": "По трекам: остановить после",
+  "@timerStopAfterTracks": {},
+  "timerLess": "Меньше",
+  "@timerLess": {},
+  "timerMore": "Больше",
+  "@timerMore": {},
+  "timerFadeOut": "Плавно затихать ({seconds} с)",
+  "@timerFadeOut": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "timerShakeExtend": "Встряхнуть — +{minutes} мин",
+  "@timerShakeExtend": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timerStart": "Запустить",
+  "@timerStart": {},
+  "modesShort": "Режимы",
+  "@modesShort": {},
+  "modesTitle": "Воспроизведение",
+  "@modesTitle": {},
+  "modesSource": "ИСТОЧНИК",
+  "@modesSource": {},
+  "modesNormalQueue": "Обычная очередь",
+  "@modesNormalQueue": {},
+  "modesWave": "Волна",
+  "@modesWave": {},
+  "modesOrder": "ПОРЯДОК",
+  "@modesOrder": {},
+  "modesInOrder": "По очереди",
+  "@modesInOrder": {},
+  "modesShuffle": "Рандом",
+  "@modesShuffle": {},
+  "modesRepeat": "ПОВТОР",
+  "@modesRepeat": {},
+  "modesRepeatOff": "Не повторять",
+  "@modesRepeatOff": {},
+  "modesRepeatAll": "Все",
+  "@modesRepeatAll": {},
+  "modesRepeatOne": "Один",
+  "@modesRepeatOne": {},
+  "modesWaveSeeds": "Волна строится по трекам",
+  "@modesWaveSeeds": {},
+  "modesWaveContext": "Учитывает: {factors}.",
+  "@modesWaveContext": {
+    "placeholders": {
+      "factors": {
+        "type": "String"
+      }
+    }
+  },
+  "modesBalance": "привычное {familiar} · новое {fresh}",
+  "@modesBalance": {
+    "placeholders": {
+      "familiar": {
+        "type": "int"
+      },
+      "fresh": {
+        "type": "int"
+      }
+    }
+  },
+  "modesBalanceFootnote": "Баланс подбирается сам по тому, что вы дослушиваете.",
+  "@modesBalanceFootnote": {},
+  "eqTitle": "Эквалайзер",
+  "@eqTitle": {},
+  "eqProfile": "Профиль: {name}",
+  "@eqProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eqProfileHeadphones": "Наушники",
+  "@eqProfileHeadphones": {},
+  "eqProfileAuto": "Переключается сам при подключении",
+  "@eqProfileAuto": {},
+  "eqPresetFlat": "Ровно",
+  "@eqPresetFlat": {},
+  "eqPresetBass": "Бас",
+  "@eqPresetBass": {},
+  "eqPresetVocal": "Вокал",
+  "@eqPresetVocal": {},
+  "eqPresetRock": "Рок",
+  "@eqPresetRock": {},
+  "eqPresetSpeech": "Речь",
+  "@eqPresetSpeech": {},
+  "eqPresetCustom": "+ Свой",
+  "@eqPresetCustom": {},
+  "eqDb": "{value} дБ",
+  "@eqDb": {
+    "description": "value already signed, e.g. +12 or −3",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "eqKiloHertz": "{value}к",
+  "@eqKiloHertz": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "eqPreamp": "Предусилитель",
+  "@eqPreamp": {},
+  "eqPreampCaption": "Снижает громкость, чтобы усиление баса не хрипело.",
+  "@eqPreampCaption": {},
+  "eqProfileCar": "Авто",
+  "@eqProfileCar": {},
+  "eqProfileSpeaker": "Динамик",
+  "@eqProfileSpeaker": {},
+  "eqProfileBluetoothSpeaker": "Bluetooth-колонка",
+  "@eqProfileBluetoothSpeaker": {},
+  "eqProfileUnknown": "Выход",
+  "@eqProfileUnknown": {},
+  "eqBooksProfile": "Книги",
+  "@eqBooksProfile": {},
+  "eqPresetElectronic": "Электроника",
+  "@eqPresetElectronic": {},
+  "eqSaveAsPreset": "Сохранить как пресет",
+  "@eqSaveAsPreset": {},
+  "eqReset": "Сбросить",
+  "@eqReset": {},
+  "eqPresetNameLabel": "Название пресета",
+  "@eqPresetNameLabel": {},
+  "eqSave": "Сохранить",
+  "@eqSave": {},
+  "eqRename": "Переименовать",
+  "@eqRename": {},
+  "eqPresetDelete": "Удалить пресет",
+  "@eqPresetDelete": {},
+  "eqPreampAuto": "Авто",
+  "@eqPreampAuto": {},
+  "eqUnavailable": "Эквалайзер недоступен на этом устройстве.",
+  "@eqUnavailable": {},
+  "eqBooksSpeech": "Для книг по умолчанию — «Речь»",
+  "@eqBooksSpeech": {},
+  "eqBand": "{freq} Гц",
+  "@eqBand": {"placeholders": {"freq": {"type": "String"}}},
+  "lyricsCollapse": "Свернуть текст",
+  "@lyricsCollapse": {},
+  "lyricsSavedAs": "{source} · сохранено как .lrc",
+  "@lyricsSavedAs": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsTapHint": "тап по строке — перемотка",
+  "@lyricsTapHint": {},
+  "lyricsTitle": "Текст песни",
+  "@lyricsTitle": {},
+  "lyricsFindOnline": "Найти текст онлайн",
+  "@lyricsFindOnline": {},
+  "lyricsSearching": "Ищем текст…",
+  "@lyricsSearching": {},
+  "lyricsNotFound": "Текст не найден",
+  "@lyricsNotFound": {},
+  "lyricsOffline": "Нет соединения",
+  "@lyricsOffline": {},
+  "lyricsSourceEmbedded": "Из файла",
+  "@lyricsSourceEmbedded": {},
+  "lyricsSourceFile": "Файл .lrc",
+  "@lyricsSourceFile": {},
+  "lyricsOpen": "Открыть текст",
+  "@lyricsOpen": {},
+  "booksTitle": "Книги",
+  "@booksTitle": {},
+  "booksContinue": "ПРОДОЛЖИТЬ",
+  "@booksContinue": {},
+  "booksChapterOf": "Глава {current} из {total}",
+  "@booksChapterOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "booksRemaining": "осталось {time}",
+  "@booksRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "booksRemainingAtSpeed": "осталось {time} · при {speed}× — {timeAtSpeed}",
+  "@booksRemainingAtSpeed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      },
+      "timeAtSpeed": {
+        "type": "String"
+      }
+    }
+  },
+  "booksFilterListening": "Слушаю · {count}",
+  "@booksFilterListening": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "booksFilterNotStarted": "Не начаты · {count}",
+  "@booksFilterNotStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "booksFilterFinished": "Прослушаны · {count}",
+  "@booksFilterFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "booksDurationRemaining": "{duration} · осталось {remaining}",
+  "@booksDurationRemaining": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "booksDurationNotStarted": "{duration} · не начата",
+  "@booksDurationNotStarted": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "booksHint": "Найдено автоматически: длинные файлы, тег «Audiobook», папки с главами. Неверно? Долгое нажатие → «Это музыка».",
+  "@booksHint": {},
+  "booksIsMusic": "Это музыка",
+  "@booksIsMusic": {},
+  "bookPlayerOverline": "АУДИОКНИГА",
+  "@bookPlayerOverline": {},
+  "bookPlayerBookmarks": "Закладки",
+  "@bookPlayerBookmarks": {},
+  "bookPlayerChapter": "Глава {number} · «{title}»",
+  "@bookPlayerChapter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPlayerWholeBook": "Вся книга",
+  "@bookPlayerWholeBook": {},
+  "bookPlayerRemainingAtSpeed": "осталось {time} ({timeAtSpeed} при {speed}×)",
+  "@bookPlayerRemainingAtSpeed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "timeAtSpeed": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPlayerChapterElapsed": "{time} главы",
+  "@bookPlayerChapterElapsed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPlayerPrevChapter": "Предыдущая глава",
+  "@bookPlayerPrevChapter": {},
+  "bookPlayerNextChapter": "Следующая глава",
+  "@bookPlayerNextChapter": {},
+  "bookPlayerBack": "{count, plural, =0{Назад {count} секунд} one{Назад {count} секунду} few{Назад {count} секунды} many{Назад {count} секунд} other{Назад {count} секунды}}",
+  "@bookPlayerBack": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bookPlayerForward": "{count, plural, =0{Вперёд {count} секунд} one{Вперёд {count} секунду} few{Вперёд {count} секунды} many{Вперёд {count} секунд} other{Вперёд {count} секунды}}",
+  "@bookPlayerForward": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bookPlayerPlay": "Играть",
+  "@bookPlayerPlay": {},
+  "bookPlayerDockSpeed": "скорость",
+  "@bookPlayerDockSpeed": {},
+  "bookPlayerEndOfChapter": "конец гл.",
+  "@bookPlayerEndOfChapter": {},
+  "bookPlayerDockTimer": "таймер",
+  "@bookPlayerDockTimer": {},
+  "bookPlayerDockChapters": "главы",
+  "@bookPlayerDockChapters": {},
+  "bookPlayerDockBookmark": "закладка",
+  "@bookPlayerDockBookmark": {},
+  "booksActions": "Действия с книгой",
+  "@booksActions": {},
+  "booksMarkFinished": "Отметить прослушанной",
+  "@booksMarkFinished": {},
+  "booksMarkNotStarted": "Отметить не начатой",
+  "@booksMarkNotStarted": {},
+  "booksDeleteConfirmTitle": "Удалить книгу?",
+  "@booksDeleteConfirmTitle": {},
+  "booksDeleteConfirmBody": "Файлы книги будут удалены с телефона.",
+  "@booksDeleteConfirmBody": {},
+  "booksEmpty": "Аудиокниг пока нет",
+  "@booksEmpty": {},
+  "booksEmptyFilter": "Здесь пока пусто",
+  "@booksEmptyFilter": {},
+  "booksDurationFinished": "{duration} · прослушана",
+  "@booksDurationFinished": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "booksOpenPlayer": "Открыть плеер книги",
+  "@booksOpenPlayer": {},
+  "bookPlayerChapters": "Главы",
+  "@bookPlayerChapters": {},
+  "bookPlayerAddBookmark": "Добавить закладку",
+  "@bookPlayerAddBookmark": {},
+  "bookPlayerBookmarkNote": "Заметка",
+  "@bookPlayerBookmarkNote": {},
+  "bookPlayerBookmarkSave": "Сохранить",
+  "@bookPlayerBookmarkSave": {},
+  "bookPlayerNoBookmarks": "Закладок пока нет",
+  "@bookPlayerNoBookmarks": {},
+  "bookPlayerDeleteBookmark": "Удалить закладку",
+  "@bookPlayerDeleteBookmark": {},
+  "bookPlayerBookSeek": "Позиция в книге",
+  "@bookPlayerBookSeek": {},
+  "bookPlayerChapterSeek": "Позиция в главе",
+  "@bookPlayerChapterSeek": {},
+  "bookPlayerNotFound": "Книга не найдена",
+  "@bookPlayerNotFound": {},
+  "playlistsTitle": "Плейлисты",
+  "@playlistsTitle": {},
+  "playlistsNew": "Новый плейлист",
+  "@playlistsNew": {},
+  "playlistsSmartSection": "СОБИРАЮТСЯ САМИ",
+  "@playlistsSmartSection": {},
+  "playlistsLiked": "Понравившиеся",
+  "@playlistsLiked": {},
+  "playlistsThisEvening": "Под этот вечер",
+  "@playlistsThisEvening": {},
+  "playlistsByContext": "по контексту",
+  "@playlistsByContext": {},
+  "playlistsDownloadedNotPlayed": "Скачал, но не слушал",
+  "@playlistsDownloadedNotPlayed": {},
+  "playlistsMine": "МОИ",
+  "@playlistsMine": {},
+  "playlistsPlay": "Играть плейлист",
+  "@playlistsPlay": {},
+  "playlistsImportM3u": "Импорт M3U",
+  "@playlistsImportM3u": {},
+  "playlistsExport": "Экспорт",
+  "@playlistsExport": {},
+  "playlistsRecentlyAdded": "Недавно добавленные",
+  "@playlistsRecentlyAdded": {},
+  "playlistsFrequent": "Часто слушаю",
+  "@playlistsFrequent": {},
+  "playlistsNeverPlayed": "Ни разу не слушал",
+  "@playlistsNeverPlayed": {},
+  "playlistsMoodSection": "ПО НАСТРОЕНИЮ",
+  "@playlistsMoodSection": {},
+  "playlistsMoodCalm": "Спокойное",
+  "@playlistsMoodCalm": {},
+  "playlistsMoodEnergetic": "Энергичное",
+  "@playlistsMoodEnergetic": {},
+  "playlistsMoodSad": "Грустное",
+  "@playlistsMoodSad": {},
+  "playlistsNameLabel": "Название",
+  "@playlistsNameLabel": {},
+  "playlistsCreate": "Создать",
+  "@playlistsCreate": {},
+  "playlistsSave": "Сохранить",
+  "@playlistsSave": {},
+  "playlistsRename": "Переименовать",
+  "@playlistsRename": {},
+  "playlistsDelete": "Удалить плейлист",
+  "@playlistsDelete": {},
+  "playlistsDeleteTitle": "Удалить плейлист?",
+  "@playlistsDeleteTitle": {},
+  "playlistsDeleteBody": "«{name}» будет удалён. Треки останутся в библиотеке.",
+  "@playlistsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsChangeCover": "Сменить обложку",
+  "@playlistsChangeCover": {},
+  "playlistsExportM3u": "Экспорт в M3U8",
+  "@playlistsExportM3u": {},
+  "playlistsSort": "Сортировка",
+  "@playlistsSort": {},
+  "playlistsSortManual": "Свой порядок",
+  "@playlistsSortManual": {},
+  "playlistsEmpty": "В плейлисте пока нет треков",
+  "@playlistsEmpty": {},
+  "playlistsNotFound": "Плейлист не найден",
+  "@playlistsNotFound": {},
+  "playlistsCoverLabel": "Обложка плейлиста",
+  "@playlistsCoverLabel": {},
+  "playlistsAdded": "Добавлено: {count}",
+  "@playlistsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsDuplicateTitle": "Уже есть {existing} из {total}, добавить остальные?",
+  "@playlistsDuplicateTitle": {
+    "placeholders": {
+      "existing": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsDuplicateAllTitle": "Все {total} уже в плейлисте. Добавить ещё раз?",
+  "@playlistsDuplicateAllTitle": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsAddRest": "Добавить остальные",
+  "@playlistsAddRest": {},
+  "playlistsAddAll": "Добавить все",
+  "@playlistsAddAll": {},
+  "playlistsImported": "Импортировано «{name}»: {added}, не найдено: {unresolved}",
+  "@playlistsImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int"
+      },
+      "unresolved": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsExported": "Экспортировано: {path}",
+  "@playlistsExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsExportedMany": "Экспортировано плейлистов: {count}",
+  "@playlistsExportedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsError": "Не удалось выполнить действие",
+  "@playlistsError": {},
+  "playlistsRemovedTrack": "Убрано из плейлиста",
+  "@playlistsRemovedTrack": {},
+  "statsTitle": "Я",
+  "@statsTitle": {},
+  "statsTransfer": "Перенос данных",
+  "@statsTransfer": {},
+  "statsSettings": "Настройки",
+  "@statsSettings": {},
+  "statsWeek": "Неделя",
+  "@statsWeek": {},
+  "statsMonth": "Месяц",
+  "@statsMonth": {},
+  "statsYear": "Год",
+  "@statsYear": {},
+  "statsAllTime": "Всё время",
+  "@statsAllTime": {},
+  "statsListenedLabel": "слушали",
+  "@statsListenedLabel": {},
+  "statsPlaysLabel": "{count, plural, =0{прослушиваний} one{прослушивание} few{прослушивания} many{прослушиваний} other{прослушивания}}",
+  "@statsPlaysLabel": {
+    "description": "Label under a number; number not included",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsLibraryLabel": "библиотеки",
+  "@statsLibraryLabel": {},
+  "statsMinutesPerDay": "Минут в день",
+  "@statsMinutesPerDay": {},
+  "statsMoodMap": "Карта настроения",
+  "@statsMoodMap": {},
+  "statsMoodEnergetic": "энергично",
+  "@statsMoodEnergetic": {},
+  "statsMoodBright": "светло",
+  "@statsMoodBright": {},
+  "statsTopArtists": "Топ исполнителей",
+  "@statsTopArtists": {},
+  "statsNeverOpened": "Ни разу не открывались",
+  "@statsNeverOpened": {},
+  "statsNeverOpenedCaption": "{tracks} · {percent}% библиотеки",
+  "@statsNeverOpenedCaption": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsForgottenFavorites": "Забытые любимые",
+  "@statsForgottenFavorites": {},
+  "statsForgottenCaption": "{tracks}: много слушали, но > {days} дней назад",
+  "@statsForgottenCaption": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trackStatsTitle": "О треке",
+  "@trackStatsTitle": {},
+  "trackStatsPlaysLabel": "{count, plural, =0{прослушиваний} one{прослушивание} few{прослушивания} many{прослушиваний} other{прослушивания}}",
+  "@trackStatsPlaysLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "trackStatsTotalLabel": "всего",
+  "@trackStatsTotalLabel": {},
+  "trackStatsQuickSkipsLabel": "{count, plural, =0{быстрых пропусков} one{быстрый пропуск} few{быстрых пропуска} many{быстрых пропусков} other{быстрых пропуска}}",
+  "@trackStatsQuickSkipsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "trackStatsFirst": "Впервые: {date}",
+  "@trackStatsFirst": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsLast": "Последний раз: {when}",
+  "@trackStatsLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsByMonth": "По месяцам",
+  "@trackStatsByMonth": {},
+  "trackStatsWhenYouListen": "Когда вы его слушаете",
+  "@trackStatsWhenYouListen": {},
+  "trackStatsEveningNight": "Вечер, ночь",
+  "@trackStatsEveningNight": {},
+  "trackStatsCloudyRain": "Пасмурно, дождь",
+  "@trackStatsCloudyRain": {},
+  "trackStatsAutumnWinter": "Осень, зима",
+  "@trackStatsAutumnWinter": {},
+  "trackStatsHome": "Дома",
+  "@trackStatsHome": {},
+  "trackStatsProfileHint": "Профиль выраженный: волна ставит его вечером и в непогоду.",
+  "@trackStatsProfileHint": {},
+  "trackStatsWaveFromTrack": "Волна от этого трека",
+  "@trackStatsWaveFromTrack": {},
+  "statsScreenTitle": "Статистика",
+  "@statsScreenTitle": {},
+  "statsPreviousPeriod": "Предыдущий период",
+  "@statsPreviousPeriod": {},
+  "statsNextPeriod": "Следующий период",
+  "@statsNextPeriod": {},
+  "statsRange": "{start} – {end}",
+  "@statsRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUniqueTracksLabel": "{count, plural, one{уникальный трек} few{уникальных трека} many{уникальных треков} other{уникального трека}}",
+  "@statsUniqueTracksLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHoursPerMonth": "Часов в месяц",
+  "@statsHoursPerMonth": {},
+  "statsChartSemantics": "{title}: всего {total}. Больше всего — {peak}, {date}.",
+  "@statsChartSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPeriodEmpty": "За этот период прослушиваний нет",
+  "@statsPeriodEmpty": {},
+  "statsTops": "Топ",
+  "@statsTops": {},
+  "statsTopTracksTab": "Треки",
+  "@statsTopTracksTab": {},
+  "statsTopArtistsTab": "Исполнители",
+  "@statsTopArtistsTab": {},
+  "statsTopAlbumsTab": "Альбомы",
+  "@statsTopAlbumsTab": {},
+  "statsTopFoldersTab": "Папки",
+  "@statsTopFoldersTab": {},
+  "statsTopRowSemantics": "{rank}. {name}, {value}",
+  "@statsTopRowSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMoodEmpty": "Треки ещё анализируются",
+  "@statsMoodEmpty": {},
+  "statsMoodSemantics": "Карта настроения: {tracks}. Больше всего времени — {area}.",
+  "@statsMoodSemantics": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMoodAreaEnergeticBright": "энергично и светло",
+  "@statsMoodAreaEnergeticBright": {},
+  "statsMoodAreaEnergeticDark": "энергично и мрачно",
+  "@statsMoodAreaEnergeticDark": {},
+  "statsMoodAreaCalmBright": "спокойно и светло",
+  "@statsMoodAreaCalmBright": {},
+  "statsMoodAreaCalmDark": "спокойно и мрачно",
+  "@statsMoodAreaCalmDark": {},
+  "statsActivity": "Когда вы слушаете",
+  "@statsActivity": {},
+  "statsActivitySemantics": "Активность по дням и часам. Чаще всего — {day}, {hour}:00.",
+  "@statsActivitySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLibraryShareTitle": "Прослушано из библиотеки",
+  "@statsLibraryShareTitle": {},
+  "statsLibraryShareCaption": "{listened} из {total}",
+  "@statsLibraryShareCaption": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNeverOpenedEmpty": "Вы открывали каждый трек",
+  "@statsNeverOpenedEmpty": {},
+  "statsForgottenEmpty": "Забытых любимых нет",
+  "@statsForgottenEmpty": {},
+  "statsShowMore": "Показать ещё",
+  "@statsShowMore": {},
+  "statsPlayTrack": "Играть «{title}»",
+  "@statsPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeleteTrack": "Удалить «{title}»",
+  "@statsDeleteTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsListensCount": "{count, plural, one{{count} прослушивание} few{{count} прослушивания} many{{count} прослушиваний} other{{count} прослушивания}}",
+  "@statsListensCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAudiobooks": "Аудиокниги",
+  "@statsAudiobooks": {},
+  "statsBooksFinishedLabel": "{count, plural, one{книга дочитана} few{книги дочитаны} many{книг дочитано} other{книги дочитано}}",
+  "@statsBooksFinishedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLoadError": "Не удалось посчитать статистику",
+  "@statsLoadError": {},
+  "statsRetry": "Повторить",
+  "@statsRetry": {},
+  "trackStatsNever": "ещё не слушали",
+  "@trackStatsNever": {},
+  "trackStatsCompletion": "Дослушано до конца: {percent}%",
+  "@trackStatsCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trackStatsProfileStrong": "Профиль выраженный: волна ставит его в такие моменты.",
+  "@trackStatsProfileStrong": {},
+  "trackStatsProfileWeak": "Профиль ровный: трек звучит в разное время.",
+  "@trackStatsProfileWeak": {},
+  "trackStatsContextEmpty": "Пока мало прослушиваний, чтобы понять, когда он звучит.",
+  "@trackStatsContextEmpty": {},
+  "trackStatsContextRow": "{label}: {percent}%",
+  "@trackStatsContextRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trackStatsSeasonWinter": "Зима",
+  "@trackStatsSeasonWinter": {},
+  "trackStatsSeasonSpring": "Весна",
+  "@trackStatsSeasonSpring": {},
+  "trackStatsSeasonSummer": "Лето",
+  "@trackStatsSeasonSummer": {},
+  "trackStatsSeasonAutumn": "Осень",
+  "@trackStatsSeasonAutumn": {},
+  "trackStatsTempFrost": "Мороз",
+  "@trackStatsTempFrost": {},
+  "trackStatsTempCold": "Холодно",
+  "@trackStatsTempCold": {},
+  "trackStatsTempCool": "Прохладно",
+  "@trackStatsTempCool": {},
+  "trackStatsTempWarm": "Тепло",
+  "@trackStatsTempWarm": {},
+  "trackStatsTempHot": "Жарко",
+  "@trackStatsTempHot": {},
+  "trackStatsLight": "Светло",
+  "@trackStatsLight": {},
+  "trackStatsDark": "Темно",
+  "@trackStatsDark": {},
+  "trackStatsPlaceOther": "В другом месте",
+  "@trackStatsPlaceOther": {},
+  "trackStatsSimilar": "Похожие треки",
+  "@trackStatsSimilar": {},
+  "trackStatsMood": "Настроение",
+  "@trackStatsMood": {},
+  "trackStatsMoodSemantics": "Настроение трека: {area}",
+  "@trackStatsMoodSemantics": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsNotFound": "Трек не найден",
+  "@trackStatsNotFound": {},
+  "trackStatsSampleRate": "{khz} кГц",
+  "@trackStatsSampleRate": {
+    "placeholders": {
+      "khz": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsBitrate": "{kbps} кбит/с",
+  "@trackStatsBitrate": {
+    "placeholders": {
+      "kbps": {
+        "type": "int"
+      }
+    }
+  },
+  "discoverTitle": "Обзор",
+  "@discoverTitle": {},
+  "discoverSubtitle": "Что скачать — по вашей библиотеке. Обновлено сегодня.",
+  "@discoverSubtitle": {},
+  "discoverLegalSection": "МОЖНО СКАЧАТЬ ЛЕГАЛЬНО",
+  "@discoverLegalSection": {},
+  "discoverAlbumMeta": "{artist} · альбом · {tracks}",
+  "@discoverAlbumMeta": {
+    "description": "tracks = commonTracks(n)",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      },
+      "tracks": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverTrackMeta": "{artist} · трек",
+  "@discoverTrackMeta": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverSimilarTo": "Похоже на: {artists}",
+  "@discoverSimilarTo": {
+    "placeholders": {
+      "artists": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverDownload": "Скачать",
+  "@discoverDownload": {},
+  "discoverDownloadAlbum": "Скачать альбом",
+  "@discoverDownloadAlbum": {},
+  "discoverFindYourself": "НАЙДИТЕ САМИ",
+  "@discoverFindYourself": {},
+  "discoverCopyTitle": "Скопировать название",
+  "@discoverCopyTitle": {},
+  "discoverReasonHaveAlbums": "У вас {owned} из {total, plural, one{{total} альбома} other{{total} альбомов}}",
+  "@discoverReasonHaveAlbums": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "discoverReasonListenedWith": "Слушают вместе с {artist}",
+  "@discoverReasonListenedWith": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverReasonNewRelease": "Новый релиз любимого исполнителя",
+  "@discoverReasonNewRelease": {},
+  "discoverReasonEarlyAlbum": "Ранний альбом, которого нет",
+  "@discoverReasonEarlyAlbum": {},
+  "discoverArtistPrefix": "Исполнитель: {name}",
+  "@discoverArtistPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverSingleYear": "(сингл, {year})",
+  "@discoverSingleYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverArtistsSection": "ИСПОЛНИТЕЛИ",
+  "@discoverArtistsSection": {},
+  "discoverRefresh": "Обновить",
+  "@discoverRefresh": {},
+  "discoverConsentTitle": "Рекомендации из интернета",
+  "@discoverConsentTitle": {},
+  "discoverConsentBody": "Чтобы предложить новую музыку, приложение отправит в MusicBrainz, ListenBrainz, Jamendo и Internet Archive только имена ваших любимых исполнителей и названия альбомов. Файлы, теги, статистика и плейлисты остаются на телефоне. Ответы сохраняются на 7 дней, чтобы раздел работал без сети. Отключить можно в любой момент.",
+  "@discoverConsentBody": {},
+  "discoverConsentAllow": "Разрешить",
+  "@discoverConsentAllow": {},
+  "discoverConsentRevoke": "Отключить рекомендации из интернета",
+  "@discoverConsentRevoke": {},
+  "discoverLoading": "Ищем по вашей библиотеке…",
+  "@discoverLoading": {},
+  "discoverEmpty": "Пока нечего предложить. Послушайте больше музыки — и список появится.",
+  "@discoverEmpty": {},
+  "discoverOffline": "Нет сети — показано из сохранённых данных",
+  "@discoverOffline": {},
+  "discoverError": "Не удалось собрать список",
+  "@discoverError": {},
+  "discoverRetry": "Повторить",
+  "@discoverRetry": {},
+  "discoverCopied": "Скопировано",
+  "@discoverCopied": {},
+  "discoverCopyLine": "Скачать: {line}",
+  "@discoverCopyLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverDownloadFailed": "Не удалось скачать",
+  "@discoverDownloadFailed": {},
+  "discoverDownloaded": "Скачано",
+  "@discoverDownloaded": {},
+  "discoverDownloadingPercent": "Скачивание, {percent}",
+  "@discoverDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "transferTitle": "Перенос на новый телефон",
+  "@transferTitle": {},
+  "transferSend": "Отправить",
+  "@transferSend": {},
+  "transferReceive": "Получить",
+  "@transferReceive": {},
+  "transferWhat": "Что перенести",
+  "@transferWhat": {},
+  "transferListeningStats": "Статистика прослушиваний",
+  "@transferListeningStats": {},
+  "transferLikes": "Лайки и дизлайки",
+  "@transferLikes": {},
+  "transferPlaylistsQueue": "Плейлисты и очередь",
+  "@transferPlaylistsQueue": {},
+  "transferBookProgress": "Прогресс аудиокниг",
+  "@transferBookProgress": {},
+  "transferMoodModel": "Анализ настроения и обученная модель",
+  "@transferMoodModel": {},
+  "transferAudioFiles": "Передать аудиофайлы",
+  "@transferAudioFiles": {},
+  "transferAudioSize": "{size} ГБ · ~{minutes} мин",
+  "@transferAudioSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "transferQrTitle": "QR-код для подключения",
+  "@transferQrTitle": {},
+  "transferQrSubtitle": "Отсканируйте на новом телефоне",
+  "@transferQrSubtitle": {},
+  "transferQrBody": "Оба телефона в одной Wi‑Fi сети. Соединение зашифровано, код одноразовый.",
+  "@transferQrBody": {},
+  "transferSaveFile": "Сохранить файлом (.oxbak)",
+  "@transferSaveFile": {},
+  "transferFootnote": "На новом телефоне треки сопоставятся по пути, хэшу и тегам. Если файлы уже есть — переносится только статистика.",
+  "@transferFootnote": {},
+  "settingsTitle": "Настройки",
+  "@settingsTitle": {},
+  "settingsPlaybackSection": "ВОСПРОИЗВЕДЕНИЕ",
+  "@settingsPlaybackSection": {},
+  "settingsAudioFocus": "Когда другое приложение берёт звук",
+  "@settingsAudioFocus": {},
+  "settingsAudioFocusCaption": "Например, запись видео",
+  "@settingsAudioFocusCaption": {},
+  "settingsAudioFocusValue": "Играть, кроме звонков",
+  "@settingsAudioFocusValue": {},
+  "settingsGapless": "Gapless",
+  "@settingsGapless": {},
+  "settingsNormalization": "Выравнивание громкости",
+  "@settingsNormalization": {},
+  "settingsNormalizationAlbum": "По альбому",
+  "@settingsNormalizationAlbum": {},
+  "settingsCrossfade": "Кроссфейд",
+  "@settingsCrossfade": {},
+  "settingsSeconds": "{seconds} с",
+  "@settingsSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSmartSection": "УМНАЯ ЧАСТЬ",
+  "@settingsSmartSection": {},
+  "settingsMoodAnalysis": "Анализ настроения",
+  "@settingsMoodAnalysis": {},
+  "settingsMoodWaitingCharge": "{progress} · ждёт зарядки",
+  "@settingsMoodWaitingCharge": {
+    "description": "progress = commonProgressOf",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRunNow": "Запустить сейчас",
+  "@settingsRunNow": {},
+  "settingsAnalyzeOnCharge": "Анализировать только на зарядке",
+  "@settingsAnalyzeOnCharge": {},
+  "settingsPersonalModel": "Персональная модель",
+  "@settingsPersonalModel": {},
+  "settingsModelTrained": "{count, plural, =0{Обучена на {count} прослушиваниях · {when}} one{Обучена на {count} прослушивании · {when}} few{Обучена на {count} прослушиваниях · {when}} many{Обучена на {count} прослушиваниях · {when}} other{Обучена на {count} прослушиваниях · {when}}}",
+  "@settingsModelTrained": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsExportTraining": "Экспорт данных для обучения на ПК",
+  "@settingsExportTraining": {},
+  "settingsContextSection": "КОНТЕКСТ",
+  "@settingsContextSection": {},
+  "settingsWeatherLocation": "Погода и геопозиция",
+  "@settingsWeatherLocation": {},
+  "settingsHomeWork": "Дом и работа",
+  "@settingsHomeWork": {},
+  "settingsAutoDetected": "Определены автоматически",
+  "@settingsAutoDetected": {},
+  "settingsLibrarySection": "БИБЛИОТЕКА",
+  "@settingsLibrarySection": {},
+  "settingsFolders": "Папки",
+  "@settingsFolders": {},
+  "settingsFoldersExcluded": "{count, plural, =0{{count} исключено} one{{count} исключена} few{{count} исключены} many{{count} исключено} other{{count} исключены}}",
+  "@settingsFoldersExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsRescan": "Пересканировать",
+  "@settingsRescan": {},
+  "settingsVersion": "OxwaldPlayer {version} · проверить обновления",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsOff": "выкл",
+  "@settingsOff": {},
+  "settingsQueueSection": "ОЧЕРЕДЬ",
+  "@settingsQueueSection": {},
+  "settingsTimerSection": "ТАЙМЕР СНА",
+  "@settingsTimerSection": {},
+  "settingsAppearanceSection": "ВИД",
+  "@settingsAppearanceSection": {},
+  "settingsDataSection": "ДАННЫЕ",
+  "@settingsDataSection": {},
+  "settingsAboutSection": "О ПРИЛОЖЕНИИ",
+  "@settingsAboutSection": {},
+  "settingsScanFolders": "Сканировать папки",
+  "@settingsScanFolders": {},
+  "settingsExcludedFolders": "Исключённые папки",
+  "@settingsExcludedFolders": {},
+  "settingsAddFolder": "Добавить папку",
+  "@settingsAddFolder": {},
+  "settingsExcludeFolder": "Исключить папку",
+  "@settingsExcludeFolder": {},
+  "settingsRemoveFolder": "Убрать {path}",
+  "@settingsRemoveFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNoFolders": "Не выбраны — музыка ищется через MediaStore",
+  "@settingsNoFolders": {},
+  "settingsNoExcluded": "Ничего не исключено",
+  "@settingsNoExcluded": {},
+  "settingsMinDuration": "Минимальная длительность",
+  "@settingsMinDuration": {},
+  "settingsMinDurationCaption": "Файлы короче не считаются музыкой",
+  "@settingsMinDurationCaption": {},
+  "settingsUseMediaStore": "Использовать MediaStore",
+  "@settingsUseMediaStore": {},
+  "settingsUseMediaStoreCaption": "Быстрый системный индекс; выбранные папки обходятся дополнительно",
+  "@settingsUseMediaStoreCaption": {},
+  "settingsRescanCaption": "Найти новые и изменённые файлы",
+  "@settingsRescanCaption": {},
+  "settingsScanPhaseEnumerating": "Ищем файлы…",
+  "@settingsScanPhaseEnumerating": {},
+  "settingsScanPhaseProcessing": "Читаем теги…",
+  "@settingsScanPhaseProcessing": {},
+  "settingsScanPhaseFinishing": "Сохраняем…",
+  "@settingsScanPhaseFinishing": {},
+  "settingsRescanResult": "Новых: {added}, удалено: {removed}",
+  "@settingsRescanResult": {
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "removed": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsScanFailed": "Не удалось просканировать",
+  "@settingsScanFailed": {},
+  "settingsFocusPause": "Пауза",
+  "@settingsFocusPause": {},
+  "settingsFocusDuck": "Приглушить",
+  "@settingsFocusDuck": {},
+  "settingsFocusCallsNote": "Во время звонков музыка всегда ставится на паузу",
+  "@settingsFocusCallsNote": {},
+  "settingsDuckLevel": "Громкость при приглушении",
+  "@settingsDuckLevel": {},
+  "settingsGaplessCaption": "Без паузы между треками альбома",
+  "@settingsGaplessCaption": {},
+  "settingsReplayGainOff": "Выкл",
+  "@settingsReplayGainOff": {},
+  "settingsReplayGainTrack": "По треку",
+  "@settingsReplayGainTrack": {},
+  "settingsSkipBack": "Перемотка назад",
+  "@settingsSkipBack": {},
+  "settingsSkipForward": "Перемотка вперёд",
+  "@settingsSkipForward": {},
+  "settingsResumeRewind": "Отмотать при продолжении",
+  "@settingsResumeRewind": {},
+  "settingsBooksCaption": "Для аудиокниг и кнопок в уведомлении",
+  "@settingsBooksCaption": {},
+  "settingsDislikedExcluded": "Не включать дизлайки в рандом",
+  "@settingsDislikedExcluded": {},
+  "settingsSleepFade": "Плавное затихание",
+  "@settingsSleepFade": {},
+  "settingsSimilarity": "Похожесть в волне",
+  "@settingsSimilarity": {},
+  "settingsSimilarityMood": "по настроению",
+  "@settingsSimilarityMood": {},
+  "settingsSimilaritySound": "по звучанию",
+  "@settingsSimilaritySound": {},
+  "settingsMoodAnalyzing": "{progress} · идёт анализ",
+  "@settingsMoodAnalyzing": {
+    "description": "progress = commonProgressOf",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsOnlineReco": "Онлайн-рекомендации",
+  "@settingsOnlineReco": {},
+  "settingsOnlineRecoCaption": "Выкл: всё работает без сети. Вкл: отправляются только исполнители и названия треков — без файлов, статистики и места.",
+  "@settingsOnlineRecoCaption": {},
+  "settingsOnlineRecoDialogTitle": "Включить онлайн-рекомендации?",
+  "@settingsOnlineRecoDialogTitle": {},
+  "settingsOnlineRecoDialogBody": "Чтобы подсказать, что скачать, приложение будет отправлять исполнителей и названия ваших любимых треков в открытые музыкальные каталоги. Файлы, история прослушиваний и геопозиция не передаются. Отключить можно в любой момент.",
+  "@settingsOnlineRecoDialogBody": {},
+  "settingsAllow": "Разрешить",
+  "@settingsAllow": {},
+  "settingsAutoLyrics": "Загружать тексты по Wi‑Fi",
+  "@settingsAutoLyrics": {},
+  "settingsAutoLyricsCaption": "Сохраняются как .lrc рядом с треком",
+  "@settingsAutoLyricsCaption": {},
+  "settingsWeather": "Погода",
+  "@settingsWeather": {},
+  "settingsWeatherCaption": "Запрашивается по примерному месту, без аккаунта",
+  "@settingsWeatherCaption": {},
+  "settingsLocation": "Геопозиция",
+  "@settingsLocation": {},
+  "settingsLocationCaption": "Только на телефоне: узнаёт дом и работу. Никуда не отправляется.",
+  "@settingsLocationCaption": {},
+  "settingsTheme": "Тема",
+  "@settingsTheme": {},
+  "settingsThemeDark": "Тёмная",
+  "@settingsThemeDark": {},
+  "settingsThemeLight": "Светлая",
+  "@settingsThemeLight": {},
+  "settingsThemeSystem": "Как в системе",
+  "@settingsThemeSystem": {},
+  "settingsMaterialYou": "Цвета Material You",
+  "@settingsMaterialYou": {},
+  "settingsMaterialYouCaption": "Акцент берётся из обоев",
+  "@settingsMaterialYouCaption": {},
+  "settingsDynamicBackground": "Живой фон плеера",
+  "@settingsDynamicBackground": {},
+  "settingsDynamicBackgroundCaption": "Цвет по обложке и настроению",
+  "@settingsDynamicBackgroundCaption": {},
+  "settingsBackgroundIntensity": "Яркость фона",
+  "@settingsBackgroundIntensity": {},
+  "settingsLanguage": "Язык",
+  "@settingsLanguage": {},
+  "settingsLanguageSystem": "Как в системе",
+  "@settingsLanguageSystem": {},
+  "settingsLanguageRu": "Русский",
+  "@settingsLanguageRu": {},
+  "settingsLanguageEn": "English",
+  "@settingsLanguageEn": {},
+  "settingsTransferCaption": "На новый телефон или файлом .oxbak",
+  "@settingsTransferCaption": {},
+  "settingsCheckUpdates": "Проверить обновления",
+  "@settingsCheckUpdates": {},
+  "settingsAppVersion": "Версия",
+  "@settingsAppVersion": {},
+  "settingsLicenses": "Лицензии",
+  "@settingsLicenses": {},
+  "settingsLicensesCaption": "Essentia — CC BY-NC-SA 4.0, шрифты Onest и Unbounded — OFL 1.1",
+  "@settingsLicensesCaption": {},
+  "settingsComingSoon": "Скоро здесь можно будет перенести данные",
+  "@settingsComingSoon": {},
+  "onboardingAllowAccess": "Разрешить доступ",
+  "@onboardingAllowAccess": {},
+  "onboardingAudioAccessCaption": "Чтобы найти музыку и аудиокниги на телефоне",
+  "@onboardingAudioAccessCaption": {},
+  "onboardingDenied": "Доступ не выдан",
+  "@onboardingDenied": {},
+  "onboardingOpenSettings": "Открыть настройки",
+  "@onboardingOpenSettings": {},
+  "onboardingAllFiles": "Все файлы",
+  "@onboardingAllFiles": {},
+  "onboardingAllFilesCaption": "Необязательно. Нужен для папок с .nomedia и редких форматов, которые Android не индексирует.",
+  "@onboardingAllFilesCaption": {},
+  "onboardingAllFilesAction": "Открыть",
+  "@onboardingAllFilesAction": {},
+  "onboardingNotifications": "Уведомления",
+  "@onboardingNotifications": {},
+  "onboardingNotificationsCaption": "Управление плеером из шторки",
+  "@onboardingNotificationsCaption": {},
+  "onboardingRemoveFolder": "Убрать папку {path}",
+  "@onboardingRemoveFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingStartScan": "Начать сканирование",
+  "@onboardingStartScan": {},
+  "onboardingScanDone": "Готово",
+  "@onboardingScanDone": {},
+  "onboardingSkip": "Пропустить",
+  "@onboardingSkip": {},
+  "tagEditorAlbumArtist": "Исполнитель альбома",
+  "@tagEditorAlbumArtist": {},
+  "tagEditorTrackNo": "Номер трека",
+  "@tagEditorTrackNo": {},
+  "tagEditorDiscNo": "Диск",
+  "@tagEditorDiscNo": {},
+  "tagEditorWrite": "Записать",
+  "@tagEditorWrite": {},
+  "tagEditorPatternLabel": "Шаблон",
+  "@tagEditorPatternLabel": {},
+  "tagEditorPatternHelp": "Подстановки: %artist% %title% %album% %track% %year% %disc%. Расширение файла игнорируется.",
+  "@tagEditorPatternHelp": {},
+  "tagEditorPatternInvalid": "Добавьте хотя бы одну подстановку, например %artist% - %title%",
+  "@tagEditorPatternInvalid": {},
+  "tagEditorApplyTemplate": "Применить",
+  "@tagEditorApplyTemplate": {},
+  "tagEditorTemplateResult": "Подошло файлов: {matched} из {total}",
+  "@tagEditorTemplateResult": {"placeholders": {"matched": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
+  "tagEditorTemplateNoMatch": "Ни одно имя файла не подходит под шаблон",
+  "@tagEditorTemplateNoMatch": {},
+  "tagEditorPreviewTitle": "Что изменится",
+  "@tagEditorPreviewTitle": {},
+  "tagEditorNoChanges": "Изменений нет",
+  "@tagEditorNoChanges": {},
+  "tagEditorCoverReplacedLine": "Обложка: заменена",
+  "@tagEditorCoverReplacedLine": {},
+  "tagEditorCoverRemovedLine": "Обложка: удалена",
+  "@tagEditorCoverRemovedLine": {},
+  "tagEditorInvalidNumber": "Только цифры",
+  "@tagEditorInvalidNumber": {},
+  "tagEditorWriting": "Записываем теги…",
+  "@tagEditorWriting": {},
+  "tagEditorReportTitle": "Результат",
+  "@tagEditorReportTitle": {},
+  "tagEditorUndoneTitle": "Правка отменена",
+  "@tagEditorUndoneTitle": {},
+  "tagEditorReportSummary": "Записано: {ok}, ошибок: {failed}",
+  "@tagEditorReportSummary": {"placeholders": {"ok": {"type": "int", "format": "decimalPattern"}, "failed": {"type": "int", "format": "decimalPattern"}}},
+  "tagEditorReportFailures": "Не удалось записать",
+  "@tagEditorReportFailures": {},
+  "tagEditorDone": "Готово",
+  "@tagEditorDone": {},
+  "tagEditorUndoLast": "Отменить последнюю правку",
+  "@tagEditorUndoLast": {},
+  "tagEditorUndoConfirm": "Вернуть теги {tracks}, изменённых {when}?",
+  "@tagEditorUndoConfirm": {"placeholders": {"tracks": {"type": "String"}, "when": {"type": "String"}}},
+  "tagEditorRestore": "Вернуть",
+  "@tagEditorRestore": {},
+  "tagEditorPickTrackTitle": "Взять обложку у трека",
+  "@tagEditorPickTrackTitle": {},
+  "tagEditorTrackNoCover": "У этого трека нет обложки",
+  "@tagEditorTrackNoCover": {},
+  "tagEditorLoadError": "Не удалось загрузить треки",
+  "@tagEditorLoadError": {},
+  "tagEditorCoverLabel": "Обложка",
+  "@tagEditorCoverLabel": {},
+  "transferFolders": "Папки с аудио",
+  "@transferFolders": {},
+  "transferShowQr": "Показать QR-код",
+  "@transferShowQr": {},
+  "transferPreparing": "Готовим данные…",
+  "@transferPreparing": {},
+  "transferWaiting": "Ждём новый телефон…",
+  "@transferWaiting": {},
+  "transferCancel": "Отмена",
+  "@transferCancel": {},
+  "transferSending": "Идёт передача",
+  "@transferSending": {},
+  "transferVerifying": "Проверяем данные…",
+  "@transferVerifying": {},
+  "transferImporting": "Переносим данные…",
+  "@transferImporting": {},
+  "transferSentDone": "Готово. Данные переданы на новый телефон.",
+  "@transferSentDone": {},
+  "transferSaved": "Файл сохранён",
+  "@transferSaved": {},
+  "transferShare": "Поделиться",
+  "@transferShare": {},
+  "transferRetry": "Повторить",
+  "@transferRetry": {},
+  "transferScanHint": "Наведите камеру на QR-код на старом телефоне",
+  "@transferScanHint": {},
+  "transferPickFile": "Выбрать файл (.oxbak)",
+  "@transferPickFile": {},
+  "transferReceiveFootnote": "Откройте «Отправить» на старом телефоне и отсканируйте код. Или выберите готовый файл .oxbak.",
+  "@transferReceiveFootnote": {},
+  "transferNotFound": "Не найдены",
+  "@transferNotFound": {},
+  "transferDone": "Готово",
+  "@transferDone": {},
+  "transferCameraDenied": "Нет доступа к камере. Разрешите её в настройках или выберите файл.",
+  "@transferCameraDenied": {},
+  "transferAudioRestored": "Скопировано аудиофайлов: {count}",
+  "@transferAudioRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferAndMore": "и ещё {count}",
+  "@transferAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailableTitle": "Доступна версия {version} — скачать",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Скачать",
+  "@updateDownload": {},
+  "updateSnackAvailable": "Доступна версия {version}",
+  "@updateSnackAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSnackUpToDate": "Установлена последняя версия",
+  "@updateSnackUpToDate": {},
+  "updateSnackFailed": "Не удалось проверить обновления",
+  "@updateSnackFailed": {},
+  "meStats": "Статистика",
+  "@meStats": {},
+  "meEqualizer": "Эквалайзер",
+  "@meEqualizer": {},
+  "settingsAnalysisLogTitle": "Журнал анализа",
+  "@settingsAnalysisLogTitle": {},
+  "settingsAnalysisLogNeverRun": "Ещё не запускался",
+  "@settingsAnalysisLogNeverRun": {},
+  "settingsAnalysisLogEmpty": "Журнал пуст. Он заполнится после запуска анализа.",
+  "@settingsAnalysisLogEmpty": {},
+  "settingsAnalysisLogCopy": "Копировать",
+  "@settingsAnalysisLogCopy": {},
+  "settingsAnalysisLogCopied": "Журнал скопирован",
+  "@settingsAnalysisLogCopied": {},
+  "settingsAnalysisLogRefresh": "Обновить",
+  "@settingsAnalysisLogRefresh": {},
+  "settingsAnalysisLogClear": "Очистить",
+  "@settingsAnalysisLogClear": {},
+  "settingsAnalysisLogStartFailed": "Не удалось запустить анализ",
+  "@settingsAnalysisLogStartFailed": {},
+  "musicFoldersTree": "Деревом",
+  "@musicFoldersTree": {},
+  "musicAnalysisOpenSettings": "Анализ настроения: {done} из {total}. Открыть настройки",
+  "@musicAnalysisOpenSettings": {
+    "placeholders": {
+      "done": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  }
+}

@@ -1,0 +1,10 @@
+name: oxwald_core
+description: Domain models, ports and utilities for OxwaldPlayer.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  meta: ^1.15.0
+dev_dependencies:
+  test: ^1.25.0

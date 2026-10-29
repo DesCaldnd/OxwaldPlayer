@@ -1,0 +1,12 @@
+name: oxwald_ml
+description: OxwaldPlayer ml package.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  ffi: ^2.1.0
+  oxwald_core: any
+  oxwald_reco: any
+dev_dependencies:
+  test: ^1.25.0
