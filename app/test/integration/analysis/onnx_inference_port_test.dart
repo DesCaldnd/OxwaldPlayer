@@ -106,13 +106,14 @@ class FakePlatform extends FlutterOnnxruntimePlatform {
 
 void main() {
   onnxDiagnosticsTests();
+  selfCheckTests();
   group('OnnxInferencePort', () {
     late FakeBackend backend;
     late OnnxInferencePort port;
 
     setUp(() {
       backend = FakeBackend();
-      port = OnnxInferencePort(backend);
+      port = OnnxInferencePort(backend, selfCheck: false);
     });
 
     test('loads a model from assets/models/<file> once, with XNNPACK then CPU', () async {
@@ -139,7 +140,7 @@ void main() {
     });
 
     test('a CPU-only failure is not retried and can be retried later', () async {
-      final cpuOnly = OnnxInferencePort(backend, providers: const [OrtExecutionProvider.cpu]);
+      final cpuOnly = OnnxInferencePort(backend, selfCheck: false, providers: const [OrtExecutionProvider.cpu]);
       backend.failAlways = StateError('bad model');
       await expectLater(cpuOnly.load(spec('m', 'm.onnx')), throwsStateError);
       backend.failAlways = null;
@@ -310,7 +311,7 @@ void onnxDiagnosticsTests() {
     setUp(() => backend = FakeBackend());
 
     test('remembers why XNNPACK was rejected and describes the providers for the log', () async {
-      final port = OnnxInferencePort(backend);
+      final port = OnnxInferencePort(backend, selfCheck: false);
       backend.failFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
       await port.load(spec('effnet', 'e.onnx'));
       expect(port.fallbackReasons['effnet'], contains('xnnpack unsupported'));
@@ -326,7 +327,7 @@ void onnxDiagnosticsTests() {
 
     test('reports every model load and its time through onEvent', () async {
       final events = <String>[];
-      final port = OnnxInferencePort(backend, onEvent: events.add);
+      final port = OnnxInferencePort(backend, selfCheck: false, onEvent: events.add);
       await port.load(spec('effnet', 'e.onnx'));
       expect(events.first, contains('loading effnet'));
       expect(events.last, allOf(contains('effnet ready in'), contains('xnnpack+cpu')));
@@ -334,7 +335,12 @@ void onnxDiagnosticsTests() {
 
     test('a session creation that never returns times out and falls back to CPU', () async {
       final events = <String>[];
-      final port = OnnxInferencePort(backend, sessionTimeout: const Duration(milliseconds: 30), onEvent: events.add);
+      final port = OnnxInferencePort(
+        backend,
+        selfCheck: false,
+        sessionTimeout: const Duration(milliseconds: 30),
+        onEvent: events.add,
+      );
       backend.hangFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
       await port.load(spec('m', 'm.onnx'));
       expect(port.loadedWith['m'], [OrtExecutionProvider.cpu]);
@@ -343,10 +349,139 @@ void onnxDiagnosticsTests() {
     });
 
     test('a CPU session that hangs fails the load instead of blocking forever', () async {
-      final port = OnnxInferencePort(backend, sessionTimeout: const Duration(milliseconds: 30));
+      final port = OnnxInferencePort(backend, selfCheck: false, sessionTimeout: const Duration(milliseconds: 30));
       backend.hangFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
       backend.hangFor.add([OrtExecutionProvider.cpu]);
       await expectLater(port.load(spec('m', 'm.onnx')), throwsA(isA<TimeoutException>()));
+    });
+  });
+}
+
+ModelSpec _backboneSpec() => const ModelSpec(
+  id: 'musicnn',
+  file: 'msd-musicnn-1.onnx',
+  version: '1',
+  sha256: 'x',
+  input: TensorSpec('melspectrogram', [null, 3, 2]),
+  outputs: [
+    TensorSpec('embeddings', [null, 4]),
+  ],
+  kind: OutputKind.backbone,
+  embeddingOutput: 'embeddings',
+);
+
+/// Echo-like model: each output row = sum of its input row repeated 4 times (+ [bias] for accelerated sessions).
+Map<String, Tensor> Function(Map<String, Tensor>, List<String>) _echo({double bias = 0, bool collapse = false}) =>
+    (inputs, names) {
+      final t = inputs.values.first;
+      final rows = collapse ? 1 : t.rows;
+      final out = Float32List(rows * 4);
+      for (var r = 0; r < rows; r++) {
+        final s = t.row(r).fold<double>(0, (a, v) => a + v);
+        out.fillRange(r * 4, r * 4 + 4, s + bias);
+      }
+      return {
+        for (final n in names) n: Tensor(out, [rows, 4]),
+      };
+    };
+
+class _CheckBackend extends FakeBackend {
+  _CheckBackend({this.fastBias = 0, this.collapse = false, this.fastThrows = false});
+  final double fastBias;
+  final bool collapse;
+  final bool fastThrows;
+
+  @override
+  Future<OrtSessionHandle> createSession(
+    String assetKey, {
+    required List<OrtExecutionProvider> providers,
+    required int intraOpThreads,
+  }) async {
+    final s = await super.createSession(assetKey, providers: providers, intraOpThreads: intraOpThreads) as FakeSession;
+    final cpu = providers.length == 1 && providers.first == OrtExecutionProvider.cpu;
+    if (cpu) {
+      s.onRun = _echo();
+    } else if (fastThrows) {
+      s.onRun = (_, _) => throw StateError('xnnpack run failed');
+    } else {
+      s.onRun = _echo(bias: fastBias, collapse: collapse);
+    }
+    return s;
+  }
+}
+
+void selfCheckTests() {
+  group('OnnxInferencePort self-check', () {
+    test('a provider that agrees with CPU is kept; the temporary CPU session is closed', () async {
+      final backend = _CheckBackend();
+      final events = <String>[];
+      final port = OnnxInferencePort(backend, onEvent: events.add);
+      await port.load(_backboneSpec());
+      expect(port.loadedWith['musicnn'], [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
+      expect(port.fallbackReasons, isEmpty);
+      expect(backend.created, hasLength(2));
+      expect(backend.created.last.closed, isTrue);
+      expect(events.last, contains('ready in'));
+    });
+
+    test('a collapsed batch (XNNPACK MusiCNN on device) switches the model to CPU', () async {
+      final backend = _CheckBackend(collapse: true);
+      final events = <String>[];
+      final port = OnnxInferencePort(backend, onEvent: events.add);
+      await port.load(_backboneSpec());
+      expect(port.loadedWith['musicnn'], [OrtExecutionProvider.cpu]);
+      expect(port.fallbackReasons['musicnn'], contains('for a batch of 2'));
+      expect(backend.created.first.closed, isTrue);
+      expect(events.any((e) => e.contains('failed the self-check')), isTrue);
+      final out = await port.run(
+        'musicnn',
+        {
+          'melspectrogram': Tensor(Float32List(12)..fillRange(0, 12, 1), [2, 3, 2]),
+        },
+        outputs: ['embeddings'],
+      );
+      expect(out['embeddings']!.shape, [2, 4]);
+    });
+
+    test('numeric deviation from CPU switches to CPU; small deviations are tolerated', () async {
+      final far = OnnxInferencePort(_CheckBackend(fastBias: 1));
+      await far.load(_backboneSpec());
+      expect(far.loadedWith['musicnn'], [OrtExecutionProvider.cpu]);
+      expect(far.fallbackReasons['musicnn'], contains('vs CPU'));
+
+      final near = OnnxInferencePort(_CheckBackend(fastBias: 1e-4));
+      await near.load(_backboneSpec());
+      expect(near.loadedWith['musicnn'], [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
+    });
+
+    test('a provider that throws while running the check is replaced by CPU', () async {
+      final port = OnnxInferencePort(_CheckBackend(fastThrows: true));
+      await port.load(_backboneSpec());
+      expect(port.loadedWith['musicnn'], [OrtExecutionProvider.cpu]);
+      expect(port.fallbackReasons['musicnn'], contains('error'));
+    });
+
+    test('no check for CPU-only ports or inputs with dynamic inner dimensions', () async {
+      final backend = _CheckBackend(collapse: true);
+      final cpuOnly = OnnxInferencePort(backend, providers: const [OrtExecutionProvider.cpu]);
+      await cpuOnly.load(_backboneSpec());
+      expect(backend.created, hasLength(1));
+
+      final dyn = OnnxInferencePort(_CheckBackend(collapse: true));
+      await dyn.load(
+        const ModelSpec(
+          id: 'd',
+          file: 'd.onnx',
+          version: '1',
+          sha256: 'x',
+          input: TensorSpec('in', [null, null]),
+          outputs: [
+            TensorSpec('out', [null, 4]),
+          ],
+          kind: OutputKind.backbone,
+        ),
+      );
+      expect(dyn.loadedWith['d'], [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
     });
   });
 }

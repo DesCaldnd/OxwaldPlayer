@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
@@ -41,7 +42,15 @@ class OnnxInferencePort implements InferencePort {
     this.intraOpThreads = 2,
     this.sessionTimeout = const Duration(seconds: 90),
     this.onEvent,
+    this.selfCheck = true,
+    this.selfCheckTolerance = 2e-2,
   });
+
+  /// Compare every model loaded on an accelerated provider with CPU on a test batch (see [_selfCheck]).
+  final bool selfCheck;
+
+  /// Allowed relative deviation from CPU (fp16 weights + XNNPACK kernels differ slightly).
+  final double selfCheckTolerance;
 
   /// Longest a single session creation (asset extraction + provider setup) may take before it counts as failed
   /// (XNNPACK then falls back to CPU). A hung native call would otherwise stall the whole analysis silently.
@@ -111,9 +120,69 @@ class OnnxInferencePort implements InferencePort {
       );
       session = await create();
     }
+    if (selfCheck && !(used.length == 1 && used.first == OrtExecutionProvider.cpu)) {
+      final problem = await _selfCheck(model, session, key);
+      if (problem != null) {
+        fallbackReasons[model.id] = 'self-check: $problem';
+        onEvent?.call('${model.id}: ${used.map((p) => p.name).join('+')} failed the self-check ($problem), using CPU');
+        try {
+          await session.close();
+        } catch (_) {
+          // best effort
+        }
+        used = const [OrtExecutionProvider.cpu];
+        session = await create();
+      }
+    }
     onEvent?.call('${model.id} ready in ${watch.elapsedMilliseconds} ms (${used.map((p) => p.name).join('+')})');
     _sessions[model.id] = session;
     loadedWith[model.id] = used;
+  }
+
+  /// Runs a deterministic batch of 2 rows through [session] and through a temporary CPU session and compares them.
+  /// Accelerated providers (XNNPACK) have been seen on devices to return the wrong batch size for dynamic-batch
+  /// graphs (MusiCNN returned [1, 200] for 15 patches); a silent numeric deviation would be worse, so both shape and
+  /// values are checked. Returns a description of the problem, or null when the session agrees with CPU.
+  Future<String?> _selfCheck(ModelSpec model, OrtSessionHandle session, String key) async {
+    final spec = model.input;
+    if (spec.shape.isEmpty || spec.shape.skip(1).any((d) => d == null)) return null; // unknown row shape
+    final rowLen = spec.rowLength;
+    final data = Float32List(2 * rowLen);
+    for (var i = 0; i < data.length; i++) {
+      data[i] = (0.5 + 0.5 * math.sin(i * 0.37 + (i ~/ rowLen) * 1.3)).toDouble();
+    }
+    final input = {
+      spec.name: Tensor(data, [2, ...spec.shape.skip(1).cast<int>()]),
+    };
+    final outName = model.embeddingOutput ?? model.output;
+    OrtSessionHandle? cpu;
+    try {
+      final fast = (await session.run(input, [outName]).timeout(sessionTimeout))[outName];
+      if (fast == null) return 'no "$outName" output';
+      if (fast.rows != 2) return '$outName has shape ${fast.shape} for a batch of 2';
+      cpu = await _backend
+          .createSession(key, providers: const [OrtExecutionProvider.cpu], intraOpThreads: intraOpThreads)
+          .timeout(sessionTimeout);
+      final ref = (await cpu.run(input, [outName]).timeout(sessionTimeout))[outName];
+      if (ref == null || ref.data.length != fast.data.length) return 'CPU reference has a different shape';
+      var maxDiff = 0.0, maxAbs = 0.0;
+      for (var i = 0; i < ref.data.length; i++) {
+        maxDiff = math.max(maxDiff, (ref.data[i] - fast.data[i]).abs());
+        maxAbs = math.max(maxAbs, ref.data[i].abs());
+      }
+      if (maxDiff > selfCheckTolerance * (1 + maxAbs)) {
+        return 'max |Δ| ${maxDiff.toStringAsFixed(4)} vs CPU';
+      }
+      return null;
+    } catch (e) {
+      return 'error $e';
+    } finally {
+      try {
+        await cpu?.close();
+      } catch (_) {
+        // best effort
+      }
+    }
   }
 
   @override

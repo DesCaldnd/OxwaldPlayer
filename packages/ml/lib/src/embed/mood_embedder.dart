@@ -265,13 +265,46 @@ final class MoodEmbedder {
   }
 
   Future<Tensor> _run(ModelSpec model, Tensor input, String output, int rows, int dim) async {
+    final t = await _runOnce(model, input, output);
+    if (t.data.length == rows * dim && t.rows == rows) return t;
+    if (rows > 1 && t.rows == 1 && t.data.length == dim) {
+      // Some execution providers (XNNPACK on device) collapse a dynamic batch to 1 row; run row by row instead.
+      _rowByRow.add(model.id);
+      return _runRows(model, input, output, rows, dim);
+    }
+    throw StateError('${model.id}.$output has shape ${t.shape}, expected [$rows, $dim]');
+  }
+
+  /// Models that needed the row-by-row fallback (kept for the rest of the run to skip the failed batch call).
+  final Set<String> _rowByRow = {};
+
+  Future<Tensor> _runOnce(ModelSpec model, Tensor input, String output) async {
+    if (_rowByRow.contains(model.id) && input.rows > 1) {
+      return _runRows(model, input, output, input.rows, null);
+    }
     final res = await inference.run(model.id, {model.input.name: input}, outputs: [output]);
     final t = res[output];
     if (t == null) throw StateError('${model.id} returned no "$output" (got ${res.keys.toList()})');
-    if (t.data.length != rows * dim || t.rows != rows) {
-      throw StateError('${model.id}.$output has shape ${t.shape}, expected [$rows, $dim]');
-    }
     return t;
+  }
+
+  Future<Tensor> _runRows(ModelSpec model, Tensor input, String output, int rows, int? dim) async {
+    final inLen = input.rowLength;
+    final rowShape = [1, ...input.shape.skip(1)];
+    Float32List? out;
+    var outDim = dim;
+    for (var r = 0; r < rows; r++) {
+      final one = Tensor(Float32List.sublistView(input.data, r * inLen, (r + 1) * inLen), rowShape);
+      final res = await inference.run(model.id, {model.input.name: one}, outputs: [output]);
+      final t = res[output];
+      if (t == null) throw StateError('${model.id} returned no "$output" (got ${res.keys.toList()})');
+      outDim ??= t.data.length;
+      if (t.data.length != outDim) {
+        throw StateError('${model.id}.$output has shape ${t.shape} for one row, expected [1, $outDim]');
+      }
+      (out ??= Float32List(rows * outDim)).setAll(r * outDim, t.data);
+    }
+    return Tensor(out ?? Float32List(0), [rows, outDim ?? 0]);
   }
 
   static Float32List _meanRows(Tensor t) {

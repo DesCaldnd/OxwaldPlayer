@@ -57,6 +57,80 @@ void main() {
     expect(t.mood, hasLength(MoodVector.length));
   });
 
+  test('a backbone that collapses the batch to one row (XNNPACK on device) is re-run row by row', () async {
+    final dec = FakeDecoder((p, s, d) async => sinePcm(d, seed: s / 10000));
+    final reference = await embedder(dec, FakeInference(manifest)).embed('/music/a.flac', 180000) as EmbedSuccess;
+
+    final inf = FakeInference(
+      manifest,
+      fn: (m, i, o) {
+        final out = syntheticOutputs(manifest, m, i);
+        if (m != 'musicnn' || i.values.single.rows == 1) return out;
+        final t = out.values.single;
+        return {
+          out.keys.single: Tensor(Float32List.sublistView(t.data, 0, t.rowLength), [1, t.rowLength]),
+        };
+      },
+    );
+    final e = embedder(dec, inf);
+    final r = await e.embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedSuccess>());
+    final shapes = inf.inputsOf('musicnn').map((t) => t.shape.first).toList();
+    expect(shapes.first, 15); // the batched attempt
+    expect(shapes.skip(1), everyElement(1)); // then one patch at a time
+    expect(shapes, hasLength(16));
+    final got = (r as EmbedSuccess).embedding;
+    expect(got.valence, closeTo(reference.embedding.valence, 1e-6));
+    expect(got.arousal, closeTo(reference.embedding.arousal, 1e-6));
+
+    // The fallback is remembered: the next track goes row by row right away.
+    inf.runs.clear();
+    await e.embed('/music/b.flac', 180000);
+    expect(inf.inputsOf('musicnn').map((t) => t.shape.first), everyElement(1));
+  });
+
+  test('a backbone returning a wrong shape that is not a collapsed batch still fails clearly', () async {
+    final dec = FakeDecoder((p, s, d) async => sinePcm(d));
+    final inf = FakeInference(
+      manifest,
+      fn: (m, i, o) {
+        final out = syntheticOutputs(manifest, m, i);
+        if (m != 'musicnn') return out;
+        return {
+          out.keys.single: Tensor(Float32List(6), [2, 3]),
+        };
+      },
+    );
+    final r = await embedder(dec, inf).embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedFailure>());
+    expect('${(r as EmbedFailure).cause}', contains('expected [15, 200]'));
+  });
+
+  test('a row-by-row run that returns inconsistent rows fails', () async {
+    final dec = FakeDecoder((p, s, d) async => sinePcm(d));
+    var call = 0;
+    final inf = FakeInference(
+      manifest,
+      fn: (m, i, o) {
+        final out = syntheticOutputs(manifest, m, i);
+        if (m != 'musicnn') return out;
+        final t = out.values.single;
+        call++;
+        if (call == 1) {
+          return {
+            out.keys.single: Tensor(Float32List.sublistView(t.data, 0, t.rowLength), [1, 200]),
+          };
+        }
+        return {
+          out.keys.single: Tensor(Float32List(call == 3 ? 10 : 200), [1, call == 3 ? 10 : 200]),
+        };
+      },
+    );
+    final r = await embedder(dec, inf).embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedFailure>());
+    expect('${(r as EmbedFailure).cause}', contains('for one row'));
+  });
+
   test('heads of fragments are averaged (per-row outputs)', () async {
     final inf = FakeInference(
       manifest,
