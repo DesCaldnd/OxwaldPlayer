@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
+import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 
@@ -128,7 +128,6 @@ class TrackListView {
     // before they cost a full list rebuild.
     stats = stats.distinct(mapEquals);
     analyzed = analyzed.distinct(setEquals);
-    tracks = tracks.distinct(listEquals);
     final subs = <StreamSubscription<Object>>[];
     late final StreamController<List<TrackListItem>> out;
     void update(void Function() apply) {

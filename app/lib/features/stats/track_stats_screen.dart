@@ -5,7 +5,6 @@ import 'package:oxwald_core/oxwald_core.dart';
 import '../../domain/providers.dart';
 import '../../domain/stats.dart';
 import '../../l10n/l10n.dart';
-import '../../domain/cover_image_cache.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'stats_charts.dart';

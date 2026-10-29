@@ -82,7 +82,9 @@ void main() {
     return rest[rest.length ~/ 2];
   }
 
-  Future<void> rate(int i) => repo.setRating(ids[i], i.isEven ? Rating.like : Rating.none);
+  // Every round really changes the rating: equal results are (deliberately) not re-emitted.
+  var rounds = 0;
+  Future<void> rate(int i) => repo.setRating(ids[i], (rounds++).isEven ? Rating.like : Rating.dislike);
   // Toggles the kind of one track back and forth: a `track` table write.
   Future<void> touchTrack(int i) => db.tracksDao.setKindManual([ids[0]], TrackKind.music);
 

@@ -4,7 +4,6 @@ import 'package:oxwald_library/oxwald_library.dart';
 import '../../domain/books.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
-import '../../ui/widgets/cover_art.dart';
 import '../../ui/widgets/track_cover.dart';
 import '../player/player_format.dart';
 import 'books_format.dart';

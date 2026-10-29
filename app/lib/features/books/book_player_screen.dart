@@ -10,7 +10,6 @@ import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
-import '../../domain/cover_image_cache.dart';
 import '../../ui/widgets/track_cover.dart';
 import '../player/player_format.dart';
 import '../player/player_providers.dart';

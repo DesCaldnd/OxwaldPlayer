@@ -18,7 +18,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/cover_image_cache.dart';
 import '../domain/lyrics.dart';
 import '../domain/providers.dart';
 import '../features/onboarding/onboarding_ports.dart' as onboarding;
