@@ -72,6 +72,10 @@ class Rig {
 
   QueueState get s => q.state;
   List<QueueItem> get generated => q.sections.recommendations;
+  List<QueueItem> get allGenerated => [
+    for (final i in s.items)
+      if (i.isRecommendation) i,
+  ];
   GenerateRequest get last => gen.calls.last;
 }
 
@@ -164,7 +168,9 @@ void main() {
       r.q.addToEnd([qt(2), qt(3)]);
       expect(r.dq.seeds, [1, 2, 3]);
       expect(r.last.reason, GenerateReason.rebuild);
-      expect(uidsOf(r.generated).toSet().intersection(before.toSet()), isEmpty);
+      expect(uidsOf(r.generated).toSet().intersection(before.toSet()), {
+        before.first,
+      }, reason: 'the item that was next before the insert is kept');
       expect(r.s.seeds, [1, 2, 3]);
       // Re-adding a seed track does not duplicate it.
       r.q.addToEnd([qt(2)]);
@@ -225,12 +231,16 @@ void main() {
       final next = r.s.upcoming.first;
       r.q.addToEnd([qt(2)]);
       expect(r.s.current, cur);
-      expect(r.s.upcoming.first, next);
-      expect(r.s.upcoming[1].trackId, 2, reason: 'manual item after the fixed next');
+      expect(r.s.upcoming.first.trackId, 2, reason: '"Add to end" goes before all generated items');
+      expect(r.s.upcoming[1], next, reason: 'the former next stays fixed');
       expect(r.last.seeds, [1, 2]);
-      expect(trackIds(r.generated), everyElement(greaterThanOrEqualTo(2000)));
+      expect(trackIds(r.generated.skip(1)), everyElement(greaterThanOrEqualTo(2000)));
       expect(r.generated, hasLength(20));
-      expect(r.last.count, 20);
+      expect(r.last.count, 19);
+      // Another add: now the manual item was next; 1001 is no longer fixed.
+      r.q.addToEnd([qt(3)]);
+      expect(r.s.upcoming.first.trackId, 2);
+      expect(trackIds(r.generated), everyElement(greaterThanOrEqualTo(3000)));
     });
 
     test('playNext makes the manual item the fixed next', () {
@@ -257,30 +267,30 @@ void main() {
       expect(ext.seeds, [1, 2]);
       expect(ext.count, 20);
       expect(ext.sessionVector, same(session));
-      expect(ext.exclude, containsAll([500, 1, 2, ...trackIds(r.s.items.take(22))]));
-      expect(r.generated, hasLength(r.s.active.length - 2));
-      expect(uidsOf(r.generated).sublist(0, 20), gen0, reason: 'appended, nothing replaced');
+      expect(ext.exclude, {500, ...trackIds(r.s.items.take(22))});
+      expect(uidsOf(r.allGenerated).sublist(0, 20), gen0, reason: 'appended, nothing replaced');
+      expect(r.allGenerated, hasLength(40));
       expect(r.s.upcoming.where((i) => i.isRecommendation), hasLength(24));
       expect(ext.recentArtists, hasLength(10));
-      expect(ext.recentArtists.last, 'a${r.generated[19].trackId}');
+      expect(ext.recentArtists.last, 'a${r.s.items[21].trackId}');
     });
 
     test('small library: partial batches, awaiting more resumes, empty answers do not loop', () {
       final r = Rig(limit: 5)..dq.start(qt(1));
-      expect(r.generated, hasLength(6)); // 1000..1005
+      expect(r.allGenerated, hasLength(6)); // 1000..1005
       final calls = r.gen.calls.length;
       r.q.next();
       r.q.next(); // 4 ahead → extend → nothing new
       expect(r.gen.calls.length, calls + 1);
-      expect(r.generated, hasLength(6));
+      expect(r.allGenerated, hasLength(6));
       r.gen.limit = 7;
       r.q.next(); // 3 ahead → 1006, 1007
-      expect(trackIds(r.generated).sublist(6), [1006, 1007]);
+      expect(trackIds(r.allGenerated).sublist(6), [1006, 1007]);
       while (r.q.next() == AdvanceOutcome.advanced) {}
       expect(r.s.status, QueueStatus.awaitingMore);
       r.gen.limit = 8;
-      r.q.jumpTo(r.s.current!.uid); // any state change retries
-      expect(r.s.status, QueueStatus.awaitingMore);
+      // The player retries at the end: the awaiting state triggers a refill.
+      expect(r.q.onTrackCompleted(), AdvanceOutcome.awaitingMore);
       expect(r.q.next(), AdvanceOutcome.advanced);
       expect(r.s.current!.trackId, 1008);
     });
@@ -301,13 +311,13 @@ void main() {
       r.dq.markSeen(5);
       r.q.addToEnd([qt(3)]);
       r.q.playNext([qt(4)]);
-      expect(trackIds(r.q.sections.addedByYou), [2, 4, 3]);
+      expect(trackIds(r.q.sections.addedByYou), [2, 3, 4]);
       expect(r.s.active.where((i) => i.isManual).every((i) => r.dq.hintFor(i.uid) == null), isTrue);
       expect(r.dq.hintFor(r.s.current!.uid), isNull);
       for (var i = 0; i < 3; i++) {
         r.q.next();
       }
-      expect(r.s.current!.trackId, 3);
+      expect(r.s.current!.trackId, 4);
       expect(r.s.upcoming.every((i) => i.isRecommendation), isTrue);
     });
   });
