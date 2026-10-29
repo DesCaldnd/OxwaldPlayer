@@ -1,12 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'tag_backup_dao.g.dart';
 
 /// Backups of tags before batch edits (undo, §3.4).
-@DriftAccessor(tables: [TagBackups])
+@DriftAccessor(include: {'../schema.drift'})
 class TagBackupDao extends DatabaseAccessor<OxwaldDatabase> with _$TagBackupDaoMixin {
   TagBackupDao(super.attachedDatabase);
 

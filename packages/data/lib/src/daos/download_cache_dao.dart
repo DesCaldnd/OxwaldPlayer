@@ -1,12 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'download_cache_dao.g.dart';
 
 /// Cache of downloaded JSON (weather, calendars, …).
-@DriftAccessor(tables: [DownloadCache])
+@DriftAccessor(include: {'../schema.drift'})
 class DownloadCacheDao extends DatabaseAccessor<OxwaldDatabase> with _$DownloadCacheDaoMixin {
   DownloadCacheDao(super.attachedDatabase);
 

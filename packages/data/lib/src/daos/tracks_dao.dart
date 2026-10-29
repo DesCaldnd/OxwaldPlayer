@@ -3,7 +3,6 @@ import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
 import '../mappers.dart';
-import '../tables.dart';
 
 part 'tracks_dao.g.dart';
 
@@ -11,33 +10,33 @@ part 'tracks_dao.g.dart';
 class TrackFilter {
   const TrackFilter({this.kind, this.hidden = false, this.likedOnly = false, this.neverPlayed = false});
 
-  /// Only tracks of this kind; null = any.
+  /// Only track of this kind; null = any.
   final TrackKind? kind;
 
-  /// `false` (default) hides hidden tracks, `true` returns only hidden ones,
+  /// `false` (default) hides hidden track, `true` returns only hidden ones,
   /// null returns both.
   final bool? hidden;
 
-  /// Only tracks rated [Rating.like].
+  /// Only track rated [Rating.like].
   final bool likedOnly;
 
-  /// Only tracks without counted plays.
+  /// Only track without counted plays.
   final bool neverPlayed;
 }
 
 /// Escapes `%`, `_` and `\` for a LIKE pattern used with `ESCAPE '\'`.
 String escapeLike(String s) => s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
-@DriftAccessor(tables: [Tracks, TrackStats, Folders])
+@DriftAccessor(include: {'../schema.drift'})
 class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   TracksDao(super.attachedDatabase);
 
   static const _chunk = 500;
 
-  /// Inserts new tracks or updates existing ones matched by `path`.
+  /// Inserts new track or updates existing ones matched by `path`.
   ///
   /// For existing rows `id`, `added_at`, `hidden` and `kind_manual` are kept,
-  /// and `kind` is kept when it was set manually. Ids of new tracks are always
+  /// and `kind` is kept when it was set manually. Ids of new track are always
   /// assigned by the database. Returns the row ids in input order.
   Future<List<int>> upsertAll(Iterable<Track> input) {
     final list = input.toList();
@@ -139,7 +138,7 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
 
   List<Track> _map(List<TypedResult> rows) => rows.map((r) => r.readTable(tracks).toModel()).toList();
 
-  /// All tracks matching [filter], ordered by artist/album/disc/track/title.
+  /// All track matching [filter], ordered by artist/album/disc/track/title.
   Future<List<Track>> all([TrackFilter filter = const TrackFilter()]) async => _map(await _filtered(filter).get());
 
   /// Reactive variant of [all].
@@ -171,13 +170,13 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   Future<void> setHidden(List<int> ids, bool hidden) =>
       (update(tracks)..where((t) => t.id.isIn(ids))).write(TracksCompanion(hidden: Value(hidden)));
 
-  /// Deletes tracks; embeddings, stats, play events and playlist items
+  /// Deletes track; embedding, stats, play events and playlist items
   /// cascade. Returns the number of deleted rows.
   Future<int> deleteByIds(List<int> ids) => (delete(tracks)..where((t) => t.id.isIn(ids))).go();
 
-  /// Tracks directly in [folderId], or also in sub-folders when [recursive].
+  /// Tracks directly in [folderId], or also in sub-folder when [recursive].
   Future<List<Track>> tracksInFolder(int folderId, {bool recursive = false}) async {
-    final SimpleSelectStatement<$TracksTable, TrackRow> q;
+    final SimpleSelectStatement<Tracks, TrackRow> q;
     if (!recursive) {
       q = select(tracks)..where((t) => t.folderId.equals(folderId));
     } else {

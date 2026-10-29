@@ -1,12 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'settings_dao.g.dart';
 
 /// Simple string key/value store with typed helpers.
-@DriftAccessor(tables: [Settings])
+@DriftAccessor(include: {'../schema.drift'})
 class SettingsDao extends DatabaseAccessor<OxwaldDatabase> with _$SettingsDaoMixin {
   SettingsDao(super.attachedDatabase);
 

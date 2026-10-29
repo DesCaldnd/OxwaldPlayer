@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'queue_state_dao.g.dart';
 
@@ -28,7 +27,7 @@ class SavedQueue {
   final int positionMs;
 }
 
-@DriftAccessor(tables: [QueueStates])
+@DriftAccessor(include: {'../schema.drift'})
 class QueueStateDao extends DatabaseAccessor<OxwaldDatabase> with _$QueueStateDaoMixin {
   QueueStateDao(super.attachedDatabase);
 

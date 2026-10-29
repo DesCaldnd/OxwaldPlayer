@@ -3,13 +3,12 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
+class Folders extends Table with TableInfo<Folders, FolderRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $FoldersTable(this.attachedDatabase, [this._alias]);
+  Folders(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -17,27 +16,25 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _pathMeta = const VerificationMeta('path');
-  @override
   late final GeneratedColumn<String> path = GeneratedColumn<String>(
     'path',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+    $customConstraints: 'NOT NULL UNIQUE',
   );
   static const VerificationMeta _parentIdMeta = const VerificationMeta('parentId');
-  @override
   late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
     'parent_id',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES folder (id) ON DELETE CASCADE'),
+    $customConstraints: 'REFERENCES folder(id)ON DELETE CASCADE',
   );
   @override
   List<GeneratedColumn> get $columns => [id, path, parentId];
@@ -77,9 +74,12 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
   }
 
   @override
-  $FoldersTable createAlias(String alias) {
-    return $FoldersTable(attachedDatabase, alias);
+  Folders createAlias(String alias) {
+    return Folders(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class FolderRow extends DataClass implements Insertable<FolderRow> {
@@ -111,7 +111,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     return FolderRow(
       id: serializer.fromJson<int>(json['id']),
       path: serializer.fromJson<String>(json['path']),
-      parentId: serializer.fromJson<int?>(json['parentId']),
+      parentId: serializer.fromJson<int?>(json['parent_id']),
     );
   }
   @override
@@ -120,7 +120,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'path': serializer.toJson<String>(path),
-      'parentId': serializer.toJson<int?>(parentId),
+      'parent_id': serializer.toJson<int?>(parentId),
     };
   }
 
@@ -204,13 +204,12 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
   }
 }
 
-class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
+class Tracks extends Table with TableInfo<Tracks, TrackRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TracksTable(this.attachedDatabase, [this._alias]);
+  Tracks(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -218,237 +217,232 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _pathMeta = const VerificationMeta('path');
-  @override
   late final GeneratedColumn<String> path = GeneratedColumn<String>(
     'path',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+    $customConstraints: 'NOT NULL UNIQUE',
   );
   static const VerificationMeta _sizeMeta = const VerificationMeta('size');
-  @override
   late final GeneratedColumn<int> size = GeneratedColumn<int>(
     'size',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _mtimeMeta = const VerificationMeta('mtime');
-  @override
   late final GeneratedColumn<int> mtime = GeneratedColumn<int>(
     'mtime',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _headHashMeta = const VerificationMeta('headHash');
-  @override
   late final GeneratedColumn<String> headHash = GeneratedColumn<String>(
     'head_hash',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _durationMsMeta = const VerificationMeta('durationMs');
-  @override
   late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
     'duration_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
-  @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
     'title',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _artistMeta = const VerificationMeta('artist');
-  @override
   late final GeneratedColumn<String> artist = GeneratedColumn<String>(
     'artist',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _albumArtistMeta = const VerificationMeta('albumArtist');
-  @override
   late final GeneratedColumn<String> albumArtist = GeneratedColumn<String>(
     'album_artist',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _albumMeta = const VerificationMeta('album');
-  @override
   late final GeneratedColumn<String> album = GeneratedColumn<String>(
     'album',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _yearMeta = const VerificationMeta('year');
-  @override
   late final GeneratedColumn<int> year = GeneratedColumn<int>(
     'year',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _genreMeta = const VerificationMeta('genre');
-  @override
   late final GeneratedColumn<String> genre = GeneratedColumn<String>(
     'genre',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _trackNoMeta = const VerificationMeta('trackNo');
-  @override
   late final GeneratedColumn<int> trackNo = GeneratedColumn<int>(
     'track_no',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _discNoMeta = const VerificationMeta('discNo');
-  @override
   late final GeneratedColumn<int> discNo = GeneratedColumn<int>(
     'disc_no',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _formatMeta = const VerificationMeta('format');
-  @override
   late final GeneratedColumn<String> format = GeneratedColumn<String>(
     'format',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _bitrateMeta = const VerificationMeta('bitrate');
-  @override
   late final GeneratedColumn<int> bitrate = GeneratedColumn<int>(
     'bitrate',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _sampleRateMeta = const VerificationMeta('sampleRate');
-  @override
   late final GeneratedColumn<int> sampleRate = GeneratedColumn<int>(
     'sample_rate',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _coverRefMeta = const VerificationMeta('coverRef');
-  @override
   late final GeneratedColumn<String> coverRef = GeneratedColumn<String>(
     'cover_ref',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _folderIdMeta = const VerificationMeta('folderId');
-  @override
   late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
     'folder_id',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES folder (id) ON DELETE SET NULL'),
+    $customConstraints: 'REFERENCES folder(id)ON DELETE SET NULL',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<TrackKind, String> kind = GeneratedColumn<String>(
     'kind',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('music'),
-  ).withConverter<TrackKind>($TracksTable.$converterkind);
+    $customConstraints: 'NOT NULL DEFAULT \'music\'',
+    defaultValue: const CustomExpression('\'music\''),
+  ).withConverter<TrackKind>(Tracks.$converterkind);
   static const VerificationMeta _kindManualMeta = const VerificationMeta('kindManual');
-  @override
   late final GeneratedColumn<bool> kindManual = GeneratedColumn<bool>(
     'kind_manual',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("kind_manual" IN (0, 1))'),
-    defaultValue: const Constant(false),
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
   );
   static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
-  @override
   late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
     'hidden',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("hidden" IN (0, 1))'),
-    defaultValue: const Constant(false),
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
   );
   static const VerificationMeta _drmProtectedMeta = const VerificationMeta('drmProtected');
-  @override
   late final GeneratedColumn<bool> drmProtected = GeneratedColumn<bool>(
     'drm_protected',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("drm_protected" IN (0, 1))'),
-    defaultValue: const Constant(false),
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
   );
   static const VerificationMeta _addedAtMeta = const VerificationMeta('addedAt');
-  @override
   late final GeneratedColumn<int> addedAt = GeneratedColumn<int>(
     'added_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _searchTextMeta = const VerificationMeta('searchText');
-  @override
   late final GeneratedColumn<String> searchText = GeneratedColumn<String>(
     'search_text',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -599,7 +593,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
       sampleRate: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sample_rate']),
       coverRef: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cover_ref']),
       folderId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}folder_id']),
-      kind: $TracksTable.$converterkind.fromSql(
+      kind: Tracks.$converterkind.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
       ),
       kindManual: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}kind_manual'])!,
@@ -611,13 +605,15 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
   }
 
   @override
-  $TracksTable createAlias(String alias) {
-    return $TracksTable(attachedDatabase, alias);
+  Tracks createAlias(String alias) {
+    return Tracks(attachedDatabase, alias);
   }
 
   static JsonTypeConverter2<TrackKind, String, String> $converterkind = const EnumNameConverter<TrackKind>(
     TrackKind.values,
   );
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class TrackRow extends DataClass implements Insertable<TrackRow> {
@@ -646,7 +642,8 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final bool drmProtected;
   final int addedAt;
 
-  /// Lower-cased, normalized `title artist album_artist album path` for search.
+  /// Normalized (lower-cased, ё→е) "title artist album_artist album path",
+  /// maintained by TracksDao for Unicode-safe search.
   final String searchText;
   const TrackRow({
     required this.id,
@@ -714,7 +711,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       map['folder_id'] = Variable<int>(folderId);
     }
     {
-      map['kind'] = Variable<String>($TracksTable.$converterkind.toSql(kind));
+      map['kind'] = Variable<String>(Tracks.$converterkind.toSql(kind));
     }
     map['kind_manual'] = Variable<bool>(kindManual);
     map['hidden'] = Variable<bool>(hidden);
@@ -761,27 +758,27 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       path: serializer.fromJson<String>(json['path']),
       size: serializer.fromJson<int>(json['size']),
       mtime: serializer.fromJson<int>(json['mtime']),
-      headHash: serializer.fromJson<String?>(json['headHash']),
-      durationMs: serializer.fromJson<int>(json['durationMs']),
+      headHash: serializer.fromJson<String?>(json['head_hash']),
+      durationMs: serializer.fromJson<int>(json['duration_ms']),
       title: serializer.fromJson<String>(json['title']),
       artist: serializer.fromJson<String>(json['artist']),
-      albumArtist: serializer.fromJson<String>(json['albumArtist']),
+      albumArtist: serializer.fromJson<String>(json['album_artist']),
       album: serializer.fromJson<String>(json['album']),
       year: serializer.fromJson<int?>(json['year']),
       genre: serializer.fromJson<String>(json['genre']),
-      trackNo: serializer.fromJson<int?>(json['trackNo']),
-      discNo: serializer.fromJson<int?>(json['discNo']),
+      trackNo: serializer.fromJson<int?>(json['track_no']),
+      discNo: serializer.fromJson<int?>(json['disc_no']),
       format: serializer.fromJson<String>(json['format']),
       bitrate: serializer.fromJson<int?>(json['bitrate']),
-      sampleRate: serializer.fromJson<int?>(json['sampleRate']),
-      coverRef: serializer.fromJson<String?>(json['coverRef']),
-      folderId: serializer.fromJson<int?>(json['folderId']),
-      kind: $TracksTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
-      kindManual: serializer.fromJson<bool>(json['kindManual']),
+      sampleRate: serializer.fromJson<int?>(json['sample_rate']),
+      coverRef: serializer.fromJson<String?>(json['cover_ref']),
+      folderId: serializer.fromJson<int?>(json['folder_id']),
+      kind: Tracks.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      kindManual: serializer.fromJson<bool>(json['kind_manual']),
       hidden: serializer.fromJson<bool>(json['hidden']),
-      drmProtected: serializer.fromJson<bool>(json['drmProtected']),
-      addedAt: serializer.fromJson<int>(json['addedAt']),
-      searchText: serializer.fromJson<String>(json['searchText']),
+      drmProtected: serializer.fromJson<bool>(json['drm_protected']),
+      addedAt: serializer.fromJson<int>(json['added_at']),
+      searchText: serializer.fromJson<String>(json['search_text']),
     );
   }
   @override
@@ -792,27 +789,27 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'path': serializer.toJson<String>(path),
       'size': serializer.toJson<int>(size),
       'mtime': serializer.toJson<int>(mtime),
-      'headHash': serializer.toJson<String?>(headHash),
-      'durationMs': serializer.toJson<int>(durationMs),
+      'head_hash': serializer.toJson<String?>(headHash),
+      'duration_ms': serializer.toJson<int>(durationMs),
       'title': serializer.toJson<String>(title),
       'artist': serializer.toJson<String>(artist),
-      'albumArtist': serializer.toJson<String>(albumArtist),
+      'album_artist': serializer.toJson<String>(albumArtist),
       'album': serializer.toJson<String>(album),
       'year': serializer.toJson<int?>(year),
       'genre': serializer.toJson<String>(genre),
-      'trackNo': serializer.toJson<int?>(trackNo),
-      'discNo': serializer.toJson<int?>(discNo),
+      'track_no': serializer.toJson<int?>(trackNo),
+      'disc_no': serializer.toJson<int?>(discNo),
       'format': serializer.toJson<String>(format),
       'bitrate': serializer.toJson<int?>(bitrate),
-      'sampleRate': serializer.toJson<int?>(sampleRate),
-      'coverRef': serializer.toJson<String?>(coverRef),
-      'folderId': serializer.toJson<int?>(folderId),
-      'kind': serializer.toJson<String>($TracksTable.$converterkind.toJson(kind)),
-      'kindManual': serializer.toJson<bool>(kindManual),
+      'sample_rate': serializer.toJson<int?>(sampleRate),
+      'cover_ref': serializer.toJson<String?>(coverRef),
+      'folder_id': serializer.toJson<int?>(folderId),
+      'kind': serializer.toJson<String>(Tracks.$converterkind.toJson(kind)),
+      'kind_manual': serializer.toJson<bool>(kindManual),
       'hidden': serializer.toJson<bool>(hidden),
-      'drmProtected': serializer.toJson<bool>(drmProtected),
-      'addedAt': serializer.toJson<int>(addedAt),
-      'searchText': serializer.toJson<String>(searchText),
+      'drm_protected': serializer.toJson<bool>(drmProtected),
+      'added_at': serializer.toJson<int>(addedAt),
+      'search_text': serializer.toJson<String>(searchText),
     };
   }
 
@@ -1248,7 +1245,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       map['folder_id'] = Variable<int>(folderId.value);
     }
     if (kind.present) {
-      map['kind'] = Variable<String>($TracksTable.$converterkind.toSql(kind.value));
+      map['kind'] = Variable<String>(Tracks.$converterkind.toSql(kind.value));
     }
     if (kindManual.present) {
       map['kind_manual'] = Variable<bool>(kindManual.value);
@@ -1301,83 +1298,82 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   }
 }
 
-class $EmbeddingsTable extends Embeddings with TableInfo<$EmbeddingsTable, EmbeddingRow> {
+class Embeddings extends Table with TableInfo<Embeddings, EmbeddingRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $EmbeddingsTable(this.attachedDatabase, [this._alias]);
+  Embeddings(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES track (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL PRIMARY KEY REFERENCES track(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _backboneMeta = const VerificationMeta('backbone');
-  @override
   late final GeneratedColumn<Uint8List> backbone = GeneratedColumn<Uint8List>(
     'backbone',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _moodMeta = const VerificationMeta('mood');
-  @override
   late final GeneratedColumn<Uint8List> mood = GeneratedColumn<Uint8List>(
     'mood',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _styleMeta = const VerificationMeta('style');
-  @override
   late final GeneratedColumn<Uint8List> style = GeneratedColumn<Uint8List>(
     'style',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _valenceMeta = const VerificationMeta('valence');
-  @override
   late final GeneratedColumn<double> valence = GeneratedColumn<double>(
     'valence',
     aliasedName,
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _arousalMeta = const VerificationMeta('arousal');
-  @override
   late final GeneratedColumn<double> arousal = GeneratedColumn<double>(
     'arousal',
     aliasedName,
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _modelVerMeta = const VerificationMeta('modelVer');
-  @override
   late final GeneratedColumn<String> modelVer = GeneratedColumn<String>(
     'model_ver',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _analyzedAtMeta = const VerificationMeta('analyzedAt');
-  @override
   late final GeneratedColumn<int> analyzedAt = GeneratedColumn<int>(
     'analyzed_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [trackId, backbone, mood, style, valence, arousal, modelVer, analyzedAt];
@@ -1449,21 +1445,18 @@ class $EmbeddingsTable extends Embeddings with TableInfo<$EmbeddingsTable, Embed
   }
 
   @override
-  $EmbeddingsTable createAlias(String alias) {
-    return $EmbeddingsTable(attachedDatabase, alias);
+  Embeddings createAlias(String alias) {
+    return Embeddings(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class EmbeddingRow extends DataClass implements Insertable<EmbeddingRow> {
   final int trackId;
-
-  /// 1280 × float16.
   final Uint8List backbone;
-
-  /// ~70 × float16.
   final Uint8List mood;
-
-  /// 64 × float16.
   final Uint8List style;
   final double valence;
   final double arousal;
@@ -1509,28 +1502,28 @@ class EmbeddingRow extends DataClass implements Insertable<EmbeddingRow> {
   factory EmbeddingRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return EmbeddingRow(
-      trackId: serializer.fromJson<int>(json['trackId']),
+      trackId: serializer.fromJson<int>(json['track_id']),
       backbone: serializer.fromJson<Uint8List>(json['backbone']),
       mood: serializer.fromJson<Uint8List>(json['mood']),
       style: serializer.fromJson<Uint8List>(json['style']),
       valence: serializer.fromJson<double>(json['valence']),
       arousal: serializer.fromJson<double>(json['arousal']),
-      modelVer: serializer.fromJson<String>(json['modelVer']),
-      analyzedAt: serializer.fromJson<int>(json['analyzedAt']),
+      modelVer: serializer.fromJson<String>(json['model_ver']),
+      analyzedAt: serializer.fromJson<int>(json['analyzed_at']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'trackId': serializer.toJson<int>(trackId),
+      'track_id': serializer.toJson<int>(trackId),
       'backbone': serializer.toJson<Uint8List>(backbone),
       'mood': serializer.toJson<Uint8List>(mood),
       'style': serializer.toJson<Uint8List>(style),
       'valence': serializer.toJson<double>(valence),
       'arousal': serializer.toJson<double>(arousal),
-      'modelVer': serializer.toJson<String>(modelVer),
-      'analyzedAt': serializer.toJson<int>(analyzedAt),
+      'model_ver': serializer.toJson<String>(modelVer),
+      'analyzed_at': serializer.toJson<int>(analyzedAt),
     };
   }
 
@@ -1731,206 +1724,202 @@ class EmbeddingsCompanion extends UpdateCompanion<EmbeddingRow> {
   }
 }
 
-class $PlayEventsTable extends PlayEvents with TableInfo<$PlayEventsTable, PlayEventRow> {
+class PlayEvents extends Table with TableInfo<PlayEvents, PlayEventRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PlayEventsTable(this.attachedDatabase, [this._alias]);
+  PlayEvents(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
   );
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES track (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL REFERENCES track(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
-  @override
   late final GeneratedColumn<int> startedAt = GeneratedColumn<int>(
     'started_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
-  @override
   late final GeneratedColumn<int> endedAt = GeneratedColumn<int>(
     'ended_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _playedMsMeta = const VerificationMeta('playedMs');
-  @override
   late final GeneratedColumn<int> playedMs = GeneratedColumn<int>(
     'played_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _durationMsMeta = const VerificationMeta('durationMs');
-  @override
   late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
     'duration_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _exitPositionMsMeta = const VerificationMeta('exitPositionMs');
-  @override
   late final GeneratedColumn<int> exitPositionMs = GeneratedColumn<int>(
     'exit_position_ms',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<EndReason, String> endReason = GeneratedColumn<String>(
     'end_reason',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-  ).withConverter<EndReason>($PlayEventsTable.$converterendReason);
-  @override
+    $customConstraints: 'NOT NULL',
+  ).withConverter<EndReason>(PlayEvents.$converterendReason);
   late final GeneratedColumnWithTypeConverter<PlaySource, String> source = GeneratedColumn<String>(
     'source',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-  ).withConverter<PlaySource>($PlayEventsTable.$convertersource);
+    $customConstraints: 'NOT NULL',
+  ).withConverter<PlaySource>(PlayEvents.$convertersource);
   static const VerificationMeta _speedMeta = const VerificationMeta('speed');
-  @override
   late final GeneratedColumn<double> speed = GeneratedColumn<double>(
     'speed',
     aliasedName,
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1.0),
+    $customConstraints: 'NOT NULL DEFAULT 1.0',
+    defaultValue: const CustomExpression('1.0'),
   );
   static const VerificationMeta _countedMeta = const VerificationMeta('counted');
-  @override
   late final GeneratedColumn<bool> counted = GeneratedColumn<bool>(
     'counted',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("counted" IN (0, 1))'),
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _quickSkipMeta = const VerificationMeta('quickSkip');
-  @override
   late final GeneratedColumn<bool> quickSkip = GeneratedColumn<bool>(
     'quick_skip',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("quick_skip" IN (0, 1))'),
+    $customConstraints: 'NOT NULL',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<DayPart?, String> ctxDaypart = GeneratedColumn<String>(
     'ctx_daypart',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<DayPart?>($PlayEventsTable.$converterctxDaypartn);
+    $customConstraints: '',
+  ).withConverter<DayPart?>(PlayEvents.$converterctxDaypartn);
   static const VerificationMeta _ctxHourMeta = const VerificationMeta('ctxHour');
-  @override
   late final GeneratedColumn<int> ctxHour = GeneratedColumn<int>(
     'ctx_hour',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<DayType?, String> ctxDaytype = GeneratedColumn<String>(
     'ctx_daytype',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<DayType?>($PlayEventsTable.$converterctxDaytypen);
-  @override
+    $customConstraints: '',
+  ).withConverter<DayType?>(PlayEvents.$converterctxDaytypen);
   late final GeneratedColumnWithTypeConverter<Season?, String> ctxSeason = GeneratedColumn<String>(
     'ctx_season',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<Season?>($PlayEventsTable.$converterctxSeasonn);
+    $customConstraints: '',
+  ).withConverter<Season?>(PlayEvents.$converterctxSeasonn);
   static const VerificationMeta _ctxDoyMeta = const VerificationMeta('ctxDoy');
-  @override
   late final GeneratedColumn<int> ctxDoy = GeneratedColumn<int>(
     'ctx_doy',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<Weather?, String> ctxWeather = GeneratedColumn<String>(
     'ctx_weather',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<Weather?>($PlayEventsTable.$converterctxWeathern);
+    $customConstraints: '',
+  ).withConverter<Weather?>(PlayEvents.$converterctxWeathern);
   static const VerificationMeta _ctxTempMeta = const VerificationMeta('ctxTemp');
-  @override
   late final GeneratedColumn<int> ctxTemp = GeneratedColumn<int>(
     'ctx_temp',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _ctxDarkMeta = const VerificationMeta('ctxDark');
-  @override
   late final GeneratedColumn<bool> ctxDark = GeneratedColumn<bool>(
     'ctx_dark',
     aliasedName,
     true,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("ctx_dark" IN (0, 1))'),
+    $customConstraints: '',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<Place?, String> ctxPlace = GeneratedColumn<String>(
     'ctx_place',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<Place?>($PlayEventsTable.$converterctxPlacen);
-  @override
+    $customConstraints: '',
+  ).withConverter<Place?>(PlayEvents.$converterctxPlacen);
   late final GeneratedColumnWithTypeConverter<AudioOutput?, String> ctxOutput = GeneratedColumn<String>(
     'ctx_output',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<AudioOutput?>($PlayEventsTable.$converterctxOutputn);
+    $customConstraints: '',
+  ).withConverter<AudioOutput?>(PlayEvents.$converterctxOutputn);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2042,43 +2031,43 @@ class $PlayEventsTable extends PlayEvents with TableInfo<$PlayEventsTable, PlayE
       playedMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}played_ms'])!,
       durationMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}duration_ms'])!,
       exitPositionMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}exit_position_ms']),
-      endReason: $PlayEventsTable.$converterendReason.fromSql(
+      endReason: PlayEvents.$converterendReason.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}end_reason'])!,
       ),
-      source: $PlayEventsTable.$convertersource.fromSql(
+      source: PlayEvents.$convertersource.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
       ),
       speed: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}speed'])!,
       counted: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}counted'])!,
       quickSkip: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}quick_skip'])!,
-      ctxDaypart: $PlayEventsTable.$converterctxDaypartn.fromSql(
+      ctxDaypart: PlayEvents.$converterctxDaypartn.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_daypart']),
       ),
       ctxHour: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ctx_hour']),
-      ctxDaytype: $PlayEventsTable.$converterctxDaytypen.fromSql(
+      ctxDaytype: PlayEvents.$converterctxDaytypen.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_daytype']),
       ),
-      ctxSeason: $PlayEventsTable.$converterctxSeasonn.fromSql(
+      ctxSeason: PlayEvents.$converterctxSeasonn.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_season']),
       ),
       ctxDoy: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ctx_doy']),
-      ctxWeather: $PlayEventsTable.$converterctxWeathern.fromSql(
+      ctxWeather: PlayEvents.$converterctxWeathern.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_weather']),
       ),
       ctxTemp: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ctx_temp']),
       ctxDark: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}ctx_dark']),
-      ctxPlace: $PlayEventsTable.$converterctxPlacen.fromSql(
+      ctxPlace: PlayEvents.$converterctxPlacen.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_place']),
       ),
-      ctxOutput: $PlayEventsTable.$converterctxOutputn.fromSql(
+      ctxOutput: PlayEvents.$converterctxOutputn.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ctx_output']),
       ),
     );
   }
 
   @override
-  $PlayEventsTable createAlias(String alias) {
-    return $PlayEventsTable(attachedDatabase, alias);
+  PlayEvents createAlias(String alias) {
+    return PlayEvents(attachedDatabase, alias);
   }
 
   static JsonTypeConverter2<EndReason, String, String> $converterendReason = const EnumNameConverter<EndReason>(
@@ -2121,6 +2110,8 @@ class $PlayEventsTable extends PlayEvents with TableInfo<$PlayEventsTable, PlayE
   static JsonTypeConverter2<AudioOutput?, String?, String?> $converterctxOutputn = JsonTypeConverter2.asNullable(
     $converterctxOutput,
   );
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
@@ -2183,31 +2174,31 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       map['exit_position_ms'] = Variable<int>(exitPositionMs);
     }
     {
-      map['end_reason'] = Variable<String>($PlayEventsTable.$converterendReason.toSql(endReason));
+      map['end_reason'] = Variable<String>(PlayEvents.$converterendReason.toSql(endReason));
     }
     {
-      map['source'] = Variable<String>($PlayEventsTable.$convertersource.toSql(source));
+      map['source'] = Variable<String>(PlayEvents.$convertersource.toSql(source));
     }
     map['speed'] = Variable<double>(speed);
     map['counted'] = Variable<bool>(counted);
     map['quick_skip'] = Variable<bool>(quickSkip);
     if (!nullToAbsent || ctxDaypart != null) {
-      map['ctx_daypart'] = Variable<String>($PlayEventsTable.$converterctxDaypartn.toSql(ctxDaypart));
+      map['ctx_daypart'] = Variable<String>(PlayEvents.$converterctxDaypartn.toSql(ctxDaypart));
     }
     if (!nullToAbsent || ctxHour != null) {
       map['ctx_hour'] = Variable<int>(ctxHour);
     }
     if (!nullToAbsent || ctxDaytype != null) {
-      map['ctx_daytype'] = Variable<String>($PlayEventsTable.$converterctxDaytypen.toSql(ctxDaytype));
+      map['ctx_daytype'] = Variable<String>(PlayEvents.$converterctxDaytypen.toSql(ctxDaytype));
     }
     if (!nullToAbsent || ctxSeason != null) {
-      map['ctx_season'] = Variable<String>($PlayEventsTable.$converterctxSeasonn.toSql(ctxSeason));
+      map['ctx_season'] = Variable<String>(PlayEvents.$converterctxSeasonn.toSql(ctxSeason));
     }
     if (!nullToAbsent || ctxDoy != null) {
       map['ctx_doy'] = Variable<int>(ctxDoy);
     }
     if (!nullToAbsent || ctxWeather != null) {
-      map['ctx_weather'] = Variable<String>($PlayEventsTable.$converterctxWeathern.toSql(ctxWeather));
+      map['ctx_weather'] = Variable<String>(PlayEvents.$converterctxWeathern.toSql(ctxWeather));
     }
     if (!nullToAbsent || ctxTemp != null) {
       map['ctx_temp'] = Variable<int>(ctxTemp);
@@ -2216,10 +2207,10 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       map['ctx_dark'] = Variable<bool>(ctxDark);
     }
     if (!nullToAbsent || ctxPlace != null) {
-      map['ctx_place'] = Variable<String>($PlayEventsTable.$converterctxPlacen.toSql(ctxPlace));
+      map['ctx_place'] = Variable<String>(PlayEvents.$converterctxPlacen.toSql(ctxPlace));
     }
     if (!nullToAbsent || ctxOutput != null) {
-      map['ctx_output'] = Variable<String>($PlayEventsTable.$converterctxOutputn.toSql(ctxOutput));
+      map['ctx_output'] = Variable<String>(PlayEvents.$converterctxOutputn.toSql(ctxOutput));
     }
     return map;
   }
@@ -2255,27 +2246,27 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PlayEventRow(
       id: serializer.fromJson<String>(json['id']),
-      trackId: serializer.fromJson<int>(json['trackId']),
-      startedAt: serializer.fromJson<int>(json['startedAt']),
-      endedAt: serializer.fromJson<int>(json['endedAt']),
-      playedMs: serializer.fromJson<int>(json['playedMs']),
-      durationMs: serializer.fromJson<int>(json['durationMs']),
-      exitPositionMs: serializer.fromJson<int?>(json['exitPositionMs']),
-      endReason: $PlayEventsTable.$converterendReason.fromJson(serializer.fromJson<String>(json['endReason'])),
-      source: $PlayEventsTable.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
+      trackId: serializer.fromJson<int>(json['track_id']),
+      startedAt: serializer.fromJson<int>(json['started_at']),
+      endedAt: serializer.fromJson<int>(json['ended_at']),
+      playedMs: serializer.fromJson<int>(json['played_ms']),
+      durationMs: serializer.fromJson<int>(json['duration_ms']),
+      exitPositionMs: serializer.fromJson<int?>(json['exit_position_ms']),
+      endReason: PlayEvents.$converterendReason.fromJson(serializer.fromJson<String>(json['end_reason'])),
+      source: PlayEvents.$convertersource.fromJson(serializer.fromJson<String>(json['source'])),
       speed: serializer.fromJson<double>(json['speed']),
       counted: serializer.fromJson<bool>(json['counted']),
-      quickSkip: serializer.fromJson<bool>(json['quickSkip']),
-      ctxDaypart: $PlayEventsTable.$converterctxDaypartn.fromJson(serializer.fromJson<String?>(json['ctxDaypart'])),
-      ctxHour: serializer.fromJson<int?>(json['ctxHour']),
-      ctxDaytype: $PlayEventsTable.$converterctxDaytypen.fromJson(serializer.fromJson<String?>(json['ctxDaytype'])),
-      ctxSeason: $PlayEventsTable.$converterctxSeasonn.fromJson(serializer.fromJson<String?>(json['ctxSeason'])),
-      ctxDoy: serializer.fromJson<int?>(json['ctxDoy']),
-      ctxWeather: $PlayEventsTable.$converterctxWeathern.fromJson(serializer.fromJson<String?>(json['ctxWeather'])),
-      ctxTemp: serializer.fromJson<int?>(json['ctxTemp']),
-      ctxDark: serializer.fromJson<bool?>(json['ctxDark']),
-      ctxPlace: $PlayEventsTable.$converterctxPlacen.fromJson(serializer.fromJson<String?>(json['ctxPlace'])),
-      ctxOutput: $PlayEventsTable.$converterctxOutputn.fromJson(serializer.fromJson<String?>(json['ctxOutput'])),
+      quickSkip: serializer.fromJson<bool>(json['quick_skip']),
+      ctxDaypart: PlayEvents.$converterctxDaypartn.fromJson(serializer.fromJson<String?>(json['ctx_daypart'])),
+      ctxHour: serializer.fromJson<int?>(json['ctx_hour']),
+      ctxDaytype: PlayEvents.$converterctxDaytypen.fromJson(serializer.fromJson<String?>(json['ctx_daytype'])),
+      ctxSeason: PlayEvents.$converterctxSeasonn.fromJson(serializer.fromJson<String?>(json['ctx_season'])),
+      ctxDoy: serializer.fromJson<int?>(json['ctx_doy']),
+      ctxWeather: PlayEvents.$converterctxWeathern.fromJson(serializer.fromJson<String?>(json['ctx_weather'])),
+      ctxTemp: serializer.fromJson<int?>(json['ctx_temp']),
+      ctxDark: serializer.fromJson<bool?>(json['ctx_dark']),
+      ctxPlace: PlayEvents.$converterctxPlacen.fromJson(serializer.fromJson<String?>(json['ctx_place'])),
+      ctxOutput: PlayEvents.$converterctxOutputn.fromJson(serializer.fromJson<String?>(json['ctx_output'])),
     );
   }
   @override
@@ -2283,27 +2274,27 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'trackId': serializer.toJson<int>(trackId),
-      'startedAt': serializer.toJson<int>(startedAt),
-      'endedAt': serializer.toJson<int>(endedAt),
-      'playedMs': serializer.toJson<int>(playedMs),
-      'durationMs': serializer.toJson<int>(durationMs),
-      'exitPositionMs': serializer.toJson<int?>(exitPositionMs),
-      'endReason': serializer.toJson<String>($PlayEventsTable.$converterendReason.toJson(endReason)),
-      'source': serializer.toJson<String>($PlayEventsTable.$convertersource.toJson(source)),
+      'track_id': serializer.toJson<int>(trackId),
+      'started_at': serializer.toJson<int>(startedAt),
+      'ended_at': serializer.toJson<int>(endedAt),
+      'played_ms': serializer.toJson<int>(playedMs),
+      'duration_ms': serializer.toJson<int>(durationMs),
+      'exit_position_ms': serializer.toJson<int?>(exitPositionMs),
+      'end_reason': serializer.toJson<String>(PlayEvents.$converterendReason.toJson(endReason)),
+      'source': serializer.toJson<String>(PlayEvents.$convertersource.toJson(source)),
       'speed': serializer.toJson<double>(speed),
       'counted': serializer.toJson<bool>(counted),
-      'quickSkip': serializer.toJson<bool>(quickSkip),
-      'ctxDaypart': serializer.toJson<String?>($PlayEventsTable.$converterctxDaypartn.toJson(ctxDaypart)),
-      'ctxHour': serializer.toJson<int?>(ctxHour),
-      'ctxDaytype': serializer.toJson<String?>($PlayEventsTable.$converterctxDaytypen.toJson(ctxDaytype)),
-      'ctxSeason': serializer.toJson<String?>($PlayEventsTable.$converterctxSeasonn.toJson(ctxSeason)),
-      'ctxDoy': serializer.toJson<int?>(ctxDoy),
-      'ctxWeather': serializer.toJson<String?>($PlayEventsTable.$converterctxWeathern.toJson(ctxWeather)),
-      'ctxTemp': serializer.toJson<int?>(ctxTemp),
-      'ctxDark': serializer.toJson<bool?>(ctxDark),
-      'ctxPlace': serializer.toJson<String?>($PlayEventsTable.$converterctxPlacen.toJson(ctxPlace)),
-      'ctxOutput': serializer.toJson<String?>($PlayEventsTable.$converterctxOutputn.toJson(ctxOutput)),
+      'quick_skip': serializer.toJson<bool>(quickSkip),
+      'ctx_daypart': serializer.toJson<String?>(PlayEvents.$converterctxDaypartn.toJson(ctxDaypart)),
+      'ctx_hour': serializer.toJson<int?>(ctxHour),
+      'ctx_daytype': serializer.toJson<String?>(PlayEvents.$converterctxDaytypen.toJson(ctxDaytype)),
+      'ctx_season': serializer.toJson<String?>(PlayEvents.$converterctxSeasonn.toJson(ctxSeason)),
+      'ctx_doy': serializer.toJson<int?>(ctxDoy),
+      'ctx_weather': serializer.toJson<String?>(PlayEvents.$converterctxWeathern.toJson(ctxWeather)),
+      'ctx_temp': serializer.toJson<int?>(ctxTemp),
+      'ctx_dark': serializer.toJson<bool?>(ctxDark),
+      'ctx_place': serializer.toJson<String?>(PlayEvents.$converterctxPlacen.toJson(ctxPlace)),
+      'ctx_output': serializer.toJson<String?>(PlayEvents.$converterctxOutputn.toJson(ctxOutput)),
     };
   }
 
@@ -2675,10 +2666,10 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
       map['exit_position_ms'] = Variable<int>(exitPositionMs.value);
     }
     if (endReason.present) {
-      map['end_reason'] = Variable<String>($PlayEventsTable.$converterendReason.toSql(endReason.value));
+      map['end_reason'] = Variable<String>(PlayEvents.$converterendReason.toSql(endReason.value));
     }
     if (source.present) {
-      map['source'] = Variable<String>($PlayEventsTable.$convertersource.toSql(source.value));
+      map['source'] = Variable<String>(PlayEvents.$convertersource.toSql(source.value));
     }
     if (speed.present) {
       map['speed'] = Variable<double>(speed.value);
@@ -2690,22 +2681,22 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
       map['quick_skip'] = Variable<bool>(quickSkip.value);
     }
     if (ctxDaypart.present) {
-      map['ctx_daypart'] = Variable<String>($PlayEventsTable.$converterctxDaypartn.toSql(ctxDaypart.value));
+      map['ctx_daypart'] = Variable<String>(PlayEvents.$converterctxDaypartn.toSql(ctxDaypart.value));
     }
     if (ctxHour.present) {
       map['ctx_hour'] = Variable<int>(ctxHour.value);
     }
     if (ctxDaytype.present) {
-      map['ctx_daytype'] = Variable<String>($PlayEventsTable.$converterctxDaytypen.toSql(ctxDaytype.value));
+      map['ctx_daytype'] = Variable<String>(PlayEvents.$converterctxDaytypen.toSql(ctxDaytype.value));
     }
     if (ctxSeason.present) {
-      map['ctx_season'] = Variable<String>($PlayEventsTable.$converterctxSeasonn.toSql(ctxSeason.value));
+      map['ctx_season'] = Variable<String>(PlayEvents.$converterctxSeasonn.toSql(ctxSeason.value));
     }
     if (ctxDoy.present) {
       map['ctx_doy'] = Variable<int>(ctxDoy.value);
     }
     if (ctxWeather.present) {
-      map['ctx_weather'] = Variable<String>($PlayEventsTable.$converterctxWeathern.toSql(ctxWeather.value));
+      map['ctx_weather'] = Variable<String>(PlayEvents.$converterctxWeathern.toSql(ctxWeather.value));
     }
     if (ctxTemp.present) {
       map['ctx_temp'] = Variable<int>(ctxTemp.value);
@@ -2714,10 +2705,10 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
       map['ctx_dark'] = Variable<bool>(ctxDark.value);
     }
     if (ctxPlace.present) {
-      map['ctx_place'] = Variable<String>($PlayEventsTable.$converterctxPlacen.toSql(ctxPlace.value));
+      map['ctx_place'] = Variable<String>(PlayEvents.$converterctxPlacen.toSql(ctxPlace.value));
     }
     if (ctxOutput.present) {
-      map['ctx_output'] = Variable<String>($PlayEventsTable.$converterctxOutputn.toSql(ctxOutput.value));
+      map['ctx_output'] = Variable<String>(PlayEvents.$converterctxOutputn.toSql(ctxOutput.value));
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2756,78 +2747,77 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
   }
 }
 
-class $TrackStatsTable extends TrackStats with TableInfo<$TrackStatsTable, TrackStatsRow> {
+class TrackStats extends Table with TableInfo<TrackStats, TrackStatsRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TrackStatsTable(this.attachedDatabase, [this._alias]);
+  TrackStats(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES track (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL PRIMARY KEY REFERENCES track(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _playsMeta = const VerificationMeta('plays');
-  @override
   late final GeneratedColumn<int> plays = GeneratedColumn<int>(
     'plays',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   static const VerificationMeta _quickSkipsMeta = const VerificationMeta('quickSkips');
-  @override
   late final GeneratedColumn<int> quickSkips = GeneratedColumn<int>(
     'quick_skips',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   static const VerificationMeta _totalMsMeta = const VerificationMeta('totalMs');
-  @override
   late final GeneratedColumn<int> totalMs = GeneratedColumn<int>(
     'total_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   static const VerificationMeta _firstPlayedMeta = const VerificationMeta('firstPlayed');
-  @override
   late final GeneratedColumn<int> firstPlayed = GeneratedColumn<int>(
     'first_played',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _lastPlayedMeta = const VerificationMeta('lastPlayed');
-  @override
   late final GeneratedColumn<int> lastPlayed = GeneratedColumn<int>(
     'last_played',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
-  @override
   late final GeneratedColumnWithTypeConverter<Rating, int> rating = GeneratedColumn<int>(
     'rating',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  ).withConverter<Rating>($TrackStatsTable.$converterrating);
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  ).withConverter<Rating>(TrackStats.$converterrating);
   @override
   List<GeneratedColumn> get $columns => [trackId, plays, quickSkips, totalMs, firstPlayed, lastPlayed, rating];
   @override
@@ -2872,18 +2862,20 @@ class $TrackStatsTable extends TrackStats with TableInfo<$TrackStatsTable, Track
       totalMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}total_ms'])!,
       firstPlayed: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}first_played']),
       lastPlayed: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}last_played']),
-      rating: $TrackStatsTable.$converterrating.fromSql(
+      rating: TrackStats.$converterrating.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rating'])!,
       ),
     );
   }
 
   @override
-  $TrackStatsTable createAlias(String alias) {
-    return $TrackStatsTable(attachedDatabase, alias);
+  TrackStats createAlias(String alias) {
+    return TrackStats(attachedDatabase, alias);
   }
 
   static TypeConverter<Rating, int> $converterrating = const RatingConverter();
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class TrackStatsRow extends DataClass implements Insertable<TrackStatsRow> {
@@ -2917,7 +2909,7 @@ class TrackStatsRow extends DataClass implements Insertable<TrackStatsRow> {
       map['last_played'] = Variable<int>(lastPlayed);
     }
     {
-      map['rating'] = Variable<int>($TrackStatsTable.$converterrating.toSql(rating));
+      map['rating'] = Variable<int>(TrackStats.$converterrating.toSql(rating));
     }
     return map;
   }
@@ -2937,12 +2929,12 @@ class TrackStatsRow extends DataClass implements Insertable<TrackStatsRow> {
   factory TrackStatsRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackStatsRow(
-      trackId: serializer.fromJson<int>(json['trackId']),
+      trackId: serializer.fromJson<int>(json['track_id']),
       plays: serializer.fromJson<int>(json['plays']),
-      quickSkips: serializer.fromJson<int>(json['quickSkips']),
-      totalMs: serializer.fromJson<int>(json['totalMs']),
-      firstPlayed: serializer.fromJson<int?>(json['firstPlayed']),
-      lastPlayed: serializer.fromJson<int?>(json['lastPlayed']),
+      quickSkips: serializer.fromJson<int>(json['quick_skips']),
+      totalMs: serializer.fromJson<int>(json['total_ms']),
+      firstPlayed: serializer.fromJson<int?>(json['first_played']),
+      lastPlayed: serializer.fromJson<int?>(json['last_played']),
       rating: serializer.fromJson<Rating>(json['rating']),
     );
   }
@@ -2950,12 +2942,12 @@ class TrackStatsRow extends DataClass implements Insertable<TrackStatsRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'trackId': serializer.toJson<int>(trackId),
+      'track_id': serializer.toJson<int>(trackId),
       'plays': serializer.toJson<int>(plays),
-      'quickSkips': serializer.toJson<int>(quickSkips),
-      'totalMs': serializer.toJson<int>(totalMs),
-      'firstPlayed': serializer.toJson<int?>(firstPlayed),
-      'lastPlayed': serializer.toJson<int?>(lastPlayed),
+      'quick_skips': serializer.toJson<int>(quickSkips),
+      'total_ms': serializer.toJson<int>(totalMs),
+      'first_played': serializer.toJson<int?>(firstPlayed),
+      'last_played': serializer.toJson<int?>(lastPlayed),
       'rating': serializer.toJson<Rating>(rating),
     };
   }
@@ -3106,7 +3098,7 @@ class TrackStatsCompanion extends UpdateCompanion<TrackStatsRow> {
       map['last_played'] = Variable<int>(lastPlayed.value);
     }
     if (rating.present) {
-      map['rating'] = Variable<int>($TrackStatsTable.$converterrating.toSql(rating.value));
+      map['rating'] = Variable<int>(TrackStats.$converterrating.toSql(rating.value));
     }
     return map;
   }
@@ -3126,13 +3118,12 @@ class TrackStatsCompanion extends UpdateCompanion<TrackStatsRow> {
   }
 }
 
-class $PlaylistsTable extends Playlists with TableInfo<$PlaylistsTable, PlaylistRow> {
+class Playlists extends Table with TableInfo<Playlists, PlaylistRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PlaylistsTable(this.attachedDatabase, [this._alias]);
+  Playlists(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -3140,63 +3131,62 @@ class $PlaylistsTable extends Playlists with TableInfo<$PlaylistsTable, Playlist
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
     'name',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _coverMeta = const VerificationMeta('cover');
-  @override
   late final GeneratedColumn<String> cover = GeneratedColumn<String>(
     'cover',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _isAutoMeta = const VerificationMeta('isAuto');
-  @override
   late final GeneratedColumn<bool> isAuto = GeneratedColumn<bool>(
     'is_auto',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_auto" IN (0, 1))'),
-    defaultValue: const Constant(false),
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
   );
   static const VerificationMeta _ruleMeta = const VerificationMeta('rule');
-  @override
   late final GeneratedColumn<String> rule = GeneratedColumn<String>(
     'rule',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
-  @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
-  @override
   late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
     'updated_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [id, name, cover, isAuto, rule, createdAt, updatedAt];
@@ -3256,9 +3246,12 @@ class $PlaylistsTable extends Playlists with TableInfo<$PlaylistsTable, Playlist
   }
 
   @override
-  $PlaylistsTable createAlias(String alias) {
-    return $PlaylistsTable(attachedDatabase, alias);
+  Playlists createAlias(String alias) {
+    return Playlists(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class PlaylistRow extends DataClass implements Insertable<PlaylistRow> {
@@ -3266,8 +3259,6 @@ class PlaylistRow extends DataClass implements Insertable<PlaylistRow> {
   final String name;
   final String? cover;
   final bool isAuto;
-
-  /// JSON rule for auto playlists.
   final String? rule;
   final int createdAt;
   final int updatedAt;
@@ -3315,10 +3306,10 @@ class PlaylistRow extends DataClass implements Insertable<PlaylistRow> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       cover: serializer.fromJson<String?>(json['cover']),
-      isAuto: serializer.fromJson<bool>(json['isAuto']),
+      isAuto: serializer.fromJson<bool>(json['is_auto']),
       rule: serializer.fromJson<String?>(json['rule']),
-      createdAt: serializer.fromJson<int>(json['createdAt']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
     );
   }
   @override
@@ -3328,10 +3319,10 @@ class PlaylistRow extends DataClass implements Insertable<PlaylistRow> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'cover': serializer.toJson<String?>(cover),
-      'isAuto': serializer.toJson<bool>(isAuto),
+      'is_auto': serializer.toJson<bool>(isAuto),
       'rule': serializer.toJson<String?>(rule),
-      'createdAt': serializer.toJson<int>(createdAt),
-      'updatedAt': serializer.toJson<int>(updatedAt),
+      'created_at': serializer.toJson<int>(createdAt),
+      'updated_at': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -3503,13 +3494,12 @@ class PlaylistsCompanion extends UpdateCompanion<PlaylistRow> {
   }
 }
 
-class $PlaylistItemsTable extends PlaylistItems with TableInfo<$PlaylistItemsTable, PlaylistItemRow> {
+class PlaylistItems extends Table with TableInfo<PlaylistItems, PlaylistItemRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PlaylistItemsTable(this.attachedDatabase, [this._alias]);
+  PlaylistItems(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -3517,36 +3507,34 @@ class $PlaylistItemsTable extends PlaylistItems with TableInfo<$PlaylistItemsTab
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _playlistIdMeta = const VerificationMeta('playlistId');
-  @override
   late final GeneratedColumn<int> playlistId = GeneratedColumn<int>(
     'playlist_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES playlist (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL REFERENCES playlist(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES track (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL REFERENCES track(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _posMeta = const VerificationMeta('pos');
-  @override
   late final GeneratedColumn<String> pos = GeneratedColumn<String>(
     'pos',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [id, playlistId, trackId, pos];
@@ -3594,17 +3582,18 @@ class $PlaylistItemsTable extends PlaylistItems with TableInfo<$PlaylistItemsTab
   }
 
   @override
-  $PlaylistItemsTable createAlias(String alias) {
-    return $PlaylistItemsTable(attachedDatabase, alias);
+  PlaylistItems createAlias(String alias) {
+    return PlaylistItems(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class PlaylistItemRow extends DataClass implements Insertable<PlaylistItemRow> {
   final int id;
   final int playlistId;
   final int trackId;
-
-  /// LexoRank key.
   final String pos;
   const PlaylistItemRow({required this.id, required this.playlistId, required this.trackId, required this.pos});
   @override
@@ -3630,8 +3619,8 @@ class PlaylistItemRow extends DataClass implements Insertable<PlaylistItemRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PlaylistItemRow(
       id: serializer.fromJson<int>(json['id']),
-      playlistId: serializer.fromJson<int>(json['playlistId']),
-      trackId: serializer.fromJson<int>(json['trackId']),
+      playlistId: serializer.fromJson<int>(json['playlist_id']),
+      trackId: serializer.fromJson<int>(json['track_id']),
       pos: serializer.fromJson<String>(json['pos']),
     );
   }
@@ -3640,8 +3629,8 @@ class PlaylistItemRow extends DataClass implements Insertable<PlaylistItemRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'playlistId': serializer.toJson<int>(playlistId),
-      'trackId': serializer.toJson<int>(trackId),
+      'playlist_id': serializer.toJson<int>(playlistId),
+      'track_id': serializer.toJson<int>(trackId),
       'pos': serializer.toJson<String>(pos),
     };
   }
@@ -3756,13 +3745,12 @@ class PlaylistItemsCompanion extends UpdateCompanion<PlaylistItemRow> {
   }
 }
 
-class $BooksTable extends Books with TableInfo<$BooksTable, BookRow> {
+class Books extends Table with TableInfo<Books, BookRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $BooksTable(this.attachedDatabase, [this._alias]);
+  Books(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -3770,102 +3758,101 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRow> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
-  @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
     'title',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _authorMeta = const VerificationMeta('author');
-  @override
   late final GeneratedColumn<String> author = GeneratedColumn<String>(
     'author',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _folderIdMeta = const VerificationMeta('folderId');
-  @override
   late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
     'folder_id',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES folder (id) ON DELETE SET NULL'),
+    $customConstraints: 'REFERENCES folder(id)ON DELETE SET NULL',
   );
   static const VerificationMeta _coverMeta = const VerificationMeta('cover');
-  @override
   late final GeneratedColumn<String> cover = GeneratedColumn<String>(
     'cover',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _totalMsMeta = const VerificationMeta('totalMs');
-  @override
   late final GeneratedColumn<int> totalMs = GeneratedColumn<int>(
     'total_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _speedMeta = const VerificationMeta('speed');
-  @override
   late final GeneratedColumn<double> speed = GeneratedColumn<double>(
     'speed',
     aliasedName,
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1.0),
+    $customConstraints: 'NOT NULL DEFAULT 1.0',
+    defaultValue: const CustomExpression('1.0'),
   );
-  @override
   late final GeneratedColumnWithTypeConverter<BookStatus, String> status = GeneratedColumn<String>(
     'status',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('notStarted'),
-  ).withConverter<BookStatus>($BooksTable.$converterstatus);
+    $customConstraints: 'NOT NULL DEFAULT \'notStarted\'',
+    defaultValue: const CustomExpression('\'notStarted\''),
+  ).withConverter<BookStatus>(Books.$converterstatus);
   static const VerificationMeta _positionMsMeta = const VerificationMeta('positionMs');
-  @override
   late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
     'position_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   static const VerificationMeta _chapterIdxMeta = const VerificationMeta('chapterIdx');
-  @override
   late final GeneratedColumn<int> chapterIdx = GeneratedColumn<int>(
     'chapter_idx',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
-  @override
   late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
     'updated_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -3942,7 +3929,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRow> {
       cover: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cover']),
       totalMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}total_ms'])!,
       speed: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}speed'])!,
-      status: $BooksTable.$converterstatus.fromSql(
+      status: Books.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       ),
       positionMs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position_ms'])!,
@@ -3952,13 +3939,15 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRow> {
   }
 
   @override
-  $BooksTable createAlias(String alias) {
-    return $BooksTable(attachedDatabase, alias);
+  Books createAlias(String alias) {
+    return Books(attachedDatabase, alias);
   }
 
   static JsonTypeConverter2<BookStatus, String, String> $converterstatus = const EnumNameConverter<BookStatus>(
     BookStatus.values,
   );
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class BookRow extends DataClass implements Insertable<BookRow> {
@@ -4001,7 +3990,7 @@ class BookRow extends DataClass implements Insertable<BookRow> {
     map['total_ms'] = Variable<int>(totalMs);
     map['speed'] = Variable<double>(speed);
     {
-      map['status'] = Variable<String>($BooksTable.$converterstatus.toSql(status));
+      map['status'] = Variable<String>(Books.$converterstatus.toSql(status));
     }
     map['position_ms'] = Variable<int>(positionMs);
     map['chapter_idx'] = Variable<int>(chapterIdx);
@@ -4031,14 +4020,14 @@ class BookRow extends DataClass implements Insertable<BookRow> {
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       author: serializer.fromJson<String>(json['author']),
-      folderId: serializer.fromJson<int?>(json['folderId']),
+      folderId: serializer.fromJson<int?>(json['folder_id']),
       cover: serializer.fromJson<String?>(json['cover']),
-      totalMs: serializer.fromJson<int>(json['totalMs']),
+      totalMs: serializer.fromJson<int>(json['total_ms']),
       speed: serializer.fromJson<double>(json['speed']),
-      status: $BooksTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
-      positionMs: serializer.fromJson<int>(json['positionMs']),
-      chapterIdx: serializer.fromJson<int>(json['chapterIdx']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      status: Books.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
+      positionMs: serializer.fromJson<int>(json['position_ms']),
+      chapterIdx: serializer.fromJson<int>(json['chapter_idx']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
     );
   }
   @override
@@ -4048,14 +4037,14 @@ class BookRow extends DataClass implements Insertable<BookRow> {
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
       'author': serializer.toJson<String>(author),
-      'folderId': serializer.toJson<int?>(folderId),
+      'folder_id': serializer.toJson<int?>(folderId),
       'cover': serializer.toJson<String?>(cover),
-      'totalMs': serializer.toJson<int>(totalMs),
+      'total_ms': serializer.toJson<int>(totalMs),
       'speed': serializer.toJson<double>(speed),
-      'status': serializer.toJson<String>($BooksTable.$converterstatus.toJson(status)),
-      'positionMs': serializer.toJson<int>(positionMs),
-      'chapterIdx': serializer.toJson<int>(chapterIdx),
-      'updatedAt': serializer.toJson<int>(updatedAt),
+      'status': serializer.toJson<String>(Books.$converterstatus.toJson(status)),
+      'position_ms': serializer.toJson<int>(positionMs),
+      'chapter_idx': serializer.toJson<int>(chapterIdx),
+      'updated_at': serializer.toJson<int>(updatedAt),
     };
   }
 
@@ -4259,7 +4248,7 @@ class BooksCompanion extends UpdateCompanion<BookRow> {
       map['speed'] = Variable<double>(speed.value);
     }
     if (status.present) {
-      map['status'] = Variable<String>($BooksTable.$converterstatus.toSql(status.value));
+      map['status'] = Variable<String>(Books.$converterstatus.toSql(status.value));
     }
     if (positionMs.present) {
       map['position_ms'] = Variable<int>(positionMs.value);
@@ -4292,66 +4281,64 @@ class BooksCompanion extends UpdateCompanion<BookRow> {
   }
 }
 
-class $BookChaptersTable extends BookChapters with TableInfo<$BookChaptersTable, BookChapterRow> {
+class BookChapters extends Table with TableInfo<BookChapters, BookChapterRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $BookChaptersTable(this.attachedDatabase, [this._alias]);
+  BookChapters(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
-  @override
   late final GeneratedColumn<int> bookId = GeneratedColumn<int>(
     'book_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES book (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL REFERENCES book(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _idxMeta = const VerificationMeta('idx');
-  @override
   late final GeneratedColumn<int> idx = GeneratedColumn<int>(
     'idx',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
-  @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
     'title',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES track (id) ON DELETE SET NULL'),
+    $customConstraints: 'REFERENCES track(id)ON DELETE SET NULL',
   );
   static const VerificationMeta _startMsMeta = const VerificationMeta('startMs');
-  @override
   late final GeneratedColumn<int> startMs = GeneratedColumn<int>(
     'start_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _endMsMeta = const VerificationMeta('endMs');
-  @override
   late final GeneratedColumn<int> endMs = GeneratedColumn<int>(
     'end_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [bookId, idx, title, trackId, startMs, endMs];
@@ -4411,9 +4398,14 @@ class $BookChaptersTable extends BookChapters with TableInfo<$BookChaptersTable,
   }
 
   @override
-  $BookChaptersTable createAlias(String alias) {
-    return $BookChaptersTable(attachedDatabase, alias);
+  BookChapters createAlias(String alias) {
+    return BookChapters(attachedDatabase, alias);
   }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(book_id, idx)'];
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class BookChapterRow extends DataClass implements Insertable<BookChapterRow> {
@@ -4459,24 +4451,24 @@ class BookChapterRow extends DataClass implements Insertable<BookChapterRow> {
   factory BookChapterRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BookChapterRow(
-      bookId: serializer.fromJson<int>(json['bookId']),
+      bookId: serializer.fromJson<int>(json['book_id']),
       idx: serializer.fromJson<int>(json['idx']),
       title: serializer.fromJson<String>(json['title']),
-      trackId: serializer.fromJson<int?>(json['trackId']),
-      startMs: serializer.fromJson<int>(json['startMs']),
-      endMs: serializer.fromJson<int>(json['endMs']),
+      trackId: serializer.fromJson<int?>(json['track_id']),
+      startMs: serializer.fromJson<int>(json['start_ms']),
+      endMs: serializer.fromJson<int>(json['end_ms']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'bookId': serializer.toJson<int>(bookId),
+      'book_id': serializer.toJson<int>(bookId),
       'idx': serializer.toJson<int>(idx),
       'title': serializer.toJson<String>(title),
-      'trackId': serializer.toJson<int?>(trackId),
-      'startMs': serializer.toJson<int>(startMs),
-      'endMs': serializer.toJson<int>(endMs),
+      'track_id': serializer.toJson<int?>(trackId),
+      'start_ms': serializer.toJson<int>(startMs),
+      'end_ms': serializer.toJson<int>(endMs),
     };
   }
 
@@ -4645,13 +4637,12 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterRow> {
   }
 }
 
-class $BookmarksTable extends Bookmarks with TableInfo<$BookmarksTable, BookmarkRow> {
+class Bookmarks extends Table with TableInfo<Bookmarks, BookmarkRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $BookmarksTable(this.attachedDatabase, [this._alias]);
+  Bookmarks(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -4659,45 +4650,44 @@ class $BookmarksTable extends Bookmarks with TableInfo<$BookmarksTable, Bookmark
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
-  @override
   late final GeneratedColumn<int> bookId = GeneratedColumn<int>(
     'book_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES book (id) ON DELETE CASCADE'),
+    $customConstraints: 'NOT NULL REFERENCES book(id)ON DELETE CASCADE',
   );
   static const VerificationMeta _positionMsMeta = const VerificationMeta('positionMs');
-  @override
   late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
     'position_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
-  @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
     'note',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
-  @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [id, bookId, positionMs, note, createdAt];
@@ -4749,9 +4739,12 @@ class $BookmarksTable extends Bookmarks with TableInfo<$BookmarksTable, Bookmark
   }
 
   @override
-  $BookmarksTable createAlias(String alias) {
-    return $BookmarksTable(attachedDatabase, alias);
+  Bookmarks createAlias(String alias) {
+    return Bookmarks(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
@@ -4792,10 +4785,10 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BookmarkRow(
       id: serializer.fromJson<int>(json['id']),
-      bookId: serializer.fromJson<int>(json['bookId']),
-      positionMs: serializer.fromJson<int>(json['positionMs']),
+      bookId: serializer.fromJson<int>(json['book_id']),
+      positionMs: serializer.fromJson<int>(json['position_ms']),
       note: serializer.fromJson<String>(json['note']),
-      createdAt: serializer.fromJson<int>(json['createdAt']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
     );
   }
   @override
@@ -4803,10 +4796,10 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'bookId': serializer.toJson<int>(bookId),
-      'positionMs': serializer.toJson<int>(positionMs),
+      'book_id': serializer.toJson<int>(bookId),
+      'position_ms': serializer.toJson<int>(positionMs),
       'note': serializer.toJson<String>(note),
-      'createdAt': serializer.toJson<int>(createdAt),
+      'created_at': serializer.toJson<int>(createdAt),
     };
   }
 
@@ -4940,83 +4933,83 @@ class BookmarksCompanion extends UpdateCompanion<BookmarkRow> {
   }
 }
 
-class $QueueStatesTable extends QueueStates with TableInfo<$QueueStatesTable, QueueStateRow> {
+class QueueStates extends Table with TableInfo<QueueStates, QueueStateRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $QueueStatesTable(this.attachedDatabase, [this._alias]);
+  QueueStates(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    $customConstraints: 'NOT NULL PRIMARY KEY DEFAULT 1 CHECK (id = 1)',
+    defaultValue: const CustomExpression('1'),
   );
   static const VerificationMeta _itemsJsonMeta = const VerificationMeta('itemsJson');
-  @override
   late final GeneratedColumn<String> itemsJson = GeneratedColumn<String>(
     'items_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _shuffleItemsJsonMeta = const VerificationMeta('shuffleItemsJson');
-  @override
   late final GeneratedColumn<String> shuffleItemsJson = GeneratedColumn<String>(
     'shuffle_items_json',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _currentIdxMeta = const VerificationMeta('currentIdx');
-  @override
   late final GeneratedColumn<int> currentIdx = GeneratedColumn<int>(
     'current_idx',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _seedsJsonMeta = const VerificationMeta('seedsJson');
-  @override
   late final GeneratedColumn<String> seedsJson = GeneratedColumn<String>(
     'seeds_json',
     aliasedName,
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _seenUntilMeta = const VerificationMeta('seenUntil');
-  @override
   late final GeneratedColumn<int> seenUntil = GeneratedColumn<int>(
     'seen_until',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    $customConstraints: '',
   );
   static const VerificationMeta _modesJsonMeta = const VerificationMeta('modesJson');
-  @override
   late final GeneratedColumn<String> modesJson = GeneratedColumn<String>(
     'modes_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _positionMsMeta = const VerificationMeta('positionMs');
-  @override
   late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
     'position_ms',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -5097,9 +5090,12 @@ class $QueueStatesTable extends QueueStates with TableInfo<$QueueStatesTable, Qu
   }
 
   @override
-  $QueueStatesTable createAlias(String alias) {
-    return $QueueStatesTable(attachedDatabase, alias);
+  QueueStates createAlias(String alias) {
+    return QueueStates(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class QueueStateRow extends DataClass implements Insertable<QueueStateRow> {
@@ -5158,13 +5154,13 @@ class QueueStateRow extends DataClass implements Insertable<QueueStateRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return QueueStateRow(
       id: serializer.fromJson<int>(json['id']),
-      itemsJson: serializer.fromJson<String>(json['itemsJson']),
-      shuffleItemsJson: serializer.fromJson<String?>(json['shuffleItemsJson']),
-      currentIdx: serializer.fromJson<int>(json['currentIdx']),
-      seedsJson: serializer.fromJson<String?>(json['seedsJson']),
-      seenUntil: serializer.fromJson<int?>(json['seenUntil']),
-      modesJson: serializer.fromJson<String>(json['modesJson']),
-      positionMs: serializer.fromJson<int>(json['positionMs']),
+      itemsJson: serializer.fromJson<String>(json['items_json']),
+      shuffleItemsJson: serializer.fromJson<String?>(json['shuffle_items_json']),
+      currentIdx: serializer.fromJson<int>(json['current_idx']),
+      seedsJson: serializer.fromJson<String?>(json['seeds_json']),
+      seenUntil: serializer.fromJson<int?>(json['seen_until']),
+      modesJson: serializer.fromJson<String>(json['modes_json']),
+      positionMs: serializer.fromJson<int>(json['position_ms']),
     );
   }
   @override
@@ -5172,13 +5168,13 @@ class QueueStateRow extends DataClass implements Insertable<QueueStateRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'itemsJson': serializer.toJson<String>(itemsJson),
-      'shuffleItemsJson': serializer.toJson<String?>(shuffleItemsJson),
-      'currentIdx': serializer.toJson<int>(currentIdx),
-      'seedsJson': serializer.toJson<String?>(seedsJson),
-      'seenUntil': serializer.toJson<int?>(seenUntil),
-      'modesJson': serializer.toJson<String>(modesJson),
-      'positionMs': serializer.toJson<int>(positionMs),
+      'items_json': serializer.toJson<String>(itemsJson),
+      'shuffle_items_json': serializer.toJson<String?>(shuffleItemsJson),
+      'current_idx': serializer.toJson<int>(currentIdx),
+      'seeds_json': serializer.toJson<String?>(seedsJson),
+      'seen_until': serializer.toJson<int?>(seenUntil),
+      'modes_json': serializer.toJson<String>(modesJson),
+      'position_ms': serializer.toJson<int>(positionMs),
     };
   }
 
@@ -5368,46 +5364,46 @@ class QueueStatesCompanion extends UpdateCompanion<QueueStateRow> {
   }
 }
 
-class $TagBackupsTable extends TagBackups with TableInfo<$TagBackupsTable, TagBackupRow> {
+class TagBackups extends Table with TableInfo<TagBackups, TagBackupRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TagBackupsTable(this.attachedDatabase, [this._alias]);
+  TagBackups(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _batchIdMeta = const VerificationMeta('batchId');
-  @override
   late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
     'batch_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _trackIdMeta = const VerificationMeta('trackId');
-  @override
   late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
     'track_id',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _oldTagsJsonMeta = const VerificationMeta('oldTagsJson');
-  @override
   late final GeneratedColumn<String> oldTagsJson = GeneratedColumn<String>(
     'old_tags_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
-  @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [batchId, trackId, oldTagsJson, createdAt];
@@ -5457,9 +5453,14 @@ class $TagBackupsTable extends TagBackups with TableInfo<$TagBackupsTable, TagBa
   }
 
   @override
-  $TagBackupsTable createAlias(String alias) {
-    return $TagBackupsTable(attachedDatabase, alias);
+  TagBackups createAlias(String alias) {
+    return TagBackups(attachedDatabase, alias);
   }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(batch_id, track_id)'];
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class TagBackupRow extends DataClass implements Insertable<TagBackupRow> {
@@ -5495,20 +5496,20 @@ class TagBackupRow extends DataClass implements Insertable<TagBackupRow> {
   factory TagBackupRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TagBackupRow(
-      batchId: serializer.fromJson<String>(json['batchId']),
-      trackId: serializer.fromJson<int>(json['trackId']),
-      oldTagsJson: serializer.fromJson<String>(json['oldTagsJson']),
-      createdAt: serializer.fromJson<int>(json['createdAt']),
+      batchId: serializer.fromJson<String>(json['batch_id']),
+      trackId: serializer.fromJson<int>(json['track_id']),
+      oldTagsJson: serializer.fromJson<String>(json['old_tags_json']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'batchId': serializer.toJson<String>(batchId),
-      'trackId': serializer.toJson<int>(trackId),
-      'oldTagsJson': serializer.toJson<String>(oldTagsJson),
-      'createdAt': serializer.toJson<int>(createdAt),
+      'batch_id': serializer.toJson<String>(batchId),
+      'track_id': serializer.toJson<int>(trackId),
+      'old_tags_json': serializer.toJson<String>(oldTagsJson),
+      'created_at': serializer.toJson<int>(createdAt),
     };
   }
 
@@ -5639,37 +5640,37 @@ class TagBackupsCompanion extends UpdateCompanion<TagBackupRow> {
   }
 }
 
-class $DownloadCacheTable extends DownloadCache with TableInfo<$DownloadCacheTable, DownloadCacheRow> {
+class DownloadCache extends Table with TableInfo<DownloadCache, DownloadCacheRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $DownloadCacheTable(this.attachedDatabase, [this._alias]);
+  DownloadCache(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _keyMeta = const VerificationMeta('key');
-  @override
   late final GeneratedColumn<String> key = GeneratedColumn<String>(
     'key',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
   );
   static const VerificationMeta _jsonMeta = const VerificationMeta('json');
-  @override
   late final GeneratedColumn<String> json = GeneratedColumn<String>(
     'json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _fetchedAtMeta = const VerificationMeta('fetchedAt');
-  @override
   late final GeneratedColumn<int> fetchedAt = GeneratedColumn<int>(
     'fetched_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [key, json, fetchedAt];
@@ -5713,9 +5714,12 @@ class $DownloadCacheTable extends DownloadCache with TableInfo<$DownloadCacheTab
   }
 
   @override
-  $DownloadCacheTable createAlias(String alias) {
-    return $DownloadCacheTable(attachedDatabase, alias);
+  DownloadCache createAlias(String alias) {
+    return DownloadCache(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class DownloadCacheRow extends DataClass implements Insertable<DownloadCacheRow> {
@@ -5741,7 +5745,7 @@ class DownloadCacheRow extends DataClass implements Insertable<DownloadCacheRow>
     return DownloadCacheRow(
       key: serializer.fromJson<String>(json['key']),
       json: serializer.fromJson<String>(json['json']),
-      fetchedAt: serializer.fromJson<int>(json['fetchedAt']),
+      fetchedAt: serializer.fromJson<int>(json['fetched_at']),
     );
   }
   @override
@@ -5750,7 +5754,7 @@ class DownloadCacheRow extends DataClass implements Insertable<DownloadCacheRow>
     return <String, dynamic>{
       'key': serializer.toJson<String>(key),
       'json': serializer.toJson<String>(json),
-      'fetchedAt': serializer.toJson<int>(fetchedAt),
+      'fetched_at': serializer.toJson<int>(fetchedAt),
     };
   }
 
@@ -5857,28 +5861,28 @@ class DownloadCacheCompanion extends UpdateCompanion<DownloadCacheRow> {
   }
 }
 
-class $SettingsTable extends Settings with TableInfo<$SettingsTable, SettingRow> {
+class Settings extends Table with TableInfo<Settings, SettingRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $SettingsTable(this.attachedDatabase, [this._alias]);
+  Settings(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _keyMeta = const VerificationMeta('key');
-  @override
   late final GeneratedColumn<String> key = GeneratedColumn<String>(
     'key',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
   );
   static const VerificationMeta _valueMeta = const VerificationMeta('value');
-  @override
   late final GeneratedColumn<String> value = GeneratedColumn<String>(
     'value',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [key, value];
@@ -5916,9 +5920,12 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, SettingRow>
   }
 
   @override
-  $SettingsTable createAlias(String alias) {
-    return $SettingsTable(attachedDatabase, alias);
+  Settings createAlias(String alias) {
+    return Settings(attachedDatabase, alias);
   }
+
+  @override
+  bool get dontWriteConstraints => true;
 }
 
 class SettingRow extends DataClass implements Insertable<SettingRow> {
@@ -6024,20 +6031,8 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
 abstract class _$OxwaldDatabase extends GeneratedDatabase {
   _$OxwaldDatabase(QueryExecutor e) : super(e);
   $OxwaldDatabaseManager get managers => $OxwaldDatabaseManager(this);
-  late final $FoldersTable folders = $FoldersTable(this);
-  late final $TracksTable tracks = $TracksTable(this);
-  late final $EmbeddingsTable embeddings = $EmbeddingsTable(this);
-  late final $PlayEventsTable playEvents = $PlayEventsTable(this);
-  late final $TrackStatsTable trackStats = $TrackStatsTable(this);
-  late final $PlaylistsTable playlists = $PlaylistsTable(this);
-  late final $PlaylistItemsTable playlistItems = $PlaylistItemsTable(this);
-  late final $BooksTable books = $BooksTable(this);
-  late final $BookChaptersTable bookChapters = $BookChaptersTable(this);
-  late final $BookmarksTable bookmarks = $BookmarksTable(this);
-  late final $QueueStatesTable queueStates = $QueueStatesTable(this);
-  late final $TagBackupsTable tagBackups = $TagBackupsTable(this);
-  late final $DownloadCacheTable downloadCache = $DownloadCacheTable(this);
-  late final $SettingsTable settings = $SettingsTable(this);
+  late final Folders folders = Folders(this);
+  late final Tracks tracks = Tracks(this);
   late final Index trackFolderIdx = Index('track_folder_idx', 'CREATE INDEX track_folder_idx ON track (folder_id)');
   late final Index trackHeadHashIdx = Index(
     'track_head_hash_idx',
@@ -6045,6 +6040,8 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
   );
   late final Index trackArtistIdx = Index('track_artist_idx', 'CREATE INDEX track_artist_idx ON track (artist)');
   late final Index trackAlbumIdx = Index('track_album_idx', 'CREATE INDEX track_album_idx ON track (album)');
+  late final Embeddings embeddings = Embeddings(this);
+  late final PlayEvents playEvents = PlayEvents(this);
   late final Index playEventTrackIdx = Index(
     'play_event_track_idx',
     'CREATE INDEX play_event_track_idx ON play_event (track_id)',
@@ -6053,10 +6050,20 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
     'play_event_started_idx',
     'CREATE INDEX play_event_started_idx ON play_event (started_at)',
   );
+  late final TrackStats trackStats = TrackStats(this);
+  late final Playlists playlists = Playlists(this);
+  late final PlaylistItems playlistItems = PlaylistItems(this);
   late final Index playlistItemPosIdx = Index(
     'playlist_item_pos_idx',
     'CREATE INDEX playlist_item_pos_idx ON playlist_item (playlist_id, pos)',
   );
+  late final Books books = Books(this);
+  late final BookChapters bookChapters = BookChapters(this);
+  late final Bookmarks bookmarks = Bookmarks(this);
+  late final QueueStates queueStates = QueueStates(this);
+  late final TagBackups tagBackups = TagBackups(this);
+  late final DownloadCache downloadCache = DownloadCache(this);
+  late final Settings settings = Settings(this);
   late final TracksDao tracksDao = TracksDao(this as OxwaldDatabase);
   late final FoldersDao foldersDao = FoldersDao(this as OxwaldDatabase);
   late final EmbeddingsDao embeddingsDao = EmbeddingsDao(this as OxwaldDatabase);
@@ -6074,11 +6081,18 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     folders,
     tracks,
+    trackFolderIdx,
+    trackHeadHashIdx,
+    trackArtistIdx,
+    trackAlbumIdx,
     embeddings,
     playEvents,
+    playEventTrackIdx,
+    playEventStartedIdx,
     trackStats,
     playlists,
     playlistItems,
+    playlistItemPosIdx,
     books,
     bookChapters,
     bookmarks,
@@ -6086,13 +6100,6 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
     tagBackups,
     downloadCache,
     settings,
-    trackFolderIdx,
-    trackHeadHashIdx,
-    trackArtistIdx,
-    trackAlbumIdx,
-    playEventTrackIdx,
-    playEventStartedIdx,
-    playlistItemPosIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6143,30 +6150,30 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$FoldersTableCreateCompanionBuilder =
+typedef $FoldersCreateCompanionBuilder =
     FoldersCompanion Function({Value<int> id, required String path, Value<int?> parentId});
-typedef $$FoldersTableUpdateCompanionBuilder =
+typedef $FoldersUpdateCompanionBuilder =
     FoldersCompanion Function({Value<int> id, Value<String> path, Value<int?> parentId});
 
-final class $$FoldersTableReferences extends BaseReferences<_$OxwaldDatabase, $FoldersTable, FolderRow> {
-  $$FoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $FoldersReferences extends BaseReferences<_$OxwaldDatabase, Folders, FolderRow> {
+  $FoldersReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FoldersTable _parentIdTable(_$OxwaldDatabase db) => db.folders.createAlias('folder__parent_id__folder__id');
+  static Folders _parentIdTable(_$OxwaldDatabase db) => db.folders.createAlias('folder__parent_id__folder__id');
 
-  $$FoldersTableProcessedTableManager? get parentId {
+  $FoldersProcessedTableManager? get parentId {
     final $_column = $_itemColumn<int>('parent_id');
     if ($_column == null) return null;
-    final manager = $$FoldersTableTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
+    final manager = $FoldersTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static MultiTypedResultKey<$TracksTable, List<TrackRow>> _tracksRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<Tracks, List<TrackRow>> _tracksRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.tracks, aliasName: 'folder__id__track__folder_id');
 
-  $$TracksTableProcessedTableManager get tracksRefs {
-    final manager = $$TracksTableTableManager(
+  $TracksProcessedTableManager get tracksRefs {
+    final manager = $TracksTableManager(
       $_db,
       $_db.tracks,
     ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6175,11 +6182,11 @@ final class $$FoldersTableReferences extends BaseReferences<_$OxwaldDatabase, $F
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$BooksTable, List<BookRow>> _booksRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<Books, List<BookRow>> _booksRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.books, aliasName: 'folder__id__book__folder_id');
 
-  $$BooksTableProcessedTableManager get booksRefs {
-    final manager = $$BooksTableTableManager(
+  $BooksProcessedTableManager get booksRefs {
+    final manager = $BooksTableManager(
       $_db,
       $_db.books,
     ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6189,8 +6196,8 @@ final class $$FoldersTableReferences extends BaseReferences<_$OxwaldDatabase, $F
   }
 }
 
-class $$FoldersTableFilterComposer extends Composer<_$OxwaldDatabase, $FoldersTable> {
-  $$FoldersTableFilterComposer({
+class $FoldersFilterComposer extends Composer<_$OxwaldDatabase, Folders> {
+  $FoldersFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6201,14 +6208,14 @@ class $$FoldersTableFilterComposer extends Composer<_$OxwaldDatabase, $FoldersTa
 
   ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
 
-  $$FoldersTableFilterComposer get parentId {
-    final $$FoldersTableFilterComposer composer = $composerBuilder(
+  $FoldersFilterComposer get parentId {
+    final $FoldersFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.parentId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableFilterComposer(
+          $FoldersFilterComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6219,14 +6226,14 @@ class $$FoldersTableFilterComposer extends Composer<_$OxwaldDatabase, $FoldersTa
     return composer;
   }
 
-  Expression<bool> tracksRefs(Expression<bool> Function($$TracksTableFilterComposer f) f) {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  Expression<bool> tracksRefs(Expression<bool> Function($TracksFilterComposer f) f) {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.folderId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6237,14 +6244,14 @@ class $$FoldersTableFilterComposer extends Composer<_$OxwaldDatabase, $FoldersTa
     return f(composer);
   }
 
-  Expression<bool> booksRefs(Expression<bool> Function($$BooksTableFilterComposer f) f) {
-    final $$BooksTableFilterComposer composer = $composerBuilder(
+  Expression<bool> booksRefs(Expression<bool> Function($BooksFilterComposer f) f) {
+    final $BooksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.folderId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableFilterComposer(
+          $BooksFilterComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6256,8 +6263,8 @@ class $$FoldersTableFilterComposer extends Composer<_$OxwaldDatabase, $FoldersTa
   }
 }
 
-class $$FoldersTableOrderingComposer extends Composer<_$OxwaldDatabase, $FoldersTable> {
-  $$FoldersTableOrderingComposer({
+class $FoldersOrderingComposer extends Composer<_$OxwaldDatabase, Folders> {
+  $FoldersOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6269,14 +6276,14 @@ class $$FoldersTableOrderingComposer extends Composer<_$OxwaldDatabase, $Folders
   ColumnOrderings<String> get path =>
       $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
 
-  $$FoldersTableOrderingComposer get parentId {
-    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+  $FoldersOrderingComposer get parentId {
+    final $FoldersOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.parentId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableOrderingComposer(
+          $FoldersOrderingComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6288,8 +6295,8 @@ class $$FoldersTableOrderingComposer extends Composer<_$OxwaldDatabase, $Folders
   }
 }
 
-class $$FoldersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $FoldersTable> {
-  $$FoldersTableAnnotationComposer({
+class $FoldersAnnotationComposer extends Composer<_$OxwaldDatabase, Folders> {
+  $FoldersAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6300,14 +6307,14 @@ class $$FoldersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Folde
 
   GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
 
-  $$FoldersTableAnnotationComposer get parentId {
-    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+  $FoldersAnnotationComposer get parentId {
+    final $FoldersAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.parentId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableAnnotationComposer(
+          $FoldersAnnotationComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6318,14 +6325,14 @@ class $$FoldersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Folde
     return composer;
   }
 
-  Expression<T> tracksRefs<T extends Object>(Expression<T> Function($$TracksTableAnnotationComposer a) f) {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> tracksRefs<T extends Object>(Expression<T> Function($TracksAnnotationComposer a) f) {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.folderId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6336,14 +6343,14 @@ class $$FoldersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Folde
     return f(composer);
   }
 
-  Expression<T> booksRefs<T extends Object>(Expression<T> Function($$BooksTableAnnotationComposer a) f) {
-    final $$BooksTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> booksRefs<T extends Object>(Expression<T> Function($BooksAnnotationComposer a) f) {
+    final $BooksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.folderId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableAnnotationComposer(
+          $BooksAnnotationComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6355,29 +6362,29 @@ class $$FoldersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Folde
   }
 }
 
-class $$FoldersTableTableManager
+class $FoldersTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $FoldersTable,
+          Folders,
           FolderRow,
-          $$FoldersTableFilterComposer,
-          $$FoldersTableOrderingComposer,
-          $$FoldersTableAnnotationComposer,
-          $$FoldersTableCreateCompanionBuilder,
-          $$FoldersTableUpdateCompanionBuilder,
-          (FolderRow, $$FoldersTableReferences),
+          $FoldersFilterComposer,
+          $FoldersOrderingComposer,
+          $FoldersAnnotationComposer,
+          $FoldersCreateCompanionBuilder,
+          $FoldersUpdateCompanionBuilder,
+          (FolderRow, $FoldersReferences),
           FolderRow,
           PrefetchHooks Function({bool parentId, bool tracksRefs, bool booksRefs})
         > {
-  $$FoldersTableTableManager(_$OxwaldDatabase db, $FoldersTable table)
+  $FoldersTableManager(_$OxwaldDatabase db, Folders table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$FoldersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$FoldersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$FoldersTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $FoldersFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $FoldersOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $FoldersAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6390,9 +6397,8 @@ class $$FoldersTableTableManager
                 required String path,
                 Value<int?> parentId = const Value.absent(),
               }) => FoldersCompanion.insert(id: id, path: path, parentId: parentId),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable<$FoldersTable, FolderRow>(table), $$FoldersTableReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable<Folders, FolderRow>(table), $FoldersReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({parentId = false, tracksRefs = false, booksRefs = false}) {
             return PrefetchHooks(
               db: db,
@@ -6418,8 +6424,8 @@ class $$FoldersTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.parentId,
-                                referencedTable: $$FoldersTableReferences._parentIdTable(db),
-                                referencedColumn: $$FoldersTableReferences._parentIdTable(db).id,
+                                referencedTable: $FoldersReferences._parentIdTable(db),
+                                referencedColumn: $FoldersReferences._parentIdTable(db).id,
                               )
                               as T;
                     }
@@ -6429,19 +6435,19 @@ class $$FoldersTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (tracksRefs)
-                    await $_getPrefetchedDataByColumns<FolderRow, $FoldersTable, TrackRow, $TracksTable>(
+                    await $_getPrefetchedDataByColumns<FolderRow, Folders, TrackRow, Tracks>(
                       currentTable: table,
-                      referencedTable: $$FoldersTableReferences._tracksRefsTable(db),
-                      managerFromTypedResult: (p0) => $$FoldersTableReferences(db, table, p0).tracksRefs,
+                      referencedTable: $FoldersReferences._tracksRefsTable(db),
+                      managerFromTypedResult: (p0) => $FoldersReferences(db, table, p0).tracksRefs,
                       currentColumn: 'id',
                       referencedColumn: 'folder_id',
                       typedResults: items,
                     ),
                   if (booksRefs)
-                    await $_getPrefetchedDataByColumns<FolderRow, $FoldersTable, BookRow, $BooksTable>(
+                    await $_getPrefetchedDataByColumns<FolderRow, Folders, BookRow, Books>(
                       currentTable: table,
-                      referencedTable: $$FoldersTableReferences._booksRefsTable(db),
-                      managerFromTypedResult: (p0) => $$FoldersTableReferences(db, table, p0).booksRefs,
+                      referencedTable: $FoldersReferences._booksRefsTable(db),
+                      managerFromTypedResult: (p0) => $FoldersReferences(db, table, p0).booksRefs,
                       currentColumn: 'id',
                       referencedColumn: 'folder_id',
                       typedResults: items,
@@ -6454,21 +6460,21 @@ class $$FoldersTableTableManager
       );
 }
 
-typedef $$FoldersTableProcessedTableManager =
+typedef $FoldersProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $FoldersTable,
+      Folders,
       FolderRow,
-      $$FoldersTableFilterComposer,
-      $$FoldersTableOrderingComposer,
-      $$FoldersTableAnnotationComposer,
-      $$FoldersTableCreateCompanionBuilder,
-      $$FoldersTableUpdateCompanionBuilder,
-      (FolderRow, $$FoldersTableReferences),
+      $FoldersFilterComposer,
+      $FoldersOrderingComposer,
+      $FoldersAnnotationComposer,
+      $FoldersCreateCompanionBuilder,
+      $FoldersUpdateCompanionBuilder,
+      (FolderRow, $FoldersReferences),
       FolderRow,
       PrefetchHooks Function({bool parentId, bool tracksRefs, bool booksRefs})
     >;
-typedef $$TracksTableCreateCompanionBuilder =
+typedef $TracksCreateCompanionBuilder =
     TracksCompanion Function({
       Value<int> id,
       required String path,
@@ -6496,7 +6502,7 @@ typedef $$TracksTableCreateCompanionBuilder =
       required int addedAt,
       Value<String> searchText,
     });
-typedef $$TracksTableUpdateCompanionBuilder =
+typedef $TracksUpdateCompanionBuilder =
     TracksCompanion Function({
       Value<int> id,
       Value<String> path,
@@ -6525,25 +6531,25 @@ typedef $$TracksTableUpdateCompanionBuilder =
       Value<String> searchText,
     });
 
-final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $TracksTable, TrackRow> {
-  $$TracksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $TracksReferences extends BaseReferences<_$OxwaldDatabase, Tracks, TrackRow> {
+  $TracksReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FoldersTable _folderIdTable(_$OxwaldDatabase db) => db.folders.createAlias('track__folder_id__folder__id');
+  static Folders _folderIdTable(_$OxwaldDatabase db) => db.folders.createAlias('track__folder_id__folder__id');
 
-  $$FoldersTableProcessedTableManager? get folderId {
+  $FoldersProcessedTableManager? get folderId {
     final $_column = $_itemColumn<int>('folder_id');
     if ($_column == null) return null;
-    final manager = $$FoldersTableTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
+    final manager = $FoldersTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static MultiTypedResultKey<$EmbeddingsTable, List<EmbeddingRow>> _embeddingsRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<Embeddings, List<EmbeddingRow>> _embeddingsRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.embeddings, aliasName: 'track__id__embedding__track_id');
 
-  $$EmbeddingsTableProcessedTableManager get embeddingsRefs {
-    final manager = $$EmbeddingsTableTableManager(
+  $EmbeddingsProcessedTableManager get embeddingsRefs {
+    final manager = $EmbeddingsTableManager(
       $_db,
       $_db.embeddings,
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6552,11 +6558,11 @@ final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $Tr
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$PlayEventsTable, List<PlayEventRow>> _playEventsRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<PlayEvents, List<PlayEventRow>> _playEventsRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.playEvents, aliasName: 'track__id__play_event__track_id');
 
-  $$PlayEventsTableProcessedTableManager get playEventsRefs {
-    final manager = $$PlayEventsTableTableManager(
+  $PlayEventsProcessedTableManager get playEventsRefs {
+    final manager = $PlayEventsTableManager(
       $_db,
       $_db.playEvents,
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6565,11 +6571,11 @@ final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $Tr
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$TrackStatsTable, List<TrackStatsRow>> _trackStatsRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<TrackStats, List<TrackStatsRow>> _trackStatsRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.trackStats, aliasName: 'track__id__track_stats__track_id');
 
-  $$TrackStatsTableProcessedTableManager get trackStatsRefs {
-    final manager = $$TrackStatsTableTableManager(
+  $TrackStatsProcessedTableManager get trackStatsRefs {
+    final manager = $TrackStatsTableManager(
       $_db,
       $_db.trackStats,
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6578,11 +6584,11 @@ final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $Tr
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$PlaylistItemsTable, List<PlaylistItemRow>> _playlistItemsRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<PlaylistItems, List<PlaylistItemRow>> _playlistItemsRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.playlistItems, aliasName: 'track__id__playlist_item__track_id');
 
-  $$PlaylistItemsTableProcessedTableManager get playlistItemsRefs {
-    final manager = $$PlaylistItemsTableTableManager(
+  $PlaylistItemsProcessedTableManager get playlistItemsRefs {
+    final manager = $PlaylistItemsTableManager(
       $_db,
       $_db.playlistItems,
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6591,11 +6597,11 @@ final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $Tr
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$BookChaptersTable, List<BookChapterRow>> _bookChaptersRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<BookChapters, List<BookChapterRow>> _bookChaptersRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.bookChapters, aliasName: 'track__id__book_chapter__track_id');
 
-  $$BookChaptersTableProcessedTableManager get bookChaptersRefs {
-    final manager = $$BookChaptersTableTableManager(
+  $BookChaptersProcessedTableManager get bookChaptersRefs {
+    final manager = $BookChaptersTableManager(
       $_db,
       $_db.bookChapters,
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -6605,8 +6611,8 @@ final class $$TracksTableReferences extends BaseReferences<_$OxwaldDatabase, $Tr
   }
 }
 
-class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTable> {
-  $$TracksTableFilterComposer({
+class $TracksFilterComposer extends Composer<_$OxwaldDatabase, Tracks> {
+  $TracksFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6680,14 +6686,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
   ColumnFilters<String> get searchText =>
       $composableBuilder(column: $table.searchText, builder: (column) => ColumnFilters(column));
 
-  $$FoldersTableFilterComposer get folderId {
-    final $$FoldersTableFilterComposer composer = $composerBuilder(
+  $FoldersFilterComposer get folderId {
+    final $FoldersFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableFilterComposer(
+          $FoldersFilterComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6698,14 +6704,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
     return composer;
   }
 
-  Expression<bool> embeddingsRefs(Expression<bool> Function($$EmbeddingsTableFilterComposer f) f) {
-    final $$EmbeddingsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> embeddingsRefs(Expression<bool> Function($EmbeddingsFilterComposer f) f) {
+    final $EmbeddingsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.embeddings,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$EmbeddingsTableFilterComposer(
+          $EmbeddingsFilterComposer(
             $db: $db,
             $table: $db.embeddings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6716,14 +6722,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
     return f(composer);
   }
 
-  Expression<bool> playEventsRefs(Expression<bool> Function($$PlayEventsTableFilterComposer f) f) {
-    final $$PlayEventsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> playEventsRefs(Expression<bool> Function($PlayEventsFilterComposer f) f) {
+    final $PlayEventsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playEvents,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlayEventsTableFilterComposer(
+          $PlayEventsFilterComposer(
             $db: $db,
             $table: $db.playEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6734,14 +6740,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
     return f(composer);
   }
 
-  Expression<bool> trackStatsRefs(Expression<bool> Function($$TrackStatsTableFilterComposer f) f) {
-    final $$TrackStatsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> trackStatsRefs(Expression<bool> Function($TrackStatsFilterComposer f) f) {
+    final $TrackStatsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.trackStats,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TrackStatsTableFilterComposer(
+          $TrackStatsFilterComposer(
             $db: $db,
             $table: $db.trackStats,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6752,14 +6758,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
     return f(composer);
   }
 
-  Expression<bool> playlistItemsRefs(Expression<bool> Function($$PlaylistItemsTableFilterComposer f) f) {
-    final $$PlaylistItemsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> playlistItemsRefs(Expression<bool> Function($PlaylistItemsFilterComposer f) f) {
+    final $PlaylistItemsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playlistItems,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistItemsTableFilterComposer(
+          $PlaylistItemsFilterComposer(
             $db: $db,
             $table: $db.playlistItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6770,14 +6776,14 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
     return f(composer);
   }
 
-  Expression<bool> bookChaptersRefs(Expression<bool> Function($$BookChaptersTableFilterComposer f) f) {
-    final $$BookChaptersTableFilterComposer composer = $composerBuilder(
+  Expression<bool> bookChaptersRefs(Expression<bool> Function($BookChaptersFilterComposer f) f) {
+    final $BookChaptersFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookChapters,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookChaptersTableFilterComposer(
+          $BookChaptersFilterComposer(
             $db: $db,
             $table: $db.bookChapters,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6789,8 +6795,8 @@ class $$TracksTableFilterComposer extends Composer<_$OxwaldDatabase, $TracksTabl
   }
 }
 
-class $$TracksTableOrderingComposer extends Composer<_$OxwaldDatabase, $TracksTable> {
-  $$TracksTableOrderingComposer({
+class $TracksOrderingComposer extends Composer<_$OxwaldDatabase, Tracks> {
+  $TracksOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6868,14 +6874,14 @@ class $$TracksTableOrderingComposer extends Composer<_$OxwaldDatabase, $TracksTa
   ColumnOrderings<String> get searchText =>
       $composableBuilder(column: $table.searchText, builder: (column) => ColumnOrderings(column));
 
-  $$FoldersTableOrderingComposer get folderId {
-    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+  $FoldersOrderingComposer get folderId {
+    final $FoldersOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableOrderingComposer(
+          $FoldersOrderingComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6887,8 +6893,8 @@ class $$TracksTableOrderingComposer extends Composer<_$OxwaldDatabase, $TracksTa
   }
 }
 
-class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $TracksTable> {
-  $$TracksTableAnnotationComposer({
+class $TracksAnnotationComposer extends Composer<_$OxwaldDatabase, Tracks> {
+  $TracksAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6946,14 +6952,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
 
   GeneratedColumn<String> get searchText => $composableBuilder(column: $table.searchText, builder: (column) => column);
 
-  $$FoldersTableAnnotationComposer get folderId {
-    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+  $FoldersAnnotationComposer get folderId {
+    final $FoldersAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableAnnotationComposer(
+          $FoldersAnnotationComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6964,14 +6970,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
     return composer;
   }
 
-  Expression<T> embeddingsRefs<T extends Object>(Expression<T> Function($$EmbeddingsTableAnnotationComposer a) f) {
-    final $$EmbeddingsTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> embeddingsRefs<T extends Object>(Expression<T> Function($EmbeddingsAnnotationComposer a) f) {
+    final $EmbeddingsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.embeddings,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$EmbeddingsTableAnnotationComposer(
+          $EmbeddingsAnnotationComposer(
             $db: $db,
             $table: $db.embeddings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -6982,14 +6988,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
     return f(composer);
   }
 
-  Expression<T> playEventsRefs<T extends Object>(Expression<T> Function($$PlayEventsTableAnnotationComposer a) f) {
-    final $$PlayEventsTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> playEventsRefs<T extends Object>(Expression<T> Function($PlayEventsAnnotationComposer a) f) {
+    final $PlayEventsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playEvents,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlayEventsTableAnnotationComposer(
+          $PlayEventsAnnotationComposer(
             $db: $db,
             $table: $db.playEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7000,14 +7006,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
     return f(composer);
   }
 
-  Expression<T> trackStatsRefs<T extends Object>(Expression<T> Function($$TrackStatsTableAnnotationComposer a) f) {
-    final $$TrackStatsTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> trackStatsRefs<T extends Object>(Expression<T> Function($TrackStatsAnnotationComposer a) f) {
+    final $TrackStatsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.trackStats,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TrackStatsTableAnnotationComposer(
+          $TrackStatsAnnotationComposer(
             $db: $db,
             $table: $db.trackStats,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7018,16 +7024,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
     return f(composer);
   }
 
-  Expression<T> playlistItemsRefs<T extends Object>(
-    Expression<T> Function($$PlaylistItemsTableAnnotationComposer a) f,
-  ) {
-    final $$PlaylistItemsTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> playlistItemsRefs<T extends Object>(Expression<T> Function($PlaylistItemsAnnotationComposer a) f) {
+    final $PlaylistItemsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playlistItems,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistItemsTableAnnotationComposer(
+          $PlaylistItemsAnnotationComposer(
             $db: $db,
             $table: $db.playlistItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7038,14 +7042,14 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
     return f(composer);
   }
 
-  Expression<T> bookChaptersRefs<T extends Object>(Expression<T> Function($$BookChaptersTableAnnotationComposer a) f) {
-    final $$BookChaptersTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> bookChaptersRefs<T extends Object>(Expression<T> Function($BookChaptersAnnotationComposer a) f) {
+    final $BookChaptersAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookChapters,
       getReferencedColumn: (t) => t.trackId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookChaptersTableAnnotationComposer(
+          $BookChaptersAnnotationComposer(
             $db: $db,
             $table: $db.bookChapters,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7057,18 +7061,18 @@ class $$TracksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tracks
   }
 }
 
-class $$TracksTableTableManager
+class $TracksTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $TracksTable,
+          Tracks,
           TrackRow,
-          $$TracksTableFilterComposer,
-          $$TracksTableOrderingComposer,
-          $$TracksTableAnnotationComposer,
-          $$TracksTableCreateCompanionBuilder,
-          $$TracksTableUpdateCompanionBuilder,
-          (TrackRow, $$TracksTableReferences),
+          $TracksFilterComposer,
+          $TracksOrderingComposer,
+          $TracksAnnotationComposer,
+          $TracksCreateCompanionBuilder,
+          $TracksUpdateCompanionBuilder,
+          (TrackRow, $TracksReferences),
           TrackRow,
           PrefetchHooks Function({
             bool folderId,
@@ -7079,14 +7083,14 @@ class $$TracksTableTableManager
             bool bookChaptersRefs,
           })
         > {
-  $$TracksTableTableManager(_$OxwaldDatabase db, $TracksTable table)
+  $TracksTableManager(_$OxwaldDatabase db, Tracks table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$TracksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$TracksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$TracksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $TracksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $TracksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $TracksAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -7195,9 +7199,8 @@ class $$TracksTableTableManager
                 addedAt: addedAt,
                 searchText: searchText,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable<$TracksTable, TrackRow>(table), $$TracksTableReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable<Tracks, TrackRow>(table), $TracksReferences(db, table, e))).toList(),
           prefetchHooksCallback:
               ({
                 folderId = false,
@@ -7237,8 +7240,8 @@ class $$TracksTableTableManager
                               state.withJoin(
                                     currentTable: table,
                                     currentColumn: table.folderId,
-                                    referencedTable: $$TracksTableReferences._folderIdTable(db),
-                                    referencedColumn: $$TracksTableReferences._folderIdTable(db).id,
+                                    referencedTable: $TracksReferences._folderIdTable(db),
+                                    referencedColumn: $TracksReferences._folderIdTable(db).id,
                                   )
                                   as T;
                         }
@@ -7248,51 +7251,46 @@ class $$TracksTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (embeddingsRefs)
-                        await $_getPrefetchedDataByColumns<TrackRow, $TracksTable, EmbeddingRow, $EmbeddingsTable>(
+                        await $_getPrefetchedDataByColumns<TrackRow, Tracks, EmbeddingRow, Embeddings>(
                           currentTable: table,
-                          referencedTable: $$TracksTableReferences._embeddingsRefsTable(db),
-                          managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).embeddingsRefs,
+                          referencedTable: $TracksReferences._embeddingsRefsTable(db),
+                          managerFromTypedResult: (p0) => $TracksReferences(db, table, p0).embeddingsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
                       if (playEventsRefs)
-                        await $_getPrefetchedDataByColumns<TrackRow, $TracksTable, PlayEventRow, $PlayEventsTable>(
+                        await $_getPrefetchedDataByColumns<TrackRow, Tracks, PlayEventRow, PlayEvents>(
                           currentTable: table,
-                          referencedTable: $$TracksTableReferences._playEventsRefsTable(db),
-                          managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).playEventsRefs,
+                          referencedTable: $TracksReferences._playEventsRefsTable(db),
+                          managerFromTypedResult: (p0) => $TracksReferences(db, table, p0).playEventsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
                       if (trackStatsRefs)
-                        await $_getPrefetchedDataByColumns<TrackRow, $TracksTable, TrackStatsRow, $TrackStatsTable>(
+                        await $_getPrefetchedDataByColumns<TrackRow, Tracks, TrackStatsRow, TrackStats>(
                           currentTable: table,
-                          referencedTable: $$TracksTableReferences._trackStatsRefsTable(db),
-                          managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).trackStatsRefs,
+                          referencedTable: $TracksReferences._trackStatsRefsTable(db),
+                          managerFromTypedResult: (p0) => $TracksReferences(db, table, p0).trackStatsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
                       if (playlistItemsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          TrackRow,
-                          $TracksTable,
-                          PlaylistItemRow,
-                          $PlaylistItemsTable
-                        >(
+                        await $_getPrefetchedDataByColumns<TrackRow, Tracks, PlaylistItemRow, PlaylistItems>(
                           currentTable: table,
-                          referencedTable: $$TracksTableReferences._playlistItemsRefsTable(db),
-                          managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).playlistItemsRefs,
+                          referencedTable: $TracksReferences._playlistItemsRefsTable(db),
+                          managerFromTypedResult: (p0) => $TracksReferences(db, table, p0).playlistItemsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
                       if (bookChaptersRefs)
-                        await $_getPrefetchedDataByColumns<TrackRow, $TracksTable, BookChapterRow, $BookChaptersTable>(
+                        await $_getPrefetchedDataByColumns<TrackRow, Tracks, BookChapterRow, BookChapters>(
                           currentTable: table,
-                          referencedTable: $$TracksTableReferences._bookChaptersRefsTable(db),
-                          managerFromTypedResult: (p0) => $$TracksTableReferences(db, table, p0).bookChaptersRefs,
+                          referencedTable: $TracksReferences._bookChaptersRefsTable(db),
+                          managerFromTypedResult: (p0) => $TracksReferences(db, table, p0).bookChaptersRefs,
                           currentColumn: 'id',
                           referencedColumn: 'track_id',
                           typedResults: items,
@@ -7305,17 +7303,17 @@ class $$TracksTableTableManager
       );
 }
 
-typedef $$TracksTableProcessedTableManager =
+typedef $TracksProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $TracksTable,
+      Tracks,
       TrackRow,
-      $$TracksTableFilterComposer,
-      $$TracksTableOrderingComposer,
-      $$TracksTableAnnotationComposer,
-      $$TracksTableCreateCompanionBuilder,
-      $$TracksTableUpdateCompanionBuilder,
-      (TrackRow, $$TracksTableReferences),
+      $TracksFilterComposer,
+      $TracksOrderingComposer,
+      $TracksAnnotationComposer,
+      $TracksCreateCompanionBuilder,
+      $TracksUpdateCompanionBuilder,
+      (TrackRow, $TracksReferences),
       TrackRow,
       PrefetchHooks Function({
         bool folderId,
@@ -7326,7 +7324,7 @@ typedef $$TracksTableProcessedTableManager =
         bool bookChaptersRefs,
       })
     >;
-typedef $$EmbeddingsTableCreateCompanionBuilder =
+typedef $EmbeddingsCreateCompanionBuilder =
     EmbeddingsCompanion Function({
       Value<int> trackId,
       required Uint8List backbone,
@@ -7337,7 +7335,7 @@ typedef $$EmbeddingsTableCreateCompanionBuilder =
       required String modelVer,
       required int analyzedAt,
     });
-typedef $$EmbeddingsTableUpdateCompanionBuilder =
+typedef $EmbeddingsUpdateCompanionBuilder =
     EmbeddingsCompanion Function({
       Value<int> trackId,
       Value<Uint8List> backbone,
@@ -7349,23 +7347,23 @@ typedef $$EmbeddingsTableUpdateCompanionBuilder =
       Value<int> analyzedAt,
     });
 
-final class $$EmbeddingsTableReferences extends BaseReferences<_$OxwaldDatabase, $EmbeddingsTable, EmbeddingRow> {
-  $$EmbeddingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $EmbeddingsReferences extends BaseReferences<_$OxwaldDatabase, Embeddings, EmbeddingRow> {
+  $EmbeddingsReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TracksTable _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('embedding__track_id__track__id');
+  static Tracks _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('embedding__track_id__track__id');
 
-  $$TracksTableProcessedTableManager get trackId {
+  $TracksProcessedTableManager get trackId {
     final $_column = $_itemColumn<int>('track_id')!;
 
-    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
+    final manager = $TracksTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$EmbeddingsTableFilterComposer extends Composer<_$OxwaldDatabase, $EmbeddingsTable> {
-  $$EmbeddingsTableFilterComposer({
+class $EmbeddingsFilterComposer extends Composer<_$OxwaldDatabase, Embeddings> {
+  $EmbeddingsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7393,14 +7391,14 @@ class $$EmbeddingsTableFilterComposer extends Composer<_$OxwaldDatabase, $Embedd
   ColumnFilters<int> get analyzedAt =>
       $composableBuilder(column: $table.analyzedAt, builder: (column) => ColumnFilters(column));
 
-  $$TracksTableFilterComposer get trackId {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  $TracksFilterComposer get trackId {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7412,8 +7410,8 @@ class $$EmbeddingsTableFilterComposer extends Composer<_$OxwaldDatabase, $Embedd
   }
 }
 
-class $$EmbeddingsTableOrderingComposer extends Composer<_$OxwaldDatabase, $EmbeddingsTable> {
-  $$EmbeddingsTableOrderingComposer({
+class $EmbeddingsOrderingComposer extends Composer<_$OxwaldDatabase, Embeddings> {
+  $EmbeddingsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7441,14 +7439,14 @@ class $$EmbeddingsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Embe
   ColumnOrderings<int> get analyzedAt =>
       $composableBuilder(column: $table.analyzedAt, builder: (column) => ColumnOrderings(column));
 
-  $$TracksTableOrderingComposer get trackId {
-    final $$TracksTableOrderingComposer composer = $composerBuilder(
+  $TracksOrderingComposer get trackId {
+    final $TracksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableOrderingComposer(
+          $TracksOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7460,8 +7458,8 @@ class $$EmbeddingsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Embe
   }
 }
 
-class $$EmbeddingsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $EmbeddingsTable> {
-  $$EmbeddingsTableAnnotationComposer({
+class $EmbeddingsAnnotationComposer extends Composer<_$OxwaldDatabase, Embeddings> {
+  $EmbeddingsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7482,14 +7480,14 @@ class $$EmbeddingsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Em
 
   GeneratedColumn<int> get analyzedAt => $composableBuilder(column: $table.analyzedAt, builder: (column) => column);
 
-  $$TracksTableAnnotationComposer get trackId {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  $TracksAnnotationComposer get trackId {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7501,29 +7499,29 @@ class $$EmbeddingsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Em
   }
 }
 
-class $$EmbeddingsTableTableManager
+class $EmbeddingsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $EmbeddingsTable,
+          Embeddings,
           EmbeddingRow,
-          $$EmbeddingsTableFilterComposer,
-          $$EmbeddingsTableOrderingComposer,
-          $$EmbeddingsTableAnnotationComposer,
-          $$EmbeddingsTableCreateCompanionBuilder,
-          $$EmbeddingsTableUpdateCompanionBuilder,
-          (EmbeddingRow, $$EmbeddingsTableReferences),
+          $EmbeddingsFilterComposer,
+          $EmbeddingsOrderingComposer,
+          $EmbeddingsAnnotationComposer,
+          $EmbeddingsCreateCompanionBuilder,
+          $EmbeddingsUpdateCompanionBuilder,
+          (EmbeddingRow, $EmbeddingsReferences),
           EmbeddingRow,
           PrefetchHooks Function({bool trackId})
         > {
-  $$EmbeddingsTableTableManager(_$OxwaldDatabase db, $EmbeddingsTable table)
+  $EmbeddingsTableManager(_$OxwaldDatabase db, Embeddings table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$EmbeddingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$EmbeddingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$EmbeddingsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $EmbeddingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $EmbeddingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $EmbeddingsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> trackId = const Value.absent(),
@@ -7565,9 +7563,7 @@ class $$EmbeddingsTableTableManager
                 analyzedAt: analyzedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (e.readTable<$EmbeddingsTable, EmbeddingRow>(table), $$EmbeddingsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable<Embeddings, EmbeddingRow>(table), $EmbeddingsReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({trackId = false}) {
             return PrefetchHooks(
@@ -7594,8 +7590,8 @@ class $$EmbeddingsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.trackId,
-                                referencedTable: $$EmbeddingsTableReferences._trackIdTable(db),
-                                referencedColumn: $$EmbeddingsTableReferences._trackIdTable(db).id,
+                                referencedTable: $EmbeddingsReferences._trackIdTable(db),
+                                referencedColumn: $EmbeddingsReferences._trackIdTable(db).id,
                               )
                               as T;
                     }
@@ -7611,21 +7607,21 @@ class $$EmbeddingsTableTableManager
       );
 }
 
-typedef $$EmbeddingsTableProcessedTableManager =
+typedef $EmbeddingsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $EmbeddingsTable,
+      Embeddings,
       EmbeddingRow,
-      $$EmbeddingsTableFilterComposer,
-      $$EmbeddingsTableOrderingComposer,
-      $$EmbeddingsTableAnnotationComposer,
-      $$EmbeddingsTableCreateCompanionBuilder,
-      $$EmbeddingsTableUpdateCompanionBuilder,
-      (EmbeddingRow, $$EmbeddingsTableReferences),
+      $EmbeddingsFilterComposer,
+      $EmbeddingsOrderingComposer,
+      $EmbeddingsAnnotationComposer,
+      $EmbeddingsCreateCompanionBuilder,
+      $EmbeddingsUpdateCompanionBuilder,
+      (EmbeddingRow, $EmbeddingsReferences),
       EmbeddingRow,
       PrefetchHooks Function({bool trackId})
     >;
-typedef $$PlayEventsTableCreateCompanionBuilder =
+typedef $PlayEventsCreateCompanionBuilder =
     PlayEventsCompanion Function({
       required String id,
       required int trackId,
@@ -7651,7 +7647,7 @@ typedef $$PlayEventsTableCreateCompanionBuilder =
       Value<AudioOutput?> ctxOutput,
       Value<int> rowid,
     });
-typedef $$PlayEventsTableUpdateCompanionBuilder =
+typedef $PlayEventsUpdateCompanionBuilder =
     PlayEventsCompanion Function({
       Value<String> id,
       Value<int> trackId,
@@ -7678,23 +7674,23 @@ typedef $$PlayEventsTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$PlayEventsTableReferences extends BaseReferences<_$OxwaldDatabase, $PlayEventsTable, PlayEventRow> {
-  $$PlayEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $PlayEventsReferences extends BaseReferences<_$OxwaldDatabase, PlayEvents, PlayEventRow> {
+  $PlayEventsReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TracksTable _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('play_event__track_id__track__id');
+  static Tracks _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('play_event__track_id__track__id');
 
-  $$TracksTableProcessedTableManager get trackId {
+  $TracksProcessedTableManager get trackId {
     final $_column = $_itemColumn<int>('track_id')!;
 
-    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
+    final manager = $TracksTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$PlayEventsTableFilterComposer extends Composer<_$OxwaldDatabase, $PlayEventsTable> {
-  $$PlayEventsTableFilterComposer({
+class $PlayEventsFilterComposer extends Composer<_$OxwaldDatabase, PlayEvents> {
+  $PlayEventsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7763,14 +7759,14 @@ class $$PlayEventsTableFilterComposer extends Composer<_$OxwaldDatabase, $PlayEv
   ColumnWithTypeConverterFilters<AudioOutput?, AudioOutput, String> get ctxOutput =>
       $composableBuilder(column: $table.ctxOutput, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  $$TracksTableFilterComposer get trackId {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  $TracksFilterComposer get trackId {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7782,8 +7778,8 @@ class $$PlayEventsTableFilterComposer extends Composer<_$OxwaldDatabase, $PlayEv
   }
 }
 
-class $$PlayEventsTableOrderingComposer extends Composer<_$OxwaldDatabase, $PlayEventsTable> {
-  $$PlayEventsTableOrderingComposer({
+class $PlayEventsOrderingComposer extends Composer<_$OxwaldDatabase, PlayEvents> {
+  $PlayEventsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7852,14 +7848,14 @@ class $$PlayEventsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Play
   ColumnOrderings<String> get ctxOutput =>
       $composableBuilder(column: $table.ctxOutput, builder: (column) => ColumnOrderings(column));
 
-  $$TracksTableOrderingComposer get trackId {
-    final $$TracksTableOrderingComposer composer = $composerBuilder(
+  $TracksOrderingComposer get trackId {
+    final $TracksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableOrderingComposer(
+          $TracksOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7871,8 +7867,8 @@ class $$PlayEventsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Play
   }
 }
 
-class $$PlayEventsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $PlayEventsTable> {
-  $$PlayEventsTableAnnotationComposer({
+class $PlayEventsAnnotationComposer extends Composer<_$OxwaldDatabase, PlayEvents> {
+  $PlayEventsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7930,14 +7926,14 @@ class $$PlayEventsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Pl
   GeneratedColumnWithTypeConverter<AudioOutput?, String> get ctxOutput =>
       $composableBuilder(column: $table.ctxOutput, builder: (column) => column);
 
-  $$TracksTableAnnotationComposer get trackId {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  $TracksAnnotationComposer get trackId {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -7949,29 +7945,29 @@ class $$PlayEventsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Pl
   }
 }
 
-class $$PlayEventsTableTableManager
+class $PlayEventsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $PlayEventsTable,
+          PlayEvents,
           PlayEventRow,
-          $$PlayEventsTableFilterComposer,
-          $$PlayEventsTableOrderingComposer,
-          $$PlayEventsTableAnnotationComposer,
-          $$PlayEventsTableCreateCompanionBuilder,
-          $$PlayEventsTableUpdateCompanionBuilder,
-          (PlayEventRow, $$PlayEventsTableReferences),
+          $PlayEventsFilterComposer,
+          $PlayEventsOrderingComposer,
+          $PlayEventsAnnotationComposer,
+          $PlayEventsCreateCompanionBuilder,
+          $PlayEventsUpdateCompanionBuilder,
+          (PlayEventRow, $PlayEventsReferences),
           PlayEventRow,
           PrefetchHooks Function({bool trackId})
         > {
-  $$PlayEventsTableTableManager(_$OxwaldDatabase db, $PlayEventsTable table)
+  $PlayEventsTableManager(_$OxwaldDatabase db, PlayEvents table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$PlayEventsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PlayEventsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PlayEventsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $PlayEventsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $PlayEventsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $PlayEventsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -8073,9 +8069,7 @@ class $$PlayEventsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (e.readTable<$PlayEventsTable, PlayEventRow>(table), $$PlayEventsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable<PlayEvents, PlayEventRow>(table), $PlayEventsReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({trackId = false}) {
             return PrefetchHooks(
@@ -8102,8 +8096,8 @@ class $$PlayEventsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.trackId,
-                                referencedTable: $$PlayEventsTableReferences._trackIdTable(db),
-                                referencedColumn: $$PlayEventsTableReferences._trackIdTable(db).id,
+                                referencedTable: $PlayEventsReferences._trackIdTable(db),
+                                referencedColumn: $PlayEventsReferences._trackIdTable(db).id,
                               )
                               as T;
                     }
@@ -8119,21 +8113,21 @@ class $$PlayEventsTableTableManager
       );
 }
 
-typedef $$PlayEventsTableProcessedTableManager =
+typedef $PlayEventsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $PlayEventsTable,
+      PlayEvents,
       PlayEventRow,
-      $$PlayEventsTableFilterComposer,
-      $$PlayEventsTableOrderingComposer,
-      $$PlayEventsTableAnnotationComposer,
-      $$PlayEventsTableCreateCompanionBuilder,
-      $$PlayEventsTableUpdateCompanionBuilder,
-      (PlayEventRow, $$PlayEventsTableReferences),
+      $PlayEventsFilterComposer,
+      $PlayEventsOrderingComposer,
+      $PlayEventsAnnotationComposer,
+      $PlayEventsCreateCompanionBuilder,
+      $PlayEventsUpdateCompanionBuilder,
+      (PlayEventRow, $PlayEventsReferences),
       PlayEventRow,
       PrefetchHooks Function({bool trackId})
     >;
-typedef $$TrackStatsTableCreateCompanionBuilder =
+typedef $TrackStatsCreateCompanionBuilder =
     TrackStatsCompanion Function({
       Value<int> trackId,
       Value<int> plays,
@@ -8143,7 +8137,7 @@ typedef $$TrackStatsTableCreateCompanionBuilder =
       Value<int?> lastPlayed,
       Value<Rating> rating,
     });
-typedef $$TrackStatsTableUpdateCompanionBuilder =
+typedef $TrackStatsUpdateCompanionBuilder =
     TrackStatsCompanion Function({
       Value<int> trackId,
       Value<int> plays,
@@ -8154,23 +8148,23 @@ typedef $$TrackStatsTableUpdateCompanionBuilder =
       Value<Rating> rating,
     });
 
-final class $$TrackStatsTableReferences extends BaseReferences<_$OxwaldDatabase, $TrackStatsTable, TrackStatsRow> {
-  $$TrackStatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $TrackStatsReferences extends BaseReferences<_$OxwaldDatabase, TrackStats, TrackStatsRow> {
+  $TrackStatsReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TracksTable _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('track_stats__track_id__track__id');
+  static Tracks _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('track_stats__track_id__track__id');
 
-  $$TracksTableProcessedTableManager get trackId {
+  $TracksProcessedTableManager get trackId {
     final $_column = $_itemColumn<int>('track_id')!;
 
-    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
+    final manager = $TracksTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$TrackStatsTableFilterComposer extends Composer<_$OxwaldDatabase, $TrackStatsTable> {
-  $$TrackStatsTableFilterComposer({
+class $TrackStatsFilterComposer extends Composer<_$OxwaldDatabase, TrackStats> {
+  $TrackStatsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8194,14 +8188,14 @@ class $$TrackStatsTableFilterComposer extends Composer<_$OxwaldDatabase, $TrackS
   ColumnWithTypeConverterFilters<Rating, Rating, int> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  $$TracksTableFilterComposer get trackId {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  $TracksFilterComposer get trackId {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8213,8 +8207,8 @@ class $$TrackStatsTableFilterComposer extends Composer<_$OxwaldDatabase, $TrackS
   }
 }
 
-class $$TrackStatsTableOrderingComposer extends Composer<_$OxwaldDatabase, $TrackStatsTable> {
-  $$TrackStatsTableOrderingComposer({
+class $TrackStatsOrderingComposer extends Composer<_$OxwaldDatabase, TrackStats> {
+  $TrackStatsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8239,14 +8233,14 @@ class $$TrackStatsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Trac
   ColumnOrderings<int> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => ColumnOrderings(column));
 
-  $$TracksTableOrderingComposer get trackId {
-    final $$TracksTableOrderingComposer composer = $composerBuilder(
+  $TracksOrderingComposer get trackId {
+    final $TracksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableOrderingComposer(
+          $TracksOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8258,8 +8252,8 @@ class $$TrackStatsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Trac
   }
 }
 
-class $$TrackStatsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $TrackStatsTable> {
-  $$TrackStatsTableAnnotationComposer({
+class $TrackStatsAnnotationComposer extends Composer<_$OxwaldDatabase, TrackStats> {
+  $TrackStatsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8279,14 +8273,14 @@ class $$TrackStatsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tr
   GeneratedColumnWithTypeConverter<Rating, int> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
 
-  $$TracksTableAnnotationComposer get trackId {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  $TracksAnnotationComposer get trackId {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8298,29 +8292,29 @@ class $$TrackStatsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Tr
   }
 }
 
-class $$TrackStatsTableTableManager
+class $TrackStatsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $TrackStatsTable,
+          TrackStats,
           TrackStatsRow,
-          $$TrackStatsTableFilterComposer,
-          $$TrackStatsTableOrderingComposer,
-          $$TrackStatsTableAnnotationComposer,
-          $$TrackStatsTableCreateCompanionBuilder,
-          $$TrackStatsTableUpdateCompanionBuilder,
-          (TrackStatsRow, $$TrackStatsTableReferences),
+          $TrackStatsFilterComposer,
+          $TrackStatsOrderingComposer,
+          $TrackStatsAnnotationComposer,
+          $TrackStatsCreateCompanionBuilder,
+          $TrackStatsUpdateCompanionBuilder,
+          (TrackStatsRow, $TrackStatsReferences),
           TrackStatsRow,
           PrefetchHooks Function({bool trackId})
         > {
-  $$TrackStatsTableTableManager(_$OxwaldDatabase db, $TrackStatsTable table)
+  $TrackStatsTableManager(_$OxwaldDatabase db, TrackStats table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$TrackStatsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$TrackStatsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$TrackStatsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $TrackStatsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $TrackStatsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $TrackStatsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> trackId = const Value.absent(),
@@ -8358,9 +8352,7 @@ class $$TrackStatsTableTableManager
                 rating: rating,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (e.readTable<$TrackStatsTable, TrackStatsRow>(table), $$TrackStatsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable<TrackStats, TrackStatsRow>(table), $TrackStatsReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({trackId = false}) {
             return PrefetchHooks(
@@ -8387,8 +8379,8 @@ class $$TrackStatsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.trackId,
-                                referencedTable: $$TrackStatsTableReferences._trackIdTable(db),
-                                referencedColumn: $$TrackStatsTableReferences._trackIdTable(db).id,
+                                referencedTable: $TrackStatsReferences._trackIdTable(db),
+                                referencedColumn: $TrackStatsReferences._trackIdTable(db).id,
                               )
                               as T;
                     }
@@ -8404,21 +8396,21 @@ class $$TrackStatsTableTableManager
       );
 }
 
-typedef $$TrackStatsTableProcessedTableManager =
+typedef $TrackStatsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $TrackStatsTable,
+      TrackStats,
       TrackStatsRow,
-      $$TrackStatsTableFilterComposer,
-      $$TrackStatsTableOrderingComposer,
-      $$TrackStatsTableAnnotationComposer,
-      $$TrackStatsTableCreateCompanionBuilder,
-      $$TrackStatsTableUpdateCompanionBuilder,
-      (TrackStatsRow, $$TrackStatsTableReferences),
+      $TrackStatsFilterComposer,
+      $TrackStatsOrderingComposer,
+      $TrackStatsAnnotationComposer,
+      $TrackStatsCreateCompanionBuilder,
+      $TrackStatsUpdateCompanionBuilder,
+      (TrackStatsRow, $TrackStatsReferences),
       TrackStatsRow,
       PrefetchHooks Function({bool trackId})
     >;
-typedef $$PlaylistsTableCreateCompanionBuilder =
+typedef $PlaylistsCreateCompanionBuilder =
     PlaylistsCompanion Function({
       Value<int> id,
       required String name,
@@ -8428,7 +8420,7 @@ typedef $$PlaylistsTableCreateCompanionBuilder =
       required int createdAt,
       required int updatedAt,
     });
-typedef $$PlaylistsTableUpdateCompanionBuilder =
+typedef $PlaylistsUpdateCompanionBuilder =
     PlaylistsCompanion Function({
       Value<int> id,
       Value<String> name,
@@ -8439,14 +8431,14 @@ typedef $$PlaylistsTableUpdateCompanionBuilder =
       Value<int> updatedAt,
     });
 
-final class $$PlaylistsTableReferences extends BaseReferences<_$OxwaldDatabase, $PlaylistsTable, PlaylistRow> {
-  $$PlaylistsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $PlaylistsReferences extends BaseReferences<_$OxwaldDatabase, Playlists, PlaylistRow> {
+  $PlaylistsReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$PlaylistItemsTable, List<PlaylistItemRow>> _playlistItemsRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<PlaylistItems, List<PlaylistItemRow>> _playlistItemsRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.playlistItems, aliasName: 'playlist__id__playlist_item__playlist_id');
 
-  $$PlaylistItemsTableProcessedTableManager get playlistItemsRefs {
-    final manager = $$PlaylistItemsTableTableManager(
+  $PlaylistItemsProcessedTableManager get playlistItemsRefs {
+    final manager = $PlaylistItemsTableManager(
       $_db,
       $_db.playlistItems,
     ).filter((f) => f.playlistId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -8456,8 +8448,8 @@ final class $$PlaylistsTableReferences extends BaseReferences<_$OxwaldDatabase, 
   }
 }
 
-class $$PlaylistsTableFilterComposer extends Composer<_$OxwaldDatabase, $PlaylistsTable> {
-  $$PlaylistsTableFilterComposer({
+class $PlaylistsFilterComposer extends Composer<_$OxwaldDatabase, Playlists> {
+  $PlaylistsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8482,14 +8474,14 @@ class $$PlaylistsTableFilterComposer extends Composer<_$OxwaldDatabase, $Playlis
   ColumnFilters<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> playlistItemsRefs(Expression<bool> Function($$PlaylistItemsTableFilterComposer f) f) {
-    final $$PlaylistItemsTableFilterComposer composer = $composerBuilder(
+  Expression<bool> playlistItemsRefs(Expression<bool> Function($PlaylistItemsFilterComposer f) f) {
+    final $PlaylistItemsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playlistItems,
       getReferencedColumn: (t) => t.playlistId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistItemsTableFilterComposer(
+          $PlaylistItemsFilterComposer(
             $db: $db,
             $table: $db.playlistItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8501,8 +8493,8 @@ class $$PlaylistsTableFilterComposer extends Composer<_$OxwaldDatabase, $Playlis
   }
 }
 
-class $$PlaylistsTableOrderingComposer extends Composer<_$OxwaldDatabase, $PlaylistsTable> {
-  $$PlaylistsTableOrderingComposer({
+class $PlaylistsOrderingComposer extends Composer<_$OxwaldDatabase, Playlists> {
+  $PlaylistsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8530,8 +8522,8 @@ class $$PlaylistsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Playl
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$PlaylistsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $PlaylistsTable> {
-  $$PlaylistsTableAnnotationComposer({
+class $PlaylistsAnnotationComposer extends Composer<_$OxwaldDatabase, Playlists> {
+  $PlaylistsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8552,16 +8544,14 @@ class $$PlaylistsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Pla
 
   GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  Expression<T> playlistItemsRefs<T extends Object>(
-    Expression<T> Function($$PlaylistItemsTableAnnotationComposer a) f,
-  ) {
-    final $$PlaylistItemsTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> playlistItemsRefs<T extends Object>(Expression<T> Function($PlaylistItemsAnnotationComposer a) f) {
+    final $PlaylistItemsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.playlistItems,
       getReferencedColumn: (t) => t.playlistId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistItemsTableAnnotationComposer(
+          $PlaylistItemsAnnotationComposer(
             $db: $db,
             $table: $db.playlistItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8573,29 +8563,29 @@ class $$PlaylistsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Pla
   }
 }
 
-class $$PlaylistsTableTableManager
+class $PlaylistsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $PlaylistsTable,
+          Playlists,
           PlaylistRow,
-          $$PlaylistsTableFilterComposer,
-          $$PlaylistsTableOrderingComposer,
-          $$PlaylistsTableAnnotationComposer,
-          $$PlaylistsTableCreateCompanionBuilder,
-          $$PlaylistsTableUpdateCompanionBuilder,
-          (PlaylistRow, $$PlaylistsTableReferences),
+          $PlaylistsFilterComposer,
+          $PlaylistsOrderingComposer,
+          $PlaylistsAnnotationComposer,
+          $PlaylistsCreateCompanionBuilder,
+          $PlaylistsUpdateCompanionBuilder,
+          (PlaylistRow, $PlaylistsReferences),
           PlaylistRow,
           PrefetchHooks Function({bool playlistItemsRefs})
         > {
-  $$PlaylistsTableTableManager(_$OxwaldDatabase db, $PlaylistsTable table)
+  $PlaylistsTableManager(_$OxwaldDatabase db, Playlists table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$PlaylistsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PlaylistsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PlaylistsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $PlaylistsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $PlaylistsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $PlaylistsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -8632,9 +8622,8 @@ class $$PlaylistsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable<$PlaylistsTable, PlaylistRow>(table), $$PlaylistsTableReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable<Playlists, PlaylistRow>(table), $PlaylistsReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({playlistItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
@@ -8643,15 +8632,10 @@ class $$PlaylistsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (playlistItemsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      PlaylistRow,
-                      $PlaylistsTable,
-                      PlaylistItemRow,
-                      $PlaylistItemsTable
-                    >(
+                    await $_getPrefetchedDataByColumns<PlaylistRow, Playlists, PlaylistItemRow, PlaylistItems>(
                       currentTable: table,
-                      referencedTable: $$PlaylistsTableReferences._playlistItemsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$PlaylistsTableReferences(db, table, p0).playlistItemsRefs,
+                      referencedTable: $PlaylistsReferences._playlistItemsRefsTable(db),
+                      managerFromTypedResult: (p0) => $PlaylistsReferences(db, table, p0).playlistItemsRefs,
                       currentColumn: 'id',
                       referencedColumn: 'playlist_id',
                       typedResults: items,
@@ -8664,60 +8648,59 @@ class $$PlaylistsTableTableManager
       );
 }
 
-typedef $$PlaylistsTableProcessedTableManager =
+typedef $PlaylistsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $PlaylistsTable,
+      Playlists,
       PlaylistRow,
-      $$PlaylistsTableFilterComposer,
-      $$PlaylistsTableOrderingComposer,
-      $$PlaylistsTableAnnotationComposer,
-      $$PlaylistsTableCreateCompanionBuilder,
-      $$PlaylistsTableUpdateCompanionBuilder,
-      (PlaylistRow, $$PlaylistsTableReferences),
+      $PlaylistsFilterComposer,
+      $PlaylistsOrderingComposer,
+      $PlaylistsAnnotationComposer,
+      $PlaylistsCreateCompanionBuilder,
+      $PlaylistsUpdateCompanionBuilder,
+      (PlaylistRow, $PlaylistsReferences),
       PlaylistRow,
       PrefetchHooks Function({bool playlistItemsRefs})
     >;
-typedef $$PlaylistItemsTableCreateCompanionBuilder =
+typedef $PlaylistItemsCreateCompanionBuilder =
     PlaylistItemsCompanion Function({
       Value<int> id,
       required int playlistId,
       required int trackId,
       required String pos,
     });
-typedef $$PlaylistItemsTableUpdateCompanionBuilder =
+typedef $PlaylistItemsUpdateCompanionBuilder =
     PlaylistItemsCompanion Function({Value<int> id, Value<int> playlistId, Value<int> trackId, Value<String> pos});
 
-final class $$PlaylistItemsTableReferences
-    extends BaseReferences<_$OxwaldDatabase, $PlaylistItemsTable, PlaylistItemRow> {
-  $$PlaylistItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $PlaylistItemsReferences extends BaseReferences<_$OxwaldDatabase, PlaylistItems, PlaylistItemRow> {
+  $PlaylistItemsReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $PlaylistsTable _playlistIdTable(_$OxwaldDatabase db) =>
+  static Playlists _playlistIdTable(_$OxwaldDatabase db) =>
       db.playlists.createAlias('playlist_item__playlist_id__playlist__id');
 
-  $$PlaylistsTableProcessedTableManager get playlistId {
+  $PlaylistsProcessedTableManager get playlistId {
     final $_column = $_itemColumn<int>('playlist_id')!;
 
-    final manager = $$PlaylistsTableTableManager($_db, $_db.playlists).filter((f) => f.id.sqlEquals($_column));
+    final manager = $PlaylistsTableManager($_db, $_db.playlists).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_playlistIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static $TracksTable _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('playlist_item__track_id__track__id');
+  static Tracks _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('playlist_item__track_id__track__id');
 
-  $$TracksTableProcessedTableManager get trackId {
+  $TracksProcessedTableManager get trackId {
     final $_column = $_itemColumn<int>('track_id')!;
 
-    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
+    final manager = $TracksTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$PlaylistItemsTableFilterComposer extends Composer<_$OxwaldDatabase, $PlaylistItemsTable> {
-  $$PlaylistItemsTableFilterComposer({
+class $PlaylistItemsFilterComposer extends Composer<_$OxwaldDatabase, PlaylistItems> {
+  $PlaylistItemsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8728,14 +8711,14 @@ class $$PlaylistItemsTableFilterComposer extends Composer<_$OxwaldDatabase, $Pla
 
   ColumnFilters<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => ColumnFilters(column));
 
-  $$PlaylistsTableFilterComposer get playlistId {
-    final $$PlaylistsTableFilterComposer composer = $composerBuilder(
+  $PlaylistsFilterComposer get playlistId {
+    final $PlaylistsFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.playlistId,
       referencedTable: $db.playlists,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistsTableFilterComposer(
+          $PlaylistsFilterComposer(
             $db: $db,
             $table: $db.playlists,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8746,14 +8729,14 @@ class $$PlaylistItemsTableFilterComposer extends Composer<_$OxwaldDatabase, $Pla
     return composer;
   }
 
-  $$TracksTableFilterComposer get trackId {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  $TracksFilterComposer get trackId {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8765,8 +8748,8 @@ class $$PlaylistItemsTableFilterComposer extends Composer<_$OxwaldDatabase, $Pla
   }
 }
 
-class $$PlaylistItemsTableOrderingComposer extends Composer<_$OxwaldDatabase, $PlaylistItemsTable> {
-  $$PlaylistItemsTableOrderingComposer({
+class $PlaylistItemsOrderingComposer extends Composer<_$OxwaldDatabase, PlaylistItems> {
+  $PlaylistItemsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8778,14 +8761,14 @@ class $$PlaylistItemsTableOrderingComposer extends Composer<_$OxwaldDatabase, $P
   ColumnOrderings<String> get pos =>
       $composableBuilder(column: $table.pos, builder: (column) => ColumnOrderings(column));
 
-  $$PlaylistsTableOrderingComposer get playlistId {
-    final $$PlaylistsTableOrderingComposer composer = $composerBuilder(
+  $PlaylistsOrderingComposer get playlistId {
+    final $PlaylistsOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.playlistId,
       referencedTable: $db.playlists,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistsTableOrderingComposer(
+          $PlaylistsOrderingComposer(
             $db: $db,
             $table: $db.playlists,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8796,14 +8779,14 @@ class $$PlaylistItemsTableOrderingComposer extends Composer<_$OxwaldDatabase, $P
     return composer;
   }
 
-  $$TracksTableOrderingComposer get trackId {
-    final $$TracksTableOrderingComposer composer = $composerBuilder(
+  $TracksOrderingComposer get trackId {
+    final $TracksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableOrderingComposer(
+          $TracksOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8815,8 +8798,8 @@ class $$PlaylistItemsTableOrderingComposer extends Composer<_$OxwaldDatabase, $P
   }
 }
 
-class $$PlaylistItemsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $PlaylistItemsTable> {
-  $$PlaylistItemsTableAnnotationComposer({
+class $PlaylistItemsAnnotationComposer extends Composer<_$OxwaldDatabase, PlaylistItems> {
+  $PlaylistItemsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -8827,14 +8810,14 @@ class $$PlaylistItemsTableAnnotationComposer extends Composer<_$OxwaldDatabase, 
 
   GeneratedColumn<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => column);
 
-  $$PlaylistsTableAnnotationComposer get playlistId {
-    final $$PlaylistsTableAnnotationComposer composer = $composerBuilder(
+  $PlaylistsAnnotationComposer get playlistId {
+    final $PlaylistsAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.playlistId,
       referencedTable: $db.playlists,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$PlaylistsTableAnnotationComposer(
+          $PlaylistsAnnotationComposer(
             $db: $db,
             $table: $db.playlists,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8845,14 +8828,14 @@ class $$PlaylistItemsTableAnnotationComposer extends Composer<_$OxwaldDatabase, 
     return composer;
   }
 
-  $$TracksTableAnnotationComposer get trackId {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  $TracksAnnotationComposer get trackId {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -8864,29 +8847,29 @@ class $$PlaylistItemsTableAnnotationComposer extends Composer<_$OxwaldDatabase, 
   }
 }
 
-class $$PlaylistItemsTableTableManager
+class $PlaylistItemsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $PlaylistItemsTable,
+          PlaylistItems,
           PlaylistItemRow,
-          $$PlaylistItemsTableFilterComposer,
-          $$PlaylistItemsTableOrderingComposer,
-          $$PlaylistItemsTableAnnotationComposer,
-          $$PlaylistItemsTableCreateCompanionBuilder,
-          $$PlaylistItemsTableUpdateCompanionBuilder,
-          (PlaylistItemRow, $$PlaylistItemsTableReferences),
+          $PlaylistItemsFilterComposer,
+          $PlaylistItemsOrderingComposer,
+          $PlaylistItemsAnnotationComposer,
+          $PlaylistItemsCreateCompanionBuilder,
+          $PlaylistItemsUpdateCompanionBuilder,
+          (PlaylistItemRow, $PlaylistItemsReferences),
           PlaylistItemRow,
           PrefetchHooks Function({bool playlistId, bool trackId})
         > {
-  $$PlaylistItemsTableTableManager(_$OxwaldDatabase db, $PlaylistItemsTable table)
+  $PlaylistItemsTableManager(_$OxwaldDatabase db, PlaylistItems table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$PlaylistItemsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PlaylistItemsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PlaylistItemsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $PlaylistItemsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $PlaylistItemsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $PlaylistItemsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -8902,12 +8885,7 @@ class $$PlaylistItemsTableTableManager
                 required String pos,
               }) => PlaylistItemsCompanion.insert(id: id, playlistId: playlistId, trackId: trackId, pos: pos),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$PlaylistItemsTable, PlaylistItemRow>(table),
-                  $$PlaylistItemsTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<PlaylistItems, PlaylistItemRow>(table), $PlaylistItemsReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({playlistId = false, trackId = false}) {
             return PrefetchHooks(
@@ -8934,8 +8912,8 @@ class $$PlaylistItemsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.playlistId,
-                                referencedTable: $$PlaylistItemsTableReferences._playlistIdTable(db),
-                                referencedColumn: $$PlaylistItemsTableReferences._playlistIdTable(db).id,
+                                referencedTable: $PlaylistItemsReferences._playlistIdTable(db),
+                                referencedColumn: $PlaylistItemsReferences._playlistIdTable(db).id,
                               )
                               as T;
                     }
@@ -8944,8 +8922,8 @@ class $$PlaylistItemsTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.trackId,
-                                referencedTable: $$PlaylistItemsTableReferences._trackIdTable(db),
-                                referencedColumn: $$PlaylistItemsTableReferences._trackIdTable(db).id,
+                                referencedTable: $PlaylistItemsReferences._trackIdTable(db),
+                                referencedColumn: $PlaylistItemsReferences._trackIdTable(db).id,
                               )
                               as T;
                     }
@@ -8961,21 +8939,21 @@ class $$PlaylistItemsTableTableManager
       );
 }
 
-typedef $$PlaylistItemsTableProcessedTableManager =
+typedef $PlaylistItemsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $PlaylistItemsTable,
+      PlaylistItems,
       PlaylistItemRow,
-      $$PlaylistItemsTableFilterComposer,
-      $$PlaylistItemsTableOrderingComposer,
-      $$PlaylistItemsTableAnnotationComposer,
-      $$PlaylistItemsTableCreateCompanionBuilder,
-      $$PlaylistItemsTableUpdateCompanionBuilder,
-      (PlaylistItemRow, $$PlaylistItemsTableReferences),
+      $PlaylistItemsFilterComposer,
+      $PlaylistItemsOrderingComposer,
+      $PlaylistItemsAnnotationComposer,
+      $PlaylistItemsCreateCompanionBuilder,
+      $PlaylistItemsUpdateCompanionBuilder,
+      (PlaylistItemRow, $PlaylistItemsReferences),
       PlaylistItemRow,
       PrefetchHooks Function({bool playlistId, bool trackId})
     >;
-typedef $$BooksTableCreateCompanionBuilder =
+typedef $BooksCreateCompanionBuilder =
     BooksCompanion Function({
       Value<int> id,
       required String title,
@@ -8989,7 +8967,7 @@ typedef $$BooksTableCreateCompanionBuilder =
       Value<int> chapterIdx,
       required int updatedAt,
     });
-typedef $$BooksTableUpdateCompanionBuilder =
+typedef $BooksUpdateCompanionBuilder =
     BooksCompanion Function({
       Value<int> id,
       Value<String> title,
@@ -9004,25 +8982,25 @@ typedef $$BooksTableUpdateCompanionBuilder =
       Value<int> updatedAt,
     });
 
-final class $$BooksTableReferences extends BaseReferences<_$OxwaldDatabase, $BooksTable, BookRow> {
-  $$BooksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $BooksReferences extends BaseReferences<_$OxwaldDatabase, Books, BookRow> {
+  $BooksReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FoldersTable _folderIdTable(_$OxwaldDatabase db) => db.folders.createAlias('book__folder_id__folder__id');
+  static Folders _folderIdTable(_$OxwaldDatabase db) => db.folders.createAlias('book__folder_id__folder__id');
 
-  $$FoldersTableProcessedTableManager? get folderId {
+  $FoldersProcessedTableManager? get folderId {
     final $_column = $_itemColumn<int>('folder_id');
     if ($_column == null) return null;
-    final manager = $$FoldersTableTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
+    final manager = $FoldersTableManager($_db, $_db.folders).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static MultiTypedResultKey<$BookChaptersTable, List<BookChapterRow>> _bookChaptersRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<BookChapters, List<BookChapterRow>> _bookChaptersRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.bookChapters, aliasName: 'book__id__book_chapter__book_id');
 
-  $$BookChaptersTableProcessedTableManager get bookChaptersRefs {
-    final manager = $$BookChaptersTableTableManager(
+  $BookChaptersProcessedTableManager get bookChaptersRefs {
+    final manager = $BookChaptersTableManager(
       $_db,
       $_db.bookChapters,
     ).filter((f) => f.bookId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -9031,11 +9009,11 @@ final class $$BooksTableReferences extends BaseReferences<_$OxwaldDatabase, $Boo
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$BookmarksTable, List<BookmarkRow>> _bookmarksRefsTable(_$OxwaldDatabase db) =>
+  static MultiTypedResultKey<Bookmarks, List<BookmarkRow>> _bookmarksRefsTable(_$OxwaldDatabase db) =>
       MultiTypedResultKey.fromTable(db.bookmarks, aliasName: 'book__id__bookmark__book_id');
 
-  $$BookmarksTableProcessedTableManager get bookmarksRefs {
-    final manager = $$BookmarksTableTableManager(
+  $BookmarksProcessedTableManager get bookmarksRefs {
+    final manager = $BookmarksTableManager(
       $_db,
       $_db.bookmarks,
     ).filter((f) => f.bookId.id.sqlEquals($_itemColumn<int>('id')!));
@@ -9045,8 +9023,8 @@ final class $$BooksTableReferences extends BaseReferences<_$OxwaldDatabase, $Boo
   }
 }
 
-class $$BooksTableFilterComposer extends Composer<_$OxwaldDatabase, $BooksTable> {
-  $$BooksTableFilterComposer({
+class $BooksFilterComposer extends Composer<_$OxwaldDatabase, Books> {
+  $BooksFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9082,14 +9060,14 @@ class $$BooksTableFilterComposer extends Composer<_$OxwaldDatabase, $BooksTable>
   ColumnFilters<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  $$FoldersTableFilterComposer get folderId {
-    final $$FoldersTableFilterComposer composer = $composerBuilder(
+  $FoldersFilterComposer get folderId {
+    final $FoldersFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableFilterComposer(
+          $FoldersFilterComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9100,14 +9078,14 @@ class $$BooksTableFilterComposer extends Composer<_$OxwaldDatabase, $BooksTable>
     return composer;
   }
 
-  Expression<bool> bookChaptersRefs(Expression<bool> Function($$BookChaptersTableFilterComposer f) f) {
-    final $$BookChaptersTableFilterComposer composer = $composerBuilder(
+  Expression<bool> bookChaptersRefs(Expression<bool> Function($BookChaptersFilterComposer f) f) {
+    final $BookChaptersFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookChapters,
       getReferencedColumn: (t) => t.bookId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookChaptersTableFilterComposer(
+          $BookChaptersFilterComposer(
             $db: $db,
             $table: $db.bookChapters,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9118,14 +9096,14 @@ class $$BooksTableFilterComposer extends Composer<_$OxwaldDatabase, $BooksTable>
     return f(composer);
   }
 
-  Expression<bool> bookmarksRefs(Expression<bool> Function($$BookmarksTableFilterComposer f) f) {
-    final $$BookmarksTableFilterComposer composer = $composerBuilder(
+  Expression<bool> bookmarksRefs(Expression<bool> Function($BookmarksFilterComposer f) f) {
+    final $BookmarksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookmarks,
       getReferencedColumn: (t) => t.bookId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookmarksTableFilterComposer(
+          $BookmarksFilterComposer(
             $db: $db,
             $table: $db.bookmarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9137,8 +9115,8 @@ class $$BooksTableFilterComposer extends Composer<_$OxwaldDatabase, $BooksTable>
   }
 }
 
-class $$BooksTableOrderingComposer extends Composer<_$OxwaldDatabase, $BooksTable> {
-  $$BooksTableOrderingComposer({
+class $BooksOrderingComposer extends Composer<_$OxwaldDatabase, Books> {
+  $BooksOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9174,14 +9152,14 @@ class $$BooksTableOrderingComposer extends Composer<_$OxwaldDatabase, $BooksTabl
   ColumnOrderings<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  $$FoldersTableOrderingComposer get folderId {
-    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+  $FoldersOrderingComposer get folderId {
+    final $FoldersOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableOrderingComposer(
+          $FoldersOrderingComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9193,8 +9171,8 @@ class $$BooksTableOrderingComposer extends Composer<_$OxwaldDatabase, $BooksTabl
   }
 }
 
-class $$BooksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BooksTable> {
-  $$BooksTableAnnotationComposer({
+class $BooksAnnotationComposer extends Composer<_$OxwaldDatabase, Books> {
+  $BooksAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9222,14 +9200,14 @@ class $$BooksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BooksTa
 
   GeneratedColumn<int> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  $$FoldersTableAnnotationComposer get folderId {
-    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+  $FoldersAnnotationComposer get folderId {
+    final $FoldersAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.folderId,
       referencedTable: $db.folders,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$FoldersTableAnnotationComposer(
+          $FoldersAnnotationComposer(
             $db: $db,
             $table: $db.folders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9240,14 +9218,14 @@ class $$BooksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BooksTa
     return composer;
   }
 
-  Expression<T> bookChaptersRefs<T extends Object>(Expression<T> Function($$BookChaptersTableAnnotationComposer a) f) {
-    final $$BookChaptersTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> bookChaptersRefs<T extends Object>(Expression<T> Function($BookChaptersAnnotationComposer a) f) {
+    final $BookChaptersAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookChapters,
       getReferencedColumn: (t) => t.bookId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookChaptersTableAnnotationComposer(
+          $BookChaptersAnnotationComposer(
             $db: $db,
             $table: $db.bookChapters,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9258,14 +9236,14 @@ class $$BooksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BooksTa
     return f(composer);
   }
 
-  Expression<T> bookmarksRefs<T extends Object>(Expression<T> Function($$BookmarksTableAnnotationComposer a) f) {
-    final $$BookmarksTableAnnotationComposer composer = $composerBuilder(
+  Expression<T> bookmarksRefs<T extends Object>(Expression<T> Function($BookmarksAnnotationComposer a) f) {
+    final $BookmarksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.bookmarks,
       getReferencedColumn: (t) => t.bookId,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BookmarksTableAnnotationComposer(
+          $BookmarksAnnotationComposer(
             $db: $db,
             $table: $db.bookmarks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9277,29 +9255,29 @@ class $$BooksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BooksTa
   }
 }
 
-class $$BooksTableTableManager
+class $BooksTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $BooksTable,
+          Books,
           BookRow,
-          $$BooksTableFilterComposer,
-          $$BooksTableOrderingComposer,
-          $$BooksTableAnnotationComposer,
-          $$BooksTableCreateCompanionBuilder,
-          $$BooksTableUpdateCompanionBuilder,
-          (BookRow, $$BooksTableReferences),
+          $BooksFilterComposer,
+          $BooksOrderingComposer,
+          $BooksAnnotationComposer,
+          $BooksCreateCompanionBuilder,
+          $BooksUpdateCompanionBuilder,
+          (BookRow, $BooksReferences),
           BookRow,
           PrefetchHooks Function({bool folderId, bool bookChaptersRefs, bool bookmarksRefs})
         > {
-  $$BooksTableTableManager(_$OxwaldDatabase db, $BooksTable table)
+  $BooksTableManager(_$OxwaldDatabase db, Books table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$BooksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$BooksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$BooksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $BooksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $BooksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $BooksAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -9353,7 +9331,7 @@ class $$BooksTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) =>
-              p0.map((e) => (e.readTable<$BooksTable, BookRow>(table), $$BooksTableReferences(db, table, e))).toList(),
+              p0.map((e) => (e.readTable<Books, BookRow>(table), $BooksReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({folderId = false, bookChaptersRefs = false, bookmarksRefs = false}) {
             return PrefetchHooks(
               db: db,
@@ -9379,8 +9357,8 @@ class $$BooksTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.folderId,
-                                referencedTable: $$BooksTableReferences._folderIdTable(db),
-                                referencedColumn: $$BooksTableReferences._folderIdTable(db).id,
+                                referencedTable: $BooksReferences._folderIdTable(db),
+                                referencedColumn: $BooksReferences._folderIdTable(db).id,
                               )
                               as T;
                     }
@@ -9390,19 +9368,19 @@ class $$BooksTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (bookChaptersRefs)
-                    await $_getPrefetchedDataByColumns<BookRow, $BooksTable, BookChapterRow, $BookChaptersTable>(
+                    await $_getPrefetchedDataByColumns<BookRow, Books, BookChapterRow, BookChapters>(
                       currentTable: table,
-                      referencedTable: $$BooksTableReferences._bookChaptersRefsTable(db),
-                      managerFromTypedResult: (p0) => $$BooksTableReferences(db, table, p0).bookChaptersRefs,
+                      referencedTable: $BooksReferences._bookChaptersRefsTable(db),
+                      managerFromTypedResult: (p0) => $BooksReferences(db, table, p0).bookChaptersRefs,
                       currentColumn: 'id',
                       referencedColumn: 'book_id',
                       typedResults: items,
                     ),
                   if (bookmarksRefs)
-                    await $_getPrefetchedDataByColumns<BookRow, $BooksTable, BookmarkRow, $BookmarksTable>(
+                    await $_getPrefetchedDataByColumns<BookRow, Books, BookmarkRow, Bookmarks>(
                       currentTable: table,
-                      referencedTable: $$BooksTableReferences._bookmarksRefsTable(db),
-                      managerFromTypedResult: (p0) => $$BooksTableReferences(db, table, p0).bookmarksRefs,
+                      referencedTable: $BooksReferences._bookmarksRefsTable(db),
+                      managerFromTypedResult: (p0) => $BooksReferences(db, table, p0).bookmarksRefs,
                       currentColumn: 'id',
                       referencedColumn: 'book_id',
                       typedResults: items,
@@ -9415,21 +9393,21 @@ class $$BooksTableTableManager
       );
 }
 
-typedef $$BooksTableProcessedTableManager =
+typedef $BooksProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $BooksTable,
+      Books,
       BookRow,
-      $$BooksTableFilterComposer,
-      $$BooksTableOrderingComposer,
-      $$BooksTableAnnotationComposer,
-      $$BooksTableCreateCompanionBuilder,
-      $$BooksTableUpdateCompanionBuilder,
-      (BookRow, $$BooksTableReferences),
+      $BooksFilterComposer,
+      $BooksOrderingComposer,
+      $BooksAnnotationComposer,
+      $BooksCreateCompanionBuilder,
+      $BooksUpdateCompanionBuilder,
+      (BookRow, $BooksReferences),
       BookRow,
       PrefetchHooks Function({bool folderId, bool bookChaptersRefs, bool bookmarksRefs})
     >;
-typedef $$BookChaptersTableCreateCompanionBuilder =
+typedef $BookChaptersCreateCompanionBuilder =
     BookChaptersCompanion Function({
       required int bookId,
       required int idx,
@@ -9439,7 +9417,7 @@ typedef $$BookChaptersTableCreateCompanionBuilder =
       required int endMs,
       Value<int> rowid,
     });
-typedef $$BookChaptersTableUpdateCompanionBuilder =
+typedef $BookChaptersUpdateCompanionBuilder =
     BookChaptersCompanion Function({
       Value<int> bookId,
       Value<int> idx,
@@ -9450,34 +9428,34 @@ typedef $$BookChaptersTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-final class $$BookChaptersTableReferences extends BaseReferences<_$OxwaldDatabase, $BookChaptersTable, BookChapterRow> {
-  $$BookChaptersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $BookChaptersReferences extends BaseReferences<_$OxwaldDatabase, BookChapters, BookChapterRow> {
+  $BookChaptersReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookIdTable(_$OxwaldDatabase db) => db.books.createAlias('book_chapter__book_id__book__id');
+  static Books _bookIdTable(_$OxwaldDatabase db) => db.books.createAlias('book_chapter__book_id__book__id');
 
-  $$BooksTableProcessedTableManager get bookId {
+  $BooksProcessedTableManager get bookId {
     final $_column = $_itemColumn<int>('book_id')!;
 
-    final manager = $$BooksTableTableManager($_db, $_db.books).filter((f) => f.id.sqlEquals($_column));
+    final manager = $BooksTableManager($_db, $_db.books).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_bookIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static $TracksTable _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('book_chapter__track_id__track__id');
+  static Tracks _trackIdTable(_$OxwaldDatabase db) => db.tracks.createAlias('book_chapter__track_id__track__id');
 
-  $$TracksTableProcessedTableManager? get trackId {
+  $TracksProcessedTableManager? get trackId {
     final $_column = $_itemColumn<int>('track_id');
     if ($_column == null) return null;
-    final manager = $$TracksTableTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
+    final manager = $TracksTableManager($_db, $_db.tracks).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$BookChaptersTableFilterComposer extends Composer<_$OxwaldDatabase, $BookChaptersTable> {
-  $$BookChaptersTableFilterComposer({
+class $BookChaptersFilterComposer extends Composer<_$OxwaldDatabase, BookChapters> {
+  $BookChaptersFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9494,14 +9472,14 @@ class $$BookChaptersTableFilterComposer extends Composer<_$OxwaldDatabase, $Book
 
   ColumnFilters<int> get endMs => $composableBuilder(column: $table.endMs, builder: (column) => ColumnFilters(column));
 
-  $$BooksTableFilterComposer get bookId {
-    final $$BooksTableFilterComposer composer = $composerBuilder(
+  $BooksFilterComposer get bookId {
+    final $BooksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableFilterComposer(
+          $BooksFilterComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9512,14 +9490,14 @@ class $$BookChaptersTableFilterComposer extends Composer<_$OxwaldDatabase, $Book
     return composer;
   }
 
-  $$TracksTableFilterComposer get trackId {
-    final $$TracksTableFilterComposer composer = $composerBuilder(
+  $TracksFilterComposer get trackId {
+    final $TracksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableFilterComposer(
+          $TracksFilterComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9531,8 +9509,8 @@ class $$BookChaptersTableFilterComposer extends Composer<_$OxwaldDatabase, $Book
   }
 }
 
-class $$BookChaptersTableOrderingComposer extends Composer<_$OxwaldDatabase, $BookChaptersTable> {
-  $$BookChaptersTableOrderingComposer({
+class $BookChaptersOrderingComposer extends Composer<_$OxwaldDatabase, BookChapters> {
+  $BookChaptersOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9550,14 +9528,14 @@ class $$BookChaptersTableOrderingComposer extends Composer<_$OxwaldDatabase, $Bo
   ColumnOrderings<int> get endMs =>
       $composableBuilder(column: $table.endMs, builder: (column) => ColumnOrderings(column));
 
-  $$BooksTableOrderingComposer get bookId {
-    final $$BooksTableOrderingComposer composer = $composerBuilder(
+  $BooksOrderingComposer get bookId {
+    final $BooksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableOrderingComposer(
+          $BooksOrderingComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9568,14 +9546,14 @@ class $$BookChaptersTableOrderingComposer extends Composer<_$OxwaldDatabase, $Bo
     return composer;
   }
 
-  $$TracksTableOrderingComposer get trackId {
-    final $$TracksTableOrderingComposer composer = $composerBuilder(
+  $TracksOrderingComposer get trackId {
+    final $TracksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableOrderingComposer(
+          $TracksOrderingComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9587,8 +9565,8 @@ class $$BookChaptersTableOrderingComposer extends Composer<_$OxwaldDatabase, $Bo
   }
 }
 
-class $$BookChaptersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BookChaptersTable> {
-  $$BookChaptersTableAnnotationComposer({
+class $BookChaptersAnnotationComposer extends Composer<_$OxwaldDatabase, BookChapters> {
+  $BookChaptersAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9603,14 +9581,14 @@ class $$BookChaptersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $
 
   GeneratedColumn<int> get endMs => $composableBuilder(column: $table.endMs, builder: (column) => column);
 
-  $$BooksTableAnnotationComposer get bookId {
-    final $$BooksTableAnnotationComposer composer = $composerBuilder(
+  $BooksAnnotationComposer get bookId {
+    final $BooksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableAnnotationComposer(
+          $BooksAnnotationComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9621,14 +9599,14 @@ class $$BookChaptersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $
     return composer;
   }
 
-  $$TracksTableAnnotationComposer get trackId {
-    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+  $TracksAnnotationComposer get trackId {
+    final $TracksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.trackId,
       referencedTable: $db.tracks,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$TracksTableAnnotationComposer(
+          $TracksAnnotationComposer(
             $db: $db,
             $table: $db.tracks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9640,29 +9618,29 @@ class $$BookChaptersTableAnnotationComposer extends Composer<_$OxwaldDatabase, $
   }
 }
 
-class $$BookChaptersTableTableManager
+class $BookChaptersTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $BookChaptersTable,
+          BookChapters,
           BookChapterRow,
-          $$BookChaptersTableFilterComposer,
-          $$BookChaptersTableOrderingComposer,
-          $$BookChaptersTableAnnotationComposer,
-          $$BookChaptersTableCreateCompanionBuilder,
-          $$BookChaptersTableUpdateCompanionBuilder,
-          (BookChapterRow, $$BookChaptersTableReferences),
+          $BookChaptersFilterComposer,
+          $BookChaptersOrderingComposer,
+          $BookChaptersAnnotationComposer,
+          $BookChaptersCreateCompanionBuilder,
+          $BookChaptersUpdateCompanionBuilder,
+          (BookChapterRow, $BookChaptersReferences),
           BookChapterRow,
           PrefetchHooks Function({bool bookId, bool trackId})
         > {
-  $$BookChaptersTableTableManager(_$OxwaldDatabase db, $BookChaptersTable table)
+  $BookChaptersTableManager(_$OxwaldDatabase db, BookChapters table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$BookChaptersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$BookChaptersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$BookChaptersTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $BookChaptersFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $BookChaptersOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $BookChaptersAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> bookId = const Value.absent(),
@@ -9700,12 +9678,7 @@ class $$BookChaptersTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$BookChaptersTable, BookChapterRow>(table),
-                  $$BookChaptersTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<BookChapters, BookChapterRow>(table), $BookChaptersReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({bookId = false, trackId = false}) {
             return PrefetchHooks(
@@ -9732,8 +9705,8 @@ class $$BookChaptersTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.bookId,
-                                referencedTable: $$BookChaptersTableReferences._bookIdTable(db),
-                                referencedColumn: $$BookChaptersTableReferences._bookIdTable(db).id,
+                                referencedTable: $BookChaptersReferences._bookIdTable(db),
+                                referencedColumn: $BookChaptersReferences._bookIdTable(db).id,
                               )
                               as T;
                     }
@@ -9742,8 +9715,8 @@ class $$BookChaptersTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.trackId,
-                                referencedTable: $$BookChaptersTableReferences._trackIdTable(db),
-                                referencedColumn: $$BookChaptersTableReferences._trackIdTable(db).id,
+                                referencedTable: $BookChaptersReferences._trackIdTable(db),
+                                referencedColumn: $BookChaptersReferences._trackIdTable(db).id,
                               )
                               as T;
                     }
@@ -9759,21 +9732,21 @@ class $$BookChaptersTableTableManager
       );
 }
 
-typedef $$BookChaptersTableProcessedTableManager =
+typedef $BookChaptersProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $BookChaptersTable,
+      BookChapters,
       BookChapterRow,
-      $$BookChaptersTableFilterComposer,
-      $$BookChaptersTableOrderingComposer,
-      $$BookChaptersTableAnnotationComposer,
-      $$BookChaptersTableCreateCompanionBuilder,
-      $$BookChaptersTableUpdateCompanionBuilder,
-      (BookChapterRow, $$BookChaptersTableReferences),
+      $BookChaptersFilterComposer,
+      $BookChaptersOrderingComposer,
+      $BookChaptersAnnotationComposer,
+      $BookChaptersCreateCompanionBuilder,
+      $BookChaptersUpdateCompanionBuilder,
+      (BookChapterRow, $BookChaptersReferences),
       BookChapterRow,
       PrefetchHooks Function({bool bookId, bool trackId})
     >;
-typedef $$BookmarksTableCreateCompanionBuilder =
+typedef $BookmarksCreateCompanionBuilder =
     BookmarksCompanion Function({
       Value<int> id,
       required int bookId,
@@ -9781,7 +9754,7 @@ typedef $$BookmarksTableCreateCompanionBuilder =
       Value<String> note,
       required int createdAt,
     });
-typedef $$BookmarksTableUpdateCompanionBuilder =
+typedef $BookmarksUpdateCompanionBuilder =
     BookmarksCompanion Function({
       Value<int> id,
       Value<int> bookId,
@@ -9790,23 +9763,23 @@ typedef $$BookmarksTableUpdateCompanionBuilder =
       Value<int> createdAt,
     });
 
-final class $$BookmarksTableReferences extends BaseReferences<_$OxwaldDatabase, $BookmarksTable, BookmarkRow> {
-  $$BookmarksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $BookmarksReferences extends BaseReferences<_$OxwaldDatabase, Bookmarks, BookmarkRow> {
+  $BookmarksReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookIdTable(_$OxwaldDatabase db) => db.books.createAlias('bookmark__book_id__book__id');
+  static Books _bookIdTable(_$OxwaldDatabase db) => db.books.createAlias('bookmark__book_id__book__id');
 
-  $$BooksTableProcessedTableManager get bookId {
+  $BooksProcessedTableManager get bookId {
     final $_column = $_itemColumn<int>('book_id')!;
 
-    final manager = $$BooksTableTableManager($_db, $_db.books).filter((f) => f.id.sqlEquals($_column));
+    final manager = $BooksTableManager($_db, $_db.books).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_bookIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$BookmarksTableFilterComposer extends Composer<_$OxwaldDatabase, $BookmarksTable> {
-  $$BookmarksTableFilterComposer({
+class $BookmarksFilterComposer extends Composer<_$OxwaldDatabase, Bookmarks> {
+  $BookmarksFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9823,14 +9796,14 @@ class $$BookmarksTableFilterComposer extends Composer<_$OxwaldDatabase, $Bookmar
   ColumnFilters<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  $$BooksTableFilterComposer get bookId {
-    final $$BooksTableFilterComposer composer = $composerBuilder(
+  $BooksFilterComposer get bookId {
+    final $BooksFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableFilterComposer(
+          $BooksFilterComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9842,8 +9815,8 @@ class $$BookmarksTableFilterComposer extends Composer<_$OxwaldDatabase, $Bookmar
   }
 }
 
-class $$BookmarksTableOrderingComposer extends Composer<_$OxwaldDatabase, $BookmarksTable> {
-  $$BookmarksTableOrderingComposer({
+class $BookmarksOrderingComposer extends Composer<_$OxwaldDatabase, Bookmarks> {
+  $BookmarksOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9861,14 +9834,14 @@ class $$BookmarksTableOrderingComposer extends Composer<_$OxwaldDatabase, $Bookm
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  $$BooksTableOrderingComposer get bookId {
-    final $$BooksTableOrderingComposer composer = $composerBuilder(
+  $BooksOrderingComposer get bookId {
+    final $BooksOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableOrderingComposer(
+          $BooksOrderingComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9880,8 +9853,8 @@ class $$BookmarksTableOrderingComposer extends Composer<_$OxwaldDatabase, $Bookm
   }
 }
 
-class $$BookmarksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $BookmarksTable> {
-  $$BookmarksTableAnnotationComposer({
+class $BookmarksAnnotationComposer extends Composer<_$OxwaldDatabase, Bookmarks> {
+  $BookmarksAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -9896,14 +9869,14 @@ class $$BookmarksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Boo
 
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  $$BooksTableAnnotationComposer get bookId {
-    final $$BooksTableAnnotationComposer composer = $composerBuilder(
+  $BooksAnnotationComposer get bookId {
+    final $BooksAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.bookId,
       referencedTable: $db.books,
       getReferencedColumn: (t) => t.id,
       builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
-          $$BooksTableAnnotationComposer(
+          $BooksAnnotationComposer(
             $db: $db,
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
@@ -9915,29 +9888,29 @@ class $$BookmarksTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Boo
   }
 }
 
-class $$BookmarksTableTableManager
+class $BookmarksTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $BookmarksTable,
+          Bookmarks,
           BookmarkRow,
-          $$BookmarksTableFilterComposer,
-          $$BookmarksTableOrderingComposer,
-          $$BookmarksTableAnnotationComposer,
-          $$BookmarksTableCreateCompanionBuilder,
-          $$BookmarksTableUpdateCompanionBuilder,
-          (BookmarkRow, $$BookmarksTableReferences),
+          $BookmarksFilterComposer,
+          $BookmarksOrderingComposer,
+          $BookmarksAnnotationComposer,
+          $BookmarksCreateCompanionBuilder,
+          $BookmarksUpdateCompanionBuilder,
+          (BookmarkRow, $BookmarksReferences),
           BookmarkRow,
           PrefetchHooks Function({bool bookId})
         > {
-  $$BookmarksTableTableManager(_$OxwaldDatabase db, $BookmarksTable table)
+  $BookmarksTableManager(_$OxwaldDatabase db, Bookmarks table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$BookmarksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$BookmarksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$BookmarksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $BookmarksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $BookmarksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $BookmarksAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -9961,9 +9934,8 @@ class $$BookmarksTableTableManager
                 note: note,
                 createdAt: createdAt,
               ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable<$BookmarksTable, BookmarkRow>(table), $$BookmarksTableReferences(db, table, e)))
-              .toList(),
+          withReferenceMapper: (p0) =>
+              p0.map((e) => (e.readTable<Bookmarks, BookmarkRow>(table), $BookmarksReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({bookId = false}) {
             return PrefetchHooks(
               db: db,
@@ -9989,8 +9961,8 @@ class $$BookmarksTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.bookId,
-                                referencedTable: $$BookmarksTableReferences._bookIdTable(db),
-                                referencedColumn: $$BookmarksTableReferences._bookIdTable(db).id,
+                                referencedTable: $BookmarksReferences._bookIdTable(db),
+                                referencedColumn: $BookmarksReferences._bookIdTable(db).id,
                               )
                               as T;
                     }
@@ -10006,21 +9978,21 @@ class $$BookmarksTableTableManager
       );
 }
 
-typedef $$BookmarksTableProcessedTableManager =
+typedef $BookmarksProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $BookmarksTable,
+      Bookmarks,
       BookmarkRow,
-      $$BookmarksTableFilterComposer,
-      $$BookmarksTableOrderingComposer,
-      $$BookmarksTableAnnotationComposer,
-      $$BookmarksTableCreateCompanionBuilder,
-      $$BookmarksTableUpdateCompanionBuilder,
-      (BookmarkRow, $$BookmarksTableReferences),
+      $BookmarksFilterComposer,
+      $BookmarksOrderingComposer,
+      $BookmarksAnnotationComposer,
+      $BookmarksCreateCompanionBuilder,
+      $BookmarksUpdateCompanionBuilder,
+      (BookmarkRow, $BookmarksReferences),
       BookmarkRow,
       PrefetchHooks Function({bool bookId})
     >;
-typedef $$QueueStatesTableCreateCompanionBuilder =
+typedef $QueueStatesCreateCompanionBuilder =
     QueueStatesCompanion Function({
       Value<int> id,
       required String itemsJson,
@@ -10031,7 +10003,7 @@ typedef $$QueueStatesTableCreateCompanionBuilder =
       required String modesJson,
       required int positionMs,
     });
-typedef $$QueueStatesTableUpdateCompanionBuilder =
+typedef $QueueStatesUpdateCompanionBuilder =
     QueueStatesCompanion Function({
       Value<int> id,
       Value<String> itemsJson,
@@ -10043,8 +10015,8 @@ typedef $$QueueStatesTableUpdateCompanionBuilder =
       Value<int> positionMs,
     });
 
-class $$QueueStatesTableFilterComposer extends Composer<_$OxwaldDatabase, $QueueStatesTable> {
-  $$QueueStatesTableFilterComposer({
+class $QueueStatesFilterComposer extends Composer<_$OxwaldDatabase, QueueStates> {
+  $QueueStatesFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10075,8 +10047,8 @@ class $$QueueStatesTableFilterComposer extends Composer<_$OxwaldDatabase, $Queue
       $composableBuilder(column: $table.positionMs, builder: (column) => ColumnFilters(column));
 }
 
-class $$QueueStatesTableOrderingComposer extends Composer<_$OxwaldDatabase, $QueueStatesTable> {
-  $$QueueStatesTableOrderingComposer({
+class $QueueStatesOrderingComposer extends Composer<_$OxwaldDatabase, QueueStates> {
+  $QueueStatesOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10107,8 +10079,8 @@ class $$QueueStatesTableOrderingComposer extends Composer<_$OxwaldDatabase, $Que
       $composableBuilder(column: $table.positionMs, builder: (column) => ColumnOrderings(column));
 }
 
-class $$QueueStatesTableAnnotationComposer extends Composer<_$OxwaldDatabase, $QueueStatesTable> {
-  $$QueueStatesTableAnnotationComposer({
+class $QueueStatesAnnotationComposer extends Composer<_$OxwaldDatabase, QueueStates> {
+  $QueueStatesAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10133,29 +10105,29 @@ class $$QueueStatesTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Q
   GeneratedColumn<int> get positionMs => $composableBuilder(column: $table.positionMs, builder: (column) => column);
 }
 
-class $$QueueStatesTableTableManager
+class $QueueStatesTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $QueueStatesTable,
+          QueueStates,
           QueueStateRow,
-          $$QueueStatesTableFilterComposer,
-          $$QueueStatesTableOrderingComposer,
-          $$QueueStatesTableAnnotationComposer,
-          $$QueueStatesTableCreateCompanionBuilder,
-          $$QueueStatesTableUpdateCompanionBuilder,
-          (QueueStateRow, BaseReferences<_$OxwaldDatabase, $QueueStatesTable, QueueStateRow>),
+          $QueueStatesFilterComposer,
+          $QueueStatesOrderingComposer,
+          $QueueStatesAnnotationComposer,
+          $QueueStatesCreateCompanionBuilder,
+          $QueueStatesUpdateCompanionBuilder,
+          (QueueStateRow, BaseReferences<_$OxwaldDatabase, QueueStates, QueueStateRow>),
           QueueStateRow,
           PrefetchHooks Function()
         > {
-  $$QueueStatesTableTableManager(_$OxwaldDatabase db, $QueueStatesTable table)
+  $QueueStatesTableManager(_$OxwaldDatabase db, QueueStates table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$QueueStatesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$QueueStatesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$QueueStatesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $QueueStatesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $QueueStatesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $QueueStatesAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -10199,8 +10171,8 @@ class $$QueueStatesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$QueueStatesTable, QueueStateRow>(table),
-                  BaseReferences<_$OxwaldDatabase, $QueueStatesTable, QueueStateRow>(db, table, e),
+                  e.readTable<QueueStates, QueueStateRow>(table),
+                  BaseReferences<_$OxwaldDatabase, QueueStates, QueueStateRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -10209,21 +10181,21 @@ class $$QueueStatesTableTableManager
       );
 }
 
-typedef $$QueueStatesTableProcessedTableManager =
+typedef $QueueStatesProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $QueueStatesTable,
+      QueueStates,
       QueueStateRow,
-      $$QueueStatesTableFilterComposer,
-      $$QueueStatesTableOrderingComposer,
-      $$QueueStatesTableAnnotationComposer,
-      $$QueueStatesTableCreateCompanionBuilder,
-      $$QueueStatesTableUpdateCompanionBuilder,
-      (QueueStateRow, BaseReferences<_$OxwaldDatabase, $QueueStatesTable, QueueStateRow>),
+      $QueueStatesFilterComposer,
+      $QueueStatesOrderingComposer,
+      $QueueStatesAnnotationComposer,
+      $QueueStatesCreateCompanionBuilder,
+      $QueueStatesUpdateCompanionBuilder,
+      (QueueStateRow, BaseReferences<_$OxwaldDatabase, QueueStates, QueueStateRow>),
       QueueStateRow,
       PrefetchHooks Function()
     >;
-typedef $$TagBackupsTableCreateCompanionBuilder =
+typedef $TagBackupsCreateCompanionBuilder =
     TagBackupsCompanion Function({
       required String batchId,
       required int trackId,
@@ -10231,7 +10203,7 @@ typedef $$TagBackupsTableCreateCompanionBuilder =
       required int createdAt,
       Value<int> rowid,
     });
-typedef $$TagBackupsTableUpdateCompanionBuilder =
+typedef $TagBackupsUpdateCompanionBuilder =
     TagBackupsCompanion Function({
       Value<String> batchId,
       Value<int> trackId,
@@ -10240,8 +10212,8 @@ typedef $$TagBackupsTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$TagBackupsTableFilterComposer extends Composer<_$OxwaldDatabase, $TagBackupsTable> {
-  $$TagBackupsTableFilterComposer({
+class $TagBackupsFilterComposer extends Composer<_$OxwaldDatabase, TagBackups> {
+  $TagBackupsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10261,8 +10233,8 @@ class $$TagBackupsTableFilterComposer extends Composer<_$OxwaldDatabase, $TagBac
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$TagBackupsTableOrderingComposer extends Composer<_$OxwaldDatabase, $TagBackupsTable> {
-  $$TagBackupsTableOrderingComposer({
+class $TagBackupsOrderingComposer extends Composer<_$OxwaldDatabase, TagBackups> {
+  $TagBackupsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10282,8 +10254,8 @@ class $$TagBackupsTableOrderingComposer extends Composer<_$OxwaldDatabase, $TagB
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$TagBackupsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $TagBackupsTable> {
-  $$TagBackupsTableAnnotationComposer({
+class $TagBackupsAnnotationComposer extends Composer<_$OxwaldDatabase, TagBackups> {
+  $TagBackupsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10300,29 +10272,29 @@ class $$TagBackupsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Ta
   GeneratedColumn<int> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$TagBackupsTableTableManager
+class $TagBackupsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $TagBackupsTable,
+          TagBackups,
           TagBackupRow,
-          $$TagBackupsTableFilterComposer,
-          $$TagBackupsTableOrderingComposer,
-          $$TagBackupsTableAnnotationComposer,
-          $$TagBackupsTableCreateCompanionBuilder,
-          $$TagBackupsTableUpdateCompanionBuilder,
-          (TagBackupRow, BaseReferences<_$OxwaldDatabase, $TagBackupsTable, TagBackupRow>),
+          $TagBackupsFilterComposer,
+          $TagBackupsOrderingComposer,
+          $TagBackupsAnnotationComposer,
+          $TagBackupsCreateCompanionBuilder,
+          $TagBackupsUpdateCompanionBuilder,
+          (TagBackupRow, BaseReferences<_$OxwaldDatabase, TagBackups, TagBackupRow>),
           TagBackupRow,
           PrefetchHooks Function()
         > {
-  $$TagBackupsTableTableManager(_$OxwaldDatabase db, $TagBackupsTable table)
+  $TagBackupsTableManager(_$OxwaldDatabase db, TagBackups table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$TagBackupsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$TagBackupsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$TagBackupsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $TagBackupsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $TagBackupsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $TagBackupsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> batchId = const Value.absent(),
@@ -10354,8 +10326,8 @@ class $$TagBackupsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$TagBackupsTable, TagBackupRow>(table),
-                  BaseReferences<_$OxwaldDatabase, $TagBackupsTable, TagBackupRow>(db, table, e),
+                  e.readTable<TagBackups, TagBackupRow>(table),
+                  BaseReferences<_$OxwaldDatabase, TagBackups, TagBackupRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -10364,32 +10336,32 @@ class $$TagBackupsTableTableManager
       );
 }
 
-typedef $$TagBackupsTableProcessedTableManager =
+typedef $TagBackupsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $TagBackupsTable,
+      TagBackups,
       TagBackupRow,
-      $$TagBackupsTableFilterComposer,
-      $$TagBackupsTableOrderingComposer,
-      $$TagBackupsTableAnnotationComposer,
-      $$TagBackupsTableCreateCompanionBuilder,
-      $$TagBackupsTableUpdateCompanionBuilder,
-      (TagBackupRow, BaseReferences<_$OxwaldDatabase, $TagBackupsTable, TagBackupRow>),
+      $TagBackupsFilterComposer,
+      $TagBackupsOrderingComposer,
+      $TagBackupsAnnotationComposer,
+      $TagBackupsCreateCompanionBuilder,
+      $TagBackupsUpdateCompanionBuilder,
+      (TagBackupRow, BaseReferences<_$OxwaldDatabase, TagBackups, TagBackupRow>),
       TagBackupRow,
       PrefetchHooks Function()
     >;
-typedef $$DownloadCacheTableCreateCompanionBuilder =
+typedef $DownloadCacheCreateCompanionBuilder =
     DownloadCacheCompanion Function({
       required String key,
       required String json,
       required int fetchedAt,
       Value<int> rowid,
     });
-typedef $$DownloadCacheTableUpdateCompanionBuilder =
+typedef $DownloadCacheUpdateCompanionBuilder =
     DownloadCacheCompanion Function({Value<String> key, Value<String> json, Value<int> fetchedAt, Value<int> rowid});
 
-class $$DownloadCacheTableFilterComposer extends Composer<_$OxwaldDatabase, $DownloadCacheTable> {
-  $$DownloadCacheTableFilterComposer({
+class $DownloadCacheFilterComposer extends Composer<_$OxwaldDatabase, DownloadCache> {
+  $DownloadCacheFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10404,8 +10376,8 @@ class $$DownloadCacheTableFilterComposer extends Composer<_$OxwaldDatabase, $Dow
       $composableBuilder(column: $table.fetchedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$DownloadCacheTableOrderingComposer extends Composer<_$OxwaldDatabase, $DownloadCacheTable> {
-  $$DownloadCacheTableOrderingComposer({
+class $DownloadCacheOrderingComposer extends Composer<_$OxwaldDatabase, DownloadCache> {
+  $DownloadCacheOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10422,8 +10394,8 @@ class $$DownloadCacheTableOrderingComposer extends Composer<_$OxwaldDatabase, $D
       $composableBuilder(column: $table.fetchedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$DownloadCacheTableAnnotationComposer extends Composer<_$OxwaldDatabase, $DownloadCacheTable> {
-  $$DownloadCacheTableAnnotationComposer({
+class $DownloadCacheAnnotationComposer extends Composer<_$OxwaldDatabase, DownloadCache> {
+  $DownloadCacheAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10437,29 +10409,29 @@ class $$DownloadCacheTableAnnotationComposer extends Composer<_$OxwaldDatabase, 
   GeneratedColumn<int> get fetchedAt => $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
 }
 
-class $$DownloadCacheTableTableManager
+class $DownloadCacheTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $DownloadCacheTable,
+          DownloadCache,
           DownloadCacheRow,
-          $$DownloadCacheTableFilterComposer,
-          $$DownloadCacheTableOrderingComposer,
-          $$DownloadCacheTableAnnotationComposer,
-          $$DownloadCacheTableCreateCompanionBuilder,
-          $$DownloadCacheTableUpdateCompanionBuilder,
-          (DownloadCacheRow, BaseReferences<_$OxwaldDatabase, $DownloadCacheTable, DownloadCacheRow>),
+          $DownloadCacheFilterComposer,
+          $DownloadCacheOrderingComposer,
+          $DownloadCacheAnnotationComposer,
+          $DownloadCacheCreateCompanionBuilder,
+          $DownloadCacheUpdateCompanionBuilder,
+          (DownloadCacheRow, BaseReferences<_$OxwaldDatabase, DownloadCache, DownloadCacheRow>),
           DownloadCacheRow,
           PrefetchHooks Function()
         > {
-  $$DownloadCacheTableTableManager(_$OxwaldDatabase db, $DownloadCacheTable table)
+  $DownloadCacheTableManager(_$OxwaldDatabase db, DownloadCache table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$DownloadCacheTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$DownloadCacheTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$DownloadCacheTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $DownloadCacheFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $DownloadCacheOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $DownloadCacheAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> key = const Value.absent(),
@@ -10477,8 +10449,8 @@ class $$DownloadCacheTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$DownloadCacheTable, DownloadCacheRow>(table),
-                  BaseReferences<_$OxwaldDatabase, $DownloadCacheTable, DownloadCacheRow>(db, table, e),
+                  e.readTable<DownloadCache, DownloadCacheRow>(table),
+                  BaseReferences<_$OxwaldDatabase, DownloadCache, DownloadCacheRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -10487,27 +10459,27 @@ class $$DownloadCacheTableTableManager
       );
 }
 
-typedef $$DownloadCacheTableProcessedTableManager =
+typedef $DownloadCacheProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $DownloadCacheTable,
+      DownloadCache,
       DownloadCacheRow,
-      $$DownloadCacheTableFilterComposer,
-      $$DownloadCacheTableOrderingComposer,
-      $$DownloadCacheTableAnnotationComposer,
-      $$DownloadCacheTableCreateCompanionBuilder,
-      $$DownloadCacheTableUpdateCompanionBuilder,
-      (DownloadCacheRow, BaseReferences<_$OxwaldDatabase, $DownloadCacheTable, DownloadCacheRow>),
+      $DownloadCacheFilterComposer,
+      $DownloadCacheOrderingComposer,
+      $DownloadCacheAnnotationComposer,
+      $DownloadCacheCreateCompanionBuilder,
+      $DownloadCacheUpdateCompanionBuilder,
+      (DownloadCacheRow, BaseReferences<_$OxwaldDatabase, DownloadCache, DownloadCacheRow>),
       DownloadCacheRow,
       PrefetchHooks Function()
     >;
-typedef $$SettingsTableCreateCompanionBuilder =
+typedef $SettingsCreateCompanionBuilder =
     SettingsCompanion Function({required String key, required String value, Value<int> rowid});
-typedef $$SettingsTableUpdateCompanionBuilder =
+typedef $SettingsUpdateCompanionBuilder =
     SettingsCompanion Function({Value<String> key, Value<String> value, Value<int> rowid});
 
-class $$SettingsTableFilterComposer extends Composer<_$OxwaldDatabase, $SettingsTable> {
-  $$SettingsTableFilterComposer({
+class $SettingsFilterComposer extends Composer<_$OxwaldDatabase, Settings> {
+  $SettingsFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10520,8 +10492,8 @@ class $$SettingsTableFilterComposer extends Composer<_$OxwaldDatabase, $Settings
       $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
 }
 
-class $$SettingsTableOrderingComposer extends Composer<_$OxwaldDatabase, $SettingsTable> {
-  $$SettingsTableOrderingComposer({
+class $SettingsOrderingComposer extends Composer<_$OxwaldDatabase, Settings> {
+  $SettingsOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10535,8 +10507,8 @@ class $$SettingsTableOrderingComposer extends Composer<_$OxwaldDatabase, $Settin
       $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SettingsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $SettingsTable> {
-  $$SettingsTableAnnotationComposer({
+class $SettingsAnnotationComposer extends Composer<_$OxwaldDatabase, Settings> {
+  $SettingsAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10548,29 +10520,29 @@ class $$SettingsTableAnnotationComposer extends Composer<_$OxwaldDatabase, $Sett
   GeneratedColumn<String> get value => $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
-class $$SettingsTableTableManager
+class $SettingsTableManager
     extends
         RootTableManager<
           _$OxwaldDatabase,
-          $SettingsTable,
+          Settings,
           SettingRow,
-          $$SettingsTableFilterComposer,
-          $$SettingsTableOrderingComposer,
-          $$SettingsTableAnnotationComposer,
-          $$SettingsTableCreateCompanionBuilder,
-          $$SettingsTableUpdateCompanionBuilder,
-          (SettingRow, BaseReferences<_$OxwaldDatabase, $SettingsTable, SettingRow>),
+          $SettingsFilterComposer,
+          $SettingsOrderingComposer,
+          $SettingsAnnotationComposer,
+          $SettingsCreateCompanionBuilder,
+          $SettingsUpdateCompanionBuilder,
+          (SettingRow, BaseReferences<_$OxwaldDatabase, Settings, SettingRow>),
           SettingRow,
           PrefetchHooks Function()
         > {
-  $$SettingsTableTableManager(_$OxwaldDatabase db, $SettingsTable table)
+  $SettingsTableManager(_$OxwaldDatabase db, Settings table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$SettingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$SettingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$SettingsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $SettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $SettingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $SettingsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> key = const Value.absent(),
@@ -10583,8 +10555,8 @@ class $$SettingsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$SettingsTable, SettingRow>(table),
-                  BaseReferences<_$OxwaldDatabase, $SettingsTable, SettingRow>(db, table, e),
+                  e.readTable<Settings, SettingRow>(table),
+                  BaseReferences<_$OxwaldDatabase, Settings, SettingRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -10593,17 +10565,17 @@ class $$SettingsTableTableManager
       );
 }
 
-typedef $$SettingsTableProcessedTableManager =
+typedef $SettingsProcessedTableManager =
     ProcessedTableManager<
       _$OxwaldDatabase,
-      $SettingsTable,
+      Settings,
       SettingRow,
-      $$SettingsTableFilterComposer,
-      $$SettingsTableOrderingComposer,
-      $$SettingsTableAnnotationComposer,
-      $$SettingsTableCreateCompanionBuilder,
-      $$SettingsTableUpdateCompanionBuilder,
-      (SettingRow, BaseReferences<_$OxwaldDatabase, $SettingsTable, SettingRow>),
+      $SettingsFilterComposer,
+      $SettingsOrderingComposer,
+      $SettingsAnnotationComposer,
+      $SettingsCreateCompanionBuilder,
+      $SettingsUpdateCompanionBuilder,
+      (SettingRow, BaseReferences<_$OxwaldDatabase, Settings, SettingRow>),
       SettingRow,
       PrefetchHooks Function()
     >;
@@ -10611,18 +10583,18 @@ typedef $$SettingsTableProcessedTableManager =
 class $OxwaldDatabaseManager {
   final _$OxwaldDatabase _db;
   $OxwaldDatabaseManager(this._db);
-  $$FoldersTableTableManager get folders => $$FoldersTableTableManager(_db, _db.folders);
-  $$TracksTableTableManager get tracks => $$TracksTableTableManager(_db, _db.tracks);
-  $$EmbeddingsTableTableManager get embeddings => $$EmbeddingsTableTableManager(_db, _db.embeddings);
-  $$PlayEventsTableTableManager get playEvents => $$PlayEventsTableTableManager(_db, _db.playEvents);
-  $$TrackStatsTableTableManager get trackStats => $$TrackStatsTableTableManager(_db, _db.trackStats);
-  $$PlaylistsTableTableManager get playlists => $$PlaylistsTableTableManager(_db, _db.playlists);
-  $$PlaylistItemsTableTableManager get playlistItems => $$PlaylistItemsTableTableManager(_db, _db.playlistItems);
-  $$BooksTableTableManager get books => $$BooksTableTableManager(_db, _db.books);
-  $$BookChaptersTableTableManager get bookChapters => $$BookChaptersTableTableManager(_db, _db.bookChapters);
-  $$BookmarksTableTableManager get bookmarks => $$BookmarksTableTableManager(_db, _db.bookmarks);
-  $$QueueStatesTableTableManager get queueStates => $$QueueStatesTableTableManager(_db, _db.queueStates);
-  $$TagBackupsTableTableManager get tagBackups => $$TagBackupsTableTableManager(_db, _db.tagBackups);
-  $$DownloadCacheTableTableManager get downloadCache => $$DownloadCacheTableTableManager(_db, _db.downloadCache);
-  $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
+  $FoldersTableManager get folders => $FoldersTableManager(_db, _db.folders);
+  $TracksTableManager get tracks => $TracksTableManager(_db, _db.tracks);
+  $EmbeddingsTableManager get embeddings => $EmbeddingsTableManager(_db, _db.embeddings);
+  $PlayEventsTableManager get playEvents => $PlayEventsTableManager(_db, _db.playEvents);
+  $TrackStatsTableManager get trackStats => $TrackStatsTableManager(_db, _db.trackStats);
+  $PlaylistsTableManager get playlists => $PlaylistsTableManager(_db, _db.playlists);
+  $PlaylistItemsTableManager get playlistItems => $PlaylistItemsTableManager(_db, _db.playlistItems);
+  $BooksTableManager get books => $BooksTableManager(_db, _db.books);
+  $BookChaptersTableManager get bookChapters => $BookChaptersTableManager(_db, _db.bookChapters);
+  $BookmarksTableManager get bookmarks => $BookmarksTableManager(_db, _db.bookmarks);
+  $QueueStatesTableManager get queueStates => $QueueStatesTableManager(_db, _db.queueStates);
+  $TagBackupsTableManager get tagBackups => $TagBackupsTableManager(_db, _db.tagBackups);
+  $DownloadCacheTableManager get downloadCache => $DownloadCacheTableManager(_db, _db.downloadCache);
+  $SettingsTableManager get settings => $SettingsTableManager(_db, _db.settings);
 }

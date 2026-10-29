@@ -36,7 +36,7 @@ void main() {
     expect(b.updatedAt, 1);
     expect(await dao.updateBook(b.copyWith(title: 'C')), isTrue);
     expect((await dao.bookById(id))!.title, 'C');
-    expect(await dao.updateBook(Book(id: 999, title: 'x', totalMs: 1, updatedAt: 1)), isFalse);
+    expect(await dao.updateBook(const Book(id: 999, title: 'x', totalMs: 1, updatedAt: 1)), isFalse);
     expect(await dao.deleteBook(id), 1);
     expect(await dao.bookById(id), isNull);
   });

@@ -1,6 +1,7 @@
 /// OxwaldPlayer persistence: drift (SQLite) schema (§12) and DAOs.
 library;
 
+export 'src/converters.dart' show RatingConverter;
 export 'src/daos/books_dao.dart';
 export 'src/daos/download_cache_dao.dart';
 export 'src/daos/embeddings_dao.dart';
@@ -14,4 +15,3 @@ export 'src/daos/tag_backup_dao.dart';
 export 'src/daos/tracks_dao.dart';
 export 'src/database.dart';
 export 'src/mappers.dart';
-export 'src/tables.dart' show RatingConverter;

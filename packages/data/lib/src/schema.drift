@@ -1,0 +1,175 @@
+-- OxwaldPlayer schema (spec §12). Enum columns store the enum name (TEXT).
+import 'converters.dart';
+
+CREATE TABLE folder (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL UNIQUE,
+  parent_id INTEGER REFERENCES folder (id) ON DELETE CASCADE
+) AS "FolderRow/Folders";
+
+CREATE TABLE track (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL UNIQUE,
+  size INTEGER NOT NULL,
+  mtime INTEGER NOT NULL,
+  head_hash TEXT,
+  duration_ms INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  artist TEXT NOT NULL DEFAULT '',
+  album_artist TEXT NOT NULL DEFAULT '',
+  album TEXT NOT NULL DEFAULT '',
+  year INTEGER,
+  genre TEXT NOT NULL DEFAULT '',
+  track_no INTEGER,
+  disc_no INTEGER,
+  format TEXT NOT NULL DEFAULT '',
+  bitrate INTEGER,
+  sample_rate INTEGER,
+  cover_ref TEXT,
+  folder_id INTEGER REFERENCES folder (id) ON DELETE SET NULL,
+  kind ENUMNAME(TrackKind) NOT NULL DEFAULT 'music',
+  kind_manual BOOLEAN NOT NULL DEFAULT FALSE,
+  hidden BOOLEAN NOT NULL DEFAULT FALSE,
+  drm_protected BOOLEAN NOT NULL DEFAULT FALSE,
+  added_at INTEGER NOT NULL,
+  -- Normalized (lower-cased, ё→е) "title artist album_artist album path",
+  -- maintained by TracksDao for Unicode-safe search.
+  search_text TEXT NOT NULL DEFAULT ''
+) AS "TrackRow/Tracks";
+
+CREATE INDEX track_folder_idx ON track (folder_id);
+CREATE INDEX track_head_hash_idx ON track (head_hash);
+CREATE INDEX track_artist_idx ON track (artist);
+CREATE INDEX track_album_idx ON track (album);
+
+-- Vectors are little-endian float16 blobs: backbone 1280, mood ~70, style 64.
+CREATE TABLE embedding (
+  track_id INTEGER NOT NULL PRIMARY KEY REFERENCES track (id) ON DELETE CASCADE,
+  backbone BLOB NOT NULL,
+  mood BLOB NOT NULL,
+  style BLOB NOT NULL,
+  valence REAL NOT NULL,
+  arousal REAL NOT NULL,
+  model_ver TEXT NOT NULL,
+  analyzed_at INTEGER NOT NULL
+) AS "EmbeddingRow/Embeddings";
+
+CREATE TABLE play_event (
+  id TEXT NOT NULL PRIMARY KEY,
+  track_id INTEGER NOT NULL REFERENCES track (id) ON DELETE CASCADE,
+  started_at INTEGER NOT NULL,
+  ended_at INTEGER NOT NULL,
+  played_ms INTEGER NOT NULL,
+  duration_ms INTEGER NOT NULL,
+  exit_position_ms INTEGER,
+  end_reason ENUMNAME(EndReason) NOT NULL,
+  source ENUMNAME(PlaySource) NOT NULL,
+  speed REAL NOT NULL DEFAULT 1.0,
+  counted BOOLEAN NOT NULL,
+  quick_skip BOOLEAN NOT NULL,
+  ctx_daypart ENUMNAME(DayPart),
+  ctx_hour INTEGER,
+  ctx_daytype ENUMNAME(DayType),
+  ctx_season ENUMNAME(Season),
+  ctx_doy INTEGER,
+  ctx_weather ENUMNAME(Weather),
+  ctx_temp INTEGER,
+  ctx_dark BOOLEAN,
+  ctx_place ENUMNAME(Place),
+  ctx_output ENUMNAME(AudioOutput)
+) AS "PlayEventRow/PlayEvents";
+
+CREATE INDEX play_event_track_idx ON play_event (track_id);
+CREATE INDEX play_event_started_idx ON play_event (started_at);
+
+CREATE TABLE track_stats (
+  track_id INTEGER NOT NULL PRIMARY KEY REFERENCES track (id) ON DELETE CASCADE,
+  plays INTEGER NOT NULL DEFAULT 0,
+  quick_skips INTEGER NOT NULL DEFAULT 0,
+  total_ms INTEGER NOT NULL DEFAULT 0,
+  first_played INTEGER,
+  last_played INTEGER,
+  rating INTEGER NOT NULL DEFAULT 0 MAPPED BY `const RatingConverter()`
+) AS "TrackStatsRow/TrackStats";
+
+CREATE TABLE playlist (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  cover TEXT,
+  is_auto BOOLEAN NOT NULL DEFAULT FALSE,
+  rule TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+) AS "PlaylistRow/Playlists";
+
+CREATE TABLE playlist_item (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  playlist_id INTEGER NOT NULL REFERENCES playlist (id) ON DELETE CASCADE,
+  track_id INTEGER NOT NULL REFERENCES track (id) ON DELETE CASCADE,
+  pos TEXT NOT NULL
+) AS "PlaylistItemRow/PlaylistItems";
+
+CREATE INDEX playlist_item_pos_idx ON playlist_item (playlist_id, pos);
+
+CREATE TABLE book (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL DEFAULT '',
+  folder_id INTEGER REFERENCES folder (id) ON DELETE SET NULL,
+  cover TEXT,
+  total_ms INTEGER NOT NULL,
+  speed REAL NOT NULL DEFAULT 1.0,
+  status ENUMNAME(BookStatus) NOT NULL DEFAULT 'notStarted',
+  position_ms INTEGER NOT NULL DEFAULT 0,
+  chapter_idx INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+) AS "BookRow/Books";
+
+CREATE TABLE book_chapter (
+  book_id INTEGER NOT NULL REFERENCES book (id) ON DELETE CASCADE,
+  idx INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  track_id INTEGER REFERENCES track (id) ON DELETE SET NULL,
+  start_ms INTEGER NOT NULL,
+  end_ms INTEGER NOT NULL,
+  PRIMARY KEY (book_id, idx)
+) AS "BookChapterRow/BookChapters";
+
+CREATE TABLE bookmark (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL REFERENCES book (id) ON DELETE CASCADE,
+  position_ms INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+) AS "BookmarkRow/Bookmarks";
+
+-- Single row (id = 1).
+CREATE TABLE queue_state (
+  id INTEGER NOT NULL PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  items_json TEXT NOT NULL,
+  shuffle_items_json TEXT,
+  current_idx INTEGER NOT NULL,
+  seeds_json TEXT,
+  seen_until INTEGER,
+  modes_json TEXT NOT NULL,
+  position_ms INTEGER NOT NULL
+) AS "QueueStateRow/QueueStates";
+
+CREATE TABLE tag_backup (
+  batch_id TEXT NOT NULL,
+  track_id INTEGER NOT NULL,
+  old_tags_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (batch_id, track_id)
+) AS "TagBackupRow/TagBackups";
+
+CREATE TABLE download_cache (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  json TEXT NOT NULL,
+  fetched_at INTEGER NOT NULL
+) AS "DownloadCacheRow/DownloadCache";
+
+CREATE TABLE settings (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+) AS "SettingRow/Settings";

@@ -7,7 +7,6 @@ environment:
 dependencies:
   drift: ^2.28.0
   oxwald_core: any
-  sqlite3: any
 dev_dependencies:
   build_runner: ^2.5.0
   drift_dev: ^2.28.0

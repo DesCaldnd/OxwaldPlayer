@@ -3,11 +3,10 @@ import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
 import '../mappers.dart';
-import '../tables.dart';
 
 part 'books_dao.g.dart';
 
-@DriftAccessor(tables: [Books, BookChapters, Bookmarks])
+@DriftAccessor(include: {'../schema.drift'})
 class BooksDao extends DatabaseAccessor<OxwaldDatabase> with _$BooksDaoMixin {
   BooksDao(super.attachedDatabase);
 
@@ -23,7 +22,7 @@ class BooksDao extends DatabaseAccessor<OxwaldDatabase> with _$BooksDaoMixin {
       )..where((b) => b.id.equals(book.id))).write(book.toCompanion().copyWith(id: const Value.absent())) >
       0;
 
-  /// Deletes the book with its chapters and bookmarks.
+  /// Deletes the book with its chapters and bookmark.
   Future<int> deleteBook(int id) => (delete(books)..where((b) => b.id.equals(id))).go();
 
   Future<Book?> bookById(int id) async =>
@@ -36,7 +35,7 @@ class BooksDao extends DatabaseAccessor<OxwaldDatabase> with _$BooksDaoMixin {
               .getSingleOrNull())
           ?.toModel();
 
-  SimpleSelectStatement<$BooksTable, BookRow> _booksQuery(BookStatus? status) => select(books)
+  SimpleSelectStatement<Books, BookRow> _booksQuery(BookStatus? status) => select(books)
     ..where((b) => status == null ? const Constant(true) : b.status.equalsValue(status))
     ..orderBy([(b) => OrderingTerm.desc(b.updatedAt), (b) => OrderingTerm.asc(b.title)]);
 

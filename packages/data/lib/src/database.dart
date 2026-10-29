@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
+import 'converters.dart';
 import 'daos/books_dao.dart';
 import 'daos/download_cache_dao.dart';
 import 'daos/embeddings_dao.dart';
@@ -12,7 +13,6 @@ import 'daos/settings_dao.dart';
 import 'daos/stats_dao.dart';
 import 'daos/tag_backup_dao.dart';
 import 'daos/tracks_dao.dart';
-import 'tables.dart';
 
 part 'database.g.dart';
 
@@ -21,22 +21,7 @@ part 'database.g.dart';
 /// Open it with any drift [QueryExecutor]: the app uses a native file
 /// executor, tests use `NativeDatabase.memory()`.
 @DriftDatabase(
-  tables: [
-    Folders,
-    Tracks,
-    Embeddings,
-    PlayEvents,
-    TrackStats,
-    Playlists,
-    PlaylistItems,
-    Books,
-    BookChapters,
-    Bookmarks,
-    QueueStates,
-    TagBackups,
-    DownloadCache,
-    Settings,
-  ],
+  include: {'schema.drift'},
   daos: [
     TracksDao,
     FoldersDao,

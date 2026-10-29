@@ -3,7 +3,6 @@ import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
 import '../mappers.dart';
-import '../tables.dart';
 
 part 'playlists_dao.g.dart';
 
@@ -14,7 +13,7 @@ class PlaylistEntry {
   final Track track;
 }
 
-@DriftAccessor(tables: [Playlists, PlaylistItems, Tracks])
+@DriftAccessor(include: {'../schema.drift'})
 class PlaylistsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlaylistsDaoMixin {
   PlaylistsDao(super.attachedDatabase);
 
@@ -36,7 +35,7 @@ class PlaylistsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlaylistsDaoM
 
   Future<PlaylistRow?> byId(int id) => (select(playlists)..where((p) => p.id.equals(id))).getSingleOrNull();
 
-  /// All playlists by name.
+  /// All playlist by name.
   Stream<List<PlaylistRow>> watchAll() => (select(playlists)..orderBy([(p) => OrderingTerm.asc(p.name)])).watch();
 
   Future<List<PlaylistRow>> all() => (select(playlists)..orderBy([(p) => OrderingTerm.asc(p.name)])).get();
@@ -56,7 +55,7 @@ class PlaylistsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlaylistsDaoM
   /// Items ordered by `pos`.
   Future<List<PlaylistItemRow>> items(int playlistId) => _itemsQuery(playlistId).get();
 
-  SimpleSelectStatement<$PlaylistItemsTable, PlaylistItemRow> _itemsQuery(int playlistId) => select(playlistItems)
+  SimpleSelectStatement<PlaylistItems, PlaylistItemRow> _itemsQuery(int playlistId) => select(playlistItems)
     ..where((i) => i.playlistId.equals(playlistId))
     ..orderBy([(i) => OrderingTerm.asc(i.pos), (i) => OrderingTerm.asc(i.id)]);
 
@@ -69,7 +68,7 @@ class PlaylistsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlaylistsDaoM
     for (final r in rows) PlaylistEntry(r.readTable(playlistItems), r.readTable(tracks).toModel()),
   ];
 
-  /// Items with their tracks, ordered by `pos`.
+  /// Items with their track, ordered by `pos`.
   Future<List<PlaylistEntry>> entries(int playlistId) async => _mapEntries(await _entriesQuery(playlistId).get());
 
   Stream<List<PlaylistEntry>> watchEntries(int playlistId) => _entriesQuery(playlistId).watch().map(_mapEntries);

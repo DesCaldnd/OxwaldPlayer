@@ -1,13 +1,12 @@
 import 'package:drift/drift.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'embeddings_dao.g.dart';
 
-/// Audio embeddings (§8). Vectors are raw little-endian float16 blobs; the
+/// Audio embedding (§8). Vectors are raw little-endian float16 blobs; the
 /// ml package encodes/decodes them.
-@DriftAccessor(tables: [Embeddings, Tracks])
+@DriftAccessor(include: {'../schema.drift'})
 class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase> with _$EmbeddingsDaoMixin {
   EmbeddingsDao(super.attachedDatabase);
 
@@ -19,7 +18,7 @@ class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase> with _$EmbeddingsDa
   Future<List<EmbeddingRow>> all({String? modelVer}) =>
       (select(embeddings)..where((e) => modelVer == null ? const Constant(true) : e.modelVer.equals(modelVer))).get();
 
-  /// Music tracks without an embedding of [modelVer] (analysis backlog),
+  /// Music track without an embedding of [modelVer] (analysis backlog),
   /// skipping hidden and DRM-protected files.
   Future<List<int>> pendingTrackIds(String modelVer) async {
     final q = selectOnly(tracks)

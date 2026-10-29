@@ -2,11 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'stats_dao.g.dart';
 
-@DriftAccessor(tables: [TrackStats])
+@DriftAccessor(include: {'../schema.drift'})
 class StatsDao extends DatabaseAccessor<OxwaldDatabase> with _$StatsDaoMixin {
   StatsDao(super.attachedDatabase);
 
@@ -17,7 +16,7 @@ class StatsDao extends DatabaseAccessor<OxwaldDatabase> with _$StatsDaoMixin {
   /// Rating of [trackId]; [Rating.none] when never rated.
   Future<Rating> rating(int trackId) async => (await statsFor(trackId))?.rating ?? Rating.none;
 
-  /// Ratings for many tracks; unrated tracks are absent from the map.
+  /// Ratings for many track; unrated track are absent from the map.
   Future<Map<int, Rating>> ratings(List<int> trackIds) async {
     final rows = await (select(trackStats)..where((s) => s.trackId.isIn(trackIds) & s.rating.equals(0).not())).get();
     return {for (final r in rows) r.trackId: r.rating};

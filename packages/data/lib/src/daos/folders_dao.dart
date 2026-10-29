@@ -2,11 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
-import '../tables.dart';
 
 part 'folders_dao.g.dart';
 
-/// A folder with the number of visible tracks directly in it ([direct]) and
+/// A folder with the number of visible track directly in it ([direct]) and
 /// in it plus all descendants ([total]).
 class FolderWithCount {
   const FolderWithCount(this.folder, {required this.direct, required this.total});
@@ -15,7 +14,7 @@ class FolderWithCount {
   final int total;
 }
 
-@DriftAccessor(tables: [Folders, Tracks])
+@DriftAccessor(include: {'../schema.drift'})
 class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin {
   FoldersDao(super.attachedDatabase);
 
@@ -53,7 +52,7 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
 
   Future<FolderRow?> byId(int id) => (select(folders)..where((f) => f.id.equals(id))).getSingleOrNull();
 
-  /// Direct children of [parentId]; null returns root folders.
+  /// Direct children of [parentId]; null returns root folder.
   Future<List<FolderRow>> children(int? parentId) {
     final q = select(folders)
       ..where((f) => parentId == null ? f.parentId.isNull() : f.parentId.equals(parentId))
@@ -61,7 +60,7 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
     return q.get();
   }
 
-  /// Every folder with counts of non-hidden tracks (optionally of one
+  /// Every folder with counts of non-hidden track (optionally of one
   /// [kind]), ordered by path.
   Future<List<FolderWithCount>> withTrackCounts({TrackKind? kind}) async {
     final count = tracks.id.count();
@@ -90,6 +89,6 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
     return [for (final f in all) FolderWithCount(f, direct: direct[f.id] ?? 0, total: total[f.id] ?? 0)];
   }
 
-  /// Deletes folders (descendants cascade; tracks get `folder_id = NULL`).
+  /// Deletes folder (descendants cascade; track get `folder_id = NULL`).
   Future<int> deleteByIds(List<int> ids) => (delete(folders)..where((f) => f.id.isIn(ids))).go();
 }

@@ -3,11 +3,10 @@ import 'package:oxwald_core/oxwald_core.dart';
 
 import '../database.dart';
 import '../mappers.dart';
-import '../tables.dart';
 
 part 'play_events_dao.g.dart';
 
-@DriftAccessor(tables: [PlayEvents, TrackStats, Tracks])
+@DriftAccessor(include: {'../schema.drift'})
 class PlayEventsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlayEventsDaoMixin {
   PlayEventsDao(super.attachedDatabase);
 
@@ -62,7 +61,7 @@ class PlayEventsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlayEventsDa
   });
 
   /// Merges events (data transfer, §11.2.7): events whose id already exists
-  /// or whose track is unknown are skipped; stats of affected tracks are
+  /// or whose track is unknown are skipped; stats of affected track are
   /// recomputed. Returns the number of inserted events.
   Future<int> insertAllIgnoringDuplicates(Iterable<PlayEvent> events) => transaction(() async {
     final list = events.toList();
