@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/library_repository.dart';
+import 'package:oxwald_app/features/music/music_grouping_providers.dart';
 import 'package:oxwald_app/features/music/music_providers.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
 import 'package:oxwald_core/oxwald_core.dart';
@@ -95,6 +96,22 @@ Future<void> pumpGrouping(WidgetTester tester, MusicHarness h, MusicGrouping gro
   h.container.read(musicGroupingProvider.notifier).select(grouping);
   await tester.pumpAndSettle();
 }
+
+/// Pumps [h] on the «Папки» chip in tree mode («Деревом»; the flat list is the default).
+Future<void> pumpTree(WidgetTester tester, MusicHarness h, {double textScale = 1.0}) async {
+  await h.pump(tester, textScale: textScale);
+  h.container.read(musicFolderTreeProvider.notifier).set(true);
+  h.container.read(musicGroupingProvider.notifier).select(MusicGrouping.folders);
+  await tester.pumpAndSettle();
+}
+
+/// Flat «Папки» list of [groupingItems]: folders that directly hold music.
+const flatFolders = [
+  FolderNode(id: 2, path: '/storage/emulated/0/Music/Rock', name: 'Rock', trackCount: 2),
+  FolderNode(id: 3, path: '/storage/emulated/0/Music/Jazz', name: 'Jazz', trackCount: 2),
+  FolderNode(id: 4, path: '/storage/emulated/0/Music/Rock/Iron', name: 'Iron', trackCount: 3),
+  FolderNode(id: 5, path: '/storage/emulated/0/Music/Blues', name: 'Blues', trackCount: 1),
+];
 
 /// Android back.
 Future<void> pressBack(WidgetTester tester) async {

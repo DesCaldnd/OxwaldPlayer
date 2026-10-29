@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'music_format.dart';
+import 'music_grouping_providers.dart';
 import 'music_providers.dart';
 import 'music_sheets.dart';
 
@@ -240,6 +241,7 @@ class MusicCountSortBar<T> extends StatelessWidget {
     required this.onChanged,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s10, AppSpacing.s8, 0),
     this.toggle,
+    this.trailing,
   });
 
   /// Left text («386 альбомов»).
@@ -249,6 +251,9 @@ class MusicCountSortBar<T> extends StatelessWidget {
   final String Function(T option) labelOf;
   final ValueChanged<T> onChanged;
   final EdgeInsetsGeometry padding;
+
+  /// Button next to the sort dropdown (artists / albums: grid or list).
+  final Widget? trailing;
 
   /// Extra checkable item below the sort options of the menu (folders: «Деревом»).
   final MusicMenuToggle? toggle;
@@ -268,52 +273,86 @@ class MusicCountSortBar<T> extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
             child: Text(count, style: AppTypography.meta.copyWith(color: t.textSecondary)),
           ),
-          PopupMenuButton<T>(
-            tooltip: l10n.musicSort,
-            initialValue: value,
-            color: t.sheet,
-            onSelected: onChanged,
-            itemBuilder: (context) => [
-              for (final o in options)
-                PopupMenuItem<T>(
-                  value: o,
-                  child: Text(
-                    labelOf(o),
-                    style: AppTypography.body.copyWith(color: o == value ? t.accent : t.textPrimary),
-                  ),
-                ),
-              if (toggle case final toggle?) ...[
-                const PopupMenuDivider(),
-                CheckedPopupMenuItem<T>(
-                  checked: toggle.value,
-                  onTap: () => toggle.onChanged(!toggle.value),
-                  child: Text(toggle.label, style: AppTypography.body.copyWith(color: t.textPrimary)),
-                ),
-              ],
-            ],
-            child: Semantics(
-              button: true,
-              label: l10n.musicSort,
-              value: labelOf(value),
-              excludeSemantics: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: AppSizes.hitTarget),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(labelOf(value), style: AppTypography.meta.copyWith(color: t.textPrimary)),
-                      const SizedBox(width: AppSpacing.s4),
-                      Icon(Icons.keyboard_arrow_down, size: AppSizes.iconXS, color: t.textPrimary),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?trailing,
+              Flexible(
+                child: PopupMenuButton<T>(
+                  tooltip: l10n.musicSort,
+                  initialValue: value,
+                  color: t.sheet,
+                  onSelected: onChanged,
+                  itemBuilder: (context) => [
+                    for (final o in options)
+                      PopupMenuItem<T>(
+                        value: o,
+                        child: Text(
+                          labelOf(o),
+                          style: AppTypography.body.copyWith(color: o == value ? t.accent : t.textPrimary),
+                        ),
+                      ),
+                    if (toggle case final toggle?) ...[
+                      const PopupMenuDivider(),
+                      CheckedPopupMenuItem<T>(
+                        checked: toggle.value,
+                        onTap: () => toggle.onChanged(!toggle.value),
+                        child: Text(toggle.label, style: AppTypography.body.copyWith(color: t.textPrimary)),
+                      ),
                     ],
+                  ],
+                  child: Semantics(
+                    button: true,
+                    label: l10n.musicSort,
+                    value: labelOf(value),
+                    excludeSemantics: true,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: AppSizes.hitTarget),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                labelOf(value),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.meta.copyWith(color: t.textPrimary),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.s4),
+                            Icon(Icons.keyboard_arrow_down, size: AppSizes.iconXS, color: t.textPrimary),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// «Вид: сетка или список» for the artists / albums bar.
+class MusicLayoutToggle extends ConsumerWidget {
+  const MusicLayoutToggle({super.key, required this.provider});
+
+  final NotifierProvider<MusicOptionNotifier<MusicLayout>, MusicLayout> provider;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final layout = ref.watch(provider);
+    return AppIconButton(
+      icon: layout == MusicLayout.grid ? Icons.view_list_outlined : Icons.grid_view,
+      semanticLabel: context.l10n.albumsViewToggle,
+      iconSize: AppSizes.iconM,
+      onPressed: () =>
+          ref.read(provider.notifier).set(layout == MusicLayout.grid ? MusicLayout.list : MusicLayout.grid),
     );
   }
 }

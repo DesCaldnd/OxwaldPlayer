@@ -5,15 +5,14 @@ import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'music_format.dart';
-import 'music_grouping_providers.dart';
 import 'music_header.dart';
 import 'music_providers.dart';
 import 'music_sheets.dart';
 
 /// Compact header of the music tab root (replaces the big «Музыка» title + summary card):
 ///
-/// * row 1: grouping chips (Все / Папки / Исполнители / Альбомы) + search and sort / layout buttons;
-/// * row 2 («Все» only): thin «600 треков · 40 ч» line + «Перемешать» / «Волна» icon buttons;
+/// * row 1: grouping chips (Все / Папки / Исполнители / Альбомы) + the search button;
+/// * row 2 («Все» only): thin «600 треков · 40 ч» line + sort / «Перемешать» / «Волна» icon buttons;
 /// * while files wait for analysis: tiny text + a 3 px progress line; a tap opens the analysis settings.
 ///
 /// Its height is [MusicRootHeights.total] for the same [grouping] and [MusicHeaderStatus].
@@ -57,15 +56,11 @@ class MusicRootHeader extends ConsumerWidget {
                   selectedIndex: grouping.index,
                   onSelected: (i) => ref.read(musicGroupingProvider.notifier).select(MusicGrouping.values[i]),
                   padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s4, AppSpacing.s4, 0),
-                  chipPadding: AppSpacing.s12,
-                  gap: AppSpacing.s6,
+                  chipPadding: AppSpacing.s10,
+                  gap: AppSpacing.s4,
                 ),
               ),
               _headerButton(Icons.search, l10n.commonSearch, onSearch),
-              if (grouping == MusicGrouping.all)
-                _headerButton(Icons.filter_list, l10n.musicSort, () => showSortFilterSheet(context)),
-              if (grouping == MusicGrouping.artists || grouping == MusicGrouping.albums)
-                _LayoutToggle(grouping: grouping),
               const SizedBox(width: AppSpacing.s4),
             ],
           ),
@@ -93,24 +88,6 @@ Widget _headerButton(IconData icon, String label, VoidCallback onPressed, {Color
   color: color,
 );
 
-/// «Вид: сетка или список» for artists / albums.
-class _LayoutToggle extends ConsumerWidget {
-  const _LayoutToggle({required this.grouping});
-
-  final MusicGrouping grouping;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = grouping == MusicGrouping.artists ? musicArtistLayoutProvider : musicAlbumLayoutProvider;
-    final layout = ref.watch(provider);
-    return _headerButton(
-      layout == MusicLayout.grid ? Icons.view_list_outlined : Icons.grid_view,
-      context.l10n.albumsViewToggle,
-      () => ref.read(provider.notifier).set(layout == MusicLayout.grid ? MusicLayout.list : MusicLayout.grid),
-    );
-  }
-}
-
 /// «4 830 треков · 312 ч» + «Перемешать» + «Волна». The counts change with every analysed file: only this line
 /// rebuilds, never the rows.
 class _SummaryLine extends ConsumerWidget {
@@ -134,6 +111,14 @@ class _SummaryLine extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.meta.copyWith(color: t.textSecondary),
             ),
+          ),
+          AppIconButton(
+            icon: Icons.filter_list,
+            semanticLabel: l10n.musicSort,
+            onPressed: () => showSortFilterSheet(context),
+            width: MusicHeaderMetrics.summaryButton,
+            height: MusicHeaderMetrics.summaryButton,
+            iconSize: AppSizes.iconM,
           ),
           AppIconButton(
             icon: Icons.shuffle,

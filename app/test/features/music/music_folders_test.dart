@@ -8,7 +8,7 @@ import 'music_grouping_harness.dart';
 void main() {
   testWidgets('root shows storage breadcrumb and root folders with total counters', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     expect(find.text('Память'), findsOneWidget);
     expect(find.text('Music'), findsOneWidget);
     expect(find.text('7 треков'), findsOneWidget);
@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('drill-down, breadcrumbs and back navigate inside the tab', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     expect(find.text('Rock'), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
 
   testWidgets('folder path survives chip switches', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Альбомы'));
@@ -71,7 +71,7 @@ void main() {
 
   testWidgets('Играть папку plays every track recursively; Вперемешку shuffles them', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rock'));
@@ -100,7 +100,7 @@ void main() {
 
   testWidgets('tapping a folder track plays the folder list from that index', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rock'));
@@ -115,7 +115,7 @@ void main() {
 
   testWidgets('sort by count re-queries folders', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     expect(find.text('По названию'), findsOneWidget);
@@ -128,7 +128,7 @@ void main() {
 
   testWidgets('multiselect inside a folder: select all, play, back clears first', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rock'));
@@ -168,19 +168,19 @@ void main() {
 
   testWidgets('empty roots show a message', (tester) async {
     final h = groupingHarness(folders: const {});
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     expect(find.text('Здесь нет папок'), findsOneWidget);
   });
 
   testWidgets('load errors show a message', (tester) async {
     final e = groupingHarness()..repo.watchError = StateError('db');
-    await pumpGrouping(tester, e, MusicGrouping.folders);
+    await pumpTree(tester, e);
     expect(find.text('Не удалось загрузить библиотеку'), findsOneWidget);
   });
 
   testWidgets('no overflow at 2.0x text scale', (tester) async {
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders, textScale: 2.0);
+    await pumpTree(tester, h, textScale: 2.0);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rock'));
@@ -192,7 +192,7 @@ void main() {
   testWidgets('semantics: folder rows, breadcrumbs and sort are labelled', (tester) async {
     final handle = tester.ensureSemantics();
     final h = groupingHarness();
-    await pumpGrouping(tester, h, MusicGrouping.folders);
+    await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Rock · 5 треков'), findsOneWidget);

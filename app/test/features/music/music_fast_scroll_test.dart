@@ -103,9 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<AlphabetIndex>(find.byType(AlphabetIndex)).current, '#');
     scrollable.position.jumpTo(
-      tester.getSize(find.byType(MusicRootHeader)).height +
-          4 +
-          AppSizes.trackRow * repo.indexWhere((i) => i.track.title.startsWith('Д')),
+      headerHeight + 4 + AppSizes.trackRow * repo.indexWhere((i) => i.track.title.startsWith('Д')),
     );
     await tester.pump();
     expect(tester.widget<AlphabetIndex>(find.byType(AlphabetIndex)).current, 'Д');

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show ListView;
+import 'package:flutter/material.dart' show CustomScrollView;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/ui/widgets/track_tile.dart';
@@ -82,7 +82,7 @@ void main() {
         perTitle.clear();
         before = builds;
         for (var i = 0; i < 4; i++) {
-          await tester.fling(find.byType(ListView), const Offset(0, -1500), 3000);
+          await tester.fling(find.byType(CustomScrollView), const Offset(0, -1500), 3000);
           await tester.pumpAndSettle();
         }
         final flingBuilds = builds - before;

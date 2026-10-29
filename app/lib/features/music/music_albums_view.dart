@@ -57,6 +57,7 @@ class MusicAlbumsView extends ConsumerWidget {
             options: AlbumSort.values,
             labelOf: (s) => sortLabel(l10n, s),
             onChanged: ref.read(musicAlbumSortProvider.notifier).set,
+            trailing: MusicLayoutToggle(provider: musicAlbumLayoutProvider),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s8)),

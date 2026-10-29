@@ -70,6 +70,7 @@ class MusicHarness {
   final editTags = <List<int>>[];
   final openedArtists = <String>[];
   final openedAlbums = <(String, String)>[];
+  var analysisTaps = 0;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -102,6 +103,7 @@ class MusicHarness {
               onEditTags: editTags.add,
               onOpenArtist: openedArtists.add,
               onOpenAlbum: (album, artist) => openedAlbums.add((album, artist)),
+              onOpenAnalysis: () => analysisTaps++,
             ),
           ),
         ),
