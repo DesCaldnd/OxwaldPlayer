@@ -28,8 +28,8 @@ class TestPlayback extends FakePlaybackFacade {
 
   final FakeClock clock;
 
-  // ignore: overridden_fields
   @override
+  // ignore: overridden_fields
   late final SleepTimerController sleepTimer = SleepTimerController(clock: clock);
 
   /// Replaces the snapshot keeping everything but the given fields.

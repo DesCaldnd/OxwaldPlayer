@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/app.dart';
 import 'package:oxwald_app/router/app_router.dart';
 import 'package:oxwald_app/state/now_playing.dart';
-import 'package:oxwald_app/ui/screens/player_placeholder_screen.dart';
+import 'package:oxwald_app/features/player/player_screen.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
 
 import '../helpers.dart';
@@ -138,14 +138,14 @@ void main() {
 
     await tester.tap(find.text('Пепел над городом'));
     await tester.pumpAndSettle();
-    expect(find.byType(PlayerPlaceholderScreen), findsOneWidget);
+    expect(find.byType(PlayerScreen), findsOneWidget);
     await tester.tap(findIconButton('Свернуть'));
     await tester.pumpAndSettle();
-    expect(find.byType(PlayerPlaceholderScreen), findsNothing);
+    expect(find.byType(PlayerScreen), findsNothing);
 
     await tester.drag(find.text('Пепел над городом'), const Offset(0, -100));
     await tester.pumpAndSettle();
-    expect(find.byType(PlayerPlaceholderScreen), findsOneWidget);
+    expect(find.byType(PlayerScreen), findsOneWidget);
     await tester.tap(findIconButton('Свернуть'));
     await tester.pumpAndSettle();
 

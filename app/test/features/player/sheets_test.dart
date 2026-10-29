@@ -323,13 +323,13 @@ void main() {
     await pumpSheet(tester, showSpeedSheet);
     expect(find.bySemanticsLabel('Быстрее на 0,05'), findsOneWidget);
     expect(find.bySemanticsLabel('Медленнее на 0,05'), findsOneWidget);
-    expect(tester.getSemantics(find.text('Обычная')), containsSemantics(isButton: true, isSelected: false));
-    expect(tester.getSemantics(find.text('1,75×')), containsSemantics(isButton: true));
+    expect(tester.getSemantics(find.text('Обычная')), isSemantics(isButton: true, isSelected: false));
+    expect(tester.getSemantics(find.text('1,75×')), isSemantics(isButton: true));
     await tester.pumpWidget(const SizedBox());
     await pumpSheet(tester, showPlayModesSheet);
     expect(
       tester.getSemantics(find.text('Волна')),
-      containsSemantics(isSelected: true, isInMutuallyExclusiveGroup: true, isButton: true),
+      isSemantics(isSelected: true, isInMutuallyExclusiveGroup: true, isButton: true),
     );
     handle.dispose();
   });

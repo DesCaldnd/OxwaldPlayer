@@ -8,17 +8,26 @@ export 'listening_context.dart';
 
 /// Current [PlaybackSnapshot]: the facade's snapshot right away, then every
 /// update. Errors (e.g. no facade bound yet) surface as [AsyncError].
-final playbackSnapshotProvider = StreamProvider<PlaybackSnapshot>((ref) async* {
+final playbackSnapshotProvider = StreamProvider<PlaybackSnapshot>((ref) {
   final facade = ref.watch(playbackProvider);
-  yield facade.snapshot;
-  yield* facade.snapshots;
+  return _startWith(facade.snapshot, () => facade.snapshots);
 });
 
 /// Live [SleepTimerState] straight from the facade's [SleepTimerController].
-final sleepTimerStateProvider = StreamProvider<SleepTimerState>((ref) async* {
+final sleepTimerStateProvider = StreamProvider<SleepTimerState>((ref) {
   final timer = ref.watch(playbackProvider).sleepTimer;
-  yield timer.state;
-  yield* timer.states;
+  return _startWith(timer.state, () => timer.states);
+});
+
+/// [first], then [rest] — subscribed synchronously on listen so no update
+/// between reading [first] and subscribing is lost.
+Stream<T> _startWith<T>(T first, Stream<T> Function() rest) => Stream<T>.multi((c) {
+  c.add(first);
+  final sub = rest().listen(c.addSync, onError: c.addErrorSync, onDone: c.closeSync);
+  c
+    ..onPause = sub.pause
+    ..onResume = sub.resume
+    ..onCancel = sub.cancel;
 });
 
 /// Listening context for the player chips; null hides the chips row.
