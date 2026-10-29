@@ -14,6 +14,7 @@ dependencies:
   oxwald_data: any
   oxwald_infra: any
   oxwald_stats: any
+  oxwald_transfer: any
   oxwald_context: any
   flutter:
     sdk: flutter

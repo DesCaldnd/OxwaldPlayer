@@ -113,7 +113,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Widget
       _progress = null;
     });
     await _settings.set(AppSettings.scanRoots, _folders ?? const <String>[]);
-    await _progressSub?.cancel();
+    unawaited(_progressSub?.cancel());
     _progressSub = scan.progress.listen((p) {
       if (mounted) setState(() => _progress = p);
     });
@@ -149,29 +149,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Widget
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.gutterOnboarding,
                 top,
                 AppSpacing.gutterOnboarding,
                 AppSpacing.s16,
               ),
-              children: [
-                OnboardingLogo(name: l.appName),
-                gap,
-                Semantics(
-                  header: true,
-                  child: Text(l.onboardingTitle, style: AppTypography.displayTitle.copyWith(color: t.textPrimary)),
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                Text(l.onboardingSubtitle, style: AppTypography.body.copyWith(color: t.textSecondary, height: 1.45)),
-                gap,
-                _permissionStep(context),
-                const SizedBox(height: AppSpacing.s12),
-                _foldersStep(context),
-                const SizedBox(height: AppSpacing.s12),
-                _contextStep(context),
-              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OnboardingLogo(name: l.appName),
+                  gap,
+                  Semantics(
+                    header: true,
+                    child: Text(l.onboardingTitle, style: AppTypography.displayTitle.copyWith(color: t.textPrimary)),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(l.onboardingSubtitle, style: AppTypography.body.copyWith(color: t.textSecondary, height: 1.45)),
+                  gap,
+                  _permissionStep(context),
+                  const SizedBox(height: AppSpacing.s12),
+                  _foldersStep(context),
+                  const SizedBox(height: AppSpacing.s12),
+                  _contextStep(context),
+                ],
+              ),
             ),
           ),
           Padding(

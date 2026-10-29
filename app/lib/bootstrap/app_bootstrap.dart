@@ -39,7 +39,8 @@ class _AppBootstrapState extends State<AppBootstrap> {
     builder: (context, snap) {
       final services = snap.data;
       if (services != null) return OxwaldRoot(services: services);
-      return BootSplash(error: snap.error, onRetry: snap.hasError ? _retry : null);
+      final failed = snap.connectionState == ConnectionState.done && snap.hasError;
+      return BootSplash(error: failed ? snap.error : null, onRetry: failed ? _retry : null);
     },
   );
 }

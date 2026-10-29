@@ -395,6 +395,21 @@ void main() {
     await h.dispose(tester);
   });
 
+  testS('«Я» placeholder opens settings and transfer', (tester) async {
+    await h.pump(tester, initial: '/me-tab');
+    expect(find.text('Я'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Настройки'));
+    await tester.pumpAndSettle();
+    await h.settle(tester);
+    expect(find.text('БИБЛИОТЕКА'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Назад'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Перенос данных'));
+    await tester.pumpAndSettle();
+    expect(find.text('Скоро здесь можно будет перенести данные'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   test('format helpers', () async {
     final l = await loadL10n('ru');
     expect(displayPath(storageRoot), '/');

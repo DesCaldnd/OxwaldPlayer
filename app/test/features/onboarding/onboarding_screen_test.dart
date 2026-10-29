@@ -10,6 +10,13 @@ import 'package:oxwald_platform/oxwald_platform.dart';
 
 import '../settings/settings_harness.dart';
 
+/// Scrolls [f] into view, then taps it.
+Future<void> tapV(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+}
+
 void main() {
   late SettingsHarness h;
 
@@ -45,19 +52,19 @@ void main() {
 
   testO('folders: remove a suggestion, add via the picker, saved on scan', (tester) async {
     await pump(tester);
-    await tester.tap(find.bySemanticsLabel('Убрать папку /Download'));
+    await tapV(tester, find.bySemanticsLabel('Убрать папку /Download'));
     await tester.pump();
     expect(find.text('/Download'), findsNothing);
     h.picker.next = '/storage/SD/Audio';
-    await tester.tap(find.text('+ Папка'));
+    await tapV(tester, find.text('+ Папка'));
     await tester.pump();
     expect(find.text('/storage/SD/Audio'), findsOneWidget);
     // Duplicate ignored.
-    await tester.tap(find.text('+ Папка'));
+    await tapV(tester, find.text('+ Папка'));
     await tester.pump();
     expect(find.text('/storage/SD/Audio'), findsOneWidget);
 
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
     expect(await h.read(tester, AppSettings.scanRoots), [
       '$storageRoot/Music',
@@ -80,11 +87,11 @@ void main() {
 
   testO('context switch writes weather and location', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Геопозиция и погода'));
+    await tapV(tester, find.text('Геопозиция и погода'));
     await h.settle(tester);
     expect(await h.read(tester, AppSettings.weatherEnabled), isFalse);
     expect(await h.read(tester, AppSettings.locationEnabled), isFalse);
-    await tester.tap(find.text('Геопозиция и погода'));
+    await tapV(tester, find.text('Геопозиция и погода'));
     await h.settle(tester);
     expect(await h.read(tester, AppSettings.weatherEnabled), isTrue);
     expect(await h.read(tester, AppSettings.locationEnabled), isTrue);
@@ -93,7 +100,7 @@ void main() {
 
   testO('scan progress, found counts, finish goes to music', (tester) async {
     await pump(tester);
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
     expect(h.scan.rescans, 1);
     expect(find.text('Сканирование…'), findsOneWidget);
@@ -117,7 +124,7 @@ void main() {
     expect(find.text('Готово'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Найдено: 2.190 треков, 7 аудиокниг$')), findsOneWidget);
 
-    await tester.tap(cta('Перейти к музыке'));
+    await tapV(tester, cta('Перейти к музыке'));
     await h.settle(tester);
     await tester.pumpAndSettle();
     expect(find.text('MUSIC'), findsOneWidget);
@@ -127,9 +134,9 @@ void main() {
 
   testO('can go to music while the scan still runs', (tester) async {
     await pump(tester);
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
-    await tester.tap(cta('Перейти к музыке'));
+    await tapV(tester, cta('Перейти к музыке'));
     await h.settle(tester);
     await tester.pumpAndSettle();
     expect(find.text('MUSIC'), findsOneWidget);
@@ -140,13 +147,13 @@ void main() {
 
   testO('scan failure offers a retry', (tester) async {
     await pump(tester);
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
     h.scan.fail();
     await tester.pump();
     await tester.pump();
     expect(find.text('Не удалось просканировать'), findsOneWidget);
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
     expect(h.scan.rescans, 2);
     h.scan.finish();
@@ -161,7 +168,7 @@ void main() {
     expect(find.text('Чтобы найти музыку и аудиокниги на телефоне'), findsOneWidget);
     expect(find.text('Доступ не выдан'), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
-    await tester.tap(cta('Разрешить доступ'));
+    await tapV(tester, cta('Разрешить доступ'));
     await h.settle(tester);
     expect(h.permissions.requests, 1);
     expect(h.permissions.requestedNotifications, isTrue);
@@ -175,10 +182,10 @@ void main() {
       ..current = perms(audio: PermissionState.denied)
       ..afterRequest = perms(audio: PermissionState.permanentlyDenied);
     await pump(tester);
-    await tester.tap(cta('Разрешить доступ'));
+    await tapV(tester, cta('Разрешить доступ'));
     await h.settle(tester);
     expect(find.text('Доступ не выдан'), findsWidgets);
-    await tester.tap(cta('Открыть настройки'));
+    await tapV(tester, cta('Открыть настройки'));
     await h.settle(tester);
     expect(h.permissions.appSettingsOpened, 1);
     expect(h.permissions.requests, 1);
@@ -193,9 +200,11 @@ void main() {
 
   testO('«Все файлы» opens the system screen', (tester) async {
     await pump(tester);
-    expect(find.text('Необязательно. Нужен для папок с .nomedia и редких форматов, которые Android не индексирует.'),
-        findsOneWidget);
-    await tester.tap(find.text('Открыть'));
+    expect(
+      find.text('Необязательно. Нужен для папок с .nomedia и редких форматов, которые Android не индексирует.'),
+      findsOneWidget,
+    );
+    await tapV(tester, find.text('Открыть'));
     await tester.pump();
     expect(h.permissions.allFilesOpened, 1);
     await h.dispose(tester);
@@ -215,7 +224,7 @@ void main() {
   testO('skip without permission saves the folders and finishes', (tester) async {
     h.permissions.current = perms(audio: PermissionState.denied);
     await pump(tester);
-    await tester.tap(find.text('Пропустить'));
+    await tapV(tester, find.text('Пропустить'));
     await h.settle(tester);
     await tester.pumpAndSettle();
     expect(find.text('MUSIC'), findsOneWidget);
@@ -228,7 +237,7 @@ void main() {
     h.permissions.statusError = true;
     await pump(tester);
     expect(cta('Разрешить доступ'), findsOneWidget);
-    await tester.tap(cta('Разрешить доступ'));
+    await tapV(tester, cta('Разрешить доступ'));
     await h.settle(tester);
     expect(cta('Разрешить доступ'), findsOneWidget);
     await h.dispose(tester);
@@ -237,7 +246,7 @@ void main() {
   testO('large font 2.0 lays out without overflow', (tester) async {
     await pump(tester, textScale: 2);
     expect(tester.takeException(), isNull);
-    await tester.tap(cta('Начать сканирование'));
+    await tapV(tester, cta('Начать сканирование'));
     await h.settle(tester);
     h.scan.emit(const ScanProgress(ScanPhase.processing, 10, 20));
     await tester.pump();

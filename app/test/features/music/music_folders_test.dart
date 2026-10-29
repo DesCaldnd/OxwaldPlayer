@@ -201,10 +201,7 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Сортировка').last),
       isSemantics(label: 'Сортировка', value: 'По названию', isButton: true, hasTapAction: true),
     );
-    expect(
-      tester.getSemantics(find.text('Память')),
-      isSemantics(label: 'Память', isButton: true, hasTapAction: true),
-    );
+    expect(tester.getSemantics(find.text('Память')), isSemantics(label: 'Память', isButton: true, hasTapAction: true));
     handle.dispose();
   });
 }

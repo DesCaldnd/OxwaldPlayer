@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oxwald_app/app.dart';
@@ -91,7 +92,7 @@ void main() {
 
   testWidgets('theme mode, Material You and locale follow the settings live', (tester) async {
     final s = await services(tester);
-    await tester.pumpWidget(SettingsThemedApp(settings: s.settings));
+    await tester.pumpWidget(ProviderScope(overrides: s.overrides, child: SettingsThemedApp(settings: s.settings)));
     await settle(tester);
     OxwaldApp app() => tester.widget<OxwaldApp>(find.byType(OxwaldApp));
     expect(app().themeMode, ThemeMode.dark);
