@@ -49,6 +49,9 @@ class TrackTagsTest {
         assertEquals("aac", drm.codec)
         assertEquals("keep", drm.chapters.single().title)
         assertEquals("ape", TrackTags().finish("/x.ape", "audio/x-ape", null).codec)
+        val noAudio = Mp4Info(null, false, 0, null, emptyList(), audioTrackFound = false)
+        assertTrue(TrackTags().finish("/d.m4p", null, noAudio).drmProtected)
+        assertFalse(TrackTags().finish("/d.m4p", null, noAudio.copy(audioTrackFound = true)).drmProtected)
     }
 
     @Test

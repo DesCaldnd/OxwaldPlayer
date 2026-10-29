@@ -6,6 +6,7 @@ export 'src/daos/books_dao.dart';
 export 'src/daos/download_cache_dao.dart';
 export 'src/daos/embeddings_dao.dart';
 export 'src/daos/folders_dao.dart';
+export 'src/daos/library_queries.dart';
 export 'src/daos/play_events_dao.dart';
 export 'src/daos/playlists_dao.dart';
 export 'src/daos/queue_state_dao.dart';

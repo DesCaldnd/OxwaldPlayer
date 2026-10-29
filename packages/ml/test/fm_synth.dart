@@ -37,7 +37,7 @@ FmBatch synthBatch(List<SynthEvent> events, {FmFeatureLayout layout = const FmFe
   return b.build();
 }
 
-double maxAbsDiff(List<double> a, List<double> b) {
+double fmMaxDiff(List<double> a, List<double> b) {
   var m = 0.0;
   for (var i = 0; i < a.length; i++) {
     m = math.max(m, (a[i] - b[i]).abs());

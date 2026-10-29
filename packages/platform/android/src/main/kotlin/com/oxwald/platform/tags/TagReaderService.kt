@@ -8,36 +8,20 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
-import org.jaudiotagger.audio.AudioFile
-import org.jaudiotagger.audio.AudioFileIO
-import org.jaudiotagger.audio.mp3.MP3File
-import org.jaudiotagger.tag.FieldKey
-import org.jaudiotagger.tag.Tag
-import org.jaudiotagger.tag.TagOptionSingleton
-import org.jaudiotagger.tag.id3.AbstractID3v2Frame
-import org.jaudiotagger.tag.id3.framebody.FrameBodySYLT
 import java.io.File
 import java.io.FileOutputStream
-import java.io.RandomAccessFile
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.logging.Level
-import java.util.logging.Logger
 
 /**
- * Tag reading on a background pool: JAudioTagger → MediaMetadataRetriever → path-derived tags, plus the MP4 probe
- * ([Mp4Parser]) for codec/DRM/chapters. Results are delivered on the main thread.
+ * Tag reading ([TagPipeline], with MediaMetadataRetriever as the fallback reader) and cover extraction on a background
+ * pool. Results are delivered on the main thread.
  */
 class TagReaderService(private val context: Context, threads: Int = defaultThreads()) {
     private val main = Handler(Looper.getMainLooper())
     private val pool: ExecutorService = Executors.newFixedThreadPool(threads, BackgroundThreads)
-
-    init {
-        TagOptionSingleton.getInstance().isAndroid = true
-        Logger.getLogger("org.jaudiotagger").level = Level.OFF
-    }
 
     /** Per-path outcome, in input order: `{path, tags}` or `{path, error}`. */
     fun readTags(paths: List<String>, callback: (List<Map<String, Any?>>) -> Unit) {
@@ -81,79 +65,7 @@ class TagReaderService(private val context: Context, threads: Int = defaultThrea
     }
 
     /** Throws only when the file does not exist / is unreadable. */
-    fun read(path: String): TrackTags {
-        val file = File(path)
-        if (!file.isFile) throw java.io.FileNotFoundException("Not a file: $path")
-        if (!file.canRead()) throw SecurityException("Not readable: $path")
-        val mp4 = if (FormatDetection.isMp4Container(path)) probeMp4(file) else null
-        val primary = if (FormatDetection.isJaudiotaggerFormat(path)) {
-            runCatching { readJaudiotagger(file) }.getOrNull()
-        } else {
-            null
-        }
-        val (base, encoding) = primary
-            ?: runCatching { readRetriever(path) }.getOrNull()
-            ?: (TagValues.fromPath(path) to null)
-        return base.finish(path, encoding, mp4)
-    }
-
-    private fun probeMp4(file: File): Mp4Info? = runCatching {
-        RandomAccessFile(file, "r").use { Mp4Parser(FileByteSource(it)).parse() }
-    }.getOrNull()
-
-    /** (tags, encoding type). */
-    private fun readJaudiotagger(file: File): Pair<TrackTags, String?> {
-        val af: AudioFile = AudioFileIO.read(file)
-        val header = af.audioHeader
-        val tag: Tag? = af.tag
-        fun field(key: FieldKey): String = tag?.let { t -> runCatching { t.getFirst(key) }.getOrNull() }.orEmpty()
-        fun raw(id: String): String? = tag?.let { t -> runCatching { t.getFirst(id) }.getOrNull() }
-
-        val ext = FormatDetection.extensionOf(file.path)
-        val lyricFields = HashMap<String, String?>()
-        for (key in Lyrics.fieldsFor(ext)) {
-            lyricFields[key] = when (key) {
-                "SYLT" -> (af as? MP3File)?.let { syncedLyrics(it) }
-                "USLT", "©lyr" -> field(FieldKey.LYRICS)
-                else -> raw(key)
-            }
-        }
-        val lyrics = Lyrics.select(ext, lyricFields)
-        val hasCover = tag?.let { t -> runCatching { t.artworkList.isNotEmpty() }.getOrDefault(false) } ?: false
-        val durationMs = header?.let { h ->
-            val precise = runCatching { h.preciseTrackLength }.getOrDefault(0.0)
-            if (precise > 0) Math.round(precise * 1000) else h.trackLength * 1000L
-        } ?: 0L
-        val tags = TrackTags(
-            title = TagValues.clean(field(FieldKey.TITLE)),
-            artist = TagValues.cleanArtist(field(FieldKey.ARTIST)),
-            albumArtist = TagValues.cleanArtist(field(FieldKey.ALBUM_ARTIST)),
-            album = TagValues.clean(field(FieldKey.ALBUM)),
-            year = TagValues.parseYear(field(FieldKey.YEAR)),
-            genre = TagValues.normalizeGenre(field(FieldKey.GENRE)),
-            trackNo = TagValues.parseNumber(field(FieldKey.TRACK)),
-            discNo = TagValues.parseNumber(field(FieldKey.DISC_NO)),
-            durationMs = durationMs,
-            bitrate = header?.let { runCatching { it.bitRateAsNumber }.getOrNull() }?.takeIf { it > 0 }?.toInt(),
-            sampleRate = header?.let { runCatching { it.sampleRateAsNumber }.getOrNull() }?.takeIf { it > 0 },
-            hasEmbeddedCover = hasCover,
-            lyrics = lyrics?.text,
-            lyricsSynced = lyrics?.synced ?: false,
-            source = TagSource.JAUDIOTAGGER,
-        )
-        return tags to (header?.encodingType ?: header?.format)
-    }
-
-    private fun syncedLyrics(mp3: MP3File): String? {
-        val tag = mp3.iD3v2Tag ?: return null
-        val frames = listOf("SYLT", "SLT").flatMap { id -> runCatching { tag.getFrame(id) }.getOrNull().orEmpty() }
-        for (f in frames) {
-            val body = (f as? AbstractID3v2Frame)?.body as? FrameBodySYLT ?: continue
-            val data = body.lyrics ?: continue
-            Lyrics.syltToLrc(body.textEncoding.toInt(), body.timeStampFormat, data)?.let { return it }
-        }
-        return null
-    }
+    fun read(path: String): TrackTags = TagPipeline.read(path, ::readRetriever)
 
     /** (tags, mime type). */
     private fun readRetriever(path: String): Pair<TrackTags, String?> {
@@ -212,7 +124,11 @@ class TagReaderService(private val context: Context, threads: Int = defaultThrea
         }
         val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return null
         val (w, h) = CoverSizing.targetSize(decoded.width, decoded.height, maxPx)
-        val scaled = if (w == decoded.width && h == decoded.height) decoded else Bitmap.createScaledBitmap(decoded, w, h, true)
+        val scaled = if (w == decoded.width && h == decoded.height) {
+            decoded
+        } else {
+            Bitmap.createScaledBitmap(decoded, w, h, true)
+        }
         val tmp = File(target.path + ".tmp")
         try {
             FileOutputStream(tmp).use { scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
@@ -227,8 +143,7 @@ class TagReaderService(private val context: Context, threads: Int = defaultThrea
 
     private fun embeddedPicture(file: File): ByteArray? {
         if (FormatDetection.isJaudiotaggerFormat(file.path)) {
-            runCatching { AudioFileIO.read(file).tag?.firstArtwork?.binaryData }.getOrNull()
-                ?.takeIf { it.isNotEmpty() }?.let { return it }
+            JaudiotaggerReader.artwork(file)?.let { return it }
         }
         val mmr = MediaMetadataRetriever()
         return try {

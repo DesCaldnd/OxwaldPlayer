@@ -39,15 +39,25 @@ class Mp4ParserTest {
         assertEquals(185_500L, info.durationMs)
         assertEquals(44100, info.sampleRate)
         assertTrue(info.chapters.isEmpty())
+        assertTrue(info.audioTrackFound)
     }
 
     @Test
     fun detectsAlacInsideM4a() {
-        val alacConfig = fullBox("alac", 0, ByteArray(24))
-        val info = parse(movie(mvhd(44100, 44100 * 10), trak(1, "soun", 44100, audioStbl(audioEntry("alac", 96000, alacConfig)))))
+        // 96 kHz does not fit the 16.16 field (written as 0); the ALACSpecificConfig carries it at offset 20.
+        val alacConfig = fullBox("alac", 0, ByteArray(20), u32(96000))
+        val entry = audioEntry("alac", 0, alacConfig)
+        val info = parse(movie(mvhd(44100, 44100 * 10), trak(1, "soun", 44100, audioStbl(entry))))
         assertEquals("alac", info.codec)
         assertEquals(96000, info.sampleRate)
         assertEquals(10_000L, info.durationMs)
+    }
+
+    @Test
+    fun alacWithoutConfigUsesHeaderRate() {
+        val info = parse(movie(trak(1, "soun", 44100, audioStbl(audioEntry("alac", 44100)))))
+        assertEquals(44100, info.sampleRate)
+        assertNull(parse(movie(trak(1, "soun", 0, audioStbl(audioEntry("alac", 0))))).sampleRate)
     }
 
     @Test
@@ -199,6 +209,8 @@ class Mp4ParserTest {
     @Test
     fun garbageAndEmptyInput() {
         assertNull(parse(ByteArray(0)).codec)
+        assertFalse(parse(ByteArray(0)).audioTrackFound)
+        assertFalse(parse(movie(mvhd(1000, 1))).audioTrackFound)
         assertNull(parse("not an mp4 file at all".toByteArray()).codec)
         val bogusSize = u32(4) + "moov".toByteArray()
         assertFalse(parse(bogusSize).drmProtected)
@@ -217,7 +229,7 @@ class Mp4ParserTest {
             stsc = listOf(1L to 2L, 3L to 1L),
             sizes = listOf(10, 20, 30, 40, 50),
         )
-        assertEquals(listOf(100L, 110L, 200L, 210L, 300L), offsets)
+        assertEquals(listOf(100L, 110L, 200L, 230L, 300L), offsets)
         assertTrue(Mp4Parser.sampleOffsets(listOf(1), emptyList(), listOf(5)).isEmpty())
     }
 

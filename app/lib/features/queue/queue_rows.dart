@@ -55,15 +55,15 @@ List<QueueRow> buildUpcomingRows(QueueSections sections, int currentIndex) {
   return rows;
 }
 
-/// Maps a reorder of [rows] (`ReorderableList` convention: [newIndex] is
-/// counted before removal) to a `QueueController.move` target: the dragged
+/// Maps a reorder of [rows] (`onReorderItem` convention: [newIndex] is the
+/// final index, already adjusted for the removal) to a `QueueController.move` target: the dragged
 /// item's uid and its final index in the active list. Null when the dragged
 /// row is a header or nothing moves.
 ({int uid, int toIndex})? reorderTarget(List<QueueRow> rows, int currentIndex, int oldIndex, int newIndex) {
   if (oldIndex < 0 || oldIndex >= rows.length) return null;
   final dragged = rows[oldIndex];
   if (dragged is! QueueItemRow) return null;
-  final to = newIndex > oldIndex ? newIndex - 1 : newIndex;
+  final to = newIndex;
   if (to == oldIndex) return null;
   final reordered = List.of(rows)
     ..removeAt(oldIndex)

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/music/music_screen.dart';
 import '../features/player/player_screen.dart';
+import '../features/queue/queue_screen.dart';
 import '../ui/screens/placeholder_tab_screen.dart';
 import '../ui/shell/app_shell.dart';
 import 'app_routes.dart';
@@ -54,6 +55,21 @@ GoRouter buildAppRouter({
                     .animate(animation),
                 child: child,
               ),
+        ),
+      ),
+      GoRoute(
+        path: PlayerScreen.queueLocation,
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const QueueScreen(),
+          transitionsBuilder: (context, animation, secondary, child) => SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: child,
+          ),
         ),
       ),
     ],

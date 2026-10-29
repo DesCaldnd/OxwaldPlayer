@@ -52,6 +52,8 @@ data class Mp4Info(
     val durationMs: Long,
     val sampleRate: Int?,
     val chapters: List<Chapter>,
+    /** False when no audio sample entry was found (not an MP4, or damaged): [drmProtected] then means nothing. */
+    val audioTrackFound: Boolean = true,
 )
 
 /**
@@ -79,7 +81,7 @@ class Mp4Parser(private val src: ByteSource) {
 
     fun parse(): Mp4Info {
         val moov = children(0, src.size).firstOrNull { it.type == "moov" }
-            ?: return Mp4Info(null, false, 0, null, emptyList())
+            ?: return Mp4Info(null, false, 0, null, emptyList(), audioTrackFound = false)
         val moovKids = children(moov.dataStart, moov.end)
         val durationMs = moovKids.firstOrNull { it.type == "mvhd" }?.let { readMediaHeaderDurationMs(it) } ?: 0L
         val tracks = moovKids.filter { it.type == "trak" }.map { readTrack(it) }
@@ -88,9 +90,11 @@ class Mp4Parser(private val src: ByteSource) {
         var codec: String? = null
         var drm = false
         var sampleRate: Int? = null
+        var found = false
         audio?.stbl?.let { stbl ->
             val entry = firstSampleEntry(stbl)
             if (entry != null) {
+                found = true
                 codec = codecForSampleEntry(entry)
                 drm = isProtectedSampleEntry(entry)
                 sampleRate = audioSampleRate(entry)
@@ -109,7 +113,7 @@ class Mp4Parser(private val src: ByteSource) {
                 ?.let { readChpl(it) }
                 .orEmpty()
         }
-        return Mp4Info(codec, drm, durationMs, sampleRate, withEnds(starts, durationMs))
+        return Mp4Info(codec, drm, durationMs, sampleRate, withEnds(starts, durationMs), found)
     }
 
     /** Boxes laid out back to back in [from, to). Stops at the first malformed header. */
@@ -188,11 +192,20 @@ class Mp4Parser(private val src: ByteSource) {
     }
 
     private fun audioSampleRate(entry: Box): Int? {
+        if (entry.type == "alac") alacConfigSampleRate(entry)?.let { return it }
         // SampleEntry(8) + version/revision/vendor(8) + channels(2) + bits(2) + compression(2) + packet(2) + rate 16.16.
         val b = bytes(entry.dataStart + 24, 4)
         if (b.size < 4) return null
         val rate = (u32(b, 0) ushr 16).toInt()
         return if (rate > 0) rate else null
+    }
+
+    /** Rates above 65535 Hz do not fit the 16.16 field; ALACSpecificConfig (in the `alac` child) has the real one. */
+    private fun alacConfigSampleRate(entry: Box): Int? {
+        val config = sampleEntryChildren(entry).firstOrNull { it.type == "alac" } ?: return null
+        val b = bytes(config.dataStart + 4 + 20, 4)
+        if (b.size < 4) return null
+        return u32(b, 0).toInt().takeIf { it > 0 }
     }
 
     private fun sampleEntryChildren(entry: Box): List<Box> {

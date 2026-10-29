@@ -16,6 +16,8 @@ Track fakeTrack(
   bool hidden = false,
   int? folderId,
   int? year,
+  int? trackNo,
+  int? discNo,
 }) {
   final name = title ?? 'Track $id';
   return Track(
@@ -31,6 +33,8 @@ Track fakeTrack(
     hidden: hidden,
     folderId: folderId,
     year: year,
+    trackNo: trackNo,
+    discNo: discNo,
     addedAt: addedAt,
   );
 }
@@ -66,6 +70,18 @@ class FakeLibraryRepository implements LibraryRepository {
   final List<(List<int>, TrackKind)> kindCalls = [];
   final List<List<int>> deleteCalls = [];
 
+  /// Every `(parentId, sortByCount)` passed to [watchFolders].
+  final List<(int?, bool)> folderQueries = [];
+
+  /// Every sort passed to [watchArtists].
+  final List<ArtistSort> artistSorts = [];
+
+  /// Every `(sort, artist)` passed to [watchAlbums].
+  final List<(AlbumSort, String?)> albumQueries = [];
+
+  /// When set, every `watch*` stream fails with this error.
+  Object? watchError;
+
   /// Current contents.
   List<TrackListItem> get items => List.unmodifiable(_items);
 
@@ -85,6 +101,8 @@ class FakeLibraryRepository implements LibraryRepository {
   void notify() => _changes.add(null);
 
   Stream<T> _watch<T>(T Function() compute) async* {
+    final error = watchError;
+    if (error != null) throw error;
     yield compute();
     await for (final _ in _changes.stream) {
       yield compute();
@@ -138,14 +156,24 @@ class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Stream<List<FolderNode>> watchFolders(int? parentId, {bool sortByCount = false}) => _watch(() {
+  Stream<List<FolderNode>> watchFolders(int? parentId, {bool sortByCount = false}) {
+    folderQueries.add((parentId, sortByCount));
+    return _watchFolders(parentId, sortByCount);
+  }
+
+  Stream<List<FolderNode>> _watchFolders(int? parentId, bool sortByCount) => _watch(() {
     final list = List.of(folders[parentId] ?? const <FolderNode>[]);
     if (sortByCount) list.sort((a, b) => b.trackCount.compareTo(a.trackCount));
     return list;
   });
 
   @override
-  Stream<List<ArtistSummary>> watchArtists({ArtistSort sort = ArtistSort.name}) => _watch(() {
+  Stream<List<ArtistSummary>> watchArtists({ArtistSort sort = ArtistSort.name}) {
+    artistSorts.add(sort);
+    return _watchArtists(sort);
+  }
+
+  Stream<List<ArtistSummary>> _watchArtists(ArtistSort sort) => _watch(() {
     final byName = <String, List<TrackListItem>>{};
     for (final i in _items.where((i) => i.track.kind == TrackKind.music && !i.track.hidden)) {
       byName.putIfAbsent(i.track.displayArtist, () => []).add(i);
@@ -170,7 +198,12 @@ class FakeLibraryRepository implements LibraryRepository {
   });
 
   @override
-  Stream<List<AlbumSummary>> watchAlbums({AlbumSort sort = AlbumSort.title, String? artist}) => _watch(() {
+  Stream<List<AlbumSummary>> watchAlbums({AlbumSort sort = AlbumSort.title, String? artist}) {
+    albumQueries.add((sort, artist));
+    return _watchAlbums(sort, artist);
+  }
+
+  Stream<List<AlbumSummary>> _watchAlbums(AlbumSort sort, String? artist) => _watch(() {
     final byKey = <(String, String), List<Track>>{};
     for (final i in _items) {
       final t = i.track;

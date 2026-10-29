@@ -242,7 +242,9 @@ int32_t oxw_fm_train(oxw_fm* fm, int64_t n_rows, const int64_t* row_ptr, const i
       return OXW_E_DIVERGED;
     }
   }
-  if (out_epoch_loss != nullptr && epochs > 0) std::memcpy(out_epoch_loss, losses.data(), sizeof(double) * losses.size());
+  if (out_epoch_loss != nullptr && epochs > 0) {
+    std::memcpy(out_epoch_loss, losses.data(), sizeof(double) * losses.size());
+  }
   fm->trained_rows += n_rows;
   return epochs;
 }

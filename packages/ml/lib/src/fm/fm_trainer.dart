@@ -172,7 +172,8 @@ final class FmTrainer {
   }
 
   /// Splits, trains [fm] (`fm.hyperParams.epochs` epochs) and evaluates both splits (training split with the
-  /// samples' own weights, i.e. without class balancing). Throws [FmDivergedException] like [FactorizationMachine.train].
+  /// samples' own weights, i.e. without class balancing). Throws [FmDivergedException] like
+  /// [FactorizationMachine.train].
   FmTrainingReport train(FactorizationMachine fm) {
     if (fm.nFeatures != layout.nFeatures) {
       throw ArgumentError('model has ${fm.nFeatures} features, layout ${layout.nFeatures}');

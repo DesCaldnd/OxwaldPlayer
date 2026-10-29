@@ -48,11 +48,13 @@ data class TrackTags(
 
     /**
      * Completes these tags for [path] with the MP4 probe ([mp4] null when it did not run or failed): codec from the
-     * sample entry (ALAC), DRM, chapters, and duration/sample rate when the tag reader had none.
+     * sample entry (ALAC), DRM, chapters, and duration/sample rate when the tag reader had none. Without a usable probe
+     * `.m4p` counts as protected.
      */
     fun finish(path: String, encoding: String?, mp4: Mp4Info?): TrackTags = copy(
         codec = FormatDetection.detectCodec(path, encoding ?: codec, mp4?.codec),
-        drmProtected = drmProtected || FormatDetection.isDrmProtected(path, mp4?.drmProtected),
+        drmProtected = drmProtected ||
+            FormatDetection.isDrmProtected(path, mp4?.takeIf { it.audioTrackFound }?.drmProtected),
         chapters = mp4?.chapters?.takeIf { it.isNotEmpty() } ?: chapters,
         durationMs = if (durationMs > 0) durationMs else (mp4?.durationMs ?: 0),
         sampleRate = sampleRate ?: mp4?.sampleRate,

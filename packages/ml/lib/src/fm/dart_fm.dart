@@ -103,8 +103,8 @@ final class DartFm implements FactorizationMachine {
   @override
   List<double> train(FmBatch batch) {
     _checkIndices(batch);
-    final epochs = _hyper.epochs, lr = _hyper.learningRate, l2W = _hyper.l2W, l2V = _hyper.l2V;
-    final n = batch.length, k = rank, nf = nFeatures, p = _params;
+    final epochs = _hyper.epochs;
+    final n = batch.length, k = rank, p = _params;
     final rowPtr = batch.rowPtr, idx = batch.indices, val = batch.values;
     final labels = batch.labels, weights = batch.weights;
     final backup = Float64List.fromList(p);
@@ -131,19 +131,7 @@ final class DartFm implements FactorizationMachine {
         final y = _logit(idx, val, b, e, s, q);
         loss += sw * fmLogLoss(y, t);
         total += sw;
-        final g = sw * (fmSigmoid(y) - t);
-        p[0] -= lr * g;
-        for (var j = b; j < e; j++) {
-          final i = idx[j];
-          final x = val[j];
-          final gx = g * x;
-          p[1 + i] -= lr * (gx + sw * l2W * p[1 + i]);
-          final vi = 1 + nf + i * k;
-          for (var f = 0; f < k; f++) {
-            final vf = p[vi + f];
-            p[vi + f] = vf - lr * (gx * (s[f] - vf * x) + sw * l2V * vf);
-          }
-        }
+        _step(idx, val, b, e, sw * (fmSigmoid(y) - t), sw, s);
       }
       losses[ep] = total > 0 ? loss / total : 0.0;
     }
@@ -155,6 +143,25 @@ final class DartFm implements FactorizationMachine {
     }
     _trainedRows += n;
     return losses;
+  }
+
+  /// SGD update for one sample with loss gradient [g] (w.r.t. the logit), weight [sw] and factor sums [s]
+  /// (a separate method so the JIT optimizes it as a normal function rather than via OSR).
+  void _step(Int32List idx, Float32List val, int b, int e, double g, double sw, Float64List s) {
+    final lr = _hyper.learningRate, l2W = _hyper.l2W * sw, l2V = _hyper.l2V * sw;
+    final k = rank, nf = nFeatures, p = _params;
+    p[0] -= lr * g;
+    for (var j = b; j < e; j++) {
+      final i = idx[j];
+      final x = val[j];
+      final gx = g * x;
+      p[1 + i] -= lr * (gx + l2W * p[1 + i]);
+      final vi = 1 + nf + i * k;
+      for (var f = 0; f < k; f++) {
+        final vf = p[vi + f];
+        p[vi + f] = vf - lr * (gx * (s[f] - vf * x) + l2V * vf);
+      }
+    }
   }
 
   @override

@@ -1,7 +1,7 @@
 # oxwald_ml
 
-On-device ML for OxwaldPlayer. Currently: the log-mel front-end of the mood models
-(spec §7.1 steps 1–2, exact preprocessing in `docs/ml/MODELS.md`).
+On-device ML for OxwaldPlayer: the log-mel front-end of the mood models (spec §7.1 steps 1–2, exact
+preprocessing in `docs/ml/MODELS.md`) and the factorization machine `ctx(c)` (spec §8.4, see below).
 
 ## API
 
@@ -19,6 +19,63 @@ for (final f in fe.fragments(durationMs)) {   // 3 × 10 s at 25/50/75 % (fewer 
   `dart:ffi` bindings in `lib/src/native/` (no ffigen).
 - `DartMelFrontend` — pure-Dart implementation of the same algorithms (reference for tests and fallback
   when the library is missing). Both agree to ~1e-6 and match the NumPy reference to < 1e-5.
+
+## Context model `ctx(c)` — factorization machine (§8.4)
+
+Probability that the user finishes a track in the current context. Degree-2 FM, rank 16, logistic link, all
+pairwise interactions (so "track embedding × context" is learned, plus context × context and track × track),
+trained on device once a day on charging from play events: finished = 1, quick skip = 0.
+
+```dart
+final model = ContextModel.create();                       // native FM if liboxw_native loads, else DartFm
+final trainer = model.newTrainer(balanceClasses: true);    // 20 % deterministic validation split
+for (final e in playEvents) {
+  trainer.add(ContextFeatures.encode(e.context), trackVector(e.trackId), label: e.finished ? 1 : 0);
+}
+final report = model.retrain(trainer);  // fresh FM, SGD; report: epoch losses, train/val log-loss and AUC
+model.ctxScore(trackVector, contextVector);   // in [0, 1]; 0.5 while untrained
+model.trainedOnEvents;                        // reco scales w3 by it (≈ 0 below ~300 events)
+store(model.toBytes());  /* … */  ContextModel.fromBytes(bytes);
+```
+
+### Feature layout (`FmFeatureLayout`)
+
+| indices | block |
+|---|---|
+| 0–43 | context vector, `ContextFeatures.encode` layout **v2** (packages/context): one-hots + hour / day-of-year sin, cos |
+| 44–75 | track style/mood embedding reduced to 32 dims (dense, supplied by the caller) |
+| 76– (optional) | `trackBuckets` one-hot buckets of the hashed track id (splitmix64(id) mod buckets), default 0 = off |
+
+Zeros are dropped, so a sample has ~12 context + 32 track nonzeros (+1 bucket). A context layout change (new
+version of `ContextFeatures`) requires retraining — play events store raw context values, so this is just the next
+daily retrain. **Input scale matters for plain SGD**: give the track embedding a per-dimension std of ≲ 0.5 (e.g.
+PCA components divided by their overall std); `sum x²` per sample should stay ≲ 20.
+
+### Model and training (identical in C++ and Dart)
+
+- `y(x) = w0 + Σ wᵢxᵢ + ½ Σ_f [(Σᵢ v_if xᵢ)² − Σᵢ v_if² xᵢ²]` — O(k·nnz); `p = sigmoid(y)` (stable form).
+- Init: `w0 = w = 0`, `V ~ U[−initScale, initScale]` (default 0.05) from splitmix64(seed).
+- SGD on the weighted log-loss (constant `lr`, default 0.01; L2 `l2W`, `l2V` default 1e-4, applied lazily to the
+  features present in a sample and scaled by its weight, so weight-0 samples are no-ops; `w0` unregularized);
+  `epochs` (default 5) passes per call, each over a Fisher–Yates shuffle from splitmix64(hyperparameter seed).
+  FTRL was not used: with ≤ 100k events/day and dense embeddings, SGD is simpler and adequate.
+- Divergence (non-finite parameters) restores the model and throws `FmDivergedException`.
+- Class balancing (`FmTrainer(balanceClasses: true)`) reweights the training split so both classes have equal total
+  weight (total preserved); metrics on the training split use the samples' own weights.
+
+### Backends
+
+- `NativeFm` — `oxw_fm_*` in `native/src/fm.cpp` (C ABI in `native/include/oxw_native.h`, handle + caller-owned
+  buffers, negative error codes, `OXW_E_DIVERGED = -3`), compiled with `-ffp-contract=off` so all ABIs give the same
+  model. Freed by `dispose()` or a `NativeFinalizer`.
+- `DartFm` — the reference: same PRNG, shuffle, accumulation and update order. After training with the same seed and
+  sample order it matches the native model **bitwise** on the host (tests require < 1e-5).
+- Serialized format (`serialize()` / `FactorizationMachine.deserialize`) is shared: 64-byte little-endian header
+  `"OXFM"`, version 1, n, k, lr, l2W, l2V, epochs, seed, trainedRows; then `[w0, w[n], V[n][k]]` as f64.
+  `ContextModel.toBytes()` prepends a 40-byte `"OXCM"` header (layout, `trainedOnEvents`, initScale).
+
+Host timing, 50k samples × 5 epochs, 45 nnz/row, rank 16: native ≈ 0.4 s, Dart AOT ≈ 0.7 s (JIT ≈ 0.8 s).
+Benchmarks: `dart run tool/bench_fm.dart` (from `packages/ml`) or `native/build-host/oxw_fm_bench`.
 
 ## Native library
 
