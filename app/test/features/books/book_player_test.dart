@@ -402,7 +402,10 @@ void main() {
 
   for (final size in phoneSizes) {
     testWidgets('fits ${size.width.toInt()}×${size.height.toInt()} without scrolling', (tester) async {
-      final h = BooksHarness(repo: chroniclesRepo(), books: FakeBookPlayback(initial: live()));
+      final h = BooksHarness(
+        repo: chroniclesRepo(),
+        books: FakeBookPlayback(initial: live()),
+      );
       await pumpBooks(tester, h, const BookPlayerScreen(bookId: 1), size: size);
       expectNothingScrolls(tester);
       expect(tester.getRect(find.text('закладка')).bottom, lessThanOrEqualTo(size.height));
