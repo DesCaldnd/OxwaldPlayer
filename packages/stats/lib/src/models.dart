@@ -1,5 +1,6 @@
 import 'package:oxwald_core/oxwald_core.dart';
 
+import 'context_profile.dart';
 import 'period.dart';
 
 /// One chart bar: local day or month `[startMs, endMs)`.
@@ -253,6 +254,7 @@ class TrackStats {
     required this.monthly,
     required this.similar,
     this.mood,
+    this.context = ContextProfile.empty,
   });
 
   final int trackId;
@@ -268,6 +270,10 @@ class TrackStats {
   final List<ChartBucket> monthly;
   final List<Track> similar;
   final MoodCoordinates? mood;
+
+  /// Distribution of counted listens over contexts (§7.5); the «Когда вы его
+  /// слушаете» card uses [ContextProfile.topContexts].
+  final ContextProfile context;
 
   int get listens => summary.plays;
   int get quickSkips => summary.quickSkips;

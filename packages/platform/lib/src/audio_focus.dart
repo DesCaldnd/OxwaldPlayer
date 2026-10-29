@@ -102,11 +102,10 @@ class MethodChannelAudioFocus implements AudioFocusPlatform {
   Stream<AudioFocusEvent>? _events;
 
   @override
-  Future<void> configure({required FocusLossBehavior behavior, double duckLevel = 0.3}) =>
-      _methods.invokeMethod<void>('configure', {
-        'behavior': behavior.name,
-        'duckLevel': duckLevel.clamp(0.0, 1.0).toDouble(),
-      });
+  Future<void> configure({required FocusLossBehavior behavior, double duckLevel = 0.3}) => _methods.invokeMethod<void>(
+    'configure',
+    {'behavior': behavior.name, 'duckLevel': duckLevel.clamp(0.0, 1.0).toDouble()},
+  );
 
   @override
   Future<AudioFocusRequestResult> request() async {
@@ -125,6 +124,5 @@ class MethodChannelAudioFocus implements AudioFocusPlatform {
       .receiveBroadcastStream()
       .map(AudioFocusEvent.fromMap)
       .where((e) => e != null)
-      .cast<AudioFocusEvent>()
-      .asBroadcastStream();
+      .cast<AudioFocusEvent>();
 }

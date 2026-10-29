@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:intl/intl.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
@@ -31,4 +32,12 @@ extension PlayerFormat on AppLocalizations {
     if (minutes % 60 == 0) return commonDurationH(minutes ~/ 60);
     return playerTimerHours(decimalCompact(minutes / 60));
   }
+}
+
+/// Weight override that also moves the variable-font `wght` axis.
+extension TextStyleWeight on TextStyle {
+  TextStyle withWeight(int weight) => copyWith(
+    fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+    fontVariations: [FontVariation.weight(weight.toDouble())],
+  );
 }

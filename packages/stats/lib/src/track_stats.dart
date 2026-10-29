@@ -1,5 +1,6 @@
 import 'package:oxwald_core/oxwald_core.dart';
 
+import 'context_profile.dart';
 import 'models.dart';
 import 'period.dart';
 import 'time_zone.dart';
@@ -36,10 +37,12 @@ TrackStats computeTrackStats({
   final n = bounds.isEmpty ? 0 : bounds.length - 1;
   final bMs = List<int>.filled(n, 0), bListens = List<int>.filled(n, 0);
   final s = TrackPlayStatsBuilder();
+  final ctx = ContextProfileBuilder();
   var all = 0, completed = 0;
   for (final e in events) {
     if (e.trackId != trackId) continue;
     s.add(e);
+    ctx.add(e);
     all++;
     if (e.endReason == EndReason.completed) completed++;
     final b = bucketIndex(bounds, e.startedAt);
@@ -63,6 +66,7 @@ TrackStats computeTrackStats({
         if (seen.add(t.id)) t,
     ],
     mood: mood,
+    context: ctx.build(),
   );
 }
 

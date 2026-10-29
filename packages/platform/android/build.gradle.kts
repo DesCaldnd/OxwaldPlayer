@@ -48,6 +48,13 @@ android {
         minSdk = 26
     }
 
+    buildTypes {
+        getByName("debug") {
+            // `createDebugUnitTestCoverageReport` → JaCoCo report for the pure policy/mapping classes.
+            enableUnitTestCoverage = true
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

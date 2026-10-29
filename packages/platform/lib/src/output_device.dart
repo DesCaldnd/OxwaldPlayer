@@ -48,5 +48,5 @@ class EventChannelOutputDevice implements OutputDevicePlatform {
 
   @override
   Stream<OutputDevice> get devices =>
-      _devices ??= _channel.receiveBroadcastStream().map(OutputDevice.fromMap).distinct().asBroadcastStream();
+      _devices ??= _channel.receiveBroadcastStream().map(OutputDevice.fromMap).distinct();
 }

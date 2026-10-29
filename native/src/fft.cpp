@@ -56,8 +56,10 @@ void RealFft::forward(const double* in, std::complex<double>* z, std::complex<do
     const std::complex<double> a = z[k == m ? 0 : k];
     const std::complex<double> b = std::conj(z[(m - k) % m]);
     const std::complex<double> e = 0.5 * (a + b);
-    const std::complex<double> o = std::complex<double>(0.0, -0.5) * (a - b);
-    out[k] = e + twiddle_[k] * o;
+    const std::complex<double> d = a - b;
+    const std::complex<double> o(0.5 * d.imag(), -0.5 * d.real());  // (a - b) / 2i
+    const std::complex<double> w = twiddle_[k];
+    out[k] = {e.real() + w.real() * o.real() - w.imag() * o.imag(), e.imag() + w.real() * o.imag() + w.imag() * o.real()};
   }
 }
 
