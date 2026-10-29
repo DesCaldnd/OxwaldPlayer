@@ -98,4 +98,73 @@ void main() {
     );
     expect(const PcmDecodeException('/a', 'timeout', 'slow').toString(), 'PcmDecodeException(timeout, /a: slow)');
   });
+
+  test('decodeWindows sends all windows and options, parses each result in order', () async {
+    reply = (_) => [
+      {'pcm': _le([0.5]), 'sampleRate': 16000, 'channels': 1},
+      {'pcm': _le([0.25, 0.75]), 'sampleRate': 16000, 'channels': 1},
+    ];
+    final out = await PcmDecoderPlatform().decodeWindows(
+      '/m/a.mp3',
+      const [
+        PcmWindowRequest(startMs: 1000, durationMs: 10000),
+        PcmWindowRequest(startMs: 5000, durationMs: 10000),
+      ],
+      mono: true,
+      targetSampleRate: 16000,
+    );
+    expect(calls.single.method, 'decodeWindows');
+    expect(calls.single.arguments, {
+      'path': '/m/a.mp3',
+      'windows': [
+        {'startMs': 1000, 'durationMs': 10000},
+        {'startMs': 5000, 'durationMs': 10000},
+      ],
+      'mono': true,
+      'targetSampleRate': 16000,
+    });
+    expect(out.map((p) => p.samples.toList()), [
+      [0.5],
+      [0.25, 0.75],
+    ]);
+    expect(out.first.sampleRate, 16000);
+    expect(out.first.channels, 1);
+  });
+
+  test('decodeWindows defaults and error paths', () async {
+    final decoder = PcmDecoderPlatform();
+    reply = (_) => [
+      {'pcm': _le([1]), 'sampleRate': 44100, 'channels': 2},
+    ];
+    await decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]);
+    expect((calls.single.arguments as Map)['mono'], false);
+    expect((calls.single.arguments as Map)['targetSampleRate'], 0);
+
+    reply = (_) => throw PlatformException(code: 'timeout', message: 'slow');
+    await expectLater(
+      decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]),
+      throwsA(isA<PcmDecodeException>().having((e) => e.code, 'code', 'timeout')),
+    );
+    reply = (_) => throw PlatformException(code: 'unsupported');
+    await expectLater(
+      decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]),
+      throwsA(isA<PcmDecodeException>().having((e) => e.message, 'message', 'unsupported')),
+    );
+
+    reply = (_) => null;
+    await expectLater(
+      decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]),
+      throwsA(isA<PcmDecodeException>().having((e) => e.message, 'message', 'no result')),
+    );
+    reply = (_) => [];
+    await expectLater(
+      decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]),
+      throwsA(isA<PcmDecodeException>()),
+    );
+    reply = (_) => ['junk'];
+    await expectLater(
+      decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]),
+      throwsA(isA<PcmDecodeException>().having((e) => e.message, 'message', 'no result')),
+    );
+  });
 }

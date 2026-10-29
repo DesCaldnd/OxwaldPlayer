@@ -10,6 +10,7 @@ import com.oxwald.platform.media.MediaStoreRows
 import com.oxwald.platform.media.MediaStoreSource
 import com.oxwald.platform.pcm.PcmDecoder
 import com.oxwald.platform.pcm.PcmErrors
+import com.oxwald.platform.pcm.PcmOptions
 import com.oxwald.platform.permissions.StoragePermissions
 import com.oxwald.platform.tags.CoverSizing
 import com.oxwald.platform.tags.TagEdit
@@ -192,6 +193,23 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
                 val duration = call.argument<Number>("durationMs")?.toLong()
                     ?: return result.error("bad_args", "durationMs is required", null)
                 decoder.decode(path, start, duration) { r ->
+                    r.fold({ result.success(it) }, { result.error(PcmErrors.code(it), it.message, null) })
+                }
+            }
+            "decodeWindows" -> {
+                val path = call.argument<String>("path") ?: return result.error("bad_args", "path is required", null)
+                val raw = call.argument<List<Map<String, Any?>>>("windows")
+                    ?: return result.error("bad_args", "windows is required", null)
+                val windows = raw.map { w ->
+                    val s = (w["startMs"] as? Number)?.toLong() ?: 0L
+                    val d = (w["durationMs"] as? Number)?.toLong() ?: return result.error("bad_args", "durationMs", null)
+                    s to d
+                }
+                val options = PcmOptions(
+                    mono = call.argument<Boolean>("mono") ?: false,
+                    targetSampleRate = call.argument<Number>("targetSampleRate")?.toInt() ?: 0,
+                )
+                decoder.decodeWindows(path, windows, options) { r ->
                     r.fold({ result.success(it) }, { result.error(PcmErrors.code(it), it.message, null) })
                 }
             }

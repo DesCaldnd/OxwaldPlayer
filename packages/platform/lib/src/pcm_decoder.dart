@@ -15,6 +15,14 @@ class PcmDecodeException implements Exception {
   String toString() => 'PcmDecodeException($code, $path: $message)';
 }
 
+/// One window of a [PcmDecoderPlatform.decodeWindows] batch.
+class PcmWindowRequest {
+  const PcmWindowRequest({required this.startMs, required this.durationMs});
+
+  final int startMs;
+  final int durationMs;
+}
+
 /// [PcmDecoderPort] backed by the `oxwald/pcm` channel (MediaExtractor + MediaCodec on a native background pool).
 ///
 /// Only the requested window is decoded; the native side caps it at [maxDurationMs]. Samples cross the channel as
@@ -41,6 +49,41 @@ class PcmDecoderPlatform implements PcmDecoderPort {
     } on PlatformException catch (e) {
       throw PcmDecodeException(path, e.code, e.message ?? e.code);
     }
+    return _parse(path, raw);
+  }
+
+  /// Decodes all [windows] of [path] with one native extractor + codec (seek + flush between windows); results keep
+  /// the request order. [mono] averages the channels natively and [targetSampleRate] (> 0) decimates natively with an
+  /// anti-aliasing filter (never upsamples): both shrink the channel payload, and the returned [DecodedPcm] reports
+  /// the actual output channels / rate.
+  Future<List<DecodedPcm>> decodeWindows(
+    String path,
+    List<PcmWindowRequest> windows, {
+    bool mono = false,
+    int targetSampleRate = 0,
+  }) async {
+    final List<Object?>? raw;
+    try {
+      raw = await _channel.invokeListMethod<Object?>('decodeWindows', {
+        'path': path,
+        'windows': [
+          for (final w in windows) {'startMs': w.startMs, 'durationMs': w.durationMs},
+        ],
+        'mono': mono,
+        'targetSampleRate': targetSampleRate,
+      });
+    } on PlatformException catch (e) {
+      throw PcmDecodeException(path, e.code, e.message ?? e.code);
+    }
+    if (raw == null || raw.length != windows.length) {
+      throw PcmDecodeException(path, 'decode_failed', 'no result');
+    }
+    return [
+      for (final r in raw) _parse(path, r is Map ? r.cast<Object?, Object?>() : null),
+    ];
+  }
+
+  static DecodedPcm _parse(String path, Map<Object?, Object?>? raw) {
     if (raw == null) throw PcmDecodeException(path, 'decode_failed', 'no result');
     final sampleRate = raw['sampleRate'];
     final channels = raw['channels'];

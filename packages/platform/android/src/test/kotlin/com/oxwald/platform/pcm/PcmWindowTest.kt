@@ -9,6 +9,9 @@ import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.TimeoutException
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 class PcmWindowTest {
     private fun pcm16(vararg samples: Int): ByteBuffer {
@@ -150,6 +153,114 @@ class PcmWindowTest {
         assertEquals("not_found", PcmErrors.code(FileNotFoundException()))
         assertEquals("unsupported", PcmErrors.code(UnsupportedOperationException()))
         assertEquals("decode_failed", PcmErrors.code(IllegalStateException()))
+    }
+
+    @Test
+    fun downmix() {
+        assertArrayEquals(floatArrayOf(0f, 0.5f), PcmDownmix.toMono(floatArrayOf(1f, -1f, 0.25f, 0.75f), 2, 2), 0f)
+        assertArrayEquals(floatArrayOf(2f), PcmDownmix.toMono(floatArrayOf(1f, 2f, 3f), 1, 3), 1e-6f)
+        assertArrayEquals(floatArrayOf(1f, 2f), PcmDownmix.toMono(floatArrayOf(1f, 2f, 9f), 2, 1), 0f)
+    }
+
+    private fun sine(freq: Double, rate: Int, n: Int) = FloatArray(n) { sin(2 * PI * freq * it / rate).toFloat() }
+
+    private fun rms(x: FloatArray, from: Int, to: Int): Double =
+        sqrt((from until to).sumOf { (x[it] * x[it]).toDouble() } / (to - from))
+
+    @Test
+    fun decimationKeepsPassbandAndRejectsAliases() {
+        val n = 44100
+        val pass = PcmResample.decimate(sine(1000.0, 44100, n), 1, 44100, 16000)
+        assertEquals(PcmResample.outFrames(n, 44100, 16000), pass.size)
+        assertEquals(16000, pass.size)
+        assertEquals(sqrt(0.5), rms(pass, 500, pass.size - 500), 0.01)
+        // 12 kHz is above the 8 kHz output Nyquist; unfiltered it would fold to 4 kHz at full amplitude.
+        val stop = PcmResample.decimate(sine(12000.0, 44100, n), 1, 44100, 16000)
+        assertTrue(rms(stop, 500, stop.size - 500) < 0.01)
+    }
+
+    @Test
+    fun decimationStereoAndNoOps() {
+        val st = FloatArray(2 * 4410) { i -> if (i % 2 == 0) 0.5f else -0.25f }
+        val out = PcmResample.decimate(st, 2, 44100, 22050)
+        assertEquals(2 * 2205, out.size)
+        assertEquals(0.5f, out[1000 * 2], 0.01f)
+        assertEquals(-0.25f, out[1000 * 2 + 1], 0.01f)
+        val x = FloatArray(10)
+        assertTrue(PcmResample.decimate(x, 1, 16000, 16000) === x)
+        assertTrue(PcmResample.decimate(x, 1, 16000, 44100) === x)
+        assertTrue(PcmResample.decimate(x, 1, 44100, 0) === x)
+        assertTrue(PcmResample.decimate(x, 0, 44100, 16000) === x)
+        val empty = FloatArray(0)
+        assertTrue(PcmResample.decimate(empty, 1, 44100, 16000) === empty)
+    }
+
+    @Test
+    fun processAppliesOptionsAndWire() {
+        val w = PcmWindow(0, 1_000_000)
+        val acc = PcmAccumulator(44100, 2, 44100)
+        val stereo = ByteBuffer.allocate(44100 * 4).order(ByteOrder.LITTLE_ENDIAN)
+        repeat(44100) { stereo.putShort(8192).putShort(-8192) }
+        stereo.flip()
+        acc.append(stereo, PcmEncoding.PCM_16BIT, 0, w)
+        val raw = acc.process(PcmOptions())
+        assertEquals(44100, raw.sampleRate)
+        assertEquals(2, raw.channels)
+        assertEquals(88200, raw.samples.size)
+        val mono = acc.process(PcmOptions(mono = true))
+        assertEquals(1, mono.channels)
+        assertEquals(0f, mono.samples[100], 0f)
+        val small = acc.process(PcmOptions(mono = true, targetSampleRate = 16000))
+        assertEquals(16000, small.sampleRate)
+        assertEquals(16000, small.samples.size)
+        assertEquals(64000, (small.toWire()["pcm"] as ByteArray).size)
+        assertEquals(1, small.toWire()["channels"])
+        // Never upsamples; a partly filled accumulator is trimmed to its frames.
+        val partial = PcmAccumulator(8000, 1, 100)
+        partial.append(pcm16(1, 2, 3), PcmEncoding.PCM_16BIT, 0, PcmWindow(0, 12_500))
+        assertEquals(3, partial.process(PcmOptions(targetSampleRate = 16000)).samples.size)
+    }
+
+    @Test
+    fun bulkConversionSpansChunks() {
+        val n = 10_000
+        val b = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN)
+        repeat(n) { b.putShort((it - 5000).toShort()) }
+        b.flip()
+        val out = FloatArray(n)
+        assertEquals(n, PcmConvert.toFloat(b, PcmEncoding.PCM_16BIT, 1, 0, n, out, 0))
+        assertEquals(-5000 / 32768f, out[0], 0f)
+        assertEquals((4096 - 5000) / 32768f, out[4096], 0f)
+        assertEquals(4999 / 32768f, out[n - 1], 0f)
+
+        val i32 = ByteBuffer.allocate(n * 4).order(ByteOrder.LITTLE_ENDIAN)
+        repeat(n) { i32.putInt(1 shl 30) }
+        i32.flip()
+        PcmConvert.toFloat(i32, PcmEncoding.PCM_32BIT, 1, 0, n, out, 0)
+        assertEquals(0.5f, out[n - 1], 0f)
+
+        val u8 = ByteBuffer.wrap(ByteArray(n) { 255.toByte() })
+        PcmConvert.toFloat(u8, PcmEncoding.PCM_8BIT, 1, 0, n, out, 0)
+        assertEquals(127 / 128f, out[n - 1], 0f)
+
+        val p24 = ByteBuffer.wrap(ByteArray(n * 3) { if (it % 3 == 2) 0x40 else 0 })
+        PcmConvert.toFloat(p24, PcmEncoding.PCM_24BIT_PACKED, 1, 0, n, out, 0)
+        assertEquals(0.5f, out[n - 1], 0f)
+    }
+
+    @Test
+    fun seekPlan() {
+        assertEquals(0L, SeekPlan.target(100_000))
+        assertEquals(9_750_000L, SeekPlan.target(10_000_000))
+        assertEquals(9_000_000L, SeekPlan.earlierTarget(10_000_000))
+        assertEquals(0L, SeekPlan.earlierTarget(10_000))
+        val start = 10_000_000L
+        val target = SeekPlan.target(start)
+        assertEquals(SeekAction.OK, SeekPlan.decide(9_700_000, target, start))
+        assertEquals(SeekAction.OK, SeekPlan.decide(target, target, start))
+        assertEquals(SeekAction.SKIP_FORWARD, SeekPlan.decide(0, target, start)) // MP3 without a seek table
+        assertEquals(SeekAction.RESEEK_EARLIER, SeekPlan.decide(10_500_000, target, start))
+        assertEquals(SeekAction.END, SeekPlan.decide(-1, target, start))
     }
 
     private fun assertThrows(block: () -> Unit) {

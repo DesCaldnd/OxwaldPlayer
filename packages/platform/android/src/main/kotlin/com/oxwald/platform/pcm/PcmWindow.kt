@@ -3,7 +3,12 @@ package com.oxwald.platform.pcm
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.sin
 import java.util.concurrent.TimeoutException
 import kotlin.math.roundToLong
 
@@ -99,20 +104,68 @@ object PcmConvert {
         b.position(src.position() + skipFrames * frameBytes)
         val n = takeFrames * channels
         var o = destOffset
+        var left = n
         when (encoding) {
-            PcmEncoding.PCM_16BIT -> repeat(n) { dest[o++] = b.short / 32768f }
-            PcmEncoding.PCM_8BIT -> repeat(n) { dest[o++] = ((b.get().toInt() and 0xFF) - 128) / 128f }
-            PcmEncoding.PCM_FLOAT -> repeat(n) { dest[o++] = b.float.coerceIn(-1f, 1f) }
-            PcmEncoding.PCM_24BIT_PACKED -> repeat(n) {
-                val lo = b.get().toInt() and 0xFF
-                val mid = b.get().toInt() and 0xFF
-                val hi = b.get().toInt() // sign-extends
-                dest[o++] = ((hi shl 16) or (mid shl 8) or lo) / 8388608f
+            PcmEncoding.PCM_16BIT -> {
+                val sb = b.asShortBuffer()
+                val tmp = ShortArray(minOf(CHUNK, n))
+                while (left > 0) {
+                    val k = minOf(left, tmp.size)
+                    sb.get(tmp, 0, k)
+                    for (i in 0 until k) dest[o + i] = tmp[i] * INV_16
+                    o += k
+                    left -= k
+                }
             }
-            PcmEncoding.PCM_32BIT -> repeat(n) { dest[o++] = (b.int / 2147483648.0).toFloat() }
+            PcmEncoding.PCM_8BIT -> {
+                val tmp = ByteArray(minOf(CHUNK, n))
+                while (left > 0) {
+                    val k = minOf(left, tmp.size)
+                    b.get(tmp, 0, k)
+                    for (i in 0 until k) dest[o + i] = ((tmp[i].toInt() and 0xFF) - 128) / 128f
+                    o += k
+                    left -= k
+                }
+            }
+            PcmEncoding.PCM_FLOAT -> {
+                b.asFloatBuffer().get(dest, o, n)
+                for (i in o until o + n) {
+                    val v = dest[i]
+                    if (v > 1f) dest[i] = 1f else if (v < -1f) dest[i] = -1f
+                }
+            }
+            PcmEncoding.PCM_24BIT_PACKED -> {
+                val tmp = ByteArray(minOf(CHUNK, n) * 3)
+                while (left > 0) {
+                    val k = minOf(left, tmp.size / 3)
+                    b.get(tmp, 0, k * 3)
+                    for (i in 0 until k) {
+                        val lo = tmp[i * 3].toInt() and 0xFF
+                        val mid = tmp[i * 3 + 1].toInt() and 0xFF
+                        val hi = tmp[i * 3 + 2].toInt() // sign-extends
+                        dest[o + i] = ((hi shl 16) or (mid shl 8) or lo) / 8388608f
+                    }
+                    o += k
+                    left -= k
+                }
+            }
+            PcmEncoding.PCM_32BIT -> {
+                val ib = b.asIntBuffer()
+                val tmp = IntArray(minOf(CHUNK, n))
+                while (left > 0) {
+                    val k = minOf(left, tmp.size)
+                    ib.get(tmp, 0, k)
+                    for (i in 0 until k) dest[o + i] = (tmp[i] / 2147483648.0).toFloat()
+                    o += k
+                    left -= k
+                }
+            }
         }
         return n
     }
+
+    private const val CHUNK = 4096
+    private const val INV_16 = 1f / 32768f
 
     /** Frames in a buffer of [bytes] bytes. */
     fun framesIn(bytes: Int, encoding: PcmEncoding, channels: Int): Int =
@@ -140,6 +193,22 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
 
     fun samples(): FloatArray = data.copyOf(frames * channels)
 
+    /** Applies [options] (downmix, anti-aliased decimation) and returns the result for the wire. */
+    fun process(options: PcmOptions): PcmChunk {
+        var out = if (data.size == frames * channels) data else data.copyOf(frames * channels)
+        var ch = channels
+        var rate = sampleRate
+        if (options.mono && ch > 1) {
+            out = PcmDownmix.toMono(out, frames, ch)
+            ch = 1
+        }
+        if (options.targetSampleRate in 1 until rate) {
+            out = PcmResample.decimate(out, ch, rate, options.targetSampleRate)
+            rate = options.targetSampleRate
+        }
+        return PcmChunk(out, rate, ch)
+    }
+
     /** Little-endian IEEE-754 floats (Dart views them as a Float32List). */
     fun toLittleEndianBytes(): ByteArray {
         val out = ByteBuffer.allocate(frames * channels * 4).order(ByteOrder.LITTLE_ENDIAN)
@@ -149,4 +218,112 @@ class PcmAccumulator(val sampleRate: Int, val channels: Int, capacityFrames: Int
 
     fun toWire(): Map<String, Any> =
         mapOf("pcm" to toLittleEndianBytes(), "sampleRate" to sampleRate, "channels" to channels)
+}
+
+/** Optional native post-processing that shrinks the channel payload: mono downmix and decimation (never upsamples). */
+data class PcmOptions(val mono: Boolean = false, val targetSampleRate: Int = 0)
+
+/** Processed samples ready for the channel. */
+class PcmChunk(val samples: FloatArray, val sampleRate: Int, val channels: Int) {
+    fun toWire(): Map<String, Any> {
+        val out = ByteBuffer.allocate(samples.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        out.asFloatBuffer().put(samples)
+        return mapOf("pcm" to out.array(), "sampleRate" to sampleRate, "channels" to channels)
+    }
+}
+
+object PcmDownmix {
+    /** Averages the channels of interleaved [src] (`frames * channels` samples) into a mono array. */
+    fun toMono(src: FloatArray, frames: Int, channels: Int): FloatArray {
+        if (channels <= 1) return src.copyOf(frames)
+        val out = FloatArray(frames)
+        if (channels == 2) {
+            for (i in 0 until frames) out[i] = (src[2 * i] + src[2 * i + 1]) * 0.5f
+        } else {
+            val inv = 1f / channels
+            var k = 0
+            for (i in 0 until frames) {
+                var sum = 0f
+                for (c in 0 until channels) sum += src[k++]
+                out[i] = sum * inv
+            }
+        }
+        return out
+    }
+}
+
+/** Windowed-sinc (Blackman) low-pass + decimation to a lower rate; table-driven so it costs a few MACs per tap. */
+object PcmResample {
+    private const val ZEROS = 16 // sinc lobes on each side
+    private const val RES = 256 // table entries per input sample
+    private const val CUTOFF = 0.97 // fraction of the output Nyquist kept
+
+    /** Output frame count for [inFrames] frames at [srcRate] decimated to [dstRate]. */
+    fun outFrames(inFrames: Int, srcRate: Int, dstRate: Int): Int =
+        (inFrames.toLong() * dstRate / srcRate).toInt()
+
+    /**
+     * Decimates interleaved [x] ([channels] channels) from [srcRate] to [dstRate]. Returns [x] unchanged when
+     * [dstRate] is not lower than [srcRate].
+     */
+    fun decimate(x: FloatArray, channels: Int, srcRate: Int, dstRate: Int): FloatArray {
+        if (channels <= 0 || dstRate <= 0 || dstRate >= srcRate || x.isEmpty()) return x
+        val inFrames = x.size / channels
+        val ratio = srcRate.toDouble() / dstRate
+        val half = ZEROS * ratio
+        val tableSize = ceil(half * RES).toInt() + 2
+        val table = FloatArray(tableSize)
+        for (i in 0 until tableSize) {
+            val t = i.toDouble() / RES
+            val u = t / half
+            val w = if (u >= 1.0) 0.0 else 0.42 + 0.5 * cos(PI * u) + 0.08 * cos(2 * PI * u)
+            val a = PI * CUTOFF * t / ratio
+            val sinc = if (i == 0) 1.0 else sin(a) / a
+            table[i] = (CUTOFF / ratio * sinc * w).toFloat()
+        }
+        val outN = outFrames(inFrames, srcRate, dstRate)
+        val out = FloatArray(outN * channels)
+        for (o in 0 until outN) {
+            val c = o * ratio
+            val first = maxOf(0, ceil(c - half).toInt())
+            val last = minOf(inFrames - 1, floor(c + half).toInt())
+            for (ch in 0 until channels) {
+                var acc = 0f
+                for (n in first..last) {
+                    val pos = abs(n - c) * RES
+                    val idx = pos.toInt()
+                    val frac = (pos - idx).toFloat()
+                    val h = table[idx] + (table[idx + 1] - table[idx]) * frac
+                    acc += x[n * channels + ch] * h
+                }
+                out[o * channels + ch] = acc
+            }
+        }
+        return out
+    }
+}
+
+/** What to do after the extractor's first seek landed at [landedUs] when the decoder wants to start at [targetUs]. */
+enum class SeekAction { OK, RESEEK_EARLIER, SKIP_FORWARD, END }
+
+object SeekPlan {
+    /** Slack before the window start that is decoded to warm up the decoder (MP3 bit reservoir, AAC overlap). */
+    const val PREROLL_US = 250_000L
+
+    /** Landing further than this before the target means the container has no usable seek table. */
+    const val FAR_BEFORE_US = 1_000_000L
+
+    /** [landedUs] < 0 means the extractor is at the end of the stream. */
+    fun decide(landedUs: Long, targetUs: Long, startUs: Long): SeekAction = when {
+        landedUs < 0 -> SeekAction.END
+        landedUs > startUs -> SeekAction.RESEEK_EARLIER
+        targetUs - landedUs > FAR_BEFORE_US -> SeekAction.SKIP_FORWARD
+        else -> SeekAction.OK
+    }
+
+    /** Where to aim the seek for a window starting at [startUs]. */
+    fun target(startUs: Long): Long = maxOf(0L, startUs - PREROLL_US)
+
+    /** Second attempt after overshooting. */
+    fun earlierTarget(startUs: Long): Long = maxOf(0L, startUs - 4 * PREROLL_US)
 }
