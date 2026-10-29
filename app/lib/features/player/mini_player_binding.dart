@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
+import '../../router/app_routes.dart';
+import '../books/book_player_screen.dart';
 import '../../state/now_playing.dart';
 import '../../ui/widgets/mini_player.dart';
 import 'player_providers.dart';
@@ -66,4 +68,15 @@ void miniPlayerNext(WidgetRef ref) {
   } else {
     ref.read(nowPlayingProvider.notifier).skipNext();
   }
+}
+
+/// Where tapping the mini player goes: the book player while a book is loaded, else the music player.
+String miniPlayerRoute(WidgetRef ref) {
+  try {
+    final book = ref.read(bookPlaybackProvider).state;
+    if (book != null) return BookPlayerScreen.location(book.bookId);
+  } on Object {
+    // No book playback bound (tests / placeholder mode).
+  }
+  return AppRoutes.player;
 }

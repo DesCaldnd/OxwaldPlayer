@@ -16,7 +16,7 @@ class AppShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  void _openPlayer(BuildContext context) => context.push(AppRoutes.player);
+  void _openPlayer(BuildContext context, WidgetRef ref) => context.push(miniPlayerRoute(ref));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,8 +34,8 @@ class AppShell extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.s4),
                 child: MiniPlayer(
                   viewModel: nowPlaying,
-                  onTap: () => _openPlayer(context),
-                  onExpand: () => _openPlayer(context),
+                  onTap: () => _openPlayer(context, ref),
+                  onExpand: () => _openPlayer(context, ref),
                   onPlayPause: () => miniPlayerPlayPause(ref),
                   onNext: () => miniPlayerNext(ref),
                 ),

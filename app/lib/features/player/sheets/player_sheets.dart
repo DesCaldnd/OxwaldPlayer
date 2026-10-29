@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../ui/theme/app_theme.dart';
@@ -31,6 +32,7 @@ enum PlayerMenuAction { modes, speed, timer }
 
 /// Player ⋯ menu: a small sheet linking to the three mode sheets.
 Future<PlayerMenuAction?> showPlayerMenu(BuildContext context) {
+  final outer = context;
   return showAppBottomSheet<PlayerMenuAction>(
     context: context,
     builder: (context) {
@@ -49,6 +51,15 @@ Future<PlayerMenuAction?> showPlayerMenu(BuildContext context) {
             item(PlayerMenuAction.modes, Icons.tune_rounded, l10n.modesTitle),
             item(PlayerMenuAction.speed, Icons.speed_rounded, l10n.speedTitle),
             item(PlayerMenuAction.timer, Icons.bedtime_outlined, l10n.timerTitle),
+            ListTile(
+              key: const ValueKey('playerMenuEqualizer'),
+              leading: Icon(Icons.equalizer_rounded, color: t.textPrimary),
+              title: Text(l10n.eqTitle, style: AppTypography.body.copyWith(color: t.textPrimary)),
+              onTap: () {
+                Navigator.of(context).pop();
+                GoRouter.maybeOf(outer)?.push<void>('/equalizer');
+              },
+            ),
           ],
         ),
       );

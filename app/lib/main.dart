@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app.dart';
+import 'bootstrap/app_bootstrap.dart';
 
 void main() {
-  runApp(const ProviderScope(child: OxwaldApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const AppBootstrap());
 }

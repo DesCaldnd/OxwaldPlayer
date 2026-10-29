@@ -37,20 +37,20 @@ class PlaybackSettingsApplier {
     applyHiddenQueue(await settings.get(AppSettings.hiddenQueue));
 
     _subs
-      ..add(_follow(AppSettings.crossfadeSec, applyCrossfade))
+      ..add(_follow<int>(AppSettings.crossfadeSec, applyCrossfade))
       ..add(
-        _follow(AppSettings.focusLossBehavior, (v) {
+        _follow<FocusLossBehavior>(AppSettings.focusLossBehavior, (v) {
           _behavior = v;
           return _configureFocus();
         }),
       )
       ..add(
-        _follow(AppSettings.duckLevel, (v) {
+        _follow<double>(AppSettings.duckLevel, (v) {
           _duck = v;
           return _configureFocus();
         }),
       )
-      ..add(_follow(AppSettings.hiddenQueue, (v) async => applyHiddenQueue(v)));
+      ..add(_follow<bool>(AppSettings.hiddenQueue, (v) async => applyHiddenQueue(v)));
   }
 
   /// Re-applies state that [PlaybackService.restore] may overwrite (the saved queue carries its own hidden flag).

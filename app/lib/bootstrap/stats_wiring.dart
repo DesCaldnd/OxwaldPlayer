@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:oxwald_core/oxwald_core.dart';
-import 'package:oxwald_data/oxwald_data.dart';
+import 'package:oxwald_data/oxwald_data.dart' hide TrackStats;
 import 'package:oxwald_stats/oxwald_stats.dart';
 
 import '../domain/library_repository.dart';
