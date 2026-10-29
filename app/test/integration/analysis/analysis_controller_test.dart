@@ -79,6 +79,7 @@ void main() {
 
     await analyse([ids[2]]);
     await c.refresh();
+    await pumpEventQueue();
     expect(states.last.done, 2);
     await sub.cancel();
   });
@@ -187,6 +188,7 @@ void main() {
     addTearDown(ctl.dispose);
     final first = await ctl.watch().first;
     expect(first.total, 0);
+    await pumpEventQueue();
   });
 
   test('after dispose nothing is published', () async {

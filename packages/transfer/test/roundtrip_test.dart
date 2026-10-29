@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_transfer/oxwald_transfer.dart';
 import 'package:test/test.dart';
@@ -102,7 +101,7 @@ void main() {
         (await src.tracksDao.byId(ids[i]))!.path: Uint8List.fromList(List.generate(20 + i, (j) => (i + j) & 255)),
     };
     final audio = MemoryAudio(files);
-    final opts = ExportOptions(audioFolders: ['/sdcard/Music', '/storage/emulated/0/Books/']);
+    final opts = const ExportOptions(audioFolders: ['/sdcard/Music', '/storage/emulated/0/Books/']);
     final est = await BackupExporter(src, audio: audio).estimate(opts);
     final total = files.values.fold(0, (a, b) => a + b.length);
     expect(est.audioBytes, total);
@@ -144,7 +143,7 @@ void main() {
     });
     final bytes = await exportBytes(
       src,
-      options: ExportOptions(audioFolders: ['/sdcard/Music/a0', musicRoot + '/a1']),
+      options: const ExportOptions(audioFolders: ['/sdcard/Music/a0', '$musicRoot/a1']),
       audio: audio,
     );
     final r = await readerOf(bytes);
@@ -159,7 +158,7 @@ void main() {
     expect(done, ['$musicRoot/a0/t0.mp3']);
     expect(restorer.out.keys, ['$musicRoot/a0/t0.mp3']);
     expect(
-      () => BackupExporter(src).export(MemorySink(), options: ExportOptions(audioFolders: [musicRoot])),
+      () => BackupExporter(src).export(MemorySink(), options: const ExportOptions(audioFolders: [musicRoot])),
       throwsStateError,
     );
   });

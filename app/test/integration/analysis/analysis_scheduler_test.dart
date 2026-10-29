@@ -34,6 +34,7 @@ class FakePort implements WorkSchedulerPort {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('scheduling decisions', () {
     test('only on charger: periodic job needs charging + idle (screen off)', () {
       final p = planPeriodicAnalysis(onlyCharging: true);

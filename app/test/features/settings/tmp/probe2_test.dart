@@ -1,29 +1,26 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oxwald_infra/oxwald_infra.dart';
 
 import '../settings_harness.dart';
 
 void main() {
-  testWidgets('watch only', (tester) async {
+  testWidgets('A: watch+cancel inside runAsync', (tester) async {
     final s = memorySettings();
-    final sub = s.watch(AppSettings.gapless).listen((_) {});
+    await tester.runAsync(() async {
+      final sub = s.db.settingsDao.watchString('k').listen((_) {});
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await sub.cancel();
+    });
+    print('A1');
     await tester.pump();
-    print('x1');
-    await sub.cancel();
-    print('x2');
-    await tester.pump();
-    print('x3');
-    await tester.pumpWidget(const SizedBox());
-    print('y');
+    print('A2');
   });
-  testWidgets('raw dao watch', (tester) async {
+  testWidgets('B: listen in fake zone, cancel without await', (tester) async {
     final s = memorySettings();
     final sub = s.db.settingsDao.watchString('k').listen((_) {});
     await tester.pump();
-    await sub.cancel();
-    print('r2');
+    sub.cancel();
+    print('B1');
     await tester.pump();
-    print('r3');
+    print('B2');
   });
 }

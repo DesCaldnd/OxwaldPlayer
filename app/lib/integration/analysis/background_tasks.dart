@@ -66,6 +66,11 @@ Future<bool> _runAnalysis(TaskEnvironment env, Duration progressInterval) async 
       unawaited(env.reportProgress(p).catchError((Object e) => env.log('progress: $e')));
     });
     final stats = await runner.run();
+    // The stream delivers asynchronously: send the final «done» state explicitly so the app always sees it.
+    await sub.cancel();
+    sub = null;
+    final last = runner.lastProgress;
+    if (last != null) await env.reportProgress(last).catchError((Object e) => env.log('progress: $e'));
     return stats.error == null || !stats.error!.startsWith('init');
   } catch (e, st) {
     env.log('background analysis failed: $e\n$st');

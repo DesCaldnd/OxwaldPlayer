@@ -134,17 +134,16 @@ class SettingsHarness {
     appVersionProvider.overrideWithValue('0.1.0'),
   ];
 
-  Future<T> read<T>(WidgetTester tester, Setting<T> s) async => (await tester.runAsync(() => settings.get(s))) as T;
+  Future<T> read<T>(WidgetTester tester, Setting<T> s) => settings.get(s);
 
   Future<void> write<T>(WidgetTester tester, Setting<T> s, T v) async {
-    await tester.runAsync(() => settings.set(s, v));
+    await settings.set(s, v);
     await settle(tester);
   }
 
-  /// Lets drift deliver stream updates (real async) and rebuilds.
+  /// Lets drift deliver stream updates and rebuilds.
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 3; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+    for (var i = 0; i < 4; i++) {
       await tester.pump();
     }
     await tester.pump(const Duration(milliseconds: 400));
@@ -199,10 +198,9 @@ class SettingsHarness {
   /// Unmounts the tree and closes the database.
   Future<void> dispose(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() async {
-      await settings.dispose();
-      await settings.db.close();
-    });
+    await tester.pump();
+    unawaited(settings.dispose());
+    unawaited(settings.db.close());
     await tester.pump(const Duration(seconds: 1));
   }
 }

@@ -56,7 +56,9 @@ class OnnxInferencePort implements InferencePort {
   @override
   Future<void> load(ModelSpec model) {
     if (_sessions.containsKey(model.id)) return Future.value();
-    return _loading[model.id] ??= _load(model).whenComplete(() => _loading.remove(model.id));
+    return _loading[model.id] ??= _load(model).whenComplete(() {
+      _loading.remove(model.id); // statement body: the removed future must not be returned (it would deadlock)
+    });
   }
 
   Future<void> _load(ModelSpec model) async {

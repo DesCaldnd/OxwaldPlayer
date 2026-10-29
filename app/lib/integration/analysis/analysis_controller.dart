@@ -107,11 +107,16 @@ class MlAnalysisController implements ui.AnalysisController {
   /// Re-reads the counts and publishes the state.
   Future<ui.AnalysisProgress> refresh() async {
     if (_disposed) return _state;
-    final ver = await modelVer();
-    final done = await store.analyzedCount(ver);
-    final total = await store.analyzableCount();
+    final int done, total;
     var waiting = false;
-    if (!_running && done < total && await onlyCharging()) waiting = !await _charging.isCharging();
+    try {
+      final ver = await modelVer();
+      done = await store.analyzedCount(ver);
+      total = await store.analyzableCount();
+      if (!_running && done < total && await onlyCharging()) waiting = !await _charging.isCharging();
+    } catch (_) {
+      return _state; // database closed / plugin not ready: keep the last known state
+    }
     final s = ui.AnalysisProgress(done: done, total: total < done ? done : total, running: _running, waitingForCharger: waiting);
     if (_disposed) return s;
     final changed =
