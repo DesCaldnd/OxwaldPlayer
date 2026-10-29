@@ -131,6 +131,5 @@ class TagPipelineTest {
         assertNull(TagPipeline.probeMp4(File("/definitely/not/here.m4a")))
     }
 
-    @Suppress("DEPRECATION")
-    private fun createTempDir(): File = kotlin.io.createTempDir("oxw")
+    private fun createTempDir(): File = kotlin.io.path.createTempDirectory("oxw").toFile()
 }

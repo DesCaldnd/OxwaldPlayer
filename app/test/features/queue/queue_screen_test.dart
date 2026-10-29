@@ -113,7 +113,8 @@ void main() {
       await tester.pump();
       expect(playback.lastOf('jumpTo')!.args['queueUid'], uid);
       expect(q.state.current!.trackId, 3);
-      expect(find.text('Track 1'), findsOneWidget, reason: 'history is not shown but track 1 stays in the list');
+      expect(find.text('Track 1'), findsNothing, reason: 'history is not shown');
+      expect(find.text('Track 2'), findsNothing);
     });
 
     testWidgets('drag handle reorders upcoming items', (tester) async {
@@ -513,6 +514,8 @@ void main() {
       await tester.tap(findIconButton(l10n.selectionCancel));
       q.setHidden(true);
       await tester.pump();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
       expect(find.text(l10n.queueSurpriseTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -536,8 +539,8 @@ void main() {
 
       void perform(String label) {
         final id = ids.firstWhere((i) => CustomSemanticsAction.getAction(i)!.label == label);
-        tester.binding.rootPipelineOwner.semanticsOwner!.performAction(
-          withActions!.id,
+        withActions!.owner!.performAction(
+          withActions.id,
           SemanticsAction.customAction,
           id,
         );
@@ -566,7 +569,7 @@ void main() {
       final id = node.getSemanticsData().customSemanticsActionIds!.firstWhere(
         (i) => CustomSemanticsAction.getAction(i)!.label == l10n.queueRemove,
       );
-      tester.binding.rootPipelineOwner.semanticsOwner!.performAction(node.id, SemanticsAction.customAction, id);
+      node.owner!.performAction(node.id, SemanticsAction.customAction, id);
       await tester.pumpAndSettle();
       expect(upcomingIds(q), [2]);
       handle.dispose();

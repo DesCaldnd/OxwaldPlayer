@@ -115,6 +115,9 @@ class PlaybackService implements PlaybackFacade {
   static const sourceKey = 'queue.source';
   static const bookKey = 'queue.book';
 
+  /// The music queue (with its modes, position and source) put aside while a book plays.
+  static const musicKey = 'queue.music';
+
   /// How long a finished play waits for its listening context before it is stored without one.
   final Duration contextTimeout;
 
@@ -196,10 +199,21 @@ class PlaybackService implements PlaybackFacade {
     _endPlay(EndReason.selectedOther);
     _failures = 0;
     _playSource = source;
+    final wasBook = _book != null;
     _book = null;
     _queue.setQueue(list, startIndex: start.clamp(0, list.isEmpty ? 0 : list.length - 1), sourceLabel: label);
     final cur = _queue.state.current;
     _queue.setSeeds([?cur?.trackId]);
+    if (wasBook) {
+      // Back from a book: the music modes come back (the old music queue itself is dropped).
+      final music = (await _takeMusicSnapshot())?.state;
+      if (music != null) {
+        _queue
+          ..setOrder(music.order)
+          ..setRepeat(music.repeat)
+          ..setSourceMode(music.source);
+      }
+    }
     await _persistSession();
     await _loadCurrentOrSkip(play: true);
   });
@@ -227,10 +241,14 @@ class PlaybackService implements PlaybackFacade {
       final rewind = saved > 0 ? await _settings.get(AppSettings.resumeRewindSec) : 0;
       start = tl.fromAbsolute(tl.resumeAbsolute(saved, rewindSeconds: rewind));
     }
+    if (_book == null) await _saveMusicSnapshot();
     _endPlay(EndReason.selectedOther);
     _failures = 0;
     _playSource = PlaySource.book;
-    _queue.setOrder(QueueOrder.sequential);
+    _queue
+      ..setSourceMode(QueueSourceMode.normal)
+      ..setRepeat(RepeatMode.off)
+      ..setOrder(QueueOrder.sequential);
     _queue.setQueue(
       [for (final c in session.chapters) QueueTrack(c.trackId!)],
       startIndex: start.chapterIdx,
@@ -241,6 +259,22 @@ class PlaybackService implements PlaybackFacade {
     _queue.setSeeds(const []);
     await _persistSession();
     await _loadCurrentOrSkip(play: true, positionMs: start.msInChapter);
+  });
+
+  /// Returns to the music queue put aside by [playBook] (items, modes, position, source) and plays
+  /// it. False when there is none.
+  Future<bool> resumeMusic() => _serial(() async {
+    final music = await _takeMusicSnapshot();
+    if (music == null) return false;
+    _endPlay(EndReason.selectedOther, positionMs: _enginePosition());
+    _failures = 0;
+    _book = null;
+    _playSource = music.source;
+    _autosaver.position(music.positionMs);
+    _queue.restore(music.state);
+    await _persistSession();
+    await _loadCurrentOrSkip(play: true, positionMs: music.positionMs);
+    return true;
   });
 
   /// Book: back by [AppSettings.skipBackSec] across chapters; music: back within the track.
@@ -315,18 +349,21 @@ class PlaybackService implements PlaybackFacade {
 
   @override
   Future<void> setOrder(QueueOrder order) => _serial(() async {
+    if (_book != null) return; // books always play in order, without recommendations
     _queue.setOrder(order);
     await _settleQueue();
   });
 
   @override
   Future<void> reshuffle() => _serial(() async {
+    if (_book != null) return; // books always play in order, without recommendations
     _queue.reshuffle();
     await _settleQueue();
   });
 
   @override
   Future<void> setSourceMode(QueueSourceMode mode) => _serial(() async {
+    if (_book != null) return; // books always play in order, without recommendations
     _queue.setSourceMode(mode);
     await _settleQueue();
   });
@@ -968,6 +1005,28 @@ class PlaybackService implements PlaybackFacade {
       await _db.settingsDao.remove(bookKey);
     } else {
       await _db.settingsDao.setString(bookKey, jsonEncode({'book': book.bookId, 'uids': book.uids}));
+    }
+  }
+
+  Future<void> _saveMusicSnapshot() => _db.settingsDao.setString(
+    musicKey,
+    jsonEncode({'state': _queue.state.toJson(), 'position': _enginePosition(), 'source': _playSource.name}),
+  );
+
+  /// Reads and clears the saved music queue; null when none (or unreadable).
+  Future<({QueueState state, int positionMs, PlaySource source})?> _takeMusicSnapshot() async {
+    final raw = await _db.settingsDao.getString(musicKey);
+    if (raw == null) return null;
+    await _db.settingsDao.remove(musicKey);
+    try {
+      final j = (jsonDecode(raw) as Map).cast<String, Object?>();
+      return (
+        state: QueueState.fromJson((j['state']! as Map).cast<String, Object?>()),
+        positionMs: j['position']! as int,
+        source: PlaySource.values.byName(j['source']! as String),
+      );
+    } catch (_) {
+      return null;
     }
   }
 

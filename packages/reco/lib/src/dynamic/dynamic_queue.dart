@@ -66,7 +66,9 @@ typedef RecommendationGenerator = List<Recommendation> Function(GenerateRequest 
 /// 3. Once the user has seen generated items ([markSeen]; the controller's
 ///    `seenUntil` also counts, e.g. "show once" in hidden mode) they are
 ///    fixed; only the tail below the last seen one is rebuilt.
-/// 4. The current item and the next one are always fixed (gapless preload).
+/// 4. The current item and the next one are always fixed (gapless preload);
+///    so is the item that was next right before the change (an insert may
+///    have pushed it down).
 /// 5. When fewer than [refillThreshold] generated items remain ahead,
 ///    [batchSize] more are generated from the same seeds plus the
 ///    [sessionVector].
@@ -125,6 +127,7 @@ class DynamicQueue {
   final _everKnown = <int>{};
   bool _wasRecommendations = false;
   int _lastSeenUntil = -1;
+  int? _lastNextUid;
   bool _busy = false;
   bool _disposed = false;
 
@@ -208,6 +211,7 @@ class DynamicQueue {
       _everKnown.addAll(_known);
       _wasRecommendations = now.source == QueueSourceMode.recommendations;
       _lastSeenUntil = now.seenUntil;
+      _lastNextUid = now.upcoming.isEmpty ? null : now.upcoming.first.uid;
     }
   }
 
@@ -231,6 +235,8 @@ class DynamicQueue {
         _regenerate(GenerateReason.start);
       }
     } else {
+      // Seeds replaced from outside (a restored snapshot, the app).
+      if (!_listEquals(s.seeds, _seeds) && s.seeds.isNotEmpty) _seeds = List.of(s.seeds);
       if (s.seenUntil > _lastSeenUntil) _markSeenUntil(s, s.seenUntil);
       final added = [
         for (final i in s.active)
@@ -261,9 +267,11 @@ class DynamicQueue {
     final s = queue.state;
     final list = s.active;
     final cur = s.currentIndex;
+    // Fixed: current, next, the item that was next before this change (it
+    // may already be preloaded or shown as "next"), and every seen item.
     var lastFixed = cur + 1;
     for (var i = lastFixed + 1; i < list.length; i++) {
-      if (_seen.contains(list[i].uid)) lastFixed = i;
+      if (_seen.contains(list[i].uid) || list[i].uid == _lastNextUid) lastFixed = i;
     }
     var start = list.length;
     while (start > lastFixed + 1 && list[start - 1].isRecommendation) {

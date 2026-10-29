@@ -101,6 +101,67 @@ void main() {
     });
   });
 
+  group('music modes and queue', () {
+    test('a book plays in order without repeat and gives the music modes back afterwards', () async {
+      final b = await _m4b(h);
+      final music = await h.addTracks(['a', 'b', 'c']);
+      await h.service.playTracks(music);
+      await h.service.setOrder(QueueOrder.shuffle);
+      await h.service.setRepeat(RepeatMode.all);
+      await h.service.setSourceMode(QueueSourceMode.recommendations);
+
+      await h.service.playBook(b.bookId);
+      await h.settle();
+      var q = h.service.queue.state;
+      expect((q.order, q.repeat, q.source), (QueueOrder.sequential, RepeatMode.off, QueueSourceMode.normal));
+      await h.service.setOrder(QueueOrder.shuffle);
+      await h.service.reshuffle();
+      await h.service.setSourceMode(QueueSourceMode.recommendations);
+      q = h.service.queue.state;
+      expect((q.order, q.source), (QueueOrder.sequential, QueueSourceMode.normal), reason: 'ignored for books');
+
+      await h.service.playTracks(music, startIndex: 1);
+      await h.settle();
+      q = h.service.queue.state;
+      expect((q.order, q.repeat, q.source), (QueueOrder.shuffle, RepeatMode.all, QueueSourceMode.recommendations));
+      expect(h.currentTrackId, music[1]);
+      expect(await h.db.settingsDao.getString(PlaybackService.musicKey), isNull);
+    });
+
+    test('resumeMusic returns to the music queue, position and source put aside by the book', () async {
+      final b = await _m4b(h);
+      final music = await h.addTracks(['a', 'b', 'c']);
+      expect(await h.service.resumeMusic(), isFalse);
+      await h.service.playTracks(music, startIndex: 1, source: PlaySource.playlist);
+      await h.service.setRepeat(RepeatMode.one);
+      await h.play(20000);
+      await h.service.playBook(b.bookId);
+      await h.play(5000);
+      await h.service.playBook(b.bookId, fromChapter: 2);
+      await h.settle();
+
+      expect(await h.service.resumeMusic(), isTrue);
+      await h.settle();
+      expect(h.currentTrackId, music[1]);
+      expect(h.engine.position, 20000);
+      expect(h.engine.current!.endMs, isNull);
+      expect(h.service.snapshot.playing, isTrue);
+      expect(h.service.snapshot.repeat, RepeatMode.one);
+      expect(h.service.queue.state.items.map((i) => i.trackId), music);
+      await h.play(1000);
+      await h.service.next();
+      await h.settle();
+      expect((await h.events()).last.source, PlaySource.playlist);
+      expect(await h.service.resumeMusic(), isFalse);
+    });
+
+    test('an unreadable music snapshot is dropped', () async {
+      await h.db.settingsDao.setString(PlaybackService.musicKey, '{"state": 1}');
+      expect(await h.service.resumeMusic(), isFalse);
+      expect(await h.db.settingsDao.getString(PlaybackService.musicKey), isNull);
+    });
+  });
+
   group('progress and rewind', () {
     test('saved position resumes with the rewind, crossing into the previous chapter', () async {
       final b = await _m4b(h, savedMs: 61000);

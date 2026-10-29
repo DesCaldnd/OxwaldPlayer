@@ -46,9 +46,14 @@ List<int> trackIds(Iterable<QueueItem> items) => [for (final i in items) i.track
 List<int> uidsOf(Iterable<QueueItem> items) => [for (final i in items) i.uid];
 
 class Rig {
-  Rig({int limit = 900, Set<int> recent = const {}, TrackVectors? session, NoveltyBandit? bandit, QueueState? initial,
-      Map<int, RecoHint> hints = const {}})
-    : gen = FakeGenerator(limit: limit) {
+  Rig({
+    int limit = 900,
+    Set<int> recent = const {},
+    TrackVectors? session,
+    NoveltyBandit? bandit,
+    QueueState? initial,
+    Map<int, RecoHint> hints = const {},
+  }) : gen = FakeGenerator(limit: limit) {
     q = QueueController(random: Random(7), initial: initial);
     dq = DynamicQueue(
       queue: q,
@@ -343,7 +348,7 @@ void main() {
       playedMs: reason == EndReason.completed ? 200000 : 1000,
       durationMs: 200000,
       endReason: reason,
-      source: PlaySource.queue,
+      source: PlaySource.recommendations,
       context: withContext ? ctxEveningHome : null,
     );
 

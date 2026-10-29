@@ -82,7 +82,7 @@ void main() {
       expect(await run(filter: const TrackFilter(hidden: true)), [ids[3]]);
       expect(await run(filter: const TrackFilter(likedOnly: true)), [ids[1]]);
       expect(await run(filter: const TrackFilter(neverPlayed: true)), [ids[1], ids[2]]);
-      expect(await run(folderId: f), [ids[0], ids[1]]);
+      expect(await run(folderId: f), [ids[0]]);
       expect(await run(artist: 'Кино'), [ids[0], ids[1], ids[3]]);
       expect(await run(album: 'Звезда'), [ids[0], ids[1]]);
       expect(await run(search: 'КИНО звезд'), [ids[0], ids[1]]);

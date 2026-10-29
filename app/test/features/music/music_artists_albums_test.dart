@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/library_repository.dart';
 import 'package:oxwald_app/features/music/music_albums_view.dart';
@@ -358,16 +359,60 @@ void main() {
       await tester.tap(find.text('Железный Сад'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Назад'), findsOneWidget);
-      expect(tester.getSemantics(find.text('Железный Сад').first), containsSemantics(isHeader: true));
+      expect(tester.getSemantics(find.text('Железный Сад').first), isSemantics(isHeader: true));
       expect(
         tester.getSemantics(find.ancestor(of: find.text('Играть'), matching: find.byType(Semantics)).first),
-        containsSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
       );
       handle.dispose();
     });
   });
 
   group('units', () {
+    test('routes compare by value', () {
+      expect(const MusicArtistRoute('a'), const MusicArtistRoute('a'));
+      expect(const MusicArtistRoute('a').hashCode, const MusicArtistRoute('a').hashCode);
+      expect(const MusicAlbumRoute('x', 'a'), isNot(const MusicAlbumRoute('x', 'b')));
+      expect(const MusicAlbumRoute('x', 'a').hashCode, const MusicAlbumRoute('x', 'a').hashCode);
+    });
+
+    test('folder path / page stack notifiers', () {
+      final repo = FakeLibraryRepository(
+        folders: {
+          1: [musicFolder],
+          2: [rockFolder],
+        },
+      );
+      final c = ProviderContainer(overrides: fakeOverrides(repo));
+      addTearDown(c.dispose);
+      final path = c.read(musicFolderPathProvider.notifier);
+      expect(path.pop(), isFalse);
+      path.open(musicFolder);
+      path.open(rockFolder);
+      path.popTo(5);
+      expect(c.read(musicFolderPathProvider), hasLength(2));
+      path.popTo(-1);
+      expect(c.read(musicFolderPathProvider), isEmpty);
+      expect(c.read(musicPageStackProvider.notifier).pop(), isFalse);
+    });
+
+    test('folderTrackIds survives folder cycles', () async {
+      // Folder 1 contains 2 and 2 contains 1.
+      final repo = FakeLibraryRepository(
+        items: [
+          TrackListItem(track: fakeTrack(1, folderId: 1)),
+          TrackListItem(track: fakeTrack(2, folderId: 2)),
+        ],
+        folders: {
+          1: [rockFolder],
+          2: [musicFolder],
+        },
+      );
+      final c = ProviderContainer(overrides: fakeOverrides(repo));
+      addTearDown(c.dispose);
+      expect(await c.read(musicGroupingActionsProvider).folderTrackIds(1), [1, 2]);
+      await c.read(musicGroupingActionsProvider).play(const [], 0, PlaySource.folder);
+    });
     test('sortByDiscAndTrack orders by disc, track, title, id', () {
       TrackListItem item(int id, {int? disc, int? no, String title = 't'}) => TrackListItem(
         track: fakeTrack(id, title: title, discNo: disc, trackNo: no),

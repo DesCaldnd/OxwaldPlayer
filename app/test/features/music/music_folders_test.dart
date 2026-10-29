@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/features/music/music_grouping_providers.dart';
 import 'package:oxwald_app/features/music/music_providers.dart';
@@ -200,11 +199,11 @@ void main() {
     expect(find.bySemanticsLabel('Путь к папке'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Сортировка').last),
-      containsSemantics(label: 'Сортировка', value: 'По названию', isButton: true, hasTapAction: true),
+      isSemantics(label: 'Сортировка', value: 'По названию', isButton: true, hasTapAction: true),
     );
     expect(
       tester.getSemantics(find.text('Память')),
-      containsSemantics(label: 'Память', isButton: true, hasTapAction: true),
+      isSemantics(label: 'Память', isButton: true, hasTapAction: true),
     );
     handle.dispose();
   });
