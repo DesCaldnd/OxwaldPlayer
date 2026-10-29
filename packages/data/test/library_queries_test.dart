@@ -92,6 +92,41 @@ void main() {
       expect(unfiltered, hasLength(5));
     });
 
+    test('maps every track column', () async {
+      const full = Track(
+        id: 0,
+        path: '/m/full.flac',
+        size: 1234,
+        mtime: 99,
+        headHash: 'abc',
+        durationMs: 5000,
+        title: 'Title',
+        artist: 'Artist',
+        albumArtist: 'AA',
+        album: 'Album',
+        year: 1999,
+        genre: 'Rock',
+        trackNo: 3,
+        discNo: 2,
+        format: 'flac',
+        bitrate: 900,
+        sampleRate: 44100,
+        coverRef: 'embedded',
+        kind: TrackKind.book,
+        kindManual: true,
+        hidden: true,
+        drmProtected: true,
+        addedAt: 77,
+      );
+      final f = await db.foldersDao.ensurePath('/m');
+      final id = (await dao.upsertAll([full.copyWith(folderId: f)])).single;
+      await dao.setKindManual([id], TrackKind.book);
+      await dao.setHidden([id], true);
+      final row = (await dao.watchListing(filter: const TrackFilter(hidden: null)).first).single;
+      expect(row.track, full.copyWith(id: id, folderId: f));
+      expect((row.plays, row.rating, row.analyzed), (0, Rating.none, false));
+    });
+
     test('re-emits on track, stats and embedding changes', () async {
       final ids = await dao.upsertAll([track('/1'), track('/2')]);
       final stream = dao.watchListing().map((rows) => rows.where((r) => r.analyzed || r.plays > 0).length);

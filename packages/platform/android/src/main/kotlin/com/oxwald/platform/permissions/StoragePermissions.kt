@@ -79,7 +79,11 @@ class StoragePermissions(private val context: Context) : PluginRegistry.RequestP
     private fun start(intent: Intent): Boolean {
         val a = activity
         return try {
-            if (a != null) a.startActivity(intent) else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (a != null) {
+                a.startActivity(intent)
+            } else {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             true
         } catch (_: ActivityNotFoundException) {
             false

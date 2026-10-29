@@ -40,9 +40,9 @@ class PermissionPolicyTest {
 
     @Test
     fun states() {
-        assertEquals(PermissionState.GRANTED, PermissionPolicy.stateOf(true, justRequested = true, shouldShowRationale = false))
-        assertEquals(PermissionState.DENIED, PermissionPolicy.stateOf(false, justRequested = false, shouldShowRationale = false))
-        assertEquals(PermissionState.DENIED, PermissionPolicy.stateOf(false, justRequested = true, shouldShowRationale = true))
+        assertEquals(PermissionState.GRANTED, PermissionPolicy.stateOf(true, justRequested = true, false))
+        assertEquals(PermissionState.DENIED, PermissionPolicy.stateOf(false, justRequested = false, false))
+        assertEquals(PermissionState.DENIED, PermissionPolicy.stateOf(false, justRequested = true, true))
         assertEquals(
             PermissionState.PERMANENTLY_DENIED,
             PermissionPolicy.stateOf(false, justRequested = true, shouldShowRationale = false),

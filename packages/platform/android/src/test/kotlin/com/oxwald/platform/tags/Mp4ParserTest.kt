@@ -31,6 +31,8 @@ class Mp4ParserTest {
 
     private fun movie(vararg kids: ByteArray) = cat(ftyp, box("moov", *kids))
 
+    private fun sound(entry: ByteArray, vararg extra: ByteArray) = trak(1, "soun", 44100, audioStbl(entry), *extra)
+
     @Test
     fun aacTrackWithDurationAndSampleRate() {
         val info = parse(movie(mvhd(1000, 185_500), trak(1, "soun", 44100, audioStbl(audioEntry("mp4a", 44100)))))
@@ -62,7 +64,8 @@ class Mp4ParserTest {
 
     @Test
     fun otherSampleEntries() {
-        for ((fourcc, codec) in listOf("ac-3" to "ac3", "ec-3" to "eac3", "fLaC" to "flac", "Opus" to "opus", "zzzz" to null)) {
+        val table = listOf("ac-3" to "ac3", "ec-3" to "eac3", "fLaC" to "flac", "Opus" to "opus", "zzzz" to null)
+        for ((fourcc, codec) in table) {
             val info = parse(movie(mvhd(1000, 1), trak(1, "soun", 48000, audioStbl(audioEntry(fourcc, 48000)))))
             assertEquals(fourcc, codec, info.codec)
         }
@@ -70,21 +73,21 @@ class Mp4ParserTest {
 
     @Test
     fun fairPlayDrmsEntryIsProtected() {
-        val info = parse(movie(mvhd(600, 600), trak(1, "soun", 44100, audioStbl(audioEntry("drms", 44100, sinf("mp4a", "itun"))))))
+        val info = parse(movie(mvhd(600, 600), sound(audioEntry("drms", 44100, sinf("mp4a", "itun")))))
         assertTrue(info.drmProtected)
         assertEquals("aac", info.codec)
     }
 
     @Test
     fun encaWithSinfIsProtectedAndKeepsOriginalCodec() {
-        val info = parse(movie(mvhd(600, 600), trak(1, "soun", 44100, audioStbl(audioEntry("enca", 44100, sinf("alac", "cenc"))))))
+        val info = parse(movie(mvhd(600, 600), sound(audioEntry("enca", 44100, sinf("alac", "cenc")))))
         assertTrue(info.drmProtected)
         assertEquals("alac", info.codec)
     }
 
     @Test
     fun sinfInsidePlainEntryIsProtected() {
-        val info = parse(movie(mvhd(600, 600), trak(1, "soun", 44100, audioStbl(audioEntry("mp4a", 44100, sinf("mp4a", "itun"))))))
+        val info = parse(movie(mvhd(600, 600), sound(audioEntry("mp4a", 44100, sinf("mp4a", "itun")))))
         assertTrue(info.drmProtected)
     }
 
@@ -100,9 +103,13 @@ class Mp4ParserTest {
     @Test
     fun neroChplVersion1() {
         val chapters = listOf("Intro" to 0L, "Глава 1" to 600_000_000L, "End" to 1_200_000_000L)
-        val info = parse(movie(mvhd(1000, 180_000), trak(1, "soun", 44100, audioStbl(audioEntry("mp4a", 44100))), box("udta", chpl(1, chapters))))
+        val info = parse(movie(mvhd(1000, 180_000), sound(audioEntry("mp4a", 44100)), box("udta", chpl(1, chapters))))
         assertEquals(
-            listOf(Chapter("Intro", 0, 60_000), Chapter("Глава 1", 60_000, 120_000), Chapter("End", 120_000, 180_000)),
+            listOf(
+                Chapter("Intro", 0, 60_000),
+                Chapter("Глава 1", 60_000, 120_000),
+                Chapter("End", 120_000, 180_000),
+            ),
             info.chapters,
         )
     }
@@ -125,7 +132,8 @@ class Mp4ParserTest {
 
     /** QuickTime chapter track: the audio trak references a text trak whose samples are the titles. */
     private fun quickTimeFile(utf16Second: Boolean = false, alsoChpl: Boolean = false): ByteArray {
-        val samples = listOf(textSample("Prologue"), textSample("Часть 2", utf16 = utf16Second), textSample("Epilogue"))
+        val samples =
+            listOf(textSample("Prologue"), textSample("Часть 2", utf16 = utf16Second), textSample("Epilogue"))
         val mdatHeader = 8
         val dataStart = ftyp.size + mdatHeader
         val mdat = box("mdat", *samples.toTypedArray())
@@ -148,7 +156,11 @@ class Mp4ParserTest {
     @Test
     fun quickTimeChapterTrack() {
         assertEquals(
-            listOf(Chapter("Prologue", 0, 30_000), Chapter("Часть 2", 30_000, 60_000), Chapter("Epilogue", 60_000, 100_000)),
+            listOf(
+                Chapter("Prologue", 0, 30_000),
+                Chapter("Часть 2", 30_000, 60_000),
+                Chapter("Epilogue", 60_000, 100_000),
+            ),
             parse(quickTimeFile()).chapters,
         )
     }
@@ -171,7 +183,8 @@ class Mp4ParserTest {
             fullBox("stsc", 0, u32(1), u32(1), u32(2), u32(1)),
             fullBox("co64", 0, u32(1), u64(dataStart.toLong())),
         )
-        val file = cat(ftyp, mdat, box("moov", trak(1, "soun", 8000, audioStbl(audioEntry("mp4a", 8000)), chapRef(9, 2)), trak(2, "text", 10, stbl)))
+        val moov = box("moov", sound(audioEntry("mp4a", 8000), chapRef(9, 2)), trak(2, "text", 10, stbl))
+        val file = cat(ftyp, mdat, moov)
         assertEquals(listOf(Chapter("Same", 0, 500), Chapter("Same", 500, null)), parse(file).chapters)
     }
 
@@ -191,7 +204,12 @@ class Mp4ParserTest {
         val trakV1 = box(
             "trak",
             Mp4Builder.tkhd(1, version = 1),
-            box("mdia", Mp4Builder.mdhd(48000, 0, version = 1), Mp4Builder.hdlr("soun"), box("minf", audioStbl(audioEntry("mp4a", 48000)))),
+            box(
+                "mdia",
+                Mp4Builder.mdhd(48000, 0, version = 1),
+                Mp4Builder.hdlr("soun"),
+                box("minf", audioStbl(audioEntry("mp4a", 48000))),
+            ),
         )
         val bytes = cat(ftyp, largeBox("moov", mvhd(1000, 5_000_000_000L, version = 1), trakV1))
         val info = parse(bytes)

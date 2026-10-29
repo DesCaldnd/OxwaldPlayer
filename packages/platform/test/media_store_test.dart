@@ -91,19 +91,19 @@ void main() {
         expect(call.method, 'queryAudio');
         calls.add(call.arguments);
         final after = (call.arguments as Map)['afterId'] as int;
-        if (after == 0)
-          return {
+        return switch (after) {
+          0 => {
             'rows': [_row(1), _row(2)],
             'lastId': 2,
             'hasMore': true,
-          };
-        if (after == 2)
-          return {
+          },
+          2 => {
             'rows': [_row(3)],
             'lastId': 3,
             'hasMore': false,
-          };
-        fail('unexpected afterId $after');
+          },
+          _ => fail('unexpected afterId $after'),
+        };
       });
       final entries = await MediaStorePlatform(pageSize: 2).listAudio();
       expect(entries, everyElement(isA<MediaStoreEntry>()));

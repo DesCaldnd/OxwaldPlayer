@@ -49,7 +49,8 @@ object Mp4Builder {
         fullBox("tkhd", 0, u32(0), u32(0), u32(trackId), ByteArray(64))
     }
 
-    fun hdlr(handler: String) = fullBox("hdlr", 0, u32(0), handler.toByteArray(Charsets.ISO_8859_1), ByteArray(12), u8(0))
+    fun hdlr(handler: String) =
+        fullBox("hdlr", 0, u32(0), handler.toByteArray(Charsets.ISO_8859_1), ByteArray(12), u8(0))
 
     /** Sound sample entry (v0) with [rate] Hz and optional child boxes. */
     fun audioEntry(type: String, rate: Int, vararg children: ByteArray) = box(

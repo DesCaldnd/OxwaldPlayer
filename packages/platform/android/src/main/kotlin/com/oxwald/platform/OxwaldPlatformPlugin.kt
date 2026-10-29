@@ -24,7 +24,8 @@ import java.util.concurrent.Executors
  *  - EventChannel `oxwald/output_device`: {kind, id, name}; the current device is sent on listen.
  *  - MethodChannel `oxwald/media_store`: queryAudio({afterId, pageSize}) → {rows: [entry], lastId, hasMore}.
  *  - EventChannel `oxwald/media_store/changes`: null per ContentObserver change of the audio collection.
- *  - MethodChannel `oxwald/permissions`: status() / request({notifications}) → {audio, notifications, manageAllFiles};
+ *  - MethodChannel `oxwald/permissions`: status() / request({notifications}) →
+ *    {audio, notifications, manageAllFiles};
  *    openManageAllFilesSettings() / openAppSettings() → bool.
  *  - MethodChannel `oxwald/tags`: readTags({paths}) → [{path, tags} | {path, error}]; extractCover({path, maxPx}) →
  *    cached JPEG path or null; clearCoverCache() → deleted count.
@@ -99,7 +100,8 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
             })
         }
         permissions = StoragePermissions(context)
-        permissionMethods = MethodChannel(messenger, PERMISSION_METHODS).also { it.setMethodCallHandler(::onPermissionCall) }
+        permissionMethods = MethodChannel(messenger, PERMISSION_METHODS)
+            .also { it.setMethodCallHandler(::onPermissionCall) }
         tags = TagReaderService(context)
         tagMethods = MethodChannel(messenger, TAG_METHODS).also { it.setMethodCallHandler(::onTagCall) }
     }

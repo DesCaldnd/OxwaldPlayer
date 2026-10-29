@@ -35,7 +35,8 @@ class PermissionPolicy(private val sdkInt: Int) {
 
         /**
          * State of a runtime permission. Android only reveals "don't ask again" right after a request: denied and no
-         * rationale to show ⇒ permanently denied. Without a fresh request the answer is plain [PermissionState.DENIED].
+         * rationale to show ⇒ permanently denied. Without a fresh request the answer is plain
+         * [PermissionState.DENIED].
          */
         fun stateOf(granted: Boolean, justRequested: Boolean, shouldShowRationale: Boolean): PermissionState = when {
             granted -> PermissionState.GRANTED

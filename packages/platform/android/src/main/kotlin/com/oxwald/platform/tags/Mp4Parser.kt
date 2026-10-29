@@ -193,7 +193,7 @@ class Mp4Parser(private val src: ByteSource) {
 
     private fun audioSampleRate(entry: Box): Int? {
         if (entry.type == "alac") alacConfigSampleRate(entry)?.let { return it }
-        // SampleEntry(8) + version/revision/vendor(8) + channels(2) + bits(2) + compression(2) + packet(2) + rate 16.16.
+        // SampleEntry(8) + version/revision/vendor(8) + channels, bits, compression, packet (2 each) + rate 16.16.
         val b = bytes(entry.dataStart + 24, 4)
         if (b.size < 4) return null
         val rate = (u32(b, 0) ushr 16).toInt()

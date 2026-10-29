@@ -104,7 +104,9 @@ class TagPipelineTest {
     @Test
     fun unparseableFileUsesFallbackThenPath() {
         val path = fixture("garbage.mp3")
-        val viaFallback = TagPipeline.read(path) { TrackTags(title = "From MMR", source = TagSource.RETRIEVER) to "audio/mpeg" }
+        val viaFallback = TagPipeline.read(path) {
+            TrackTags(title = "From MMR", source = TagSource.RETRIEVER) to "audio/mpeg"
+        }
         assertEquals("From MMR", viaFallback.title)
         assertEquals(TagSource.RETRIEVER, viaFallback.source)
         assertEquals("mp3", viaFallback.codec)
