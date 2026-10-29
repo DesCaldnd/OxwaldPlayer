@@ -6,10 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
 
 import '../app.dart';
+import '../features/equalizer/eq_providers.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/player/background/mood_providers.dart';
+import '../features/settings/settings_ports.dart';
+import '../features/updates/update_banner.dart';
+import '../features/updates/update_checker.dart' show UpdateCheckStatus;
+import '../features/updates/update_providers.dart';
+import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
 import '../router/app_router.dart';
 import '../ui/theme/app_colors.dart';
 import 'app_services.dart';
+import 'feature_wiring.dart';
 
 export 'app_services.dart';
 
@@ -91,21 +99,93 @@ class OxwaldRoot extends StatefulWidget {
 }
 
 class _OxwaldRootState extends State<OxwaldRoot> {
-  late final ProviderContainer _container = ProviderContainer(overrides: widget.services.overrides);
+  late final ProviderContainer _container = ProviderContainer(
+    overrides: [
+      ...widget.services.overrides,
+      settingsCallbacksProvider.overrideWithValue(SettingsCallbacks(onCheckUpdates: _checkUpdates)),
+    ],
+  );
   late final AppLifecycleListener _lifecycle;
+  final _subs = <StreamSubscription<Object?>>[];
+  MoodBinding? _mood;
 
   @override
   void initState() {
     super.initState();
-    if (widget.services.needsOnboarding) _container.read(appRouterProvider).go(OnboardingScreen.location);
+    final s = widget.services;
+    if (s.needsOnboarding) _container.read(appRouterProvider).go(OnboardingScreen.location);
+    _bindMoodBackground(s);
+    try {
+      _container.read(equalizerControllerProvider); // attaches the equalizer to the audio session
+    } catch (e) {
+      debugPrint('Equalizer: $e');
+    }
     _lifecycle = AppLifecycleListener(
       onPause: () => unawaited(widget.services.flush()),
       onDetach: () => unawaited(widget.services.dispose()),
     );
   }
 
+  void _bindMoodBackground(AppServices s) {
+    var enabled = AppSettings.dynamicBackground.defaultValue;
+    var intensity = AppSettings.backgroundIntensity.defaultValue;
+    void push() => _container
+        .read(moodBackgroundSettingsProvider.notifier)
+        .set(MoodBackgroundSettings(enabled: enabled, intensity: intensity.clamp(0.0, 1.0)));
+    _subs
+      ..add(
+        s.settings.watch(AppSettings.dynamicBackground).listen((v) {
+          enabled = v;
+          push();
+        }, onError: (Object _) {}),
+      )
+      ..add(
+        s.settings.watch(AppSettings.backgroundIntensity).listen((v) {
+          intensity = v;
+          push();
+        }, onError: (Object _) {}),
+      );
+    _mood = MoodBinding(
+      db: s.db,
+      snapshots: s.playback.snapshots,
+      sink: (input) => _container.read(moodInputProvider.notifier).set(input),
+      extractCover: s.platform.extractCover,
+    );
+  }
+
+  /// Settings «Проверить обновления»: forced check, result as a snack bar (download action when available).
+  Future<void> _checkUpdates() async {
+    final result = await _container.read(manualUpdateCheckProvider)();
+    final ctx = _container.read(rootNavigatorKeyProvider).currentContext;
+    if (ctx == null || !ctx.mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(ctx);
+    final info = result.info;
+    final ru = Localizations.localeOf(ctx).languageCode == 'ru';
+    // TODO(l10n): move these strings to the ARB files.
+    final text = switch (result.status) {
+      UpdateCheckStatus.available when info != null => UpdateBanner.defaultTitle(info.version),
+      UpdateCheckStatus.upToDate => ru ? 'Установлена последняя версия' : 'You have the latest version',
+      _ => ru ? 'Не удалось проверить обновления' : 'Could not check for updates',
+    };
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: info == null
+            ? null
+            : SnackBarAction(
+                label: ru ? 'Скачать' : 'Download',
+                onPressed: () => unawaited(_container.read(urlOpenerProvider)(info.apkUrl)),
+              ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    unawaited(_mood?.dispose());
     _lifecycle.dispose();
     _container.dispose();
     super.dispose();

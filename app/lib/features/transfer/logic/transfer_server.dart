@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:oxwald_transfer/oxwald_transfer.dart';
 
 import 'lan_addresses.dart';
+import 'pairing_payload.dart' show newToken;
 import 'self_signed_cert.dart';
 
 /// Header names of the LAN protocol.
@@ -52,11 +53,7 @@ class TransferServer {
   }) async {
     final sender = ChunkSender(source, id: transferId, name: name, chunkSize: chunkSize);
     final manifest = await sender.manifest(withSha: withSha);
-    final server = await HttpServer.bindSecure(
-      bindAddress ?? InternetAddress.anyIPv4,
-      0,
-      identity.serverContext(),
-    );
+    final server = await HttpServer.bindSecure(bindAddress ?? InternetAddress.anyIPv4, 0, identity.serverContext());
     final s = TransferServer._(server, sender, manifest, token, idleTimeout, maxBadRequests, onProgress);
     s._listen();
     s._touch();
@@ -191,7 +188,11 @@ class TransferServer {
     _stopped = true;
     _idle?.cancel();
     if (!_outcome.isCompleted) _outcome.complete(o);
-    await _server.close(force: false).timeout(const Duration(seconds: 2), onTimeout: () => null);
+    try {
+      await _server.close().timeout(const Duration(seconds: 2));
+    } on TimeoutException {
+      // Keep-alive connections of the receiver: drop them.
+    }
     unawaited(_server.close(force: true));
   }
 

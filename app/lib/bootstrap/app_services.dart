@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:drift/drift.dart' show QueryExecutor;
@@ -11,12 +12,21 @@ import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
 import 'package:oxwald_library/oxwald_library.dart';
 import 'package:oxwald_platform/oxwald_platform.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3/sqlite3.dart' show Database;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/lyrics.dart';
 import '../domain/providers.dart';
 import '../features/onboarding/onboarding_ports.dart' as onboarding;
+import '../features/playlists/playlists_ports.dart';
+import '../features/queue/queue_providers.dart';
 import '../features/settings/settings_ports.dart';
+import '../features/tag_editor/data/db_tag_editor_repository.dart';
+import '../features/tag_editor/data/platform_tag_writer.dart';
+import '../features/updates/update_providers.dart';
+import '../integration/analysis/analysis_integration.dart';
 import '../integration/audio_engine.dart';
 import '../integration/books/db_books_repository.dart';
 import '../integration/books/service_book_playback.dart';
@@ -27,7 +37,14 @@ import '../integration/media_session/media_mapping.dart';
 import '../integration/media_session/media_session_setup.dart';
 import '../integration/media_session/oxwald_audio_handler.dart';
 import '../integration/playback/playback_service.dart';
+import '../integration/playlists/cover_image_resolver.dart';
+import '../integration/playlists/db_playlists_repository.dart';
+import '../integration/playlists/file_picker_playlist_picker.dart';
+import '../integration/reco/reco_integration.dart';
+import '../integration/reco/reco_overrides.dart';
+import '../integration/ui_callbacks/ui_callbacks_providers.dart';
 import 'context_wiring.dart';
+import 'feature_wiring.dart';
 import 'lyrics_wiring.dart';
 import 'platform_bindings.dart';
 import 'scan_wiring.dart';
@@ -38,10 +55,46 @@ import 'stats_wiring.dart';
 const databaseFileName = 'oxwald.sqlite';
 
 /// Opens the production database: `<documents>/oxwald.sqlite` on a background isolate.
+///
+/// WAL + a busy timeout: the WorkManager analysis isolate opens the same file concurrently.
 Future<QueryExecutor> openAppDatabase() async {
   final dir = await getApplicationDocumentsDirectory();
-  return NativeDatabase.createInBackground(File('${dir.path}/$databaseFileName'));
+  return NativeDatabase.createInBackground(File('${dir.path}/$databaseFileName'), setup: configureConnection);
 }
+
+/// Per-connection pragmas shared by the UI and background isolates.
+void configureConnection(Database db) {
+  db
+    ..execute('PRAGMA journal_mode=WAL')
+    ..execute('PRAGMA busy_timeout=5000');
+}
+
+/// Starts the background mood analysis; returns its UI controller and a disposer (null when unavailable).
+typedef AnalysisStarter =
+    Future<({AnalysisController controller, Future<void> Function() dispose})?> Function(
+      OxwaldDatabase db,
+      AppSettings settings,
+    );
+
+Future<({AnalysisController controller, Future<void> Function() dispose})?> _startAnalysis(
+  OxwaldDatabase db,
+  AppSettings settings,
+) async {
+  final a = await AnalysisIntegration.start(db: db, settings: settings, onError: (e) => debugPrint('Analysis: $e'));
+  return (controller: a.controller, dispose: a.dispose);
+}
+
+/// Starts the recommendation engine over [playback] (null when unavailable).
+typedef RecoStarter =
+    Future<RecoIntegration?> Function(OxwaldDatabase db, AppSettings settings, PlaybackService playback, ContextWiring c);
+
+Future<RecoIntegration?> _startReco(OxwaldDatabase db, AppSettings settings, PlaybackService playback, ContextWiring c) =>
+    RecoIntegration.start(db: db, settings: settings, playback: playback, context: c.service);
+
+/// Installed version (package_info_plus).
+Future<String> _packageVersion() async => (await PackageInfo.fromPlatform()).version;
+
+Future<bool> _launchExternal(Uri url) => launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// Starts the MediaSession with [builder]'s handler (audio_service in production).
 typedef MediaSessionStarter = Future<OxwaldAudioHandler?> Function(OxwaldAudioHandler Function() builder);
@@ -60,6 +113,12 @@ class BootstrapFactories {
     this.clock = const SystemClock(),
     this.lyrics,
     this.scanDebounce = const Duration(seconds: 2),
+    this.analysis = _startAnalysis,
+    this.reco = _startReco,
+    this.version = _packageVersion,
+    this.openUrl = _launchExternal,
+    this.folderPicker = const SystemFolderPicker(),
+    this.playlistPicker = const FilePickerPlaylistPicker(),
   });
 
   final Future<QueryExecutor> Function() openDatabase;
@@ -75,6 +134,16 @@ class BootstrapFactories {
   /// Lyrics repository override; null builds the LRCLIB-backed service.
   final LyricsRepository Function(OxwaldDatabase db, AppSettings settings)? lyrics;
   final Duration scanDebounce;
+
+  /// Null: no background analysis (the controller only reports the analyzed share).
+  final AnalysisStarter? analysis;
+
+  /// Null: no recommendations (the wave stops at the end of the queue).
+  final RecoStarter? reco;
+  final Future<String> Function() version;
+  final Future<bool> Function(Uri url) openUrl;
+  final FolderPicker folderPicker;
+  final PlaylistFilePicker playlistPicker;
 
   static AudioEngine _justAudio() => JustAudioEngine();
   static HttpGetPort _ioHttp() => IoHttpGetPort();
@@ -98,6 +167,9 @@ class AppServices {
     required this.analysis,
     required this.lyrics,
     required this.trackCache,
+    required this.playlists,
+    required this.tagEditor,
+    required this.factories,
   });
 
   final OxwaldDatabase db;
@@ -115,6 +187,19 @@ class AppServices {
   final LibraryAnalysisController analysis;
   final LyricsRepository lyrics;
   final TrackCache trackCache;
+  final DbPlaylistsRepository playlists;
+  final DbTagEditorRepository tagEditor;
+  final BootstrapFactories factories;
+
+  /// Background analysis controller (falls back to [analysis]).
+  AnalysisController? _analysisController;
+  Future<void> Function()? _analysisDispose;
+
+  /// Recommendation engine; null when it could not start.
+  RecoIntegration? reco;
+
+  /// Installed version name.
+  String version = '0.0.0';
 
   /// The MediaSession handler; null when it could not start (or was skipped).
   OxwaldAudioHandler? mediaHandler;
@@ -126,6 +211,9 @@ class AppServices {
   Future<ScanResult?> launchScan = Future.value();
 
   bool _disposed = false;
+
+  /// Upper bound per teardown step, so one stuck subscription cannot block the rest.
+  static const _disposeTimeout = Duration(seconds: 3);
 
   /// Builds and starts everything (DB → platform → library → playback → restore → session → launch scan).
   static Future<AppServices> start([BootstrapFactories f = const BootstrapFactories()]) async {
@@ -193,6 +281,13 @@ class AppServices {
           f.lyrics?.call(db, settings) ??
           buildLyricsRepository(db: db, settings: settings, tags: tags is TagReaderPlatform ? tags : null),
       trackCache: TrackCache(db, playback, extractCover: platform.extractCover),
+      playlists: DbPlaylistsRepository(db, moods: EmbeddingMoodSource(db, layout: moodHeadLayout)),
+      tagEditor: DbTagEditorRepository(
+        db,
+        PlatformTagWriter(platform.mediaFiles ?? MediaFilesPlatform()),
+        coverReader: (t) => readCoverBytes(t, platform.extractCover),
+      ),
+      factories: f,
     );
 
     await _guard('settings', applier.start);
@@ -210,6 +305,17 @@ class AppServices {
         );
       });
     }
+    final analysis = f.analysis;
+    if (analysis != null) {
+      await _guard('analysis', () async {
+        final a = await analysis(db, settings);
+        services._analysisController = a?.controller;
+        services._analysisDispose = a?.dispose;
+      });
+    }
+    final reco = f.reco;
+    if (reco != null) await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
+    await _guard('version', () async => services.version = await f.version());
     services.needsOnboarding = await _firstLaunch(settings);
     services.launchScan = scan.onLaunch().catchError((Object e) {
       debugPrint('Launch scan failed: $e');
@@ -226,9 +332,9 @@ class AppServices {
     }
   }
 
-  static Future<void> _guard(String what, Future<void> Function() op) async {
+  static Future<void> _guard(String what, Future<void> Function() op, {Duration? timeout}) async {
     try {
-      await op();
+      await (timeout == null ? op() : op().timeout(timeout));
     } catch (e, st) {
       debugPrint('Bootstrap: $what failed: $e\n$st');
     }
@@ -236,6 +342,28 @@ class AppServices {
 
   /// Provider overrides binding the UI ports to these services.
   List<Override> get overrides => [
+    ...uiCallbackOverrides(),
+    if (reco case final r?) ...[
+      ...recoOverrides(r),
+      queueCallbacksProvider.overrideWith((ref) => recoQueueCallbacks(r, ref.watch(uiCallbacksProvider).queueCallbacks())),
+    ],
+    playlistsRepositoryProvider.overrideWithValue(playlists),
+    playlistFilePickerProvider.overrideWithValue(factories.playlistPicker),
+    if (platform.extractCover case final ex?)
+      playlistCoverResolverProvider.overrideWithValue(CoverImageResolver(ex).call),
+    tagEditorRepositoryProvider.overrideWithValue(tagEditor),
+    equalizerEngineProvider.overrideWithValue(platform.equalizer),
+    equalizerStoreProvider.overrideWithValue(SettingsEqualizerStore(db)),
+    equalizerDevicesProvider.overrideWithValue(platform.output.devices),
+    equalizerSessionIdsProvider.overrideWithValue(sessionIds()),
+    equalizerBookModeProvider.overrideWithValue(bookPlayback.states.map((s) => s != null).distinct()),
+    updateHttpProvider.overrideWithValue(const IoUpdateHttp()),
+    updateKvProvider.overrideWithValue(SettingsUpdateKv(db)),
+    currentVersionProvider.overrideWithValue(version),
+    appVersionProvider.overrideWithValue(version),
+    deviceAbisProvider.overrideWithValue(deviceAbis()),
+    urlOpenerProvider.overrideWithValue(factories.openUrl),
+    discoverAfterDownloadProvider.overrideWithValue(afterDownload),
     appSettingsProvider.overrideWithValue(settings),
     libraryRepositoryProvider.overrideWithValue(library),
     playbackProvider.overrideWithValue(playback),
@@ -244,10 +372,35 @@ class AppServices {
     statsRepositoryProvider.overrideWithValue(stats),
     lyricsRepositoryProvider.overrideWithValue(lyrics),
     scanControllerProvider.overrideWithValue(scan),
-    analysisControllerProvider.overrideWithValue(analysis),
-    folderPickerProvider.overrideWithValue(const UnavailableFolderPicker()),
+    analysisControllerProvider.overrideWithValue(_analysisController ?? analysis),
+    folderPickerProvider.overrideWithValue(factories.folderPicker),
     onboarding.permissionsPortProvider.overrideWithValue(platform.permissions),
   ];
+
+  /// Audio session ids of the engine (current first) for the equalizer.
+  Stream<int?> sessionIds() async* {
+    final e = engine;
+    yield e.audioSessionId;
+    if (e is JustAudioEngine) yield* e.audioSessionIdChanges;
+  }
+
+  /// Preferred ABIs for update downloads (the running VM's ABI first).
+  static List<String> deviceAbis([String? abi]) {
+    final running = switch (abi ?? Abi.current().toString()) {
+      'android_arm64' => 'arm64-v8a',
+      'android_arm' => 'armeabi-v7a',
+      'android_x64' => 'x86_64',
+      _ => null,
+    };
+    return [?running, for (final a in const ['arm64-v8a', 'armeabi-v7a']) if (a != running) a];
+  }
+
+  /// After a «Обзор» download: an incremental scan (+ reindex), then the mood analysis of the new files.
+  Future<void> afterDownload(List<String> paths) async {
+    await scan.scanIncremental();
+    final a = _analysisController;
+    if (a != null) await _guard('analysis', a.runNow);
+  }
 
   /// Writes pending queue/book progress (app going to the background).
   Future<void> flush() async {
@@ -259,15 +412,17 @@ class AppServices {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    await _guard('book playback', bookPlayback.dispose);
-    await _guard('playback', playback.dispose);
-    await _guard('engine', engine.dispose);
-    await _guard('settings applier', applier.dispose);
-    await _guard('scan', scan.dispose);
-    await _guard('context', context.dispose);
-    await _guard('track cache', trackCache.dispose);
-    await _guard('settings', settings.dispose);
-    await _guard('database', db.close);
+    if (reco case final r?) await _guard('recommendations', r.dispose, timeout: _disposeTimeout);
+    if (_analysisDispose case final d?) await _guard('analysis', d, timeout: _disposeTimeout);
+    await _guard('book playback', bookPlayback.dispose, timeout: _disposeTimeout);
+    await _guard('playback', playback.dispose, timeout: const Duration(seconds: 10));
+    await _guard('engine', engine.dispose, timeout: _disposeTimeout);
+    await _guard('settings applier', applier.dispose, timeout: _disposeTimeout);
+    await _guard('scan', scan.dispose, timeout: _disposeTimeout);
+    await _guard('context', context.dispose, timeout: _disposeTimeout);
+    await _guard('track cache', trackCache.dispose, timeout: _disposeTimeout);
+    await _guard('settings', settings.dispose, timeout: _disposeTimeout);
+    await _guard('database', db.close, timeout: _disposeTimeout);
   }
 }
 
@@ -329,4 +484,20 @@ class TrackCache {
   }
 
   Future<void> dispose() async => _sub?.cancel();
+}
+
+/// `embedding.mood` head indices (ml `MoodVector` raw order).
+const moodHeadLayout = MoodHeadLayout(happy: 0, sad: 1, relaxed: 2, aggressive: 3, party: 4);
+
+/// Cover bytes of [t]: a folder image file, or the embedded picture extracted by [extract].
+Future<Uint8List?> readCoverBytes(Track t, Future<String?> Function(String path)? extract) async {
+  final ref = t.coverRef;
+  if (ref == null) return null;
+  final path = ref.startsWith('/') ? ref : await extract?.call(t.path);
+  if (path == null) return null;
+  try {
+    return await File(path).readAsBytes();
+  } catch (_) {
+    return null;
+  }
 }

@@ -45,7 +45,8 @@ class PairingPayload {
   /// Hex SHA-256 of the sender certificate (DER): the receiver trusts only this certificate.
   final String certSha256;
 
-  String encode() => jsonEncode({'v': pairingVersion, 'ip': ips, 'port': port, 'token': token, 'certSha256': certSha256});
+  String encode() =>
+      jsonEncode({'v': pairingVersion, 'ip': ips, 'port': port, 'token': token, 'certSha256': certSha256});
 
   static final _hex = RegExp(r'^[0-9a-fA-F]+$');
 

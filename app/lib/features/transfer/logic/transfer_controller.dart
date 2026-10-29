@@ -180,7 +180,7 @@ class TransferController extends Notifier<TransferUiState> {
         s.finished.then(
           (_) {
             if (_disposed || _send != s) return;
-            state = state.copyWith(stage: TransferStage.done, qrPayload: null, progress: 1);
+            state = state.copyWith(stage: TransferStage.done, qrPayload: null, progress: 1.0);
           },
           onError: (Object e) {
             if (_send == s) _fail(e);
@@ -195,7 +195,7 @@ class TransferController extends Notifier<TransferUiState> {
   Future<void> cancelSend() async {
     final s = _send;
     _send = null;
-    await _sub?.cancel();
+    unawaited(_sub?.cancel());
     _sub = null;
     await s?.cancel();
     if (!_disposed) state = state.copyWith(stage: TransferStage.idle, qrPayload: null, progress: null);
@@ -232,7 +232,7 @@ class TransferController extends Notifier<TransferUiState> {
     state = state.copyWith(stage: TransferStage.transferring, progress: null, error: null, result: null);
     try {
       final r = await _service.receive(code, onProgress: _onProgress, cancel: cancel);
-      if (!_disposed) state = state.copyWith(stage: TransferStage.done, result: r, progress: 1);
+      if (!_disposed) state = state.copyWith(stage: TransferStage.done, result: r, progress: 1.0);
     } on Object catch (e) {
       if (e is TransferException && e.kind == TransferErrorKind.cancelled) {
         if (!_disposed) state = state.copyWith(stage: TransferStage.idle, progress: null);
@@ -258,7 +258,7 @@ class TransferController extends Notifier<TransferUiState> {
     state = state.copyWith(stage: TransferStage.importing, progress: null, error: null, result: null);
     try {
       final r = await _service.importFile(path, onProgress: _onProgress);
-      if (!_disposed) state = state.copyWith(stage: TransferStage.done, result: r, progress: 1);
+      if (!_disposed) state = state.copyWith(stage: TransferStage.done, result: r, progress: 1.0);
     } on Object catch (e) {
       _fail(e);
     }

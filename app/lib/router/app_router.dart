@@ -15,9 +15,9 @@ import '../features/playlists/playlists_screen.dart';
 import '../features/queue/queue_screen.dart';
 import '../features/settings/me_tab_placeholder.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/settings/transfer_stub_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../features/tag_editor/tag_editor_screen.dart';
+import '../features/transfer/transfer_screen.dart';
 import '../features/stats/track_stats_screen.dart';
 import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
 import '../integration/ui_callbacks/ui_callbacks_providers.dart' show musicCallbacksProvider;
@@ -116,7 +116,7 @@ GoRouter buildAppRouter({
       GoRoute(
         path: SettingsScreen.transferLocation,
         parentNavigatorKey: rootKey,
-        builder: (context, state) => const TransferStubScreen(),
+        builder: (context, state) => const TransferScreen(),
       ),
       GoRoute(
         path: EqualizerScreen.location,

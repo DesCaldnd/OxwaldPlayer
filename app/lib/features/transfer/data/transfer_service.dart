@@ -151,7 +151,9 @@ class DbTransferService implements TransferService {
         chunkSize: chunkSize,
         withSha: total <= 256 * 1024 * 1024,
         idleTimeout: idleTimeout,
-        onProgress: (served, t) => progress.isClosed ? null : progress.add(TransferProgress(TransferPhase.transferring, doneBytes: served, totalBytes: t)),
+        onProgress: (served, t) => progress.isClosed
+            ? null
+            : progress.add(TransferProgress(TransferPhase.transferring, doneBytes: served, totalBytes: t)),
       );
       final payload = PairingPayload(ips: ips, port: server.port, token: server.token, certSha256: identity.sha256);
       final session = _LanSendSession(payload.encode(), progress.stream, finished.future, () async {
@@ -301,9 +303,7 @@ class DbTransferService implements TransferService {
         matched: report.matched,
         total: report.total,
         summary: report.summaryRu,
-        unmatched: [
-          for (final t in report.unmatched) t.artist.isEmpty ? t.title : '${t.artist} — ${t.title}',
-        ],
+        unmatched: [for (final t in report.unmatched) t.artist.isEmpty ? t.title : '${t.artist} — ${t.title}'],
         audioRestored: report.audioRestored,
       );
     } on UnsupportedBackupVersion {

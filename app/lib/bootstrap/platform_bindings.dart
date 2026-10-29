@@ -2,8 +2,10 @@ import 'package:oxwald_context/oxwald_context.dart' show CountryPort;
 import 'package:oxwald_library/oxwald_library.dart';
 import 'package:oxwald_platform/oxwald_platform.dart';
 
+import '../domain/equalizer.dart';
 import '../features/onboarding/onboarding_ports.dart';
 import '../integration/library/file_deleter.dart';
+import 'feature_wiring.dart';
 
 /// Every platform service the app talks to (Android plugin channels in production, fakes in tests).
 class PlatformBindings {
@@ -16,6 +18,8 @@ class PlatformBindings {
     this.extractCover,
     this.country,
     this.fileDeleter = const IoFileDeleter(),
+    this.equalizer = const NoopEqualizerEngine(),
+    this.mediaFiles,
   });
 
   /// The `oxwald_platform` method/event channel implementations.
@@ -28,6 +32,9 @@ class PlatformBindings {
       tags: tags,
       permissions: PlatformPermissionsPort(),
       extractCover: tags.extractCover,
+      fileDeleter: MediaFilesDeleter(),
+      equalizer: PlatformEqualizerEngine(),
+      mediaFiles: MediaFilesPlatform(),
     );
   }
 
@@ -43,6 +50,12 @@ class PlatformBindings {
   /// Network country ISO (none on the platform channel yet).
   final CountryPort? country;
 
-  /// Deletes audio files (MediaStore delete request once the platform exposes it; `dart:io` until then).
+  /// Deletes audio files (MediaStore delete request in production; `dart:io` by default).
   final FileDeleter fileDeleter;
+
+  /// Native equalizer (no-op by default).
+  final EqualizerEngine equalizer;
+
+  /// Tag writing / file operations (null: tag editor writes fail gracefully).
+  final MediaFilesPlatform? mediaFiles;
 }

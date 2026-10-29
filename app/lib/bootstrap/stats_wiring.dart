@@ -8,8 +8,12 @@ import '../domain/library_repository.dart';
 import '../domain/stats.dart';
 import '../features/settings/settings_ports.dart';
 
+/// DEAM valence/arousal (1..9, as stored) → the stats mood plane (−1..1).
+MoodCoordinates moodCoordinatesOf(double valence, double arousal) =>
+    MoodCoordinates(((valence - 5) / 4).clamp(-1.0, 1.0), ((arousal - 5) / 4).clamp(-1.0, 1.0));
+
 /// [StatsRepository] over the database: loads play events, tracks and books and aggregates them with
-/// `oxwald_stats`. Similar tracks and mood coordinates need the ML embeddings and stay empty until then.
+/// `oxwald_stats`; mood coordinates come from the analysis embeddings. Similar tracks are not computed here (empty).
 class DbStatsRepository implements StatsRepository {
   DbStatsRepository(this._db, {Clock clock = const SystemClock(), this.timeZone = const SystemTimeZone()})
     : _clock = clock;
@@ -28,7 +32,9 @@ class DbStatsRepository implements StatsRepository {
     final events = await _db.playEventsDao.eventsBetween(0, _until);
     final tracks = await _db.tracksDao.all(const TrackFilter(hidden: null, includeMissing: true));
     final books = await _db.booksDao.allBooks();
+    final moods = {for (final e in await _db.embeddingsDao.all()) e.trackId: moodCoordinatesOf(e.valence, e.arousal)};
     return computeUserStats(
+      moods: moods,
       events: events,
       library: StatsLibrary(tracks: tracks, books: books),
       period: period,
@@ -39,12 +45,16 @@ class DbStatsRepository implements StatsRepository {
   }
 
   @override
-  Future<TrackStats> trackStats(int trackId) async => computeTrackStats(
-    trackId: trackId,
-    events: await _db.playEventsDao.eventsBetween(0, _until, trackId: trackId),
-    clock: _clock,
-    zone: timeZone,
-  );
+  Future<TrackStats> trackStats(int trackId) async {
+    final e = await _db.embeddingsDao.get(trackId);
+    return computeTrackStats(
+      trackId: trackId,
+      events: await _db.playEventsDao.eventsBetween(0, _until, trackId: trackId),
+      clock: _clock,
+      zone: timeZone,
+      mood: e == null ? null : moodCoordinatesOf(e.valence, e.arousal),
+    );
+  }
 
   @override
   Future<List<Track>> tracksByIds(List<int> ids) async {
@@ -53,7 +63,7 @@ class DbStatsRepository implements StatsRepository {
   }
 }
 
-/// Mood analysis is not wired yet (ML analyzer pending): reports the analyzed share of the library and does
+/// Fallback when the background analysis cannot start (tests, no WorkManager): reports the analyzed share of the library and does
 /// nothing on [runNow].
 class LibraryAnalysisController implements AnalysisController {
   LibraryAnalysisController(this._library);

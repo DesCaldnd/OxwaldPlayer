@@ -80,6 +80,15 @@ class LibraryScanController implements ScanController {
     return r;
   }
 
+  /// Incremental scan on demand (after downloads), then reindex.
+  Future<ScanResult> scanIncremental() async {
+    if (await _permitted()) _start();
+    await _refreshConfig();
+    final r = await scheduler.request(ScanMode.incremental, ScanTrigger.manual);
+    await _reindex();
+    return r;
+  }
+
   @override
   Future<({int tracks, int books})> libraryCounts() async {
     final tracks = await db.tracksDao.all(const TrackFilter(kind: TrackKind.music, hidden: null));

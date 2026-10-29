@@ -10,8 +10,7 @@ bool isPrivateIPv4(String ip) {
 }
 
 /// Loopback or private: a peer we accept on the LAN server.
-bool isLanPeer(InternetAddress a) =>
-    a.isLoopback || (a.type == InternetAddressType.IPv4 && isPrivateIPv4(a.address));
+bool isLanPeer(InternetAddress a) => a.isLoopback || (a.type == InternetAddressType.IPv4 && isPrivateIPv4(a.address));
 
 typedef InterfaceLister = Future<List<NetworkInterface>> Function();
 

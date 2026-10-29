@@ -68,16 +68,16 @@ class TransferClient {
   String? get host => _host;
 
   Future<HttpClientResponse> _send(String method, String host, String path, {List<int>? body}) async {
-    final req = await _http.openUrl(method, Uri(scheme: 'https', host: host, port: payload.port, path: path)).timeout(
-      requestTimeout + connectTimeout,
-    );
+    final req = await _http
+        .openUrl(method, Uri(scheme: 'https', host: host, port: payload.port, path: path))
+        .timeout(requestTimeout + connectTimeout);
     req.headers.set(HttpHeaders.authorizationHeader, 'Bearer ${payload.token}');
     if (_sessionId != null) req.headers.set(TransferHeaders.session, _sessionId!);
     if (body != null) {
       req.headers.contentType = ContentType.json;
       req.add(body);
     }
-    return (await req.close()).timeout(requestTimeout);
+    return req.close().timeout(requestTimeout);
   }
 
   Future<Uint8List> _readAll(HttpClientResponse r) async {
