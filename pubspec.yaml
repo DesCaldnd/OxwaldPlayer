@@ -15,5 +15,10 @@ workspace:
   - packages/infra
   - packages/reco
   - app
+dependency_overrides:
+  # Vendored just_audio with the FFmpeg extension renderer; see third_party/just_audio/PATCH.md.
+  just_audio:
+    path: third_party/just_audio
+
 dev_dependencies:
   lints: ^6.0.0
