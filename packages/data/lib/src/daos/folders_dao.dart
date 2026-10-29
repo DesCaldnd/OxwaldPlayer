@@ -60,7 +60,7 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
     return q.get();
   }
 
-  /// Every folder with counts of non-hidden track (optionally of one
+  /// Every folder with counts of non-hidden, present track (optionally of one
   /// [kind]), ordered by path.
   Future<List<FolderWithCount>> withTrackCounts({TrackKind? kind}) async {
     final count = tracks.id.count();
@@ -68,6 +68,7 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
       ..addColumns([tracks.folderId, count])
       ..where(
         tracks.hidden.equals(false) &
+            tracks.missingSince.isNull() &
             tracks.folderId.isNotNull() &
             (kind == null ? const Constant(true) : tracks.kind.equalsValue(kind)),
       )
@@ -88,6 +89,16 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
     }
     return [for (final f in all) FolderWithCount(f, direct: direct[f.id] ?? 0, total: total[f.id] ?? 0)];
   }
+
+  /// Folder path → stored mtime (ms), for folders walked by a scan.
+  Future<Map<String, int>> mtimes() async {
+    final rows = await (select(folders)..where((f) => f.mtime.isNotNull())).get();
+    return {for (final r in rows) r.path: r.mtime!};
+  }
+
+  /// Stores the mtime of [folderId]; null clears it.
+  Future<void> setMtime(int folderId, int? mtime) =>
+      (update(folders)..where((f) => f.id.equals(folderId))).write(FoldersCompanion(mtime: Value(mtime)));
 
   /// Deletes folder (descendants cascade; track get `folder_id = NULL`).
   Future<int> deleteByIds(List<int> ids) => (delete(folders)..where((f) => f.id.isIn(ids))).go();

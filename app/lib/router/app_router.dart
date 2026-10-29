@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/music/music_screen.dart';
+import '../features/player/player_screen.dart';
 import '../ui/screens/placeholder_tab_screen.dart';
-import '../ui/screens/player_placeholder_screen.dart';
 import '../ui/shell/app_shell.dart';
 import 'app_routes.dart';
 
@@ -45,7 +46,7 @@ GoRouter buildAppRouter({
         parentNavigatorKey: rootKey,
         pageBuilder: (context, state) => CustomTransitionPage<void>(
           key: state.pageKey,
-          child: const PlayerPlaceholderScreen(),
+          child: const PlayerScreen(),
           transitionsBuilder: (context, animation, secondary, child) =>
               SlideTransition(
                 position: Tween(begin: const Offset(0, 1), end: Offset.zero)
@@ -61,7 +62,7 @@ GoRouter buildAppRouter({
 
 /// App-wide router instance.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = buildAppRouter();
+  final router = buildAppRouter(tabBuilders: {AppTab.music: (_) => const MusicScreen()});
   ref.onDispose(router.dispose);
   return router;
 });

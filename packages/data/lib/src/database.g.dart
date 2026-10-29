@@ -36,8 +36,17 @@ class Folders extends Table with TableInfo<Folders, FolderRow> {
     requiredDuringInsert: false,
     $customConstraints: 'REFERENCES folder(id)ON DELETE CASCADE',
   );
+  static const VerificationMeta _mtimeMeta = const VerificationMeta('mtime');
+  late final GeneratedColumn<int> mtime = GeneratedColumn<int>(
+    'mtime',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, path, parentId];
+  List<GeneratedColumn> get $columns => [id, path, parentId, mtime];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -58,6 +67,9 @@ class Folders extends Table with TableInfo<Folders, FolderRow> {
     if (data.containsKey('parent_id')) {
       context.handle(_parentIdMeta, parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta));
     }
+    if (data.containsKey('mtime')) {
+      context.handle(_mtimeMeta, mtime.isAcceptableOrUnknown(data['mtime']!, _mtimeMeta));
+    }
     return context;
   }
 
@@ -70,6 +82,7 @@ class Folders extends Table with TableInfo<Folders, FolderRow> {
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       path: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}path'])!,
       parentId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}parent_id']),
+      mtime: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}mtime']),
     );
   }
 
@@ -86,7 +99,10 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
   final int id;
   final String path;
   final int? parentId;
-  const FolderRow({required this.id, required this.path, this.parentId});
+
+  /// Folder mtime (ms) at the last scan that walked it; NULL = never walked.
+  final int? mtime;
+  const FolderRow({required this.id, required this.path, this.parentId, this.mtime});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -94,6 +110,9 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     map['path'] = Variable<String>(path);
     if (!nullToAbsent || parentId != null) {
       map['parent_id'] = Variable<int>(parentId);
+    }
+    if (!nullToAbsent || mtime != null) {
+      map['mtime'] = Variable<int>(mtime);
     }
     return map;
   }
@@ -103,6 +122,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       id: Value(id),
       path: Value(path),
       parentId: parentId == null && nullToAbsent ? const Value.absent() : Value(parentId),
+      mtime: mtime == null && nullToAbsent ? const Value.absent() : Value(mtime),
     );
   }
 
@@ -112,6 +132,7 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       id: serializer.fromJson<int>(json['id']),
       path: serializer.fromJson<String>(json['path']),
       parentId: serializer.fromJson<int?>(json['parent_id']),
+      mtime: serializer.fromJson<int?>(json['mtime']),
     );
   }
   @override
@@ -121,19 +142,27 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
       'id': serializer.toJson<int>(id),
       'path': serializer.toJson<String>(path),
       'parent_id': serializer.toJson<int?>(parentId),
+      'mtime': serializer.toJson<int?>(mtime),
     };
   }
 
-  FolderRow copyWith({int? id, String? path, Value<int?> parentId = const Value.absent()}) => FolderRow(
+  FolderRow copyWith({
+    int? id,
+    String? path,
+    Value<int?> parentId = const Value.absent(),
+    Value<int?> mtime = const Value.absent(),
+  }) => FolderRow(
     id: id ?? this.id,
     path: path ?? this.path,
     parentId: parentId.present ? parentId.value : this.parentId,
+    mtime: mtime.present ? mtime.value : this.mtime,
   );
   FolderRow copyWithCompanion(FoldersCompanion data) {
     return FolderRow(
       id: data.id.present ? data.id.value : this.id,
       path: data.path.present ? data.path.value : this.path,
       parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      mtime: data.mtime.present ? data.mtime.value : this.mtime,
     );
   }
 
@@ -142,40 +171,62 @@ class FolderRow extends DataClass implements Insertable<FolderRow> {
     return (StringBuffer('FolderRow(')
           ..write('id: $id, ')
           ..write('path: $path, ')
-          ..write('parentId: $parentId')
+          ..write('parentId: $parentId, ')
+          ..write('mtime: $mtime')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, path, parentId);
+  int get hashCode => Object.hash(id, path, parentId, mtime);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is FolderRow && other.id == this.id && other.path == this.path && other.parentId == this.parentId);
+      (other is FolderRow &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.parentId == this.parentId &&
+          other.mtime == this.mtime);
 }
 
 class FoldersCompanion extends UpdateCompanion<FolderRow> {
   final Value<int> id;
   final Value<String> path;
   final Value<int?> parentId;
+  final Value<int?> mtime;
   const FoldersCompanion({
     this.id = const Value.absent(),
     this.path = const Value.absent(),
     this.parentId = const Value.absent(),
+    this.mtime = const Value.absent(),
   });
-  FoldersCompanion.insert({this.id = const Value.absent(), required String path, this.parentId = const Value.absent()})
-    : path = Value(path);
-  static Insertable<FolderRow> custom({Expression<int>? id, Expression<String>? path, Expression<int>? parentId}) {
+  FoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String path,
+    this.parentId = const Value.absent(),
+    this.mtime = const Value.absent(),
+  }) : path = Value(path);
+  static Insertable<FolderRow> custom({
+    Expression<int>? id,
+    Expression<String>? path,
+    Expression<int>? parentId,
+    Expression<int>? mtime,
+  }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (path != null) 'path': path,
       if (parentId != null) 'parent_id': parentId,
+      if (mtime != null) 'mtime': mtime,
     });
   }
 
-  FoldersCompanion copyWith({Value<int>? id, Value<String>? path, Value<int?>? parentId}) {
-    return FoldersCompanion(id: id ?? this.id, path: path ?? this.path, parentId: parentId ?? this.parentId);
+  FoldersCompanion copyWith({Value<int>? id, Value<String>? path, Value<int?>? parentId, Value<int?>? mtime}) {
+    return FoldersCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      parentId: parentId ?? this.parentId,
+      mtime: mtime ?? this.mtime,
+    );
   }
 
   @override
@@ -190,6 +241,9 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     if (parentId.present) {
       map['parent_id'] = Variable<int>(parentId.value);
     }
+    if (mtime.present) {
+      map['mtime'] = Variable<int>(mtime.value);
+    }
     return map;
   }
 
@@ -198,7 +252,8 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
     return (StringBuffer('FoldersCompanion(')
           ..write('id: $id, ')
           ..write('path: $path, ')
-          ..write('parentId: $parentId')
+          ..write('parentId: $parentId, ')
+          ..write('mtime: $mtime')
           ..write(')'))
         .toString();
   }
@@ -434,6 +489,15 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _missingSinceMeta = const VerificationMeta('missingSince');
+  late final GeneratedColumn<int> missingSince = GeneratedColumn<int>(
+    'missing_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _searchTextMeta = const VerificationMeta('searchText');
   late final GeneratedColumn<String> searchText = GeneratedColumn<String>(
     'search_text',
@@ -470,6 +534,7 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     hidden,
     drmProtected,
     addedAt,
+    missingSince,
     searchText,
   ];
   @override
@@ -562,6 +627,9 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     } else if (isInserting) {
       context.missing(_addedAtMeta);
     }
+    if (data.containsKey('missing_since')) {
+      context.handle(_missingSinceMeta, missingSince.isAcceptableOrUnknown(data['missing_since']!, _missingSinceMeta));
+    }
     if (data.containsKey('search_text')) {
       context.handle(_searchTextMeta, searchText.isAcceptableOrUnknown(data['search_text']!, _searchTextMeta));
     }
@@ -600,6 +668,7 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
       hidden: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}hidden'])!,
       drmProtected: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}drm_protected'])!,
       addedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}added_at'])!,
+      missingSince: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}missing_since']),
       searchText: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}search_text'])!,
     );
   }
@@ -642,6 +711,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final bool drmProtected;
   final int addedAt;
 
+  /// Soft delete: when the scanner last found the file gone (ms). NULL =
+  /// present. Missing rows keep stats so a later move/re-insert restores them.
+  final int? missingSince;
+
   /// Normalized (lower-cased, ё→е) "title artist album_artist album path",
   /// maintained by TracksDao for Unicode-safe search.
   final String searchText;
@@ -670,6 +743,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     required this.hidden,
     required this.drmProtected,
     required this.addedAt,
+    this.missingSince,
     required this.searchText,
   });
   @override
@@ -717,6 +791,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     map['hidden'] = Variable<bool>(hidden);
     map['drm_protected'] = Variable<bool>(drmProtected);
     map['added_at'] = Variable<int>(addedAt);
+    if (!nullToAbsent || missingSince != null) {
+      map['missing_since'] = Variable<int>(missingSince);
+    }
     map['search_text'] = Variable<String>(searchText);
     return map;
   }
@@ -747,6 +824,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       hidden: Value(hidden),
       drmProtected: Value(drmProtected),
       addedAt: Value(addedAt),
+      missingSince: missingSince == null && nullToAbsent ? const Value.absent() : Value(missingSince),
       searchText: Value(searchText),
     );
   }
@@ -778,6 +856,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       hidden: serializer.fromJson<bool>(json['hidden']),
       drmProtected: serializer.fromJson<bool>(json['drm_protected']),
       addedAt: serializer.fromJson<int>(json['added_at']),
+      missingSince: serializer.fromJson<int?>(json['missing_since']),
       searchText: serializer.fromJson<String>(json['search_text']),
     );
   }
@@ -809,6 +888,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'hidden': serializer.toJson<bool>(hidden),
       'drm_protected': serializer.toJson<bool>(drmProtected),
       'added_at': serializer.toJson<int>(addedAt),
+      'missing_since': serializer.toJson<int?>(missingSince),
       'search_text': serializer.toJson<String>(searchText),
     };
   }
@@ -838,6 +918,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     bool? hidden,
     bool? drmProtected,
     int? addedAt,
+    Value<int?> missingSince = const Value.absent(),
     String? searchText,
   }) => TrackRow(
     id: id ?? this.id,
@@ -864,6 +945,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     hidden: hidden ?? this.hidden,
     drmProtected: drmProtected ?? this.drmProtected,
     addedAt: addedAt ?? this.addedAt,
+    missingSince: missingSince.present ? missingSince.value : this.missingSince,
     searchText: searchText ?? this.searchText,
   );
   TrackRow copyWithCompanion(TracksCompanion data) {
@@ -892,6 +974,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       hidden: data.hidden.present ? data.hidden.value : this.hidden,
       drmProtected: data.drmProtected.present ? data.drmProtected.value : this.drmProtected,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      missingSince: data.missingSince.present ? data.missingSince.value : this.missingSince,
       searchText: data.searchText.present ? data.searchText.value : this.searchText,
     );
   }
@@ -923,6 +1006,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('hidden: $hidden, ')
           ..write('drmProtected: $drmProtected, ')
           ..write('addedAt: $addedAt, ')
+          ..write('missingSince: $missingSince, ')
           ..write('searchText: $searchText')
           ..write(')'))
         .toString();
@@ -954,6 +1038,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     hidden,
     drmProtected,
     addedAt,
+    missingSince,
     searchText,
   ]);
   @override
@@ -984,6 +1069,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.hidden == this.hidden &&
           other.drmProtected == this.drmProtected &&
           other.addedAt == this.addedAt &&
+          other.missingSince == this.missingSince &&
           other.searchText == this.searchText);
 }
 
@@ -1012,6 +1098,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<bool> hidden;
   final Value<bool> drmProtected;
   final Value<int> addedAt;
+  final Value<int?> missingSince;
   final Value<String> searchText;
   const TracksCompanion({
     this.id = const Value.absent(),
@@ -1038,6 +1125,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.hidden = const Value.absent(),
     this.drmProtected = const Value.absent(),
     this.addedAt = const Value.absent(),
+    this.missingSince = const Value.absent(),
     this.searchText = const Value.absent(),
   });
   TracksCompanion.insert({
@@ -1065,6 +1153,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.hidden = const Value.absent(),
     this.drmProtected = const Value.absent(),
     required int addedAt,
+    this.missingSince = const Value.absent(),
     this.searchText = const Value.absent(),
   }) : path = Value(path),
        size = Value(size),
@@ -1097,6 +1186,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<bool>? hidden,
     Expression<bool>? drmProtected,
     Expression<int>? addedAt,
+    Expression<int>? missingSince,
     Expression<String>? searchText,
   }) {
     return RawValuesInsertable({
@@ -1124,6 +1214,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (hidden != null) 'hidden': hidden,
       if (drmProtected != null) 'drm_protected': drmProtected,
       if (addedAt != null) 'added_at': addedAt,
+      if (missingSince != null) 'missing_since': missingSince,
       if (searchText != null) 'search_text': searchText,
     });
   }
@@ -1153,6 +1244,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<bool>? hidden,
     Value<bool>? drmProtected,
     Value<int>? addedAt,
+    Value<int?>? missingSince,
     Value<String>? searchText,
   }) {
     return TracksCompanion(
@@ -1180,6 +1272,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       hidden: hidden ?? this.hidden,
       drmProtected: drmProtected ?? this.drmProtected,
       addedAt: addedAt ?? this.addedAt,
+      missingSince: missingSince ?? this.missingSince,
       searchText: searchText ?? this.searchText,
     );
   }
@@ -1259,6 +1352,9 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (addedAt.present) {
       map['added_at'] = Variable<int>(addedAt.value);
     }
+    if (missingSince.present) {
+      map['missing_since'] = Variable<int>(missingSince.value);
+    }
     if (searchText.present) {
       map['search_text'] = Variable<String>(searchText.value);
     }
@@ -1292,6 +1388,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('hidden: $hidden, ')
           ..write('drmProtected: $drmProtected, ')
           ..write('addedAt: $addedAt, ')
+          ..write('missingSince: $missingSince, ')
           ..write('searchText: $searchText')
           ..write(')'))
         .toString();
@@ -6040,6 +6137,10 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
   );
   late final Index trackArtistIdx = Index('track_artist_idx', 'CREATE INDEX track_artist_idx ON track (artist)');
   late final Index trackAlbumIdx = Index('track_album_idx', 'CREATE INDEX track_album_idx ON track (album)');
+  late final Index trackMissingIdx = Index(
+    'track_missing_idx',
+    'CREATE INDEX track_missing_idx ON track (missing_since)',
+  );
   late final Embeddings embeddings = Embeddings(this);
   late final PlayEvents playEvents = PlayEvents(this);
   late final Index playEventTrackIdx = Index(
@@ -6085,6 +6186,7 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
     trackHeadHashIdx,
     trackArtistIdx,
     trackAlbumIdx,
+    trackMissingIdx,
     embeddings,
     playEvents,
     playEventTrackIdx,
@@ -6151,9 +6253,9 @@ abstract class _$OxwaldDatabase extends GeneratedDatabase {
 }
 
 typedef $FoldersCreateCompanionBuilder =
-    FoldersCompanion Function({Value<int> id, required String path, Value<int?> parentId});
+    FoldersCompanion Function({Value<int> id, required String path, Value<int?> parentId, Value<int?> mtime});
 typedef $FoldersUpdateCompanionBuilder =
-    FoldersCompanion Function({Value<int> id, Value<String> path, Value<int?> parentId});
+    FoldersCompanion Function({Value<int> id, Value<String> path, Value<int?> parentId, Value<int?> mtime});
 
 final class $FoldersReferences extends BaseReferences<_$OxwaldDatabase, Folders, FolderRow> {
   $FoldersReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -6207,6 +6309,8 @@ class $FoldersFilterComposer extends Composer<_$OxwaldDatabase, Folders> {
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get mtime => $composableBuilder(column: $table.mtime, builder: (column) => ColumnFilters(column));
 
   $FoldersFilterComposer get parentId {
     final $FoldersFilterComposer composer = $composerBuilder(
@@ -6276,6 +6380,9 @@ class $FoldersOrderingComposer extends Composer<_$OxwaldDatabase, Folders> {
   ColumnOrderings<String> get path =>
       $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get mtime =>
+      $composableBuilder(column: $table.mtime, builder: (column) => ColumnOrderings(column));
+
   $FoldersOrderingComposer get parentId {
     final $FoldersOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6306,6 +6413,8 @@ class $FoldersAnnotationComposer extends Composer<_$OxwaldDatabase, Folders> {
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<int> get mtime => $composableBuilder(column: $table.mtime, builder: (column) => column);
 
   $FoldersAnnotationComposer get parentId {
     final $FoldersAnnotationComposer composer = $composerBuilder(
@@ -6390,13 +6499,15 @@ class $FoldersTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> path = const Value.absent(),
                 Value<int?> parentId = const Value.absent(),
-              }) => FoldersCompanion(id: id, path: path, parentId: parentId),
+                Value<int?> mtime = const Value.absent(),
+              }) => FoldersCompanion(id: id, path: path, parentId: parentId, mtime: mtime),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String path,
                 Value<int?> parentId = const Value.absent(),
-              }) => FoldersCompanion.insert(id: id, path: path, parentId: parentId),
+                Value<int?> mtime = const Value.absent(),
+              }) => FoldersCompanion.insert(id: id, path: path, parentId: parentId, mtime: mtime),
           withReferenceMapper: (p0) =>
               p0.map((e) => (e.readTable<Folders, FolderRow>(table), $FoldersReferences(db, table, e))).toList(),
           prefetchHooksCallback: ({parentId = false, tracksRefs = false, booksRefs = false}) {
@@ -6500,6 +6611,7 @@ typedef $TracksCreateCompanionBuilder =
       Value<bool> hidden,
       Value<bool> drmProtected,
       required int addedAt,
+      Value<int?> missingSince,
       Value<String> searchText,
     });
 typedef $TracksUpdateCompanionBuilder =
@@ -6528,6 +6640,7 @@ typedef $TracksUpdateCompanionBuilder =
       Value<bool> hidden,
       Value<bool> drmProtected,
       Value<int> addedAt,
+      Value<int?> missingSince,
       Value<String> searchText,
     });
 
@@ -6682,6 +6795,9 @@ class $TracksFilterComposer extends Composer<_$OxwaldDatabase, Tracks> {
 
   ColumnFilters<int> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get missingSince =>
+      $composableBuilder(column: $table.missingSince, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get searchText =>
       $composableBuilder(column: $table.searchText, builder: (column) => ColumnFilters(column));
@@ -6871,6 +6987,9 @@ class $TracksOrderingComposer extends Composer<_$OxwaldDatabase, Tracks> {
   ColumnOrderings<int> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get missingSince =>
+      $composableBuilder(column: $table.missingSince, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get searchText =>
       $composableBuilder(column: $table.searchText, builder: (column) => ColumnOrderings(column));
 
@@ -6949,6 +7068,8 @@ class $TracksAnnotationComposer extends Composer<_$OxwaldDatabase, Tracks> {
       $composableBuilder(column: $table.drmProtected, builder: (column) => column);
 
   GeneratedColumn<int> get addedAt => $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get missingSince => $composableBuilder(column: $table.missingSince, builder: (column) => column);
 
   GeneratedColumn<String> get searchText => $composableBuilder(column: $table.searchText, builder: (column) => column);
 
@@ -7117,6 +7238,7 @@ class $TracksTableManager
                 Value<bool> hidden = const Value.absent(),
                 Value<bool> drmProtected = const Value.absent(),
                 Value<int> addedAt = const Value.absent(),
+                Value<int?> missingSince = const Value.absent(),
                 Value<String> searchText = const Value.absent(),
               }) => TracksCompanion(
                 id: id,
@@ -7143,6 +7265,7 @@ class $TracksTableManager
                 hidden: hidden,
                 drmProtected: drmProtected,
                 addedAt: addedAt,
+                missingSince: missingSince,
                 searchText: searchText,
               ),
           createCompanionCallback:
@@ -7171,6 +7294,7 @@ class $TracksTableManager
                 Value<bool> hidden = const Value.absent(),
                 Value<bool> drmProtected = const Value.absent(),
                 required int addedAt,
+                Value<int?> missingSince = const Value.absent(),
                 Value<String> searchText = const Value.absent(),
               }) => TracksCompanion.insert(
                 id: id,
@@ -7197,6 +7321,7 @@ class $TracksTableManager
                 hidden: hidden,
                 drmProtected: drmProtected,
                 addedAt: addedAt,
+                missingSince: missingSince,
                 searchText: searchText,
               ),
           withReferenceMapper: (p0) =>

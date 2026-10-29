@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:oxwald_core/oxwald_core.dart';
 
 import '../../../l10n/l10n.dart';

@@ -59,19 +59,25 @@ class PlaylistsDao extends DatabaseAccessor<OxwaldDatabase> with _$PlaylistsDaoM
     ..where((i) => i.playlistId.equals(playlistId))
     ..orderBy([(i) => OrderingTerm.asc(i.pos), (i) => OrderingTerm.asc(i.id)]);
 
-  JoinedSelectStatement<HasResultSet, dynamic> _entriesQuery(int playlistId) =>
+  JoinedSelectStatement<HasResultSet, dynamic> _entriesQuery(int playlistId, bool includeMissing) =>
       select(playlistItems).join([innerJoin(tracks, tracks.id.equalsExp(playlistItems.trackId))])
-        ..where(playlistItems.playlistId.equals(playlistId))
+        ..where(
+          playlistItems.playlistId.equals(playlistId) &
+              (includeMissing ? const Constant(true) : tracks.missingSince.isNull()),
+        )
         ..orderBy([OrderingTerm.asc(playlistItems.pos), OrderingTerm.asc(playlistItems.id)]);
 
   List<PlaylistEntry> _mapEntries(List<TypedResult> rows) => [
     for (final r in rows) PlaylistEntry(r.readTable(playlistItems), r.readTable(tracks).toModel()),
   ];
 
-  /// Items with their track, ordered by `pos`.
-  Future<List<PlaylistEntry>> entries(int playlistId) async => _mapEntries(await _entriesQuery(playlistId).get());
+  /// Items with their track, ordered by `pos`. Items whose track file is
+  /// missing are skipped unless [includeMissing].
+  Future<List<PlaylistEntry>> entries(int playlistId, {bool includeMissing = false}) async =>
+      _mapEntries(await _entriesQuery(playlistId, includeMissing).get());
 
-  Stream<List<PlaylistEntry>> watchEntries(int playlistId) => _entriesQuery(playlistId).watch().map(_mapEntries);
+  Stream<List<PlaylistEntry>> watchEntries(int playlistId, {bool includeMissing = false}) =>
+      _entriesQuery(playlistId, includeMissing).watch().map(_mapEntries);
 
   Future<int> count(int playlistId) async {
     final c = playlistItems.id.count();

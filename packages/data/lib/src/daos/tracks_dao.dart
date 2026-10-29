@@ -8,7 +8,13 @@ part 'tracks_dao.g.dart';
 
 /// Filter for library listings.
 class TrackFilter {
-  const TrackFilter({this.kind, this.hidden = false, this.likedOnly = false, this.neverPlayed = false});
+  const TrackFilter({
+    this.kind,
+    this.hidden = false,
+    this.likedOnly = false,
+    this.neverPlayed = false,
+    this.includeMissing = false,
+  });
 
   /// Only track of this kind; null = any.
   final TrackKind? kind;
@@ -22,6 +28,9 @@ class TrackFilter {
 
   /// Only track without counted plays.
   final bool neverPlayed;
+
+  /// Also return tracks whose file is missing (`missing_since` set).
+  final bool includeMissing;
 }
 
 /// Escapes `%`, `_` and `\` for a LIKE pattern used with `ESCAPE '\'`.
@@ -36,7 +45,8 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   /// Inserts new track or updates existing ones matched by `path`.
   ///
   /// For existing rows `id`, `added_at`, `hidden` and `kind_manual` are kept,
-  /// and `kind` is kept when it was set manually. Ids of new track are always
+  /// and `kind` is kept when it was set manually; a missing row is present
+  /// again (`missing_since` cleared). Ids of new track are always
   /// assigned by the database. Returns the row ids in input order.
   Future<List<int>> upsertAll(Iterable<Track> input) {
     final list = input.toList();
@@ -65,6 +75,7 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
               hidden: const Value.absent(),
               kindManual: const Value.absent(),
               kind: old.kindManual ? const Value.absent() : c.kind,
+              missingSince: const Value(null),
             ),
           );
           ids.add(old.id);
@@ -75,7 +86,8 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   }
 
   /// Replaces all columns of the row with `track.id` (e.g. after a move was
-  /// detected and the path changed). Returns false when no such row.
+  /// detected and the path changed), except `missing_since`. Returns false
+  /// when no such row.
   Future<bool> updateTrack(Track track) async {
     final n = await (update(
       tracks,
@@ -86,12 +98,15 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   Future<Track?> byId(int id) async =>
       (await (select(tracks)..where((t) => t.id.equals(id))).getSingleOrNull())?.toModel();
 
-  /// Tracks for [ids], in the order of [ids] (missing ids are skipped).
-  Future<List<Track>> byIds(List<int> ids) async {
+  /// Tracks for [ids], in the order of [ids] (unknown ids are skipped, and so
+  /// are tracks whose file is missing unless [includeMissing]).
+  Future<List<Track>> byIds(List<int> ids, {bool includeMissing = false}) async {
     final found = <int, Track>{};
     for (var i = 0; i < ids.length; i += _chunk) {
       final part = ids.sublist(i, i + _chunk > ids.length ? ids.length : i + _chunk);
-      final rows = await (select(tracks)..where((t) => t.id.isIn(part))).get();
+      final rows = await (select(
+        tracks,
+      )..where((t) => t.id.isIn(part) & (includeMissing ? const Constant(true) : _present(t)))).get();
       for (final r in rows) {
         found[r.id] = r.toModel();
       }
@@ -103,7 +118,7 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
       (await (select(tracks)..where((t) => t.path.equals(path))).getSingleOrNull())?.toModel();
 
   /// Candidates for move detection (§3.1.3): same head hash and duration
-  /// within [toleranceMs].
+  /// within [toleranceMs]. Includes missing tracks.
   Future<List<Track>> byHeadHash(String headHash, int durationMs, {int toleranceMs = 1000}) async {
     final rows =
         await (select(tracks)..where(
@@ -118,13 +133,14 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   JoinedSelectStatement<HasResultSet, dynamic> _filtered(TrackFilter f) {
     final q = select(tracks).join([leftOuterJoin(trackStats, trackStats.trackId.equalsExp(tracks.id))]);
     final conds = <Expression<bool>>[];
+    if (!f.includeMissing) conds.add(_present(tracks));
     if (f.kind case final k?) conds.add(tracks.kind.equalsValue(k));
     if (f.hidden case final h?) conds.add(tracks.hidden.equals(h));
     if (f.likedOnly) conds.add(trackStats.rating.equalsValue(Rating.like));
     if (f.neverPlayed) {
       conds.add(trackStats.plays.isNull() | trackStats.plays.equals(0));
     }
-    if (conds.isNotEmpty) q.where(conds.reduce((a, b) => a & b));
+    q.where(conds.reduce((a, b) => a & b));
     q.orderBy([
       OrderingTerm.asc(tracks.artist),
       OrderingTerm.asc(tracks.album),
@@ -175,7 +191,8 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   Future<int> deleteByIds(List<int> ids) => (delete(tracks)..where((t) => t.id.isIn(ids))).go();
 
   /// Tracks directly in [folderId], or also in sub-folder when [recursive].
-  Future<List<Track>> tracksInFolder(int folderId, {bool recursive = false}) async {
+  /// Missing tracks are skipped unless [includeMissing].
+  Future<List<Track>> tracksInFolder(int folderId, {bool recursive = false, bool includeMissing = false}) async {
     final SimpleSelectStatement<Tracks, TrackRow> q;
     if (!recursive) {
       q = select(tracks)..where((t) => t.folderId.equals(folderId));
@@ -190,13 +207,72 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
           (t) => t.folderId.equals(folderId) | (t.path.isBiggerThanValue('$p/') & t.path.isSmallerThanValue('${p}0')),
         );
     }
+    if (!includeMissing) q.where(_present);
     q.orderBy([(t) => OrderingTerm.asc(t.path)]);
     return (await q.get()).map((r) => r.toModel()).toList();
   }
 
-  /// All paths with their mtime/size — for fast incremental scans.
-  Future<Map<String, ({int id, int size, int mtime})>> fileIndex() async {
-    final rows = await select(tracks).get();
+  /// All paths with their mtime/size — for fast incremental scans. Missing
+  /// tracks are skipped unless [includeMissing].
+  Future<Map<String, ({int id, int size, int mtime})>> fileIndex({bool includeMissing = false}) async {
+    final q = select(tracks);
+    if (!includeMissing) q.where(_present);
+    final rows = await q.get();
     return {for (final r in rows) r.path: (id: r.id, size: r.size, mtime: r.mtime)};
   }
+
+  static Expression<bool> _present(Tracks t) => t.missingSince.isNull();
+
+  // ------------------------------------------------------------ missing files
+
+  /// Soft-deletes [ids]: the file is gone, the row (stats, embedding,
+  /// playlist items) stays for a later move match. Already missing rows keep
+  /// their original time.
+  Future<void> markMissing(List<int> ids, int atMs) => _chunked(
+    ids,
+    (part) => (update(
+      tracks,
+    )..where((t) => t.id.isIn(part) & t.missingSince.isNull())).write(TracksCompanion(missingSince: Value(atMs))),
+  );
+
+  /// The files of [ids] are present again.
+  Future<void> clearMissing(List<int> ids) => _chunked(
+    ids,
+    (part) => (update(tracks)..where((t) => t.id.isIn(part))).write(const TracksCompanion(missingSince: Value(null))),
+  );
+
+  Future<void> _chunked(List<int> ids, Future<void> Function(List<int> part) run) => transaction(() async {
+    for (var i = 0; i < ids.length; i += _chunk) {
+      await run(ids.sublist(i, i + _chunk > ids.length ? ids.length : i + _chunk));
+    }
+  });
+
+  /// Ids of missing tracks, ascending.
+  Future<List<int>> missingIds() async {
+    final q = selectOnly(tracks)
+      ..addColumns([tracks.id])
+      ..where(tracks.missingSince.isNotNull())
+      ..orderBy([OrderingTerm.asc(tracks.id)]);
+    return [for (final r in await q.get()) r.read(tracks.id)!];
+  }
+
+  /// When [id] was marked missing; null when present or unknown.
+  Future<int?> missingSince(int id) async {
+    final q = selectOnly(tracks)
+      ..addColumns([tracks.missingSince])
+      ..where(tracks.id.equals(id));
+    return (await q.getSingleOrNull())?.read(tracks.missingSince);
+  }
+
+  /// Hard-deletes tracks missing since before [beforeMs] (stats, embedding,
+  /// events and playlist items cascade). Returns the deleted ids, ascending.
+  Future<List<int>> purgeMissing(int beforeMs) => transaction(() async {
+    final q = selectOnly(tracks)
+      ..addColumns([tracks.id])
+      ..where(tracks.missingSince.isSmallerThanValue(beforeMs))
+      ..orderBy([OrderingTerm.asc(tracks.id)]);
+    final ids = [for (final r in await q.get()) r.read(tracks.id)!];
+    await _chunked(ids, (part) => (delete(tracks)..where((t) => t.id.isIn(part))).go());
+    return ids;
+  });
 }

@@ -19,7 +19,7 @@ class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase> with _$EmbeddingsDa
       (select(embeddings)..where((e) => modelVer == null ? const Constant(true) : e.modelVer.equals(modelVer))).get();
 
   /// Music track without an embedding of [modelVer] (analysis backlog),
-  /// skipping hidden and DRM-protected files.
+  /// skipping hidden, missing and DRM-protected files.
   Future<List<int>> pendingTrackIds(String modelVer) async {
     final q = selectOnly(tracks)
       ..addColumns([tracks.id])
@@ -33,6 +33,7 @@ class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase> with _$EmbeddingsDa
       ..where(
         embeddings.trackId.isNull() &
             tracks.hidden.equals(false) &
+            tracks.missingSince.isNull() &
             tracks.drmProtected.equals(false) &
             tracks.kind.equals('music'),
       )

@@ -75,7 +75,13 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
     return (widget.positionMs / widget.durationMs).clamp(0.0, 1.0);
   }
 
-  double _fractionAt(Offset local, double width) => width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
+  // No LayoutBuilder: the player measures intrinsic heights.
+  final _barsKey = GlobalKey();
+
+  double _fractionAt(Offset local) {
+    final width = _barsKey.currentContext?.size?.width ?? 0;
+    return width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
+  }
 
   void _commit(double fraction) {
     setState(() => _drag = null);
@@ -106,34 +112,26 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
           decreasedValue: formatDuration(max(0, positionMs - WaveformSeekBar.semanticStepMs)),
           onIncrease: _enabled ? () => _seekBy(WaveformSeekBar.semanticStepMs) : null,
           onDecrease: _enabled ? () => _seekBy(-WaveformSeekBar.semanticStepMs) : null,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              return GestureDetector(
-                key: const ValueKey('waveformSeekBar'),
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: _enabled
-                    ? (d) => setState(() => _drag = _fractionAt(d.localPosition, width))
-                    : null,
-                onHorizontalDragUpdate: _enabled
-                    ? (d) => setState(() => _drag = _fractionAt(d.localPosition, width))
-                    : null,
-                onHorizontalDragEnd: _enabled ? (_) => _commit(_drag ?? _fraction) : null,
-                onHorizontalDragCancel: _enabled ? () => setState(() => _drag = null) : null,
-                onTapUp: _enabled ? (d) => _commit(_fractionAt(d.localPosition, width)) : null,
-                child: SizedBox(
-                  height: WaveformSeekBar.height,
-                  child: CustomPaint(
-                    painter: WaveformPainter(
-                      bars: _bars,
-                      fraction: fraction,
-                      played: t.textPrimary,
-                      rest: t.textPrimary.withValues(alpha: 0.28),
-                    ),
-                  ),
+          child: GestureDetector(
+            key: const ValueKey('waveformSeekBar'),
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: _enabled ? (d) => setState(() => _drag = _fractionAt(d.localPosition)) : null,
+            onHorizontalDragUpdate: _enabled ? (d) => setState(() => _drag = _fractionAt(d.localPosition)) : null,
+            onHorizontalDragEnd: _enabled ? (_) => _commit(_drag ?? _fraction) : null,
+            onHorizontalDragCancel: _enabled ? () => setState(() => _drag = null) : null,
+            onTapUp: _enabled ? (d) => _commit(_fractionAt(d.localPosition)) : null,
+            child: SizedBox(
+              key: _barsKey,
+              height: WaveformSeekBar.height,
+              child: CustomPaint(
+                painter: WaveformPainter(
+                  bars: _bars,
+                  fraction: fraction,
+                  played: t.textPrimary,
+                  rest: t.textPrimary.withValues(alpha: 0.28),
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.s6),

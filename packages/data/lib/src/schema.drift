@@ -4,7 +4,9 @@ import 'converters.dart';
 CREATE TABLE folder (
   id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
   path TEXT NOT NULL UNIQUE,
-  parent_id INTEGER REFERENCES folder (id) ON DELETE CASCADE
+  parent_id INTEGER REFERENCES folder (id) ON DELETE CASCADE,
+  -- Folder mtime (ms) at the last scan that walked it; NULL = never walked.
+  mtime INTEGER
 ) AS "FolderRow/Folders";
 
 CREATE TABLE track (
@@ -32,6 +34,9 @@ CREATE TABLE track (
   hidden BOOLEAN NOT NULL DEFAULT FALSE,
   drm_protected BOOLEAN NOT NULL DEFAULT FALSE,
   added_at INTEGER NOT NULL,
+  -- Soft delete: when the scanner last found the file gone (ms). NULL =
+  -- present. Missing rows keep stats so a later move/re-insert restores them.
+  missing_since INTEGER,
   -- Normalized (lower-cased, ё→е) "title artist album_artist album path",
   -- maintained by TracksDao for Unicode-safe search.
   search_text TEXT NOT NULL DEFAULT ''
@@ -41,6 +46,7 @@ CREATE INDEX track_folder_idx ON track (folder_id);
 CREATE INDEX track_head_hash_idx ON track (head_hash);
 CREATE INDEX track_artist_idx ON track (artist);
 CREATE INDEX track_album_idx ON track (album);
+CREATE INDEX track_missing_idx ON track (missing_since);
 
 -- Vectors are little-endian float16 blobs: backbone 1280, mood ~70, style 64.
 CREATE TABLE embedding (

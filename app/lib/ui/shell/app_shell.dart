@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/player/mini_player_binding.dart';
 import '../../l10n/l10n.dart';
 import '../../router/app_routes.dart';
-import '../../state/now_playing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/mini_player.dart';
@@ -21,7 +21,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final nowPlaying = ref.watch(nowPlayingProvider);
+    final nowPlaying = ref.watch(miniPlayerViewModelProvider(l10n));
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: ColoredBox(
@@ -36,10 +36,8 @@ class AppShell extends ConsumerWidget {
                   viewModel: nowPlaying,
                   onTap: () => _openPlayer(context),
                   onExpand: () => _openPlayer(context),
-                  onPlayPause: () =>
-                      ref.read(nowPlayingProvider.notifier).togglePlayPause(),
-                  onNext: () =>
-                      ref.read(nowPlayingProvider.notifier).skipNext(),
+                  onPlayPause: () => miniPlayerPlayPause(ref),
+                  onNext: () => miniPlayerNext(ref),
                 ),
               ),
             AppBottomNav(
