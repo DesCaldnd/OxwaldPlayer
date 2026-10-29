@@ -128,32 +128,34 @@ class _SliderRowState extends State<SliderRow> {
               padding: const EdgeInsets.only(top: AppSpacing.s2),
               child: Text(widget.caption!, style: AppTypography.caption.copyWith(color: t.textSecondary)),
             ),
-          Semantics(
-            label: widget.title,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 4,
-                activeTrackColor: t.accent,
-                inactiveTrackColor: t.sliderTrack,
-                thumbColor: t.textPrimary,
-                overlayShape: SliderComponentShape.noOverlay,
-                showValueIndicator: ShowValueIndicator.never,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
-                child: Slider(
-                  value: v,
-                  min: widget.min,
-                  max: widget.max,
-                  divisions: widget.divisions,
-                  semanticFormatterCallback: widget.format,
-                  onChanged: widget.enabled ? (x) => setState(() => _drag = x) : null,
-                  onChangeEnd: widget.enabled
-                      ? (x) {
-                          setState(() => _drag = null);
-                          widget.onCommit(x);
-                        }
-                      : null,
+          MergeSemantics(
+            child: Semantics(
+              label: widget.title,
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  activeTrackColor: t.accent,
+                  inactiveTrackColor: t.sliderTrack,
+                  thumbColor: t.textPrimary,
+                  overlayShape: SliderComponentShape.noOverlay,
+                  showValueIndicator: ShowValueIndicator.never,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
+                  child: Slider(
+                    value: v,
+                    min: widget.min,
+                    max: widget.max,
+                    divisions: widget.divisions,
+                    semanticFormatterCallback: widget.format,
+                    onChanged: widget.enabled ? (x) => setState(() => _drag = x) : null,
+                    onChangeEnd: widget.enabled
+                        ? (x) {
+                            setState(() => _drag = null);
+                            widget.onCommit(x);
+                          }
+                        : null,
+                  ),
                 ),
               ),
             ),

@@ -253,20 +253,24 @@ class _AnalysisRowState extends ConsumerState<AnalysisRow> {
           _ => counter,
         };
         final canRun = a != null && !a.running && a.done < a.total;
+        final button = AccentButton(
+          label: l.settingsRunNow,
+          onPressed: canRun ? () => unawaited(_analysis.runNow()) : null,
+        );
+        // Large fonts: the button goes under the label instead of squeezing it.
+        final large = MediaQuery.textScalerOf(context).scale(10) > 13;
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.s10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              SettingRow(
-                title: l.settingsMoodAnalysis,
-                caption: caption,
-                trailing: AccentButton(
-                  label: l.settingsRunNow,
-                  onPressed: canRun ? () => unawaited(_analysis.runNow()) : null,
+              SettingRow(title: l.settingsMoodAnalysis, caption: caption, trailing: large ? null : button),
+              if (large)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: button),
                 ),
-              ),
               InlineProgressBar(value: a?.fraction ?? 0, semanticsLabel: l.settingsMoodAnalysis),
             ],
           ),

@@ -39,11 +39,17 @@ class FakeFolderPicker implements FolderPicker {
 
 class FakeScanController implements ScanController {
   final controller = StreamController<ScanProgress>.broadcast(sync: true);
-  Completer<ScanResult> completer = Completer<ScanResult>();
+  Completer<ScanResult>? _pending;
   int rescans = 0;
   ({int tracks, int books}) counts = (tracks: 2190, books: 7);
 
   void emit(ScanProgress p) => controller.add(p);
+
+  /// Completes the running [rescan].
+  void finish([ScanResult result = const ScanResult(mode: ScanMode.full)]) => _pending!.complete(result);
+
+  /// Fails the running [rescan].
+  void fail() => _pending!.completeError(StateError('scan failed'));
 
   @override
   Stream<ScanProgress> get progress => controller.stream;
@@ -51,7 +57,8 @@ class FakeScanController implements ScanController {
   @override
   Future<ScanResult> rescan() {
     rescans++;
-    return completer.future;
+    // Created here (inside the widget test zone) so completion is delivered by fake-async pumps.
+    return (_pending = Completer<ScanResult>()).future;
   }
 
   @override

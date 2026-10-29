@@ -15,6 +15,9 @@ import 'settings_harness.dart';
 final _list = find.byType(Scrollable).first;
 
 Future<void> _show(WidgetTester tester, Finder f) async {
+  // Back to the top, then down until [f] is built and visible.
+  await tester.drag(_list, const Offset(0, 20000));
+  await tester.pump();
   await tester.scrollUntilVisible(f, 200, scrollable: _list);
   await tester.pump();
 }
@@ -27,9 +30,13 @@ Finder _slider(String title) => find.descendant(
 void main() {
   late SettingsHarness h;
 
-  setUp(() => h = SettingsHarness());
+  // The harness is created inside each test so its futures belong to the fake-async zone.
+  void testS(String name, Future<void> Function(WidgetTester tester) body) => testWidgets(name, (tester) async {
+    h = SettingsHarness();
+    await body(tester);
+  });
 
-  testWidgets('shows every group of screen 21', (tester) async {
+  testS('shows every group of screen 21', (tester) async {
     await h.pump(tester);
     expect(find.text('Настройки'), findsOneWidget);
     for (final header in [
@@ -50,7 +57,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('every switch writes its setting', (tester) async {
+  testS('every switch writes its setting', (tester) async {
     await h.pump(tester);
     final switches = <Setting<bool>, String>{
       AppSettings.useMediaStore: 'Использовать MediaStore',
@@ -74,7 +81,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('online recommendations ask for consent first', (tester) async {
+  testS('online recommendations ask for consent first', (tester) async {
     await h.pump(tester);
     const title = 'Онлайн-рекомендации';
     expect(await h.read(tester, AppSettings.onlineRecommendations), isFalse);
@@ -99,7 +106,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('sliders write their settings on release', (tester) async {
+  testS('sliders write their settings on release', (tester) async {
     await h.pump(tester);
     Future<void> dragTo(String title, Offset by) async {
       await _show(tester, find.text(title));
@@ -131,7 +138,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('intensity slider is disabled without dynamic background', (tester) async {
+  testS('intensity slider is disabled without dynamic background', (tester) async {
     await h.write(tester, AppSettings.dynamicBackground, false);
     await h.pump(tester);
     await _show(tester, find.text('Яркость фона'));
@@ -139,7 +146,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('choice rows open a sheet and write the pick', (tester) async {
+  testS('choice rows open a sheet and write the pick', (tester) async {
     await h.pump(tester);
     Future<void> choose(String row, String option) async {
       await _show(tester, find.text(row));
@@ -184,7 +191,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('non-preset stored values are offered too', (tester) async {
+  testS('non-preset stored values are offered too', (tester) async {
     await h.write(tester, AppSettings.skipBackSec, 7);
     await h.write(tester, AppSettings.locale, 'de');
     await h.pump(tester);
@@ -195,7 +202,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('folders sheet adds and removes scan roots and exclusions', (tester) async {
+  testS('folders sheet adds and removes scan roots and exclusions', (tester) async {
     await h.write(tester, AppSettings.scanRoots, ['$storageRoot/Music', '/storage/SD/Audio']);
     await h.write(tester, AppSettings.folderBlacklist, ['$storageRoot/Music/Ringtones']);
     await h.pump(tester);
@@ -238,7 +245,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('empty scan roots show the MediaStore hint', (tester) async {
+  testS('empty scan roots show the MediaStore hint', (tester) async {
     await h.pump(tester);
     expect(find.text('0 папок'), findsOneWidget);
     await tester.tap(find.text('Папки'));
@@ -247,7 +254,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('rescan shows live progress and the result', (tester) async {
+  testS('rescan shows live progress and the result', (tester) async {
     await h.pump(tester);
     await _show(tester, find.text('Пересканировать'));
     expect(find.text('Найти новые и изменённые файлы'), findsOneWidget);
@@ -263,26 +270,26 @@ void main() {
     h.scan.emit(const ScanProgress(ScanPhase.processing, 3120, 4830));
     await tester.pump();
     expect(find.textContaining('Читаем теги…'), findsOneWidget);
-    expect(find.textContaining('3 120 / 4 830'.replaceAll(' ', ' ')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'3.120 / 4.830')), findsOneWidget);
     // Busy: a second tap does not start another scan.
     await tester.tap(find.text('Пересканировать'));
     expect(h.scan.rescans, 1);
 
     h.scan.emit(const ScanProgress(ScanPhase.done, 4830, 4830));
-    h.scan.completer.complete(const ScanResult(mode: ScanMode.full, added: 12, removed: 3));
+    h.scan.finish(const ScanResult(mode: ScanMode.full, added: 12, removed: 3));
     await tester.pump();
     await tester.pump();
     expect(find.text('Новых: 12, удалено: 3'), findsOneWidget);
 
-    h.scan.completer = Completer<ScanResult>()..completeError(StateError('io'));
     await tester.tap(find.text('Пересканировать'));
     await tester.pump();
+    h.scan.fail();
     await tester.pump();
     expect(find.text('Не удалось просканировать'), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets('analysis row: counter, waiting for charger, run now', (tester) async {
+  testS('analysis row: counter, waiting for charger, run now', (tester) async {
     h.analysis.initial = const AnalysisProgress(done: 3120, total: 4830, waitingForCharger: true);
     await h.pump(tester);
     await _show(tester, find.text('Запустить сейчас'));
@@ -299,11 +306,11 @@ void main() {
 
     h.analysis.controller.add(const AnalysisProgress(done: 4830, total: 4830));
     await tester.pump();
-    expect(find.textContaining('4 830 / 4 830'.replaceAll(' ', ' ')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'4.830 / 4.830')), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets('data and about rows', (tester) async {
+  testS('data and about rows', (tester) async {
     await h.pump(tester);
     await _show(tester, find.text('Проверить обновления'));
     await tester.tap(find.text('Проверить обновления'));
@@ -322,7 +329,7 @@ void main() {
     expect(find.text('Essentia'), findsWidgets);
     expect(find.text('Onest'), findsWidgets);
     expect(find.text('Unbounded'), findsWidgets);
-    await tester.pageBack();
+    Navigator.of(tester.element(find.byType(LicensePage))).pop();
     await tester.pumpAndSettle();
 
     await _show(tester, find.text('Перенос данных'));
@@ -335,7 +342,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('back goes to the «Я» tab when there is nothing to pop', (tester) async {
+  testS('back goes to the «Я» tab when there is nothing to pop', (tester) async {
     await h.pump(tester);
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
@@ -343,7 +350,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('back pops when pushed', (tester) async {
+  testS('back pops when pushed', (tester) async {
     await h.pump(tester, initial: '/me');
     unawaited(h.router.push(SettingsScreen.location));
     await tester.pumpAndSettle();
@@ -355,31 +362,34 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('large font 2.0 lays out without overflow', (tester) async {
+  testS('large font 2.0 lays out without overflow', (tester) async {
     h.analysis.initial = const AnalysisProgress(done: 1, total: 2);
     await h.pump(tester, textScale: 2);
     expect(tester.takeException(), isNull);
     await _show(tester, find.text('OxwaldPlayer 0.1.0 · проверить обновления'));
     expect(tester.takeException(), isNull);
+    await _show(tester, find.text('Тема'));
     await tester.tap(find.text('Тема'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
 
-  testWidgets('semantics: toggles, sliders, headers, buttons', (tester) async {
+  testS('semantics: toggles, sliders, headers, buttons', (tester) async {
     final handle = tester.ensureSemantics();
     await h.pump(tester, locale: const Locale('en'));
     expect(find.text('Settings'), findsOneWidget);
+    expect(tester.getSemantics(find.text('LIBRARY')), containsSemantics(isHeader: true));
+    expect(tester.getSemantics(find.text('Folders')), containsSemantics(isButton: true));
+    expect(
+      tester.getSemantics(find.byType(Slider).first),
+      containsSemantics(label: 'Minimum duration', value: '30 s', isSlider: true),
+    );
     await _show(tester, find.text('Gapless'));
     expect(
       tester.getSemantics(find.ancestor(of: find.text('Gapless'), matching: find.byType(MergeSemantics)).first),
       containsSemantics(label: 'Gapless\nNo pause between album tracks', isToggled: true, hasToggledState: true),
     );
-    expect(find.bySemanticsLabel('Minimum duration'), findsOneWidget);
-    expect(find.semantics.byValue('30 s'), findsOneWidget);
-    expect(tester.getSemantics(find.text('LIBRARY')), containsSemantics(isHeader: true));
-    expect(tester.getSemantics(find.text('Folders')), containsSemantics(isButton: true));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
     await h.dispose(tester);
