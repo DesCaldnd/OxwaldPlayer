@@ -62,14 +62,15 @@ void main() {
       expect(none.metadataBytes, lessThan(e.metadataBytes));
     });
 
-    test('estimate is close to the real archive size', () async {
+    test('estimate is a slight overestimate of the real archive size', () async {
       final db = openDb();
       addTearDown(db.close);
       final ids = await seedSource(db);
       await seedState(db, ids);
-      final real = (await exportBytes(db)).length;
-      final est = (await BackupExporter(db).estimate(const ExportOptions())).metadataBytes;
-      expect(est, inInclusiveRange(real * 0.5, real * 2.0));
+      const o = ExportOptions(includeEmbeddings: false);
+      final real = (await exportBytes(db, options: o)).length;
+      final est = (await BackupExporter(db).estimate(o)).metadataBytes;
+      expect(est, inInclusiveRange(real, real * 3));
     });
   });
 

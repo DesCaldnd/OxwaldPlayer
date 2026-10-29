@@ -140,7 +140,7 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
     if (f.neverPlayed) {
       conds.add(trackStats.plays.isNull() | trackStats.plays.equals(0));
     }
-    q.where(conds.reduce((a, b) => a & b));
+    if (conds.isNotEmpty) q.where(conds.reduce((a, b) => a & b));
     q.orderBy([
       OrderingTerm.asc(tracks.artist),
       OrderingTerm.asc(tracks.album),

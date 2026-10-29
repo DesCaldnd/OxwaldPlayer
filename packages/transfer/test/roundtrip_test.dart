@@ -181,8 +181,13 @@ void main() {
     await seedState(src, ids);
     final names = <String>[];
     final sink = MemorySink();
-    await BackupExporter(src, clock: testClock).export(sink, onProgress: (n, b) => names.add(n));
+    await BackupExporter(src, audio: MemoryAudio({'$musicRoot/a0/t0.mp3': utf('x')}), clock: testClock).export(
+      sink,
+      options: const ExportOptions(audioFolders: [musicRoot]),
+      onProgress: (n, b) => names.add(n),
+    );
     expect(names.first, tracksEntry);
+    expect(names, contains('audio/${ids[0]}/t0.mp3'));
     expect(names.last, manifestEntry);
     final z = await ZipReader.open(MemorySource(sink.toBytes()));
     expect(z.entries.last.name, manifestEntry);
