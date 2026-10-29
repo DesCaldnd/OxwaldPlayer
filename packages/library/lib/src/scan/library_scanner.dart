@@ -44,8 +44,13 @@ class _Work {
 
 /// Runs scans. One scan at a time; [ScanScheduler] serializes triggers.
 class LibraryScanner {
-  LibraryScanner({required this.store, required this.fileSystem, required this.tagReader, this.mediaStore, Clock? clock})
-    : clock = clock ?? const SystemClock();
+  LibraryScanner({
+    required this.store,
+    required this.fileSystem,
+    required this.tagReader,
+    this.mediaStore,
+    Clock? clock,
+  }) : clock = clock ?? const SystemClock();
 
   final ScanStorePort store;
   final FileSystemPort fileSystem;
