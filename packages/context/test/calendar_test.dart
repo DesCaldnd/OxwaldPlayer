@@ -251,7 +251,7 @@ void main() {
       expect(parseXmlCalendarJson(jsonEncode(j)).dayType(DateTime(2025, 7, 7)), DayType.workday);
     });
     test('rejects malformed input', () {
-      Matcher bad = throwsFormatException;
+      final bad = throwsFormatException;
       expect(() => parseXmlCalendarJson('{'), bad);
       expect(() => parseXmlCalendarJson('[]'), bad);
       expect(() => parseXmlCalendarJson('{"year":"x","months":[]}'), bad);
