@@ -1,0 +1,10 @@
+name: oxwald_data
+description: OxwaldPlayer data package.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  oxwald_core: any
+dev_dependencies:
+  test: ^1.25.0

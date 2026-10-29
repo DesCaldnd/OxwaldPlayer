@@ -1,0 +1,16 @@
+name: oxwald_workspace
+publish_to: none
+environment:
+  sdk: ^3.10.0
+workspace:
+  - packages/core
+  - packages/platform
+  - packages/data
+  - packages/library
+  - packages/player
+  - packages/ml
+  - packages/context
+  - packages/stats
+  - app
+dev_dependencies:
+  lints: ^6.0.0

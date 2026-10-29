@@ -1,0 +1,2 @@
+/// OxwaldPlayer library package.
+library;
