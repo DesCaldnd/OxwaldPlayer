@@ -792,5 +792,7 @@
   "settingsAnalysisLogCopied": "Log copied",
   "settingsAnalysisLogRefresh": "Refresh",
   "settingsAnalysisLogClear": "Clear",
-  "settingsAnalysisLogStartFailed": "Could not start the analysis"
+  "settingsAnalysisLogStartFailed": "Could not start the analysis",
+  "musicFoldersTree": "As tree",
+  "musicAnalysisOpenSettings": "Mood analysis: {done} of {total}. Open settings"
 }

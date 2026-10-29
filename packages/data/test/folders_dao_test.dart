@@ -87,6 +87,31 @@ void main() {
     expect(books, {'/m': 1, '/m/a': 1, '/m/a/x': 0, '/m/b': 0});
   });
 
+  test('withDirectTrackCounts: only folders with own visible tracks of the kind, ordered by path', () async {
+    final a = await dao.ensurePath('/m/a');
+    final x = await dao.ensurePath('/m/a/x');
+    final b = await dao.ensurePath('/m/b');
+    final c = await dao.ensurePath('/m/c');
+    final ids = await db.tracksDao.upsertAll([
+      track('/m/a/1', folderId: a),
+      track('/m/a/2', folderId: a, kind: TrackKind.book),
+      track('/m/a/x/3', folderId: x),
+      track('/m/b/4', folderId: b),
+      track('/m/b/5', folderId: b, hidden: true),
+      track('/m/c/6', folderId: c),
+      track('/loose'),
+    ]);
+    await db.tracksDao.markMissing([ids[5]], 5);
+    final music = await dao.withDirectTrackCounts(kind: TrackKind.music);
+    expect(
+      [for (final f in music) (f.folder.path, f.direct, f.total)],
+      [('/m/a', 1, 1), ('/m/a/x', 1, 1), ('/m/b', 1, 1)],
+    );
+    final any = {for (final f in await dao.withDirectTrackCounts()) f.folder.path: f.direct};
+    expect(any, {'/m/a': 2, '/m/a/x': 1, '/m/b': 1});
+    expect([for (final f in await dao.withDirectTrackCounts(kind: TrackKind.book)) f.folder.path], ['/m/a']);
+  });
+
   test('deleteByIds cascades to children and nulls track folder', () async {
     final a = await dao.ensurePath('/m/a');
     final m = (await dao.byPath('/m'))!.id;

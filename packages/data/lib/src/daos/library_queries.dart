@@ -250,39 +250,47 @@ extension EmbeddingListingQueries on EmbeddingsDao {
 extension FolderListingQueries on FoldersDao {
   /// [FoldersDao.withTrackCounts], re-run whenever folders or tracks change.
   /// Bursts of changes that arrive while a query runs are coalesced.
-  Stream<List<FolderWithCount>> watchWithTrackCounts({TrackKind? kind}) {
-    StreamSubscription<void>? sub;
-    late final StreamController<List<FolderWithCount>> out;
-    var running = false;
-    var dirty = false;
-    Future<void> run() async {
-      if (running) {
-        dirty = true;
-        return;
-      }
-      running = true;
-      do {
-        dirty = false;
-        try {
-          final v = await withTrackCounts(kind: kind);
-          if (!out.isClosed) out.add(v);
-        } catch (e, s) {
-          if (!out.isClosed) out.addError(e, s);
-        }
-      } while (dirty && !out.isClosed);
-      running = false;
-    }
+  Stream<List<FolderWithCount>> watchWithTrackCounts({TrackKind? kind}) =>
+      _watchCoalesced(attachedDatabase, [folders, tracks], () => withTrackCounts(kind: kind));
 
-    out = StreamController<List<FolderWithCount>>(
-      onListen: () {
-        sub = attachedDatabase.tableUpdates(TableUpdateQuery.onAllTables([folders, tracks])).listen((_) => run());
-        run();
-      },
-      onCancel: () async {
-        await sub?.cancel();
-        await out.close();
-      },
-    );
-    return out.stream;
+  /// [FoldersDao.withDirectTrackCounts], re-run whenever folders or tracks change (coalesced like
+  /// [watchWithTrackCounts]).
+  Stream<List<FolderWithCount>> watchWithDirectTrackCounts({TrackKind? kind}) =>
+      _watchCoalesced(attachedDatabase, [folders, tracks], () => withDirectTrackCounts(kind: kind));
+}
+
+Stream<T> _watchCoalesced<T>(GeneratedDatabase db, List<TableInfo> tables, Future<T> Function() query) {
+  StreamSubscription<void>? sub;
+  late final StreamController<T> out;
+  var running = false;
+  var dirty = false;
+  Future<void> run() async {
+    if (running) {
+      dirty = true;
+      return;
+    }
+    running = true;
+    do {
+      dirty = false;
+      try {
+        final v = await query();
+        if (!out.isClosed) out.add(v);
+      } catch (e, s) {
+        if (!out.isClosed) out.addError(e, s);
+      }
+    } while (dirty && !out.isClosed);
+    running = false;
   }
+
+  out = StreamController<T>(
+    onListen: () {
+      sub = db.tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) => run());
+      run();
+    },
+    onCancel: () async {
+      await sub?.cancel();
+      await out.close();
+    },
+  );
+  return out.stream;
 }

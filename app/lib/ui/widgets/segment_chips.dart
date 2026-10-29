@@ -12,6 +12,8 @@ class SegmentChips extends StatelessWidget {
     required this.onSelected,
     this.semanticLabel,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s12, AppSpacing.gutter, 0),
+    this.chipPadding = AppSpacing.s16,
+    this.gap = AppSpacing.chipGap,
   });
 
   /// Chip labels.
@@ -29,6 +31,12 @@ class SegmentChips extends StatelessWidget {
   /// Outer padding.
   final EdgeInsetsGeometry padding;
 
+  /// Horizontal padding inside a chip (a compact header uses less than the default 16).
+  final double chipPadding;
+
+  /// Space between chips.
+  final double gap;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -42,8 +50,13 @@ class SegmentChips extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var i = 0; i < labels.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.chipGap),
-              _SegmentChip(label: labels[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
+              if (i > 0) SizedBox(width: gap),
+              _SegmentChip(
+                label: labels[i],
+                selected: i == selectedIndex,
+                padding: chipPadding,
+                onTap: () => onSelected(i),
+              ),
             ],
           ],
         ),
@@ -53,10 +66,11 @@ class SegmentChips extends StatelessWidget {
 }
 
 class _SegmentChip extends StatelessWidget {
-  const _SegmentChip({required this.label, required this.selected, required this.onTap});
+  const _SegmentChip({required this.label, required this.selected, required this.padding, required this.onTap});
 
   final String label;
   final bool selected;
+  final double padding;
   final VoidCallback onTap;
 
   @override
@@ -75,7 +89,7 @@ class _SegmentChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSizes.segmentChipHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s4),
+              padding: EdgeInsets.symmetric(horizontal: padding, vertical: AppSpacing.s4),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,

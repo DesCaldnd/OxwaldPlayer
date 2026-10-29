@@ -2418,5 +2418,14 @@
   "settingsAnalysisLogClear": "Очистить",
   "@settingsAnalysisLogClear": {},
   "settingsAnalysisLogStartFailed": "Не удалось запустить анализ",
-  "@settingsAnalysisLogStartFailed": {}
+  "@settingsAnalysisLogStartFailed": {},
+  "musicFoldersTree": "Деревом",
+  "@musicFoldersTree": {},
+  "musicAnalysisOpenSettings": "Анализ настроения: {done} из {total}. Открыть настройки",
+  "@musicAnalysisOpenSettings": {
+    "placeholders": {
+      "done": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  }
 }

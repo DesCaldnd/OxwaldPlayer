@@ -104,6 +104,10 @@ class LibraryCounts {
 abstract interface class LibraryRepository {
   Stream<List<TrackListItem>> watchTracks(TrackQuery query);
   Stream<List<FolderNode>> watchFolders(int? parentId, {bool sortByCount = false});
+
+  /// Flat list of the folders that directly contain visible music tracks (hidden, missing and books excluded);
+  /// [FolderNode.trackCount] is the number of tracks directly in the folder. Sorted by name, or by count (desc).
+  Stream<List<FolderNode>> watchMusicFolders({bool sortByCount = false});
   Stream<List<ArtistSummary>> watchArtists({ArtistSort sort = ArtistSort.name});
   Stream<List<AlbumSummary>> watchAlbums({AlbumSort sort = AlbumSort.title, String? artist});
   Stream<LibraryCounts> watchCounts(TrackKind kind);

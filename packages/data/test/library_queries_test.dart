@@ -267,4 +267,21 @@ void main() {
       expect(errors, hasLength(1));
     });
   });
+
+  test('watchWithDirectTrackCounts emits on track changes', () async {
+    final folders = db.foldersDao;
+    final seen = <List<int>>[];
+    final sub = folders
+        .watchWithDirectTrackCounts(kind: TrackKind.music)
+        .listen((l) => seen.add([for (final f in l) f.direct]));
+    await pumpEventQueue();
+    final f = await folders.ensurePath('/m');
+    await dao.upsertAll([track('/m/1', folderId: f)]);
+    await pumpEventQueue();
+    await dao.upsertAll([track('/m/2', folderId: f)]);
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(seen.first, isEmpty);
+    expect(seen.last, [2]);
+  });
 }

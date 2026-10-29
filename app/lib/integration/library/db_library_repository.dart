@@ -56,6 +56,26 @@ class DbLibraryRepository implements LibraryRepository {
   Stream<List<FolderNode>> watchFolders(int? parentId, {bool sortByCount = false}) =>
       _db.foldersDao.watchWithTrackCounts(kind: _groupingKind).map((all) => _folderLevel(all, parentId, sortByCount));
 
+  @override
+  Stream<List<FolderNode>> watchMusicFolders({bool sortByCount = false}) =>
+      _db.foldersDao.watchWithDirectTrackCounts(kind: _groupingKind).map((all) {
+        final nodes = [
+          for (final f in all)
+            FolderNode(id: f.folder.id, path: f.folder.path, name: _baseName(f.folder.path), trackCount: f.direct),
+        ];
+        nodes.sort((a, b) => _compareFolders(a, b, sortByCount));
+        return nodes;
+      });
+
+  int _compareFolders(FolderNode a, FolderNode b, bool sortByCount) {
+    if (sortByCount) {
+      final c = b.trackCount.compareTo(a.trackCount);
+      if (c != 0) return c;
+    }
+    final c = _collator.compare(a.name, b.name);
+    return c != 0 ? c : a.path.compareTo(b.path);
+  }
+
   List<FolderNode> _folderLevel(List<FolderWithCount> all, int? parentId, bool sortByCount) {
     final byParent = <int?, List<FolderWithCount>>{};
     for (final f in all) {
@@ -81,14 +101,7 @@ class DbLibraryRepository implements LibraryRepository {
       for (final f in level)
         FolderNode(id: f.folder.id, path: f.folder.path, name: _baseName(f.folder.path), trackCount: f.total),
     ];
-    nodes.sort((a, b) {
-      if (sortByCount) {
-        final c = b.trackCount.compareTo(a.trackCount);
-        if (c != 0) return c;
-      }
-      final c = _collator.compare(a.name, b.name);
-      return c != 0 ? c : a.path.compareTo(b.path);
-    });
+    nodes.sort((a, b) => _compareFolders(a, b, sortByCount));
     return nodes;
   }
 

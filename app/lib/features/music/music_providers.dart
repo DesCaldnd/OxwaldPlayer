@@ -135,6 +135,20 @@ final musicCountsProvider = StreamProvider<LibraryCounts>(
   retry: _noRetry,
 );
 
+/// What the compact header shows below the chips: nothing until the counts are known, the summary line, plus the thin
+/// analysis strip while files are still waiting for analysis. Deduped, so analysis progress does not rebuild the screen.
+enum MusicHeaderStatus { unknown, counted, analyzing }
+
+final musicHeaderStatusProvider = Provider<MusicHeaderStatus>(
+  (ref) => ref.watch(
+    musicCountsProvider.select((counts) {
+      final c = counts.value;
+      if (c == null) return MusicHeaderStatus.unknown;
+      return c.tracks > 0 && c.analyzed < c.tracks ? MusicHeaderStatus.analyzing : MusicHeaderStatus.counted;
+    }),
+  ),
+);
+
 /// Current playback state (seeded with the facade's current snapshot).
 final musicPlaybackSnapshotProvider = StreamProvider<PlaybackSnapshot>((ref) async* {
   final facade = ref.watch(playbackProvider);

@@ -90,6 +90,25 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin
     return [for (final f in all) FolderWithCount(f, direct: direct[f.id] ?? 0, total: total[f.id] ?? 0)];
   }
 
+  /// Folders that directly contain at least one non-hidden, present track of [kind] (null = any), each with that
+  /// direct count (also in [FolderWithCount.total]); one grouped SQL join, ordered by path.
+  Future<List<FolderWithCount>> withDirectTrackCounts({TrackKind? kind}) async {
+    final count = tracks.id.count();
+    final q = select(folders).join([innerJoin(tracks, tracks.folderId.equalsExp(folders.id), useColumns: false)])
+      ..addColumns([count])
+      ..where(
+        tracks.hidden.equals(false) &
+            tracks.missingSince.isNull() &
+            (kind == null ? const Constant(true) : tracks.kind.equalsValue(kind)),
+      )
+      ..groupBy([folders.id])
+      ..orderBy([OrderingTerm.asc(folders.path)]);
+    return [
+      for (final r in await q.get())
+        FolderWithCount(r.readTable(folders), direct: r.read(count)!, total: r.read(count)!),
+    ];
+  }
+
   /// Folder path → stored mtime (ms), for folders walked by a scan.
   Future<Map<String, int>> mtimes() async {
     final rows = await (select(folders)..where((f) => f.mtime.isNotNull())).get();

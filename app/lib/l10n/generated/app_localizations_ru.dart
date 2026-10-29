@@ -2948,4 +2948,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAnalysisLogStartFailed => 'Не удалось запустить анализ';
+
+  @override
+  String get musicFoldersTree => 'Деревом';
+
+  @override
+  String musicAnalysisOpenSettings(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Анализ настроения: $doneString из $totalString. Открыть настройки';
+  }
 }

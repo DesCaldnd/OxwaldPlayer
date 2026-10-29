@@ -4557,6 +4557,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось запустить анализ'**
   String get settingsAnalysisLogStartFailed;
+
+  /// No description provided for @musicFoldersTree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деревом'**
+  String get musicFoldersTree;
+
+  /// No description provided for @musicAnalysisOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анализ настроения: {done} из {total}. Открыть настройки'**
+  String musicAnalysisOpenSettings(int done, int total);
 }
 
 class _AppLocalizationsDelegate

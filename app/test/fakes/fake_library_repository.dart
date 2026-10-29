@@ -70,6 +70,12 @@ class FakeLibraryRepository implements LibraryRepository {
   final List<(List<int>, TrackKind)> kindCalls = [];
   final List<List<int>> deleteCalls = [];
 
+  /// Flat list for [watchMusicFolders].
+  List<FolderNode> musicFolders = const [];
+
+  /// Every `sortByCount` passed to [watchMusicFolders].
+  final List<bool> musicFolderQueries = [];
+
   /// Every `(parentId, sortByCount)` passed to [watchFolders].
   final List<(int?, bool)> folderQueries = [];
 
@@ -166,6 +172,19 @@ class FakeLibraryRepository implements LibraryRepository {
     if (sortByCount) list.sort((a, b) => b.trackCount.compareTo(a.trackCount));
     return list;
   });
+
+  @override
+  Stream<List<FolderNode>> watchMusicFolders({bool sortByCount = false}) {
+    musicFolderQueries.add(sortByCount);
+    return _watch(() {
+      final list = List.of(musicFolders);
+      list.sort((a, b) {
+        final c = sortByCount ? b.trackCount.compareTo(a.trackCount) : 0;
+        return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+      return list;
+    });
+  }
 
   @override
   Stream<List<ArtistSummary>> watchArtists({ArtistSort sort = ArtistSort.name}) {
