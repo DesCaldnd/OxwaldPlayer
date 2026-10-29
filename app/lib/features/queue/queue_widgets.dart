@@ -130,10 +130,7 @@ class QueueFlatButton extends StatelessWidget {
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: (accent ? AppTypography.metaStrong : AppTypography.meta).copyWith(
-                    color: fg,
-                    fontSize: 13.5,
-                  ),
+                  style: (accent ? AppTypography.metaStrong : AppTypography.meta).copyWith(color: fg, fontSize: 13.5),
                 ),
               ),
             ),
@@ -165,9 +162,13 @@ class QueueBottomBar extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s10, AppSpacing.gutter, AppSpacing.s28),
           child: Row(
             children: [
-              Expanded(child: QueueFlatButton(label: l10n.queueClearNext, onTap: onClear)),
+              Expanded(
+                child: QueueFlatButton(label: l10n.queueClearNext, onTap: onClear),
+              ),
               const SizedBox(width: AppSpacing.s10),
-              Expanded(child: QueueFlatButton(label: l10n.queueToPlaylist, onTap: onSave)),
+              Expanded(
+                child: QueueFlatButton(label: l10n.queueToPlaylist, onTap: onSave),
+              ),
             ],
           ),
         ),
@@ -225,7 +226,9 @@ class QueueSurpriseCard extends StatelessWidget {
                 ),
                 if (onReshuffle != null) ...[
                   const SizedBox(width: AppSpacing.s8),
-                  Expanded(child: QueueFlatButton(label: l10n.queueReshuffle, onTap: onReshuffle, height: 40)),
+                  Expanded(
+                    child: QueueFlatButton(label: l10n.queueReshuffle, onTap: onReshuffle, height: 40),
+                  ),
                 ],
               ],
             ),
@@ -319,10 +322,7 @@ class QueueSwipeBackground extends StatelessWidget {
     final t = context.tokens;
     final l10n = context.l10n;
     return Container(
-      decoration: BoxDecoration(
-        color: remove ? t.swipeDelete : t.accentTint,
-        borderRadius: AppRadii.all(AppRadii.r12),
-      ),
+      decoration: BoxDecoration(color: remove ? t.swipeDelete : t.accentTint, borderRadius: AppRadii.all(AppRadii.r12)),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s18),
       alignment: remove ? Alignment.centerRight : Alignment.centerLeft,
       child: Text(

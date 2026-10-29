@@ -34,9 +34,7 @@ GoRouter buildAppRouter({
               routes: [
                 GoRoute(
                   path: tab.path,
-                  builder: (context, state) =>
-                      tabBuilders[tab]?.call(context) ??
-                      PlaceholderTabScreen(tab: tab),
+                  builder: (context, state) => tabBuilders[tab]?.call(context) ?? PlaceholderTabScreen(tab: tab),
                 ),
               ],
             ),
@@ -48,13 +46,13 @@ GoRouter buildAppRouter({
         pageBuilder: (context, state) => CustomTransitionPage<void>(
           key: state.pageKey,
           child: const PlayerScreen(),
-          transitionsBuilder: (context, animation, secondary, child) =>
-              SlideTransition(
-                position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-                    .chain(CurveTween(curve: Curves.easeOutCubic))
-                    .animate(animation),
-                child: child,
-              ),
+          transitionsBuilder: (context, animation, secondary, child) => SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+            child: child,
+          ),
         ),
       ),
       GoRoute(

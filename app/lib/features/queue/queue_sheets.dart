@@ -13,47 +13,48 @@ enum QueueTrackAction { playNext, moveToEnd, remove, openArtist, openAlbum, simi
 enum QueueMoreAction { reshuffle, clearUpcoming, saveAsPlaylist, toggleHidden }
 
 /// Opens the track menu of a queue row; resolves to the picked action.
-Future<QueueTrackAction?> showQueueTrackMenu(BuildContext context, {required String title, String? subtitle, Track? track}) =>
-    showAppBottomSheet<QueueTrackAction>(
-      context: context,
-      builder: (context) {
-        final l10n = context.l10n;
-        final t = context.tokens;
-        Widget row(IconData icon, String label, QueueTrackAction action) => QueueSheetRow(
-          icon: icon,
-          label: label,
-          onTap: () => Navigator.of(context).pop(action),
-        );
-        return AppBottomSheet(
-          gap: AppSpacing.s14,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: AppTypography.sheetTitle.copyWith(color: t.textPrimary)),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: AppSpacing.s2),
-                  Text(subtitle, style: AppTypography.meta.copyWith(color: t.textSecondary)),
-                ],
-                const SizedBox(height: AppSpacing.s8),
-                row(Icons.playlist_play, l10n.queuePlayNext, QueueTrackAction.playNext),
-                row(Icons.vertical_align_bottom, l10n.queueMoveToEnd, QueueTrackAction.moveToEnd),
-                row(Icons.remove_circle_outline, l10n.queueRemove, QueueTrackAction.remove),
-                if (track != null && track.displayArtist.isNotEmpty)
-                  row(Icons.person_outline, l10n.musicMenuGoToArtist, QueueTrackAction.openArtist),
-                if (track != null && track.album.isNotEmpty)
-                  row(Icons.album_outlined, l10n.musicMenuGoToAlbum, QueueTrackAction.openAlbum),
-                row(Icons.auto_awesome_outlined, l10n.queueSimilar, QueueTrackAction.similar),
-              ],
+Future<QueueTrackAction?> showQueueTrackMenu(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  Track? track,
+}) => showAppBottomSheet<QueueTrackAction>(
+  context: context,
+  builder: (context) {
+    final l10n = context.l10n;
+    final t = context.tokens;
+    Widget row(IconData icon, String label, QueueTrackAction action) =>
+        QueueSheetRow(icon: icon, label: label, onTap: () => Navigator.of(context).pop(action));
+    return AppBottomSheet(
+      gap: AppSpacing.s14,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(title, style: AppTypography.sheetTitle.copyWith(color: t.textPrimary)),
             ),
-          ),
-        );
-      },
+            if (subtitle != null) ...[
+              const SizedBox(height: AppSpacing.s2),
+              Text(subtitle, style: AppTypography.meta.copyWith(color: t.textSecondary)),
+            ],
+            const SizedBox(height: AppSpacing.s8),
+            row(Icons.playlist_play, l10n.queuePlayNext, QueueTrackAction.playNext),
+            row(Icons.vertical_align_bottom, l10n.queueMoveToEnd, QueueTrackAction.moveToEnd),
+            row(Icons.remove_circle_outline, l10n.queueRemove, QueueTrackAction.remove),
+            if (track != null && track.displayArtist.isNotEmpty)
+              row(Icons.person_outline, l10n.musicMenuGoToArtist, QueueTrackAction.openArtist),
+            if (track != null && track.album.isNotEmpty)
+              row(Icons.album_outlined, l10n.musicMenuGoToAlbum, QueueTrackAction.openAlbum),
+            row(Icons.auto_awesome_outlined, l10n.queueSimilar, QueueTrackAction.similar),
+          ],
+        ),
+      ),
     );
+  },
+);
 
 /// Opens the «Ещё» menu.
 Future<QueueMoreAction?> showQueueMoreMenu(
@@ -155,7 +156,9 @@ class QueueSheetRow extends StatelessWidget {
               children: [
                 Icon(icon, size: AppSizes.iconM, color: t.textSecondary),
                 const SizedBox(width: AppSpacing.s14),
-                Expanded(child: Text(label, style: AppTypography.body.copyWith(color: t.textPrimary))),
+                Expanded(
+                  child: Text(label, style: AppTypography.body.copyWith(color: t.textPrimary)),
+                ),
               ],
             ),
           ),

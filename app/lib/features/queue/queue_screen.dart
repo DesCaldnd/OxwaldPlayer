@@ -89,6 +89,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(text),
+          persist: false,
           action: undo == null ? null : SnackBarAction(label: context.l10n.queueUndo, onPressed: undo),
         ),
       );
@@ -219,7 +220,9 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     final view = _queue.view;
     _seen.scheduleCheck();
 
-    final slivers = view.concealed ? _concealedSlivers(context, view, state, tracks) : _openSlivers(context, view, state, tracks);
+    final slivers = view.concealed
+        ? _concealedSlivers(context, view, state, tracks)
+        : _openSlivers(context, view, state, tracks);
 
     Widget? bottom;
     if (view.concealed) {
@@ -231,10 +234,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
         ),
       );
     } else if (!_selecting && state.current != null) {
-      bottom = QueueBottomBar(
-        onClear: state.upcoming.isEmpty ? null : _clearUpcoming,
-        onSave: _saveAsPlaylist,
-      );
+      bottom = QueueBottomBar(onClear: state.upcoming.isEmpty ? null : _clearUpcoming, onSave: _saveAsPlaylist);
     }
 
     return PopScope(
@@ -349,10 +349,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     SliverFillRemaining(
       hasScrollBody: false,
       child: Center(
-        child: Text(
-          context.l10n.queueEmpty,
-          style: AppTypography.body.copyWith(color: context.tokens.textSecondary),
-        ),
+        child: Text(context.l10n.queueEmpty, style: AppTypography.body.copyWith(color: context.tokens.textSecondary)),
       ),
     ),
   ];
@@ -370,7 +367,9 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     String headerTitle(QueueHeaderRow h) => switch (h.section) {
       QueueSectionKind.addedByYou => l10n.queueAddedByYou(h.count),
       QueueSectionKind.nextFrom =>
-        state.sourceLabel == null || state.sourceLabel!.isEmpty ? l10n.queueNextUp : l10n.queueNextFrom(state.sourceLabel!),
+        state.sourceLabel == null || state.sourceLabel!.isEmpty
+            ? l10n.queueNextUp
+            : l10n.queueNextFrom(state.sourceLabel!),
       QueueSectionKind.recommendations =>
         state.seeds.isEmpty ? l10n.queueRecommendations : l10n.queueWaveByTracks(state.seeds.length),
     };

@@ -380,7 +380,10 @@ void main() {
       expect(find.text('ДОБАВЛЕНО ВАМИ · 1'), findsOneWidget);
       expect(find.text('Artist 300 · следующий'), findsOneWidget);
       expect(find.text(l10n.queueSurpriseTitle), findsOneWidget);
-      expect(find.text('Ещё 213 треков из «Все треки» в случайном порядке. Каждый прозвучит один раз.'), findsOneWidget);
+      expect(
+        find.text('Ещё 213 треков из «Все треки» в случайном порядке. Каждый прозвучит один раз.'),
+        findsOneWidget,
+      );
       expect(find.text(l10n.queueClearNext), findsNothing);
       expect(find.byIcon(Icons.drag_indicator), findsNothing);
 

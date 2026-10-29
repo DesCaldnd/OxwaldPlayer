@@ -21,11 +21,7 @@ enum PermissionState {
 
 /// Permissions the library scan and playback notification need.
 class StoragePermissionStatus {
-  const StoragePermissionStatus({
-    required this.audio,
-    required this.notifications,
-    required this.manageAllFiles,
-  });
+  const StoragePermissionStatus({required this.audio, required this.notifications, required this.manageAllFiles});
 
   factory StoragePermissionStatus.fromMap(Object? raw) {
     final m = raw is Map ? raw : const {};
@@ -81,8 +77,9 @@ class StoragePermissions {
 
   /// Asks for audio access (and POST_NOTIFICATIONS when [notifications]) in one system dialog; already granted
   /// permissions are not asked again.
-  Future<StoragePermissionStatus> request({bool notifications = false}) async =>
-      StoragePermissionStatus.fromMap(await _channel.invokeMethod<Object?>('request', {'notifications': notifications}));
+  Future<StoragePermissionStatus> request({bool notifications = false}) async => StoragePermissionStatus.fromMap(
+    await _channel.invokeMethod<Object?>('request', {'notifications': notifications}),
+  );
 
   /// Opens the "All files access" screen for this app. False when unsupported (Android < 11) or unavailable. The
   /// result is not reported back: call [status] when the app resumes.
