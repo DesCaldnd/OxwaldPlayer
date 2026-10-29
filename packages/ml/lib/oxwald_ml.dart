@@ -1,2 +1,9 @@
-/// OxwaldPlayer ml package.
+/// OxwaldPlayer ML: log-mel front-end (native C++ via dart:ffi, with a pure-Dart fallback),
+/// resampling to 16 kHz mono and analysis fragment placement (spec §7.1).
 library;
+
+export 'src/mel/dart_mel_frontend.dart' show DartMelFrontend, fragmentOffsets, resampledLength;
+export 'src/mel/mel_frontend.dart';
+export 'src/native/native_library.dart';
+export 'src/native/native_mel_frontend.dart';
+export 'src/native/oxw_native_bindings.dart';

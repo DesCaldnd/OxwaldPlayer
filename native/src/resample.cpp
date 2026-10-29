@@ -1,7 +1,10 @@
 // Downmix + band-limited resampling to 16 kHz mono (Kaiser-windowed sinc, polyphase table with
 // linear interpolation between phases). Quality: ~80 dB stopband attenuation; for downsampling
-// the low-pass cutoff is 0.93 * 8 kHz = 7.44 kHz, the -80 dB point is ~7.9 kHz (no aliasing into
-// the mel range), passband ripple < 0.01 dB below ~7 kHz.
+// the low-pass cutoff (-6 dB) is 0.92 * 8 kHz = 7.36 kHz, the -80 dB point is ~7.94 kHz (no
+// aliasing into the mel range), flat passband below ~6.8 kHz. These parameters were chosen to track
+// Essentia's MonoLoader default (Resample quality=1, libsamplerate SINC_MEDIUM): on 10 s of
+// synthetic music 44.1 -> 16 kHz the log-mel differs by mean 9e-5, max 0.10 (only the top 2 bands,
+// > 7.4 kHz); vs SINC_BEST (quality=0) the top band differs by up to ~0.3.
 #include <cmath>
 #include <vector>
 
@@ -9,9 +12,9 @@
 
 namespace {
 
-constexpr int kZeroCrossings = 40;      // half-width of the prototype sinc, in zero crossings
+constexpr int kZeroCrossings = 32;      // half-width of the prototype sinc, in zero crossings
 constexpr int kPhases = 512;            // table points per zero crossing
-constexpr double kRolloff = 0.93;       // cutoff as a fraction of the lower Nyquist frequency
+constexpr double kRolloff = 0.92;       // cutoff as a fraction of the lower Nyquist frequency
 constexpr double kKaiserBeta = 8.6;     // ~80 dB stopband
 constexpr double kPi = 3.14159265358979323846;
 

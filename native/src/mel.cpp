@@ -87,12 +87,14 @@ int32_t oxw_abi_version(void) { return OXW_ABI_VERSION; }
 
 int64_t oxw_mel_num_frames(int64_t n_samples) {
   if (n_samples < 0) return OXW_E_INVALID_ARG;
+  if (n_samples > INT64_MAX - 2 * oxw::kHop) return OXW_E_OVERFLOW;
   return (n_samples + oxw::kHop + oxw::kHop - 1) / oxw::kHop;  // ceil((n + 256) / 256)
 }
 
 int64_t oxw_mel(const float* samples, int64_t n_samples, float* out, int64_t out_capacity) {
   if (n_samples < 0 || (n_samples > 0 && samples == nullptr)) return OXW_E_INVALID_ARG;
   const int64_t n_frames = oxw_mel_num_frames(n_samples);
+  if (n_frames < 0) return n_frames;
   if (n_frames > INT64_MAX / oxw::kBands) return OXW_E_OVERFLOW;
   const int64_t needed = n_frames * oxw::kBands;
   if (out == nullptr || out_capacity < needed) return needed;

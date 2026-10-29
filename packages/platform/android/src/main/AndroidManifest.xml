@@ -1,3 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-  package="com.oxwald.oxwald_platform">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      No permissions are required. Optional, used only if the host app declares and grants them:
+        READ_PHONE_STATE   (API 31+) - TelephonyCallback call-state listener; otherwise audio-mode listener is used.
+        BLUETOOTH_CONNECT  (API 31+) - bonded device class (car detection); otherwise bluetoothSpeaker.
+    -->
 </manifest>

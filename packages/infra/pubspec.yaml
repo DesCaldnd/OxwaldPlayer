@@ -10,4 +10,5 @@ dependencies:
   oxwald_library: any
   oxwald_player: any
 dev_dependencies:
+  drift: ^2.28.0
   test: ^1.25.0

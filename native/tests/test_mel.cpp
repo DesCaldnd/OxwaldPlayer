@@ -58,6 +58,8 @@ TEST(num_frames) {
   CHECK_EQ(oxw_mel_num_frames(257), 3);
   CHECK_EQ(oxw_mel_num_frames(160000), 626);
   CHECK_EQ(oxw_mel_num_frames(-1), OXW_E_INVALID_ARG);
+  CHECK_EQ(oxw_mel_num_frames(INT64_MAX), OXW_E_OVERFLOW);
+  CHECK_EQ(oxw_mel(nullptr, INT64_MAX / 2, nullptr, 0), OXW_E_INVALID_ARG);
 }
 
 TEST(complex_fft_matches_dft) {

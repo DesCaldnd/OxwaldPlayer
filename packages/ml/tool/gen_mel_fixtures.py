@@ -214,13 +214,12 @@ def main():
     if native:
         x44 = musicish(10.0, 44100, seed=5)
         ours = native[1](x44, 1, 44100)
-        theirs = es.Resample(inputSampleRate=44100, outputSampleRate=16000, quality=0)(x44)
-        m = min(len(ours), len(theirs))
-        mo, mt = log_mel(ours[:m]), log_mel(theirs[:m])
-        d = np.abs(mo - mt)
-        print(f"resample 44.1k->16k vs essentia Resample(q=0): signal max|d|={np.max(np.abs(ours[:m] - theirs[:m])):.2e}; "
-              f"log-mel max|d|={d.max():.2e} (bands<88: {d[:, :88].max():.2e}, mean {d.mean():.2e})")
-
+        for q, label in ((1, "SINC_MEDIUM, MonoLoader default"), (0, "SINC_BEST")):
+            theirs = es.Resample(inputSampleRate=44100, outputSampleRate=16000, quality=q)(x44)
+            m = min(len(ours), len(theirs))
+            d = np.abs(log_mel(ours[:m]) - log_mel(theirs[:m]))
+            print(f"resample 44.1k->16k vs essentia Resample(quality={q}, {label}): log-mel max|d|={d.max():.2e} "
+                  f"(bands<94: {d[:, :94].max():.2e}), mean {d.mean():.2e}")
 
 if __name__ == "__main__":
     main()

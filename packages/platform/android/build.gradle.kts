@@ -1,4 +1,4 @@
-group = "com.oxwald.oxwald_platform"
+group = "com.oxwald.platform"
 version = "1.0-SNAPSHOT"
 
 buildscript {
@@ -26,7 +26,7 @@ plugins {
 }
 
 android {
-    namespace = "com.oxwald.oxwald_platform"
+    namespace = "com.oxwald.platform"
 
     compileSdk = 36
 
@@ -45,15 +45,13 @@ android {
     }
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 26
     }
 
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
             all {
-                it.useJUnitPlatform()
-
                 it.outputs.upToDateWhen { false }
 
                 it.testLogging {
@@ -72,6 +70,5 @@ kotlin {
 }
 
 dependencies {
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
-    testImplementation("org.mockito:mockito-core:5.0.0")
+    testImplementation("junit:junit:4.13.2")
 }

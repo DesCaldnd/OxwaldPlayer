@@ -80,9 +80,11 @@ OXW_API int64_t oxw_resample_num_out(int64_t n_frames, int32_t in_rate);
 
 /*
  * Interleaved float PCM [n_frames][channels] at in_rate Hz -> 16 kHz mono (mean of channels).
- * Kaiser-windowed sinc low-pass (beta 8.6, ~80 dB stopband, passband to 0.95 * min(Nyquist)),
- * 32 zero crossings, polyphase table of 512 phases with linear interpolation; samples outside
- * the input are treated as zero. in_rate == 16000 is a plain downmix/copy.
+ * Kaiser-windowed sinc low-pass (beta 8.6, ~80 dB stopband, cutoff 0.92 * the lower Nyquist,
+ * 32 zero crossings), polyphase table of 512 phases per zero crossing with linear interpolation;
+ * samples outside the input are treated as zero. in_rate == 16000 is a plain downmix/copy.
+ * Matches Essentia MonoLoader's default resampler (libsamplerate SINC_MEDIUM) to a log-mel
+ * mean |d| of ~1e-4 (top two bands up to ~0.1).
  * Returns the number of output samples needed (oxw_resample_num_out).
  */
 OXW_API int64_t oxw_resample_to_16k_mono(const float* interleaved, int64_t n_frames, int32_t channels,
