@@ -3,6 +3,5 @@ template-arb-file: app_ru.arb
 output-dir: lib/l10n/generated
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
-synthetic-package: false
 nullable-getter: false
 preferred-supported-locales: [ru]

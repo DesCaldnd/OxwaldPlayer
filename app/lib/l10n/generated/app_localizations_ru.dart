@@ -1,0 +1,1545 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appName => 'OxwaldPlayer';
+
+  @override
+  String get commonBack => 'Назад';
+
+  @override
+  String get commonClose => 'Закрыть';
+
+  @override
+  String get commonCancel => 'Отмена';
+
+  @override
+  String get commonMore => 'Ещё';
+
+  @override
+  String get commonSearch => 'Поиск';
+
+  @override
+  String get commonPlay => 'Играть';
+
+  @override
+  String get commonPause => 'Пауза';
+
+  @override
+  String get commonNext => 'Следующий';
+
+  @override
+  String commonNextWithTitle(String title) {
+    return 'Следующий: $title';
+  }
+
+  @override
+  String get commonPrevious => 'Предыдущий';
+
+  @override
+  String get commonShuffle => 'Перемешать';
+
+  @override
+  String get commonWave => 'Волна';
+
+  @override
+  String get commonCollapse => 'Свернуть';
+
+  @override
+  String get commonDelete => 'Удалить';
+
+  @override
+  String get commonSettings => 'Настройки';
+
+  @override
+  String get commonTrackActions => 'Действия с треком';
+
+  @override
+  String get commonNewForYou => 'Новое для вас';
+
+  @override
+  String commonMetaJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String commonCommaJoin(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String commonProgressOf(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString / $totalString';
+  }
+
+  @override
+  String commonPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String commonSpeed(String value) {
+    return '$value×';
+  }
+
+  @override
+  String commonRemainingTime(String time) {
+    return '−$time';
+  }
+
+  @override
+  String commonTracks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString трека',
+      many: '$countString треков',
+      few: '$countString трека',
+      one: '$countString трек',
+      zero: '$countString треков',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonAlbums(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString альбома',
+      many: '$countString альбомов',
+      few: '$countString альбома',
+      one: '$countString альбом',
+      zero: '$countString альбомов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFolders(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString папки',
+      many: '$countString папок',
+      few: '$countString папки',
+      one: '$countString папка',
+      zero: '$countString папок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFiles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString файла',
+      many: '$countString файлов',
+      few: '$countString файла',
+      one: '$countString файл',
+      zero: '$countString файлов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonBooks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString книги',
+      many: '$countString книг',
+      few: '$countString книги',
+      one: '$countString книга',
+      zero: '$countString книг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonAudiobooks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString аудиокниги',
+      many: '$countString аудиокниг',
+      few: '$countString аудиокниги',
+      one: '$countString аудиокнига',
+      zero: '$countString аудиокниг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonEvents(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString события',
+      many: '$countString событий',
+      few: '$countString события',
+      one: '$countString событие',
+      zero: '$countString событий',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonDurationHm(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String commonDurationH(int hours) {
+    return '$hours ч';
+  }
+
+  @override
+  String commonDurationM(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String commonDaysAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString дня назад',
+      many: '$countString дней назад',
+      few: '$countString дня назад',
+      one: '$countString день назад',
+      zero: '$countString дней назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonMinutesAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString минуты назад',
+      many: '$countString минут назад',
+      few: '$countString минуты назад',
+      one: '$countString минуту назад',
+      zero: '$countString минут назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonYesterday => 'вчера';
+
+  @override
+  String get commonToday => 'сегодня';
+
+  @override
+  String get navMusic => 'Музыка';
+
+  @override
+  String get navBooks => 'Книги';
+
+  @override
+  String get navPlaylists => 'Плейлисты';
+
+  @override
+  String get navDiscover => 'Обзор';
+
+  @override
+  String get navMe => 'Я';
+
+  @override
+  String get navSections => 'Разделы';
+
+  @override
+  String get miniPlayerOpen => 'Открыть плеер';
+
+  @override
+  String get miniPlayerNothing => 'Ничего не играет';
+
+  @override
+  String get musicTitle => 'Музыка';
+
+  @override
+  String get musicSort => 'Сортировка';
+
+  @override
+  String get musicGrouping => 'Группировка';
+
+  @override
+  String get musicGroupAll => 'Все';
+
+  @override
+  String get musicGroupFolders => 'Папки';
+
+  @override
+  String get musicGroupArtists => 'Исполнители';
+
+  @override
+  String get musicGroupAlbums => 'Альбомы';
+
+  @override
+  String musicSummary(String tracks, int hours) {
+    return '$tracks · $hours ч';
+  }
+
+  @override
+  String get musicShuffle => 'Перемешать';
+
+  @override
+  String get musicWave => 'Волна';
+
+  @override
+  String get musicMoodAnalysisCharging => 'Анализ настроения · на зарядке';
+
+  @override
+  String get musicTrackLikedSuffix => '♥';
+
+  @override
+  String get musicTrackNeverPlayed => 'не играл';
+
+  @override
+  String get musicAlphabetIndex => 'Алфавитный указатель';
+
+  @override
+  String get foldersStorageRoot => 'Память';
+
+  @override
+  String get foldersPlayFolder => 'Играть папку';
+
+  @override
+  String get foldersShuffle => 'Вперемешку';
+
+  @override
+  String foldersTracksInFolder(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ТРЕКИ В ПАПКЕ · $countString';
+  }
+
+  @override
+  String get albumsViewToggle => 'Вид: сетка или список';
+
+  @override
+  String get albumsSortByYear => 'По году';
+
+  @override
+  String get selectionCancel => 'Отменить выбор';
+
+  @override
+  String selectionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Выбрано: $countString';
+  }
+
+  @override
+  String get selectionSelectAll => 'Выбрать все';
+
+  @override
+  String get selectionAll => 'Все';
+
+  @override
+  String get selectionPlay => 'Играть';
+
+  @override
+  String get selectionPlayNext => 'Далее';
+
+  @override
+  String get selectionPlayLast => 'В конец';
+
+  @override
+  String get selectionTags => 'Теги';
+
+  @override
+  String get selectionAddToPlaylist => 'Добавить в плейлист';
+
+  @override
+  String get selectionNewPlaylist => 'Новый плейлист';
+
+  @override
+  String selectionDuplicateHint(
+    String playlist,
+    int existing,
+    int total,
+    int rest,
+  ) {
+    final intl.NumberFormat existingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String existingString = existingNumberFormat.format(existing);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+    final intl.NumberFormat restNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String restString = restNumberFormat.format(rest);
+
+    return 'В «$playlist» уже есть $existingString из $totalString — добавить остальные $restString?';
+  }
+
+  @override
+  String tagEditorTitle(String tracks) {
+    return 'Теги · $tracks';
+  }
+
+  @override
+  String tagEditorChangedFields(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Изменено полей: $countString';
+  }
+
+  @override
+  String get tagEditorFromGallery => 'Из галереи';
+
+  @override
+  String get tagEditorCopyFromTrack => 'Скопировать с трека…';
+
+  @override
+  String get tagEditorRemoveCover => 'Удалить обложку';
+
+  @override
+  String get tagEditorArtist => 'Исполнитель';
+
+  @override
+  String get tagEditorAlbum => 'Альбом';
+
+  @override
+  String get tagEditorTrackTitle => 'Название';
+
+  @override
+  String get tagEditorYear => 'Год';
+
+  @override
+  String get tagEditorGenre => 'Жанр';
+
+  @override
+  String get tagEditorMixed => '‹разные›';
+
+  @override
+  String get tagEditorNumberSequentially => 'Номера по порядку';
+
+  @override
+  String get tagEditorFromFileName => 'Из имени файла';
+
+  @override
+  String get tagEditorPreview => 'Предпросмотр';
+
+  @override
+  String tagEditorAndMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'и ещё $countString трека',
+      many: 'и ещё $countString треков',
+      few: 'и ещё $countString трека',
+      one: 'и ещё $countString трек',
+      zero: 'и ещё $countString треков',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagEditorSaveToFiles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранить в $countString файла',
+      many: 'Сохранить в $countString файлов',
+      few: 'Сохранить в $countString файла',
+      one: 'Сохранить в $countString файл',
+      zero: 'Сохранить в $countString файлов',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTitle => 'Найдём вашу музыку';
+
+  @override
+  String get onboardingSubtitle =>
+      'Всё хранится и анализируется только на телефоне.';
+
+  @override
+  String get onboardingAudioAccess => 'Доступ к аудио';
+
+  @override
+  String get onboardingGranted => 'Разрешено';
+
+  @override
+  String get onboardingScanFolders => 'Папки для сканирования';
+
+  @override
+  String get onboardingAddFolder => '+ Папка';
+
+  @override
+  String onboardingSkipShort(int seconds) {
+    return 'Не считать музыкой файлы короче $seconds с';
+  }
+
+  @override
+  String get onboardingContext => 'Контекст для рекомендаций';
+
+  @override
+  String get onboardingContextCaption =>
+      'Погода, время, место — чтобы угадывать настроение';
+
+  @override
+  String get onboardingLocationWeather => 'Геопозиция и погода';
+
+  @override
+  String get onboardingWorkCalendar => 'Производственный календарь';
+
+  @override
+  String get onboardingScanning => 'Сканирование…';
+
+  @override
+  String onboardingFound(String tracks, String books) {
+    return 'Найдено: $tracks, $books';
+  }
+
+  @override
+  String get onboardingGoToMusic => 'Перейти к музыке';
+
+  @override
+  String get playerCollapse => 'Свернуть';
+
+  @override
+  String get playerWaveOverline => 'ВОЛНА';
+
+  @override
+  String playerWaveSource(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'по $countString вашим трекам',
+      many: 'по $countString вашим трекам',
+      few: 'по $countString вашим трекам',
+      one: 'по $countString вашему треку',
+      zero: 'по $countString вашим трекам',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playerTrackMenu => 'Меню трека';
+
+  @override
+  String get playerContextEvening => 'Вечер';
+
+  @override
+  String get playerContextWeekday => 'Будний';
+
+  @override
+  String playerContextWeather(String condition, int temperature) {
+    return '$condition, $temperature°';
+  }
+
+  @override
+  String get playerWeatherCloudy => 'Пасмурно';
+
+  @override
+  String get playerDislike => 'Дизлайк';
+
+  @override
+  String get playerLike => 'Лайк';
+
+  @override
+  String get playerShuffle => 'Перемешать';
+
+  @override
+  String get playerPrevious => 'Предыдущий';
+
+  @override
+  String get playerPause => 'Пауза';
+
+  @override
+  String get playerPlay => 'Играть';
+
+  @override
+  String get playerNext => 'Следующий';
+
+  @override
+  String get playerRepeatAll => 'Повтор: все';
+
+  @override
+  String get playerRepeatOne => 'Повтор: один';
+
+  @override
+  String get playerRepeatOff => 'Повтор: выкл';
+
+  @override
+  String get playerDockSpeed => 'скорость';
+
+  @override
+  String get playerDockTimer => 'таймер';
+
+  @override
+  String get playerDockWave => 'волна';
+
+  @override
+  String get playerDockQueue => 'очередь';
+
+  @override
+  String get moodDark => 'тёмное';
+
+  @override
+  String get moodEpic => 'эпичное';
+
+  @override
+  String get moodGloomy => 'мрачное';
+
+  @override
+  String get moodMelancholic => 'меланхоличное';
+
+  @override
+  String get moodSlow => 'медленное';
+
+  @override
+  String get moodFemaleVocal => 'женский вокал';
+
+  @override
+  String get queueBackToPlayer => 'Назад к плееру';
+
+  @override
+  String get queueTitle => 'Очередь';
+
+  @override
+  String get queueMore => 'Ещё';
+
+  @override
+  String get queueWave => 'Волна';
+
+  @override
+  String get queueShuffle => 'Рандом';
+
+  @override
+  String get queueRepeatAll => 'Повтор: все';
+
+  @override
+  String get queueRepeatOff => 'Повтор: выкл';
+
+  @override
+  String get queueNowPlaying => 'СЕЙЧАС ИГРАЕТ';
+
+  @override
+  String queueAddedByYou(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ДОБАВЛЕНО ВАМИ · $countString';
+  }
+
+  @override
+  String get queueCountedInWave => 'учтено в волне';
+
+  @override
+  String queueWaveByTracks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ВОЛНА · ПО $countString ТРЕКАМ',
+      many: 'ВОЛНА · ПО $countString ТРЕКАМ',
+      few: 'ВОЛНА · ПО $countString ТРЕКАМ',
+      one: 'ВОЛНА · ПО $countString ТРЕКУ',
+      zero: 'ВОЛНА · ПО $countString ТРЕКАМ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueNewShare(int percent) {
+    return 'новое ≈ $percent%';
+  }
+
+  @override
+  String get queueDrag => 'Перетащить';
+
+  @override
+  String get queueDelete => 'Удалить';
+
+  @override
+  String get queueLongNotPlayed => 'давно не слушали';
+
+  @override
+  String get queueNewForYou => 'новое для вас';
+
+  @override
+  String get queueClearNext => 'Очистить следующие';
+
+  @override
+  String get queueToPlaylist => 'В плейлист';
+
+  @override
+  String get queueNextLabel => 'следующий';
+
+  @override
+  String get queueRemove => 'Убрать из очереди';
+
+  @override
+  String get queueSurpriseTitle => 'Дальше — сюрприз';
+
+  @override
+  String queueSurpriseBody(String tracks, String source) {
+    return 'Ещё $tracks из «$source» в случайном порядке. Каждый прозвучит один раз.';
+  }
+
+  @override
+  String get queueAllTracksSource => 'Все треки';
+
+  @override
+  String get queueShowOnce => 'Показать один раз';
+
+  @override
+  String get queueReshuffle => 'Перемешать заново';
+
+  @override
+  String get queueHideShuffled => 'Скрывать перемешанную очередь';
+
+  @override
+  String get queueHideShuffledCaption =>
+      'Следующий трек не виден и в уведомлении';
+
+  @override
+  String get speedClose => 'Закрыть';
+
+  @override
+  String get speedShort => 'Скорость';
+
+  @override
+  String get speedTitle => 'Скорость воспроизведения';
+
+  @override
+  String speedSlower(String step) {
+    return 'Медленнее на $step';
+  }
+
+  @override
+  String speedFaster(String step) {
+    return 'Быстрее на $step';
+  }
+
+  @override
+  String get speedNormal => 'Обычная';
+
+  @override
+  String get speedKeepPitch => 'Сохранять тон';
+
+  @override
+  String get speedKeepPitchCaption => 'Голос не становится выше';
+
+  @override
+  String get speedFootnote =>
+      'Для музыки — общая скорость. У каждой книги — своя.';
+
+  @override
+  String get timerTitle => 'Таймер сна';
+
+  @override
+  String get timerByTime => 'По времени';
+
+  @override
+  String get timerByTracks => 'По трекам';
+
+  @override
+  String get timerMinutesUnit => 'мин';
+
+  @override
+  String get timerEndOfTrack => 'Конец трека';
+
+  @override
+  String get timerStopAfterTracks => 'По трекам: остановить после';
+
+  @override
+  String get timerLess => 'Меньше';
+
+  @override
+  String get timerMore => 'Больше';
+
+  @override
+  String timerFadeOut(int seconds) {
+    return 'Плавно затихать ($seconds с)';
+  }
+
+  @override
+  String timerShakeExtend(int minutes) {
+    return 'Встряхнуть — +$minutes мин';
+  }
+
+  @override
+  String get timerStart => 'Запустить';
+
+  @override
+  String get modesShort => 'Режимы';
+
+  @override
+  String get modesTitle => 'Воспроизведение';
+
+  @override
+  String get modesSource => 'ИСТОЧНИК';
+
+  @override
+  String get modesNormalQueue => 'Обычная очередь';
+
+  @override
+  String get modesWave => 'Волна';
+
+  @override
+  String get modesOrder => 'ПОРЯДОК';
+
+  @override
+  String get modesInOrder => 'По очереди';
+
+  @override
+  String get modesShuffle => 'Рандом';
+
+  @override
+  String get modesRepeat => 'ПОВТОР';
+
+  @override
+  String get modesRepeatOff => 'Не повторять';
+
+  @override
+  String get modesRepeatAll => 'Все';
+
+  @override
+  String get modesRepeatOne => 'Один';
+
+  @override
+  String get modesWaveSeeds => 'Волна строится по трекам';
+
+  @override
+  String modesWaveContext(String factors) {
+    return 'Учитывает: $factors.';
+  }
+
+  @override
+  String modesBalance(int familiar, int fresh) {
+    return 'привычное $familiar · новое $fresh';
+  }
+
+  @override
+  String get modesBalanceFootnote =>
+      'Баланс подбирается сам по тому, что вы дослушиваете.';
+
+  @override
+  String get eqTitle => 'Эквалайзер';
+
+  @override
+  String eqProfile(String name) {
+    return 'Профиль: $name';
+  }
+
+  @override
+  String get eqProfileHeadphones => 'Наушники';
+
+  @override
+  String get eqProfileAuto => 'Переключается сам при подключении';
+
+  @override
+  String get eqPresetFlat => 'Ровно';
+
+  @override
+  String get eqPresetBass => 'Бас';
+
+  @override
+  String get eqPresetVocal => 'Вокал';
+
+  @override
+  String get eqPresetRock => 'Рок';
+
+  @override
+  String get eqPresetSpeech => 'Речь';
+
+  @override
+  String get eqPresetCustom => '+ Свой';
+
+  @override
+  String eqDb(String value) {
+    return '$value дБ';
+  }
+
+  @override
+  String eqKiloHertz(String value) {
+    return '$valueк';
+  }
+
+  @override
+  String get eqPreamp => 'Предусилитель';
+
+  @override
+  String get eqPreampCaption =>
+      'Снижает громкость, чтобы усиление баса не хрипело.';
+
+  @override
+  String get lyricsCollapse => 'Свернуть текст';
+
+  @override
+  String lyricsSavedAs(String source) {
+    return '$source · сохранено как .lrc';
+  }
+
+  @override
+  String get lyricsTapHint => 'тап по строке — перемотка';
+
+  @override
+  String get booksTitle => 'Книги';
+
+  @override
+  String get booksContinue => 'ПРОДОЛЖИТЬ';
+
+  @override
+  String booksChapterOf(int current, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Глава $current из $totalString';
+  }
+
+  @override
+  String booksRemaining(String time) {
+    return 'осталось $time';
+  }
+
+  @override
+  String booksRemainingAtSpeed(String time, String speed, String timeAtSpeed) {
+    return 'осталось $time · при $speed× — $timeAtSpeed';
+  }
+
+  @override
+  String booksFilterListening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Слушаю · $countString';
+  }
+
+  @override
+  String booksFilterNotStarted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Не начаты · $countString';
+  }
+
+  @override
+  String booksFilterFinished(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Прослушаны · $countString';
+  }
+
+  @override
+  String booksDurationRemaining(String duration, String remaining) {
+    return '$duration · осталось $remaining';
+  }
+
+  @override
+  String booksDurationNotStarted(String duration) {
+    return '$duration · не начата';
+  }
+
+  @override
+  String get booksHint =>
+      'Найдено автоматически: длинные файлы, тег «Audiobook», папки с главами. Неверно? Долгое нажатие → «Это музыка».';
+
+  @override
+  String get booksIsMusic => 'Это музыка';
+
+  @override
+  String get bookPlayerOverline => 'АУДИОКНИГА';
+
+  @override
+  String get bookPlayerBookmarks => 'Закладки';
+
+  @override
+  String bookPlayerChapter(int number, String title) {
+    return 'Глава $number · «$title»';
+  }
+
+  @override
+  String get bookPlayerWholeBook => 'Вся книга';
+
+  @override
+  String bookPlayerRemainingAtSpeed(
+    String time,
+    String timeAtSpeed,
+    String speed,
+  ) {
+    return 'осталось $time ($timeAtSpeed при $speed×)';
+  }
+
+  @override
+  String bookPlayerChapterElapsed(String time) {
+    return '$time главы';
+  }
+
+  @override
+  String get bookPlayerPrevChapter => 'Предыдущая глава';
+
+  @override
+  String get bookPlayerNextChapter => 'Следующая глава';
+
+  @override
+  String bookPlayerBack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Назад $countString секунды',
+      many: 'Назад $countString секунд',
+      few: 'Назад $countString секунды',
+      one: 'Назад $countString секунду',
+      zero: 'Назад $countString секунд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookPlayerForward(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вперёд $countString секунды',
+      many: 'Вперёд $countString секунд',
+      few: 'Вперёд $countString секунды',
+      one: 'Вперёд $countString секунду',
+      zero: 'Вперёд $countString секунд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookPlayerPlay => 'Играть';
+
+  @override
+  String get bookPlayerDockSpeed => 'скорость';
+
+  @override
+  String get bookPlayerEndOfChapter => 'конец гл.';
+
+  @override
+  String get bookPlayerDockTimer => 'таймер';
+
+  @override
+  String get bookPlayerDockChapters => 'главы';
+
+  @override
+  String get bookPlayerDockBookmark => 'закладка';
+
+  @override
+  String get playlistsTitle => 'Плейлисты';
+
+  @override
+  String get playlistsNew => 'Новый плейлист';
+
+  @override
+  String get playlistsSmartSection => 'СОБИРАЮТСЯ САМИ';
+
+  @override
+  String get playlistsLiked => 'Понравившиеся';
+
+  @override
+  String get playlistsThisEvening => 'Под этот вечер';
+
+  @override
+  String get playlistsByContext => 'по контексту';
+
+  @override
+  String get playlistsDownloadedNotPlayed => 'Скачал, но не слушал';
+
+  @override
+  String get playlistsMine => 'МОИ';
+
+  @override
+  String get playlistsPlay => 'Играть плейлист';
+
+  @override
+  String get playlistsImportM3u => 'Импорт M3U';
+
+  @override
+  String get playlistsExport => 'Экспорт';
+
+  @override
+  String get statsTitle => 'Я';
+
+  @override
+  String get statsTransfer => 'Перенос данных';
+
+  @override
+  String get statsSettings => 'Настройки';
+
+  @override
+  String get statsWeek => 'Неделя';
+
+  @override
+  String get statsMonth => 'Месяц';
+
+  @override
+  String get statsYear => 'Год';
+
+  @override
+  String get statsAllTime => 'Всё время';
+
+  @override
+  String get statsListenedLabel => 'слушали';
+
+  @override
+  String statsPlaysLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'прослушивания',
+      many: 'прослушиваний',
+      few: 'прослушивания',
+      one: 'прослушивание',
+      zero: 'прослушиваний',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsLibraryLabel => 'библиотеки';
+
+  @override
+  String get statsMinutesPerDay => 'Минут в день';
+
+  @override
+  String get statsMoodMap => 'Карта настроения';
+
+  @override
+  String get statsMoodEnergetic => 'энергично';
+
+  @override
+  String get statsMoodBright => 'светло';
+
+  @override
+  String get statsTopArtists => 'Топ исполнителей';
+
+  @override
+  String get statsNeverOpened => 'Ни разу не открывались';
+
+  @override
+  String statsNeverOpenedCaption(String tracks, int percent) {
+    return '$tracks · $percent% библиотеки';
+  }
+
+  @override
+  String get statsForgottenFavorites => 'Забытые любимые';
+
+  @override
+  String statsForgottenCaption(String tracks, int days) {
+    return '$tracks: много слушали, но > $days дней назад';
+  }
+
+  @override
+  String get trackStatsTitle => 'О треке';
+
+  @override
+  String trackStatsPlaysLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'прослушивания',
+      many: 'прослушиваний',
+      few: 'прослушивания',
+      one: 'прослушивание',
+      zero: 'прослушиваний',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackStatsTotalLabel => 'всего';
+
+  @override
+  String trackStatsQuickSkipsLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'быстрых пропуска',
+      many: 'быстрых пропусков',
+      few: 'быстрых пропуска',
+      one: 'быстрый пропуск',
+      zero: 'быстрых пропусков',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackStatsFirst(String date) {
+    return 'Впервые: $date';
+  }
+
+  @override
+  String trackStatsLast(String when) {
+    return 'Последний раз: $when';
+  }
+
+  @override
+  String get trackStatsByMonth => 'По месяцам';
+
+  @override
+  String get trackStatsWhenYouListen => 'Когда вы его слушаете';
+
+  @override
+  String get trackStatsEveningNight => 'Вечер, ночь';
+
+  @override
+  String get trackStatsCloudyRain => 'Пасмурно, дождь';
+
+  @override
+  String get trackStatsAutumnWinter => 'Осень, зима';
+
+  @override
+  String get trackStatsHome => 'Дома';
+
+  @override
+  String get trackStatsProfileHint =>
+      'Профиль выраженный: волна ставит его вечером и в непогоду.';
+
+  @override
+  String get trackStatsWaveFromTrack => 'Волна от этого трека';
+
+  @override
+  String get discoverTitle => 'Обзор';
+
+  @override
+  String get discoverSubtitle =>
+      'Что скачать — по вашей библиотеке. Обновлено сегодня.';
+
+  @override
+  String get discoverLegalSection => 'МОЖНО СКАЧАТЬ ЛЕГАЛЬНО';
+
+  @override
+  String discoverAlbumMeta(String artist, String tracks) {
+    return '$artist · альбом · $tracks';
+  }
+
+  @override
+  String discoverTrackMeta(String artist) {
+    return '$artist · трек';
+  }
+
+  @override
+  String discoverSimilarTo(String artists) {
+    return 'Похоже на $artists';
+  }
+
+  @override
+  String get discoverDownload => 'Скачать';
+
+  @override
+  String get discoverDownloadAlbum => 'Скачать альбом';
+
+  @override
+  String get discoverFindYourself => 'НАЙДИТЕ САМИ';
+
+  @override
+  String get discoverCopyTitle => 'Скопировать название';
+
+  @override
+  String discoverReasonHaveAlbums(int owned, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString альбомов',
+      one: '$totalString альбома',
+    );
+    return 'У вас $owned из $_temp0';
+  }
+
+  @override
+  String discoverReasonListenedWith(String artist) {
+    return 'Слушают вместе с $artist';
+  }
+
+  @override
+  String get discoverReasonNewRelease => 'Новый релиз любимого исполнителя';
+
+  @override
+  String get discoverReasonEarlyAlbum => 'Ранний альбом, которого нет';
+
+  @override
+  String discoverArtistPrefix(String name) {
+    return 'Исполнитель: $name';
+  }
+
+  @override
+  String discoverSingleYear(String year) {
+    return '(сингл, $year)';
+  }
+
+  @override
+  String get transferTitle => 'Перенос на новый телефон';
+
+  @override
+  String get transferSend => 'Отправить';
+
+  @override
+  String get transferReceive => 'Получить';
+
+  @override
+  String get transferWhat => 'Что перенести';
+
+  @override
+  String get transferListeningStats => 'Статистика прослушиваний';
+
+  @override
+  String get transferLikes => 'Лайки и дизлайки';
+
+  @override
+  String get transferPlaylistsQueue => 'Плейлисты и очередь';
+
+  @override
+  String get transferBookProgress => 'Прогресс аудиокниг';
+
+  @override
+  String get transferMoodModel => 'Анализ настроения и обученная модель';
+
+  @override
+  String get transferAudioFiles => 'Передать аудиофайлы';
+
+  @override
+  String transferAudioSize(String size, int minutes) {
+    return '$size ГБ · ~$minutes мин';
+  }
+
+  @override
+  String get transferQrTitle => 'QR-код для подключения';
+
+  @override
+  String get transferQrSubtitle => 'Отсканируйте на новом телефоне';
+
+  @override
+  String get transferQrBody =>
+      'Оба телефона в одной Wi‑Fi сети. Соединение зашифровано, код одноразовый.';
+
+  @override
+  String get transferSaveFile => 'Сохранить файлом (.oxbak)';
+
+  @override
+  String get transferFootnote =>
+      'На новом телефоне треки сопоставятся по пути, хэшу и тегам. Если файлы уже есть — переносится только статистика.';
+
+  @override
+  String get settingsTitle => 'Настройки';
+
+  @override
+  String get settingsPlaybackSection => 'ВОСПРОИЗВЕДЕНИЕ';
+
+  @override
+  String get settingsAudioFocus => 'Когда другое приложение берёт звук';
+
+  @override
+  String get settingsAudioFocusCaption => 'Например, запись видео';
+
+  @override
+  String get settingsAudioFocusValue => 'Играть, кроме звонков';
+
+  @override
+  String get settingsGapless => 'Gapless';
+
+  @override
+  String get settingsNormalization => 'Выравнивание громкости';
+
+  @override
+  String get settingsNormalizationAlbum => 'По альбому';
+
+  @override
+  String get settingsCrossfade => 'Кроссфейд';
+
+  @override
+  String settingsSeconds(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get settingsSmartSection => 'УМНАЯ ЧАСТЬ';
+
+  @override
+  String get settingsMoodAnalysis => 'Анализ настроения';
+
+  @override
+  String settingsMoodWaitingCharge(String progress) {
+    return '$progress · ждёт зарядки';
+  }
+
+  @override
+  String get settingsRunNow => 'Запустить сейчас';
+
+  @override
+  String get settingsAnalyzeOnCharge => 'Анализировать только на зарядке';
+
+  @override
+  String get settingsPersonalModel => 'Персональная модель';
+
+  @override
+  String settingsModelTrained(int count, String when) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обучена на $countString прослушиваниях · $when',
+      many: 'Обучена на $countString прослушиваниях · $when',
+      few: 'Обучена на $countString прослушиваниях · $when',
+      one: 'Обучена на $countString прослушивании · $when',
+      zero: 'Обучена на $countString прослушиваниях · $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsExportTraining => 'Экспорт данных для обучения на ПК';
+
+  @override
+  String get settingsContextSection => 'КОНТЕКСТ';
+
+  @override
+  String get settingsWeatherLocation => 'Погода и геопозиция';
+
+  @override
+  String get settingsHomeWork => 'Дом и работа';
+
+  @override
+  String get settingsAutoDetected => 'Определены автоматически';
+
+  @override
+  String get settingsLibrarySection => 'БИБЛИОТЕКА';
+
+  @override
+  String get settingsFolders => 'Папки';
+
+  @override
+  String settingsFoldersExcluded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString исключены',
+      many: '$countString исключено',
+      few: '$countString исключены',
+      one: '$countString исключена',
+      zero: '$countString исключено',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRescan => 'Пересканировать';
+
+  @override
+  String settingsVersion(String version) {
+    return 'OxwaldPlayer $version · проверить обновления';
+  }
+}

@@ -1,0 +1,1504 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'OxwaldPlayer';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonMore => 'More';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonPlay => 'Play';
+
+  @override
+  String get commonPause => 'Pause';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String commonNextWithTitle(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get commonPrevious => 'Previous';
+
+  @override
+  String get commonShuffle => 'Shuffle';
+
+  @override
+  String get commonWave => 'Wave';
+
+  @override
+  String get commonCollapse => 'Collapse';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonSettings => 'Settings';
+
+  @override
+  String get commonTrackActions => 'Track actions';
+
+  @override
+  String get commonNewForYou => 'New for you';
+
+  @override
+  String commonMetaJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String commonCommaJoin(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String commonProgressOf(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString / $totalString';
+  }
+
+  @override
+  String commonPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String commonSpeed(String value) {
+    return '$value×';
+  }
+
+  @override
+  String commonRemainingTime(String time) {
+    return '−$time';
+  }
+
+  @override
+  String commonTracks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tracks',
+      one: '$countString track',
+      zero: '$countString tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonAlbums(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString albums',
+      one: '$countString album',
+      zero: '$countString albums',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFolders(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString folders',
+      one: '$countString folder',
+      zero: '$countString folders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFiles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString files',
+      one: '$countString file',
+      zero: '$countString files',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonBooks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString books',
+      one: '$countString book',
+      zero: '$countString books',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonAudiobooks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString audiobooks',
+      one: '$countString audiobook',
+      zero: '$countString audiobooks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonEvents(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString events',
+      one: '$countString event',
+      zero: '$countString events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonDurationHm(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String commonDurationH(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String commonDurationM(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String commonDaysAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString days ago',
+      one: '$countString day ago',
+      zero: '$countString days ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonMinutesAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes ago',
+      one: '$countString minute ago',
+      zero: '$countString minutes ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonYesterday => 'yesterday';
+
+  @override
+  String get commonToday => 'today';
+
+  @override
+  String get navMusic => 'Music';
+
+  @override
+  String get navBooks => 'Books';
+
+  @override
+  String get navPlaylists => 'Playlists';
+
+  @override
+  String get navDiscover => 'Discover';
+
+  @override
+  String get navMe => 'Me';
+
+  @override
+  String get navSections => 'Sections';
+
+  @override
+  String get miniPlayerOpen => 'Open player';
+
+  @override
+  String get miniPlayerNothing => 'Nothing playing';
+
+  @override
+  String get musicTitle => 'Music';
+
+  @override
+  String get musicSort => 'Sort';
+
+  @override
+  String get musicGrouping => 'Grouping';
+
+  @override
+  String get musicGroupAll => 'All';
+
+  @override
+  String get musicGroupFolders => 'Folders';
+
+  @override
+  String get musicGroupArtists => 'Artists';
+
+  @override
+  String get musicGroupAlbums => 'Albums';
+
+  @override
+  String musicSummary(String tracks, int hours) {
+    return '$tracks · $hours h';
+  }
+
+  @override
+  String get musicShuffle => 'Shuffle';
+
+  @override
+  String get musicWave => 'Wave';
+
+  @override
+  String get musicMoodAnalysisCharging => 'Mood analysis · while charging';
+
+  @override
+  String get musicTrackLikedSuffix => '♥';
+
+  @override
+  String get musicTrackNeverPlayed => 'never played';
+
+  @override
+  String get musicAlphabetIndex => 'Alphabet index';
+
+  @override
+  String get foldersStorageRoot => 'Storage';
+
+  @override
+  String get foldersPlayFolder => 'Play folder';
+
+  @override
+  String get foldersShuffle => 'Shuffled';
+
+  @override
+  String foldersTracksInFolder(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'TRACKS IN FOLDER · $countString';
+  }
+
+  @override
+  String get albumsViewToggle => 'View: grid or list';
+
+  @override
+  String get albumsSortByYear => 'By year';
+
+  @override
+  String get selectionCancel => 'Cancel selection';
+
+  @override
+  String selectionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Selected: $countString';
+  }
+
+  @override
+  String get selectionSelectAll => 'Select all';
+
+  @override
+  String get selectionAll => 'All';
+
+  @override
+  String get selectionPlay => 'Play';
+
+  @override
+  String get selectionPlayNext => 'Play next';
+
+  @override
+  String get selectionPlayLast => 'Add to end';
+
+  @override
+  String get selectionTags => 'Tags';
+
+  @override
+  String get selectionAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get selectionNewPlaylist => 'New playlist';
+
+  @override
+  String selectionDuplicateHint(
+    String playlist,
+    int existing,
+    int total,
+    int rest,
+  ) {
+    final intl.NumberFormat existingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String existingString = existingNumberFormat.format(existing);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+    final intl.NumberFormat restNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String restString = restNumberFormat.format(rest);
+
+    return '“$playlist” already has $existingString of $totalString — add the other $restString?';
+  }
+
+  @override
+  String tagEditorTitle(String tracks) {
+    return 'Tags · $tracks';
+  }
+
+  @override
+  String tagEditorChangedFields(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fields changed: $countString';
+  }
+
+  @override
+  String get tagEditorFromGallery => 'From gallery';
+
+  @override
+  String get tagEditorCopyFromTrack => 'Copy from track…';
+
+  @override
+  String get tagEditorRemoveCover => 'Remove cover';
+
+  @override
+  String get tagEditorArtist => 'Artist';
+
+  @override
+  String get tagEditorAlbum => 'Album';
+
+  @override
+  String get tagEditorTrackTitle => 'Title';
+
+  @override
+  String get tagEditorYear => 'Year';
+
+  @override
+  String get tagEditorGenre => 'Genre';
+
+  @override
+  String get tagEditorMixed => '‹mixed›';
+
+  @override
+  String get tagEditorNumberSequentially => 'Number sequentially';
+
+  @override
+  String get tagEditorFromFileName => 'From file name';
+
+  @override
+  String get tagEditorPreview => 'Preview';
+
+  @override
+  String tagEditorAndMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $countString more tracks',
+      one: 'and $countString more track',
+      zero: 'and $countString more tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagEditorSaveToFiles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save to $countString files',
+      one: 'Save to $countString file',
+      zero: 'Save to $countString files',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingTitle => 'Let\'s find your music';
+
+  @override
+  String get onboardingSubtitle =>
+      'Everything is stored and analysed only on your phone.';
+
+  @override
+  String get onboardingAudioAccess => 'Audio access';
+
+  @override
+  String get onboardingGranted => 'Granted';
+
+  @override
+  String get onboardingScanFolders => 'Folders to scan';
+
+  @override
+  String get onboardingAddFolder => '+ Folder';
+
+  @override
+  String onboardingSkipShort(int seconds) {
+    return 'Don\'t treat files shorter than $seconds s as music';
+  }
+
+  @override
+  String get onboardingContext => 'Context for recommendations';
+
+  @override
+  String get onboardingContextCaption =>
+      'Weather, time, place — to guess the mood';
+
+  @override
+  String get onboardingLocationWeather => 'Location and weather';
+
+  @override
+  String get onboardingWorkCalendar => 'Work calendar';
+
+  @override
+  String get onboardingScanning => 'Scanning…';
+
+  @override
+  String onboardingFound(String tracks, String books) {
+    return 'Found: $tracks, $books';
+  }
+
+  @override
+  String get onboardingGoToMusic => 'Go to music';
+
+  @override
+  String get playerCollapse => 'Collapse';
+
+  @override
+  String get playerWaveOverline => 'WAVE';
+
+  @override
+  String playerWaveSource(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'based on $countString of your tracks',
+      one: 'based on $countString of your tracks',
+      zero: 'based on $countString of your tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playerTrackMenu => 'Track menu';
+
+  @override
+  String get playerContextEvening => 'Evening';
+
+  @override
+  String get playerContextWeekday => 'Weekday';
+
+  @override
+  String playerContextWeather(String condition, int temperature) {
+    return '$condition, $temperature°';
+  }
+
+  @override
+  String get playerWeatherCloudy => 'Cloudy';
+
+  @override
+  String get playerDislike => 'Dislike';
+
+  @override
+  String get playerLike => 'Like';
+
+  @override
+  String get playerShuffle => 'Shuffle';
+
+  @override
+  String get playerPrevious => 'Previous';
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerNext => 'Next';
+
+  @override
+  String get playerRepeatAll => 'Repeat: all';
+
+  @override
+  String get playerRepeatOne => 'Repeat: one';
+
+  @override
+  String get playerRepeatOff => 'Repeat: off';
+
+  @override
+  String get playerDockSpeed => 'speed';
+
+  @override
+  String get playerDockTimer => 'timer';
+
+  @override
+  String get playerDockWave => 'wave';
+
+  @override
+  String get playerDockQueue => 'queue';
+
+  @override
+  String get moodDark => 'dark';
+
+  @override
+  String get moodEpic => 'epic';
+
+  @override
+  String get moodGloomy => 'gloomy';
+
+  @override
+  String get moodMelancholic => 'melancholic';
+
+  @override
+  String get moodSlow => 'slow';
+
+  @override
+  String get moodFemaleVocal => 'female vocals';
+
+  @override
+  String get queueBackToPlayer => 'Back to player';
+
+  @override
+  String get queueTitle => 'Queue';
+
+  @override
+  String get queueMore => 'More';
+
+  @override
+  String get queueWave => 'Wave';
+
+  @override
+  String get queueShuffle => 'Shuffle';
+
+  @override
+  String get queueRepeatAll => 'Repeat: all';
+
+  @override
+  String get queueRepeatOff => 'Repeat: off';
+
+  @override
+  String get queueNowPlaying => 'NOW PLAYING';
+
+  @override
+  String queueAddedByYou(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ADDED BY YOU · $countString';
+  }
+
+  @override
+  String get queueCountedInWave => 'counted in wave';
+
+  @override
+  String queueWaveByTracks(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'WAVE · FROM $countString TRACKS',
+      one: 'WAVE · FROM $countString TRACK',
+      zero: 'WAVE · FROM $countString TRACKS',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueNewShare(int percent) {
+    return 'new ≈ $percent%';
+  }
+
+  @override
+  String get queueDrag => 'Drag';
+
+  @override
+  String get queueDelete => 'Delete';
+
+  @override
+  String get queueLongNotPlayed => 'not played for a while';
+
+  @override
+  String get queueNewForYou => 'new for you';
+
+  @override
+  String get queueClearNext => 'Clear upcoming';
+
+  @override
+  String get queueToPlaylist => 'To playlist';
+
+  @override
+  String get queueNextLabel => 'next';
+
+  @override
+  String get queueRemove => 'Remove from queue';
+
+  @override
+  String get queueSurpriseTitle => 'Up next — a surprise';
+
+  @override
+  String queueSurpriseBody(String tracks, String source) {
+    return '$tracks more from “$source” in random order. Each plays once.';
+  }
+
+  @override
+  String get queueAllTracksSource => 'All tracks';
+
+  @override
+  String get queueShowOnce => 'Show once';
+
+  @override
+  String get queueReshuffle => 'Reshuffle';
+
+  @override
+  String get queueHideShuffled => 'Hide shuffled queue';
+
+  @override
+  String get queueHideShuffledCaption =>
+      'The next track is hidden in the notification too';
+
+  @override
+  String get speedClose => 'Close';
+
+  @override
+  String get speedShort => 'Speed';
+
+  @override
+  String get speedTitle => 'Playback speed';
+
+  @override
+  String speedSlower(String step) {
+    return 'Slower by $step';
+  }
+
+  @override
+  String speedFaster(String step) {
+    return 'Faster by $step';
+  }
+
+  @override
+  String get speedNormal => 'Normal';
+
+  @override
+  String get speedKeepPitch => 'Keep pitch';
+
+  @override
+  String get speedKeepPitchCaption => 'The voice doesn\'t get higher';
+
+  @override
+  String get speedFootnote => 'Music shares one speed. Each book has its own.';
+
+  @override
+  String get timerTitle => 'Sleep timer';
+
+  @override
+  String get timerByTime => 'By time';
+
+  @override
+  String get timerByTracks => 'By tracks';
+
+  @override
+  String get timerMinutesUnit => 'min';
+
+  @override
+  String get timerEndOfTrack => 'End of track';
+
+  @override
+  String get timerStopAfterTracks => 'By tracks: stop after';
+
+  @override
+  String get timerLess => 'Less';
+
+  @override
+  String get timerMore => 'More';
+
+  @override
+  String timerFadeOut(int seconds) {
+    return 'Fade out ($seconds s)';
+  }
+
+  @override
+  String timerShakeExtend(int minutes) {
+    return 'Shake — +$minutes min';
+  }
+
+  @override
+  String get timerStart => 'Start';
+
+  @override
+  String get modesShort => 'Modes';
+
+  @override
+  String get modesTitle => 'Playback';
+
+  @override
+  String get modesSource => 'SOURCE';
+
+  @override
+  String get modesNormalQueue => 'Normal queue';
+
+  @override
+  String get modesWave => 'Wave';
+
+  @override
+  String get modesOrder => 'ORDER';
+
+  @override
+  String get modesInOrder => 'In order';
+
+  @override
+  String get modesShuffle => 'Shuffle';
+
+  @override
+  String get modesRepeat => 'REPEAT';
+
+  @override
+  String get modesRepeatOff => 'Don\'t repeat';
+
+  @override
+  String get modesRepeatAll => 'All';
+
+  @override
+  String get modesRepeatOne => 'One';
+
+  @override
+  String get modesWaveSeeds => 'The wave is built from tracks';
+
+  @override
+  String modesWaveContext(String factors) {
+    return 'Takes into account: $factors.';
+  }
+
+  @override
+  String modesBalance(int familiar, int fresh) {
+    return 'familiar $familiar · new $fresh';
+  }
+
+  @override
+  String get modesBalanceFootnote =>
+      'The balance adjusts itself to what you listen to the end.';
+
+  @override
+  String get eqTitle => 'Equalizer';
+
+  @override
+  String eqProfile(String name) {
+    return 'Profile: $name';
+  }
+
+  @override
+  String get eqProfileHeadphones => 'Headphones';
+
+  @override
+  String get eqProfileAuto => 'Switches automatically on connect';
+
+  @override
+  String get eqPresetFlat => 'Flat';
+
+  @override
+  String get eqPresetBass => 'Bass';
+
+  @override
+  String get eqPresetVocal => 'Vocal';
+
+  @override
+  String get eqPresetRock => 'Rock';
+
+  @override
+  String get eqPresetSpeech => 'Speech';
+
+  @override
+  String get eqPresetCustom => '+ Custom';
+
+  @override
+  String eqDb(String value) {
+    return '$value dB';
+  }
+
+  @override
+  String eqKiloHertz(String value) {
+    return '${value}k';
+  }
+
+  @override
+  String get eqPreamp => 'Preamp';
+
+  @override
+  String get eqPreampCaption =>
+      'Lowers the volume so the bass boost does not distort.';
+
+  @override
+  String get lyricsCollapse => 'Collapse lyrics';
+
+  @override
+  String lyricsSavedAs(String source) {
+    return '$source · saved as .lrc';
+  }
+
+  @override
+  String get lyricsTapHint => 'tap a line to seek';
+
+  @override
+  String get booksTitle => 'Books';
+
+  @override
+  String get booksContinue => 'CONTINUE';
+
+  @override
+  String booksChapterOf(int current, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Chapter $current of $totalString';
+  }
+
+  @override
+  String booksRemaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String booksRemainingAtSpeed(String time, String speed, String timeAtSpeed) {
+    return '$time left · at $speed× — $timeAtSpeed';
+  }
+
+  @override
+  String booksFilterListening(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Listening · $countString';
+  }
+
+  @override
+  String booksFilterNotStarted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Not started · $countString';
+  }
+
+  @override
+  String booksFilterFinished(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Finished · $countString';
+  }
+
+  @override
+  String booksDurationRemaining(String duration, String remaining) {
+    return '$duration · $remaining left';
+  }
+
+  @override
+  String booksDurationNotStarted(String duration) {
+    return '$duration · not started';
+  }
+
+  @override
+  String get booksHint =>
+      'Found automatically: long files, the “Audiobook” tag, folders with chapters. Wrong? Long-press → “This is music”.';
+
+  @override
+  String get booksIsMusic => 'This is music';
+
+  @override
+  String get bookPlayerOverline => 'AUDIOBOOK';
+
+  @override
+  String get bookPlayerBookmarks => 'Bookmarks';
+
+  @override
+  String bookPlayerChapter(int number, String title) {
+    return 'Chapter $number · “$title”';
+  }
+
+  @override
+  String get bookPlayerWholeBook => 'Whole book';
+
+  @override
+  String bookPlayerRemainingAtSpeed(
+    String time,
+    String timeAtSpeed,
+    String speed,
+  ) {
+    return '$time left ($timeAtSpeed at $speed×)';
+  }
+
+  @override
+  String bookPlayerChapterElapsed(String time) {
+    return '$time of chapter';
+  }
+
+  @override
+  String get bookPlayerPrevChapter => 'Previous chapter';
+
+  @override
+  String get bookPlayerNextChapter => 'Next chapter';
+
+  @override
+  String bookPlayerBack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Back $countString seconds',
+      one: 'Back $countString second',
+      zero: 'Back $countString seconds',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookPlayerForward(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Forward $countString seconds',
+      one: 'Forward $countString second',
+      zero: 'Forward $countString seconds',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bookPlayerPlay => 'Play';
+
+  @override
+  String get bookPlayerDockSpeed => 'speed';
+
+  @override
+  String get bookPlayerEndOfChapter => 'end of ch.';
+
+  @override
+  String get bookPlayerDockTimer => 'timer';
+
+  @override
+  String get bookPlayerDockChapters => 'chapters';
+
+  @override
+  String get bookPlayerDockBookmark => 'bookmark';
+
+  @override
+  String get playlistsTitle => 'Playlists';
+
+  @override
+  String get playlistsNew => 'New playlist';
+
+  @override
+  String get playlistsSmartSection => 'BUILT AUTOMATICALLY';
+
+  @override
+  String get playlistsLiked => 'Liked';
+
+  @override
+  String get playlistsThisEvening => 'For this evening';
+
+  @override
+  String get playlistsByContext => 'by context';
+
+  @override
+  String get playlistsDownloadedNotPlayed => 'Downloaded, never played';
+
+  @override
+  String get playlistsMine => 'MINE';
+
+  @override
+  String get playlistsPlay => 'Play playlist';
+
+  @override
+  String get playlistsImportM3u => 'Import M3U';
+
+  @override
+  String get playlistsExport => 'Export';
+
+  @override
+  String get statsTitle => 'Me';
+
+  @override
+  String get statsTransfer => 'Data transfer';
+
+  @override
+  String get statsSettings => 'Settings';
+
+  @override
+  String get statsWeek => 'Week';
+
+  @override
+  String get statsMonth => 'Month';
+
+  @override
+  String get statsYear => 'Year';
+
+  @override
+  String get statsAllTime => 'All time';
+
+  @override
+  String get statsListenedLabel => 'listened';
+
+  @override
+  String statsPlaysLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plays',
+      one: 'play',
+      zero: 'plays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsLibraryLabel => 'of library';
+
+  @override
+  String get statsMinutesPerDay => 'Minutes per day';
+
+  @override
+  String get statsMoodMap => 'Mood map';
+
+  @override
+  String get statsMoodEnergetic => 'energetic';
+
+  @override
+  String get statsMoodBright => 'bright';
+
+  @override
+  String get statsTopArtists => 'Top artists';
+
+  @override
+  String get statsNeverOpened => 'Never opened';
+
+  @override
+  String statsNeverOpenedCaption(String tracks, int percent) {
+    return '$tracks · $percent% of library';
+  }
+
+  @override
+  String get statsForgottenFavorites => 'Forgotten favourites';
+
+  @override
+  String statsForgottenCaption(String tracks, int days) {
+    return '$tracks: played a lot, but > $days days ago';
+  }
+
+  @override
+  String get trackStatsTitle => 'About track';
+
+  @override
+  String trackStatsPlaysLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'plays',
+      one: 'play',
+      zero: 'plays',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trackStatsTotalLabel => 'total';
+
+  @override
+  String trackStatsQuickSkipsLabel(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'quick skips',
+      one: 'quick skip',
+      zero: 'quick skips',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackStatsFirst(String date) {
+    return 'First: $date';
+  }
+
+  @override
+  String trackStatsLast(String when) {
+    return 'Last time: $when';
+  }
+
+  @override
+  String get trackStatsByMonth => 'By month';
+
+  @override
+  String get trackStatsWhenYouListen => 'When you listen to it';
+
+  @override
+  String get trackStatsEveningNight => 'Evening, night';
+
+  @override
+  String get trackStatsCloudyRain => 'Cloudy, rain';
+
+  @override
+  String get trackStatsAutumnWinter => 'Autumn, winter';
+
+  @override
+  String get trackStatsHome => 'At home';
+
+  @override
+  String get trackStatsProfileHint =>
+      'Distinct profile: the wave plays it in the evening and in bad weather.';
+
+  @override
+  String get trackStatsWaveFromTrack => 'Wave from this track';
+
+  @override
+  String get discoverTitle => 'Discover';
+
+  @override
+  String get discoverSubtitle =>
+      'What to download — based on your library. Updated today.';
+
+  @override
+  String get discoverLegalSection => 'LEGAL TO DOWNLOAD';
+
+  @override
+  String discoverAlbumMeta(String artist, String tracks) {
+    return '$artist · album · $tracks';
+  }
+
+  @override
+  String discoverTrackMeta(String artist) {
+    return '$artist · track';
+  }
+
+  @override
+  String discoverSimilarTo(String artists) {
+    return 'Similar to $artists';
+  }
+
+  @override
+  String get discoverDownload => 'Download';
+
+  @override
+  String get discoverDownloadAlbum => 'Download album';
+
+  @override
+  String get discoverFindYourself => 'FIND IT YOURSELF';
+
+  @override
+  String get discoverCopyTitle => 'Copy title';
+
+  @override
+  String discoverReasonHaveAlbums(int owned, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString albums',
+      one: '$totalString album',
+    );
+    return 'You have $owned of $_temp0';
+  }
+
+  @override
+  String discoverReasonListenedWith(String artist) {
+    return 'Listened together with $artist';
+  }
+
+  @override
+  String get discoverReasonNewRelease => 'New release from a favourite artist';
+
+  @override
+  String get discoverReasonEarlyAlbum => 'An early album you are missing';
+
+  @override
+  String discoverArtistPrefix(String name) {
+    return 'Artist: $name';
+  }
+
+  @override
+  String discoverSingleYear(String year) {
+    return '(single, $year)';
+  }
+
+  @override
+  String get transferTitle => 'Move to a new phone';
+
+  @override
+  String get transferSend => 'Send';
+
+  @override
+  String get transferReceive => 'Receive';
+
+  @override
+  String get transferWhat => 'What to transfer';
+
+  @override
+  String get transferListeningStats => 'Listening statistics';
+
+  @override
+  String get transferLikes => 'Likes and dislikes';
+
+  @override
+  String get transferPlaylistsQueue => 'Playlists and queue';
+
+  @override
+  String get transferBookProgress => 'Audiobook progress';
+
+  @override
+  String get transferMoodModel => 'Mood analysis and trained model';
+
+  @override
+  String get transferAudioFiles => 'Transfer audio files';
+
+  @override
+  String transferAudioSize(String size, int minutes) {
+    return '$size GB · ~$minutes min';
+  }
+
+  @override
+  String get transferQrTitle => 'QR code to connect';
+
+  @override
+  String get transferQrSubtitle => 'Scan it on the new phone';
+
+  @override
+  String get transferQrBody =>
+      'Both phones on the same Wi‑Fi network. The connection is encrypted, the code is single-use.';
+
+  @override
+  String get transferSaveFile => 'Save as file (.oxbak)';
+
+  @override
+  String get transferFootnote =>
+      'On the new phone tracks are matched by path, hash and tags. If the files are already there, only statistics are transferred.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsPlaybackSection => 'PLAYBACK';
+
+  @override
+  String get settingsAudioFocus => 'When another app takes audio';
+
+  @override
+  String get settingsAudioFocusCaption => 'For example, video recording';
+
+  @override
+  String get settingsAudioFocusValue => 'Keep playing, except calls';
+
+  @override
+  String get settingsGapless => 'Gapless';
+
+  @override
+  String get settingsNormalization => 'Volume normalization';
+
+  @override
+  String get settingsNormalizationAlbum => 'By album';
+
+  @override
+  String get settingsCrossfade => 'Crossfade';
+
+  @override
+  String settingsSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get settingsSmartSection => 'SMART FEATURES';
+
+  @override
+  String get settingsMoodAnalysis => 'Mood analysis';
+
+  @override
+  String settingsMoodWaitingCharge(String progress) {
+    return '$progress · waiting for charger';
+  }
+
+  @override
+  String get settingsRunNow => 'Run now';
+
+  @override
+  String get settingsAnalyzeOnCharge => 'Analyse only while charging';
+
+  @override
+  String get settingsPersonalModel => 'Personal model';
+
+  @override
+  String settingsModelTrained(int count, String when) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trained on $countString plays · $when',
+      one: 'Trained on $countString play · $when',
+      zero: 'Trained on $countString plays · $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsExportTraining => 'Export training data for PC';
+
+  @override
+  String get settingsContextSection => 'CONTEXT';
+
+  @override
+  String get settingsWeatherLocation => 'Weather and location';
+
+  @override
+  String get settingsHomeWork => 'Home and work';
+
+  @override
+  String get settingsAutoDetected => 'Detected automatically';
+
+  @override
+  String get settingsLibrarySection => 'LIBRARY';
+
+  @override
+  String get settingsFolders => 'Folders';
+
+  @override
+  String settingsFoldersExcluded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString excluded',
+      one: '$countString excluded',
+      zero: '$countString excluded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsRescan => 'Rescan';
+
+  @override
+  String settingsVersion(String version) {
+    return 'OxwaldPlayer $version · check for updates';
+  }
+}
