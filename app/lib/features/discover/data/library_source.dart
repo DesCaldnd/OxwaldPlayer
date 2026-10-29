@@ -21,7 +21,7 @@ Future<DiscoverLibrary> loadDiscoverLibrary(LibraryRepository library, StatsRepo
     weight[e.key] = (weight[e.key] ?? 0) + e.listens;
   }
   for (final item in liked) {
-    final a = item.track.artist;
+    final a = item.track.displayArtist;
     if (a.trim().isEmpty) continue;
     weight[a] = (weight[a] ?? 0) + discoverLikeWeight;
   }
