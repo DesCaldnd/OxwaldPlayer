@@ -1,5 +1,5 @@
 name: oxwald_platform
-description: "OxwaldPlayer Android platform plugin: audio focus, call detection, output device monitoring (§5.3), MediaStore, permissions, tag reading (§3.1)."
+description: "OxwaldPlayer Android platform plugin: audio focus, call detection, output device monitoring (§5.3), MediaStore, permissions, tag reading (§3.1), tag writing / deletion (§10.2), PCM decoding for ML (§7.1)."
 version: 0.1.0
 publish_to: none
 
@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   oxwald_core: any
   oxwald_library: any
+  oxwald_ml: any
 
 dev_dependencies:
   flutter_test:

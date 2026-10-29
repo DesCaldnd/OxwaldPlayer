@@ -548,6 +548,7 @@ class _RankedRow extends StatelessWidget {
     return Semantics(
       label: context.l10n.statsTopRowSemantics(rank, name, value),
       button: onTap != null,
+      container: true,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -664,6 +665,7 @@ class MoodMiniMap extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       image: true,
+      container: true,
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: AppRadii.all(AppRadii.r10),
@@ -721,6 +723,7 @@ class _HeatmapCard extends StatelessWidget {
       child: Semantics(
         label: l10n.statsActivitySemantics(dates.weekday(best ~/ 24), best % 24),
         image: true,
+        container: true,
         excludeSemantics: true,
         child: Column(
           children: [

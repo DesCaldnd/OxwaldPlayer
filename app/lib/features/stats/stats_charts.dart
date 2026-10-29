@@ -38,6 +38,7 @@ class StatsBarChart extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       image: true,
+      container: true,
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, c) => GestureDetector(

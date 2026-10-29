@@ -302,6 +302,7 @@ class _ContextCard extends StatelessWidget {
                   );
                   return Semantics(
                     label: l10n.trackStatsContextRow(name, pct),
+                    container: true,
                     excludeSemantics: true,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),

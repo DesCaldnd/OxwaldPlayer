@@ -72,7 +72,10 @@ UserStats sampleStats({StatsPeriod period = StatsPeriod.month, int shift = 0}) {
       ForgottenFavorite(track: statsTracks[1], listens: 40, lastListenMs: utc(2026, 5, 1)),
       ForgottenFavorite(track: statsTracks[2], listens: 30, lastListenMs: utc(2026, 7, 1)),
     ],
-    audiobooks: AudiobookStats(listenedMs: 3 * hourMs + 30 * 60000, finished: [fakeBook(1, title: 'Пятый легион')]),
+    audiobooks: AudiobookStats(
+      listenedMs: 3 * hourMs + 30 * 60000,
+      finished: [fakeBook(1, title: 'Пятый легион')],
+    ),
   );
 }
 
@@ -80,7 +83,7 @@ UserStats sampleStats({StatsPeriod period = StatsPeriod.month, int shift = 0}) {
 Future<void> pumpStats(
   WidgetTester tester,
   Widget child, {
-  required FakeStatsRepository repo,
+  required StatsRepository repo,
   FakePlaybackFacade? playback,
   FakeLibraryRepository? library,
   double textScale = 1.0,
