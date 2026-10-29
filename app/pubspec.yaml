@@ -8,6 +8,13 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  oxwald_core: any
+  oxwald_player: any
+  oxwald_library: any
+  oxwald_data: any
+  oxwald_infra: any
+  oxwald_stats: any
+  oxwald_context: any
   flutter:
     sdk: flutter
   flutter_localizations:
