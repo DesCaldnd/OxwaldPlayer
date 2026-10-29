@@ -162,7 +162,8 @@ class _OxwaldRootState extends State<OxwaldRoot> {
     final ru = Localizations.localeOf(ctx).languageCode == 'ru';
     // TODO(l10n): move these strings to the ARB files.
     final text = switch (result.status) {
-      UpdateCheckStatus.available when info != null => ru ? 'Доступна версия ${info.version}' : 'Version ${info.version} is available',
+      UpdateCheckStatus.available when info != null =>
+        ru ? 'Доступна версия ${info.version}' : 'Version ${info.version} is available',
       UpdateCheckStatus.upToDate => ru ? 'Установлена последняя версия' : 'You have the latest version',
       _ => ru ? 'Не удалось проверить обновления' : 'Could not check for updates',
     };

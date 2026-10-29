@@ -23,10 +23,7 @@ class _CounterState extends State<_Counter> {
   int count = 0;
   @override
   Widget build(BuildContext context) => Center(
-    child: TextButton(
-      onPressed: () => setState(() => count++),
-      child: Text('${widget.name}:$count'),
-    ),
+    child: TextButton(onPressed: () => setState(() => count++), child: Text('${widget.name}:$count')),
   );
 }
 
@@ -61,9 +58,7 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
-  testWidgets('placeholder tabs show their titles; nav switches tabs', (
-    tester,
-  ) async {
+  testWidgets('placeholder tabs show their titles; nav switches tabs', (tester) async {
     await _pump(tester);
     // Title + nav label.
     expect(find.text('Музыка'), findsNWidgets(2));
@@ -86,10 +81,7 @@ void main() {
   testWidgets('switching tabs keeps per-tab state', (tester) async {
     await _pump(
       tester,
-      tabBuilders: {
-        AppTab.music: (_) => const _Counter('music'),
-        AppTab.books: (_) => const _Counter('books'),
-      },
+      tabBuilders: {AppTab.music: (_) => const _Counter('music'), AppTab.books: (_) => const _Counter('books')},
     );
     await tester.tap(find.text('music:0'));
     await tester.pump();
@@ -115,25 +107,15 @@ void main() {
     expect(find.text('books:1'), findsOneWidget);
   });
 
-  testWidgets('mini player appears, toggles, opens and closes the player', (
-    tester,
-  ) async {
+  testWidgets('mini player appears, toggles, opens and closes the player', (tester) async {
     final container = await _pump(tester);
     expect(find.byType(MiniPlayer), findsNothing);
     container
         .read(nowPlayingProvider.notifier)
-        .show(
-          const MiniPlayerViewModel(
-            title: 'Пепел над городом',
-            isPlaying: true,
-          ),
-        );
+        .show(const MiniPlayerViewModel(title: 'Пепел над городом', isPlaying: true));
     await tester.pumpAndSettle();
     expect(find.byType(MiniPlayer), findsOneWidget);
-    expect(
-      tester.widget<AppBottomNav>(find.byType(AppBottomNav)).showTopBorder,
-      isFalse,
-    );
+    expect(tester.widget<AppBottomNav>(find.byType(AppBottomNav)).showTopBorder, isFalse);
 
     await tester.tap(findIconButton('Пауза'));
     await tester.pump();

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show AppLifecycleState;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oxwald_app/app.dart';
 import 'package:oxwald_app/bootstrap/app_bootstrap.dart';
-import 'package:oxwald_app/features/onboarding/onboarding_ports.dart';
 import 'package:oxwald_app/features/onboarding/onboarding_screen.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
 
@@ -32,7 +30,14 @@ void main() {
     T? value;
     Object? error;
     var done = false;
-    f.then((v) => value = v, onError: (Object e) => error = e).whenComplete(() => done = true);
+    f
+        .then<void>(
+          (v) => value = v,
+          onError: (Object e) {
+            error = e;
+          },
+        )
+        .whenComplete(() => done = true);
     for (var i = 0; i < 2000 && !done; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -106,7 +111,12 @@ void main() {
 
   testWidgets('theme mode, Material You and locale follow the settings live', (tester) async {
     final s = await services(tester);
-    await tester.pumpWidget(ProviderScope(overrides: s.overrides, child: SettingsThemedApp(settings: s.settings)));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: s.overrides,
+        child: SettingsThemedApp(settings: s.settings),
+      ),
+    );
     await settle(tester);
     OxwaldApp app() => tester.widget<OxwaldApp>(find.byType(OxwaldApp));
     expect(app().themeMode, ThemeMode.dark);

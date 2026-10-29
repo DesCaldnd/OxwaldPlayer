@@ -56,7 +56,10 @@ class OutputDeviceRoutePort implements AudioRoutePort {
   static AudioRoute? routeFor(AudioOutput o) => switch (o) {
     AudioOutput.headphones => const AudioRoute(AudioDeviceKind.wiredHeadphones),
     AudioOutput.bluetoothSpeaker => const AudioRoute(AudioDeviceKind.bleSpeaker),
-    AudioOutput.car => const AudioRoute(AudioDeviceKind.bluetoothA2dp, bluetoothDeviceClass: AudioOutputMapper.btCarAudio),
+    AudioOutput.car => const AudioRoute(
+      AudioDeviceKind.bluetoothA2dp,
+      bluetoothDeviceClass: AudioOutputMapper.btCarAudio,
+    ),
     AudioOutput.speaker => const AudioRoute(AudioDeviceKind.builtinSpeaker),
     AudioOutput.unknown => null,
   };

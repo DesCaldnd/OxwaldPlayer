@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +11,7 @@ import 'package:oxwald_app/bootstrap/feature_wiring.dart';
 import 'package:oxwald_app/bootstrap/lyrics_wiring.dart';
 import 'package:oxwald_app/bootstrap/stats_wiring.dart';
 import 'package:oxwald_app/domain/library_repository.dart';
+import 'package:oxwald_app/domain/lyrics.dart';
 import 'package:oxwald_app/domain/playback.dart';
 import 'package:oxwald_app/features/lyrics/logic/lyrics_service.dart' as lyrics;
 import 'package:oxwald_app/features/player/background/mood_providers.dart';
@@ -20,6 +20,7 @@ import 'package:oxwald_context/oxwald_context.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart' hide TrackStats;
 import 'package:oxwald_infra/oxwald_infra.dart';
+import 'package:oxwald_library/oxwald_library.dart' show embeddedCoverRef;
 import 'package:oxwald_platform/oxwald_platform.dart';
 import 'package:oxwald_stats/oxwald_stats.dart' show StatsPeriod;
 
@@ -120,22 +121,25 @@ void main() {
       await settings.dispose();
     });
 
-    test('IoHttpGetPort returns 2xx bodies and throws otherwise', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((req) {
-        req.response.statusCode = req.uri.path == '/ok' ? 200 : 500;
-        req.response.write('body');
-        req.response.close();
-      });
-      final http = IoHttpGetPort();
-      expect(await http.get(Uri.parse('http://127.0.0.1:${server.port}/ok')), 'body');
-      await expectLater(http.get(Uri.parse('http://127.0.0.1:${server.port}/err')), throwsA(isA<HttpException>()));
-      final up = const IoUpdateHttp();
-      final r = await up.get(Uri.parse('http://127.0.0.1:${server.port}/ok'), headers: {'x': 'y'});
-      expect((r.status, r.body), (200, 'body'));
-      http.close();
-      await server.close(force: true);
-    });
+    test(
+      'IoHttpGetPort returns 2xx bodies and throws otherwise',
+      () => HttpOverrides.runWithHttpOverrides(() async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((req) {
+          req.response.statusCode = req.uri.path == '/ok' ? 200 : 500;
+          req.response.write('body');
+          req.response.close();
+        });
+        final http = IoHttpGetPort();
+        expect(await http.get(Uri.parse('http://127.0.0.1:${server.port}/ok')), 'body');
+        await expectLater(http.get(Uri.parse('http://127.0.0.1:${server.port}/err')), throwsA(isA<HttpException>()));
+        final up = const IoUpdateHttp();
+        final r = await up.get(Uri.parse('http://127.0.0.1:${server.port}/ok'), headers: {'x': 'y'});
+        expect((r.status, r.body), (200, 'body'));
+        http.close();
+        await server.close(force: true);
+      }, _Direct()),
+    );
   });
 
   group('stats', () {
@@ -231,7 +235,14 @@ void main() {
       await eq.apply(frequenciesHz: const [60], gainsDb: const [2], preampDb: -1);
       await eq.setEnabled(true);
       await eq.detach();
-      expect(calls.map((c) => c.method), ['isAvailable', 'attach', 'deviceBandFrequencies', 'apply', 'setEnabled', 'detach']);
+      expect(calls.map((c) => c.method), [
+        'isAvailable',
+        'attach',
+        'deviceBandFrequencies',
+        'apply',
+        'setEnabled',
+        'detach',
+      ]);
     });
 
     test('settings-backed equalizer and update stores', () async {
@@ -332,4 +343,8 @@ void main() {
   });
 }
 
-
+/// Loopback requests must not go through the sandbox proxy.
+class _Direct extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => super.createHttpClient(context)..findProxy = (_) => 'DIRECT';
+}

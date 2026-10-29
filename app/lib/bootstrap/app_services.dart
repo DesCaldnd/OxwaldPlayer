@@ -86,10 +86,19 @@ Future<({AnalysisController controller, Future<void> Function() dispose})?> _sta
 
 /// Starts the recommendation engine over [playback] (null when unavailable).
 typedef RecoStarter =
-    Future<RecoIntegration?> Function(OxwaldDatabase db, AppSettings settings, PlaybackService playback, ContextWiring c);
+    Future<RecoIntegration?> Function(
+      OxwaldDatabase db,
+      AppSettings settings,
+      PlaybackService playback,
+      ContextWiring c,
+    );
 
-Future<RecoIntegration?> _startReco(OxwaldDatabase db, AppSettings settings, PlaybackService playback, ContextWiring c) =>
-    RecoIntegration.start(db: db, settings: settings, playback: playback, context: c.service);
+Future<RecoIntegration?> _startReco(
+  OxwaldDatabase db,
+  AppSettings settings,
+  PlaybackService playback,
+  ContextWiring c,
+) => RecoIntegration.start(db: db, settings: settings, playback: playback, context: c.service);
 
 /// Installed version (package_info_plus).
 Future<String> _packageVersion() async => (await PackageInfo.fromPlatform()).version;
@@ -293,18 +302,17 @@ class AppServices {
     await _guard('settings', applier.start);
     // Recommendations bind to the queue before the saved queue comes back.
     final reco = f.reco;
-    if (reco != null) await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
+    if (reco != null) {
+      await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
+    }
     await _guard('restore', playback.restore);
     await _guard('settings', applier.reapplyQueue);
     final session = f.mediaSession;
     if (session != null) {
       await _guard('media session', () async {
         services.mediaHandler = await session(
-          () => OxwaldAudioHandler(
-            playback,
-            trackLookup: services.trackCache.lookup,
-            artUri: services.trackCache.artUri,
-          ),
+          () =>
+              OxwaldAudioHandler(playback, trackLookup: services.trackCache.lookup, artUri: services.trackCache.artUri),
         );
       });
     }
@@ -347,7 +355,9 @@ class AppServices {
     if (reco == null) ...uiCallbackOverrides(),
     if (reco case final r?) ...[
       ...recoOverrides(r),
-      queueCallbacksProvider.overrideWith((ref) => recoQueueCallbacks(r, ref.watch(uiCallbacksProvider).queueCallbacks())),
+      queueCallbacksProvider.overrideWith(
+        (ref) => recoQueueCallbacks(r, ref.watch(uiCallbacksProvider).queueCallbacks()),
+      ),
     ],
     playlistsRepositoryProvider.overrideWithValue(playlists),
     playlistFilePickerProvider.overrideWithValue(factories.playlistPicker),
@@ -394,7 +404,11 @@ class AppServices {
       'android_x64' => 'x86_64',
       _ => null,
     };
-    return [?running, for (final a in const ['arm64-v8a', 'armeabi-v7a']) if (a != running) a];
+    return [
+      ?running,
+      for (final a in const ['arm64-v8a', 'armeabi-v7a'])
+        if (a != running) a,
+    ];
   }
 
   /// After a «Обзор» download: an incremental scan (+ reindex), then the mood analysis of the new files.

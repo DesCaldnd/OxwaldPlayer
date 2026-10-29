@@ -46,11 +46,7 @@ class AppShell extends ConsumerWidget {
               currentIndex: navigationShell.currentIndex,
               items: [
                 for (final tab in AppTab.values)
-                  AppNavItem(
-                    icon: tab.icon,
-                    activeIcon: tab.activeIcon,
-                    label: tab.label(l10n),
-                  ),
+                  AppNavItem(icon: tab.icon, activeIcon: tab.activeIcon, label: tab.label(l10n)),
               ],
               onSelected: (index) => navigationShell.goBranch(
                 index,

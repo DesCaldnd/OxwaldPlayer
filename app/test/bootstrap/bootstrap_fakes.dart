@@ -1,7 +1,6 @@
 // drift is a dependency of oxwald_data (same pub workspace); tests open in-memory/file databases directly.
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show QueryExecutor, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -137,10 +136,7 @@ class FakePlatform {
         if (call.method == 'configure') focusConfigs.add(call.arguments as Map);
         return call.method == 'request' ? 'granted' : null;
       })
-      ..setMockStreamHandler(
-        const EventChannel(MediaStorePlatform.changesChannelName),
-        _Forward(_mediaChanges.stream),
-      )
+      ..setMockStreamHandler(const EventChannel(MediaStorePlatform.changesChannelName), _Forward(_mediaChanges.stream))
       ..setMockStreamHandler(const EventChannel(EventChannelOutputDevice.channelName), _Forward(_outputs.stream))
       ..setMockStreamHandler(
         const EventChannel(MethodChannelAudioFocus.eventChannelName),
