@@ -32,6 +32,7 @@ class AlbumAggregate {
     required this.seedTrackId,
     this.year,
     this.coverRef,
+    this.coverPath,
   });
 
   final String title;
@@ -43,6 +44,9 @@ class AlbumAggregate {
 
   /// Cover of [seedTrackId].
   final String? coverRef;
+
+  /// File of [seedTrackId]: where an `embedded` [coverRef] is extracted from.
+  final String? coverPath;
 
   /// First (lowest id) track that has a cover, else the first track.
   final int seedTrackId;
@@ -180,7 +184,7 @@ extension LibraryListingQueries on TracksDao {
   /// only of one display [artist]; unordered.
   Stream<List<AlbumAggregate>> watchAlbumAggregates({TrackKind kind = TrackKind.music, String? artist}) =>
       customSelect(
-        'SELECT g.*, c.cover_ref AS cover FROM ('
+        'SELECT g.*, c.cover_ref AS cover, c.path AS cover_path FROM ('
         'SELECT t.album AS album_title, $_displayArtistSql AS album_artist_name, COUNT(*) AS n, MAX(t.year) AS year, '
         'COALESCE(MIN(CASE WHEN t.cover_ref IS NOT NULL THEN t.id END), MIN(t.id)) AS seed '
         'FROM track t WHERE $_visibleSql${artist == null ? '' : ' AND $_displayArtistSql = ?'} '
@@ -196,6 +200,7 @@ extension LibraryListingQueries on TracksDao {
               trackCount: r.read<int>('n'),
               year: r.read<int?>('year'),
               coverRef: r.read<String?>('cover'),
+              coverPath: r.read<String?>('cover_path'),
               seedTrackId: r.read<int>('seed'),
             ),
         ],

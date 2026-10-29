@@ -18,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../domain/cover_image_cache.dart';
 import '../domain/lyrics.dart';
 import '../domain/providers.dart';
 import '../features/onboarding/onboarding_ports.dart' as onboarding;
@@ -203,6 +204,9 @@ class AppServices {
   final LibraryAnalysisController analysis;
   final LyricsRepository lyrics;
   final TrackCache trackCache;
+
+  /// Shared artwork cache of the UI (thumbnails / full covers, throttled native extraction).
+  late final CoverImageCache coverImages = CoverImageCache(extract: platform.extractCover);
   final DbPlaylistsRepository playlists;
   final DbTagEditorRepository tagEditor;
   final BootstrapFactories factories;
@@ -371,8 +375,11 @@ class AppServices {
     ],
     playlistsRepositoryProvider.overrideWithValue(playlists),
     playlistFilePickerProvider.overrideWithValue(factories.playlistPicker),
-    if (platform.extractCover case final ex?)
-      playlistCoverResolverProvider.overrideWithValue(CoverImageResolver(ex).call),
+    coverImageCacheProvider.overrideWithValue(coverImages),
+    if (platform.extractCover != null)
+      playlistCoverResolverProvider.overrideWithValue(
+        CoverImageResolver((audio) => coverImages.resolve(audio, CoverSize.thumb)).call,
+      ),
     tagEditorRepositoryProvider.overrideWithValue(tagEditor),
     equalizerEngineProvider.overrideWithValue(platform.equalizer),
     equalizerStoreProvider.overrideWithValue(SettingsEqualizerStore(db)),

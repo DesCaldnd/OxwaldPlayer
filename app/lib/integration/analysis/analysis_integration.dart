@@ -4,6 +4,7 @@ import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
 
 import 'analysis_controller.dart';
+import 'analysis_runner.dart';
 import 'analysis_scheduler.dart';
 import 'background_entry.dart';
 import 'production_environment.dart';
@@ -30,6 +31,7 @@ class AnalysisIntegration {
     WorkSchedulerPort? port,
     ChargingPort? charging,
     Future<String> Function()? modelVer,
+    Future<AnalysisRunner> Function()? createRunner,
     void Function(Object error)? onError,
   }) async {
     final scheduler = AnalysisScheduler(port ?? WorkmanagerPort(callbackDispatcher));
@@ -49,6 +51,7 @@ class AnalysisIntegration {
       db: db,
       scheduler: scheduler,
       charging: charging,
+      createRunner: createRunner ?? () => createInProcessRunner(db),
       modelVer: modelVer ?? () async => cached ??= moodModelVer(await loadModelManifest()),
       onlyCharging: () => settings.get(AppSettings.analysisOnlyCharging),
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 
@@ -123,6 +124,11 @@ class TrackListView {
     required Stream<Set<int>> analyzed,
   }) {
     final view = TrackListView(query, collator);
+    // `notifyUpdates('embedding')` / unrelated stats writes re-run the queries with an identical result: drop those
+    // before they cost a full list rebuild.
+    stats = stats.distinct(mapEquals);
+    analyzed = analyzed.distinct(setEquals);
+    tracks = tracks.distinct(listEquals);
     final subs = <StreamSubscription<Object>>[];
     late final StreamController<List<TrackListItem>> out;
     void update(void Function() apply) {

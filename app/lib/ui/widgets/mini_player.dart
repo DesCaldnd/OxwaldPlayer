@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'app_icon_button.dart';
 import 'cover_art.dart';
+import 'track_cover.dart';
 
 /// Data shown by [MiniPlayer].
 @immutable
@@ -16,6 +17,8 @@ class MiniPlayerViewModel {
     this.coverSeed,
     this.coverColors,
     this.coverImage,
+    this.coverRef,
+    this.coverPath,
     this.nextTitle,
     this.hideNextTrack = false,
   });
@@ -32,6 +35,10 @@ class MiniPlayerViewModel {
   final List<Color>? coverColors;
   final ImageProvider? coverImage;
 
+  /// `Track.coverRef` / `Track.path`: real artwork through the shared cover cache (when [coverPath] is set).
+  final String? coverRef;
+  final String? coverPath;
+
   /// Title of the next track (announced on the Next button).
   final String? nextTitle;
 
@@ -47,6 +54,8 @@ class MiniPlayerViewModel {
       coverSeed: coverSeed,
       coverColors: coverColors,
       coverImage: coverImage,
+      coverRef: coverRef,
+      coverPath: coverPath,
       nextTitle: nextTitle,
       hideNextTrack: hideNextTrack,
     );
@@ -61,12 +70,24 @@ class MiniPlayerViewModel {
       other.progress == progress &&
       other.coverSeed == coverSeed &&
       other.coverImage == coverImage &&
+      other.coverRef == coverRef &&
+      other.coverPath == coverPath &&
       other.nextTitle == nextTitle &&
       other.hideNextTrack == hideNextTrack;
 
   @override
-  int get hashCode =>
-      Object.hash(title, subtitle, isPlaying, progress, coverSeed, coverImage, nextTitle, hideNextTrack);
+  int get hashCode => Object.hash(
+    title,
+    subtitle,
+    isPlaying,
+    progress,
+    coverSeed,
+    coverImage,
+    coverRef,
+    coverPath,
+    nextTitle,
+    hideNextTrack,
+  );
 }
 
 /// Mini player above the bottom nav: 64h, margin 0 8, r14 gradient, 48 art,
@@ -141,13 +162,23 @@ class _MiniPlayerState extends State<MiniPlayer> {
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8, vertical: AppSpacing.s8),
                           child: Row(
                             children: [
-                              CoverArt(
-                                size: AppSizes.miniPlayerArt,
-                                radius: AppRadii.r10,
-                                seed: vm.coverSeed ?? vm.title,
-                                colors: vm.coverColors,
-                                image: vm.coverImage,
-                              ),
+                              if (vm.coverPath != null && vm.coverImage == null)
+                                TrackCover(
+                                  size: AppSizes.miniPlayerArt,
+                                  radius: AppRadii.r10,
+                                  seed: vm.coverSeed ?? vm.title,
+                                  colors: vm.coverColors,
+                                  coverRef: vm.coverRef,
+                                  audioPath: vm.coverPath!,
+                                )
+                              else
+                                CoverArt(
+                                  size: AppSizes.miniPlayerArt,
+                                  radius: AppRadii.r10,
+                                  seed: vm.coverSeed ?? vm.title,
+                                  colors: vm.coverColors,
+                                  image: vm.coverImage,
+                                ),
                               const SizedBox(width: AppSpacing.s12),
                               Expanded(
                                 child: Column(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
@@ -38,7 +39,16 @@ class OnnxInferencePort implements InferencePort {
     this.assetDir = kModelsAssetDir,
     this.providers = const [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu],
     this.intraOpThreads = 2,
+    this.sessionTimeout = const Duration(seconds: 90),
+    this.onEvent,
   });
+
+  /// Longest a single session creation (asset extraction + provider setup) may take before it counts as failed
+  /// (XNNPACK then falls back to CPU). A hung native call would otherwise stall the whole analysis silently.
+  final Duration sessionTimeout;
+
+  /// Progress of model loading for the analysis log («loading effnet», «effnet ready in 840 ms»).
+  void Function(String message)? onEvent;
 
   final OrtBackend _backend;
   final String assetDir;
@@ -53,6 +63,10 @@ class OnnxInferencePort implements InferencePort {
   /// Providers a model was finally loaded with (`[cpu]` after a fallback).
   final loadedWith = <String, List<OrtExecutionProvider>>{};
 
+  /// Why the preferred providers were rejected, per model id (only for models that fell back to CPU). Without this a
+  /// device whose XNNPACK fails would silently run everything on the slower path.
+  final fallbackReasons = <String, String>{};
+
   @override
   Future<void> load(ModelSpec model) {
     if (_sessions.containsKey(model.id)) return Future.value();
@@ -61,17 +75,43 @@ class OnnxInferencePort implements InferencePort {
     });
   }
 
+  /// One line for the analysis log: providers in use (`xnnpack×11`) and the reasons of every CPU fallback.
+  String describeProviders() {
+    final counts = <String, int>{};
+    for (final used in loadedWith.values) {
+      final key = used.map((p) => p.name).join('+');
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    final line = counts.isEmpty ? 'no models' : counts.entries.map((e) => '${e.key}×${e.value}').join(', ');
+    if (fallbackReasons.isEmpty) return line;
+    final first = fallbackReasons.entries.first;
+    return '$line; fell back to CPU: ${fallbackReasons.length} (${first.key}: ${first.value})';
+  }
+
   Future<void> _load(ModelSpec model) async {
     final key = '$assetDir${model.file}';
     var used = providers;
     OrtSessionHandle session;
+    final watch = Stopwatch()..start();
+    onEvent?.call('loading ${model.id} (${model.file}) with ${used.map((p) => p.name).join('+')}');
+    Future<OrtSessionHandle> create() => _backend
+        .createSession(key, providers: used, intraOpThreads: intraOpThreads)
+        .timeout(
+          sessionTimeout,
+          onTimeout: () => throw TimeoutException('${model.id} session creation', sessionTimeout),
+        );
     try {
-      session = await _backend.createSession(key, providers: used, intraOpThreads: intraOpThreads);
-    } catch (_) {
+      session = await create();
+    } catch (e) {
       if (used.length == 1 && used.first == OrtExecutionProvider.cpu) rethrow;
+      fallbackReasons[model.id] = '$e';
       used = const [OrtExecutionProvider.cpu];
-      session = await _backend.createSession(key, providers: used, intraOpThreads: intraOpThreads);
+      onEvent?.call(
+        '${model.id}: preferred providers failed after ${watch.elapsedMilliseconds} ms ($e), retrying on CPU',
+      );
+      session = await create();
     }
+    onEvent?.call('${model.id} ready in ${watch.elapsedMilliseconds} ms (${used.map((p) => p.name).join('+')})');
     _sessions[model.id] = session;
     loadedWith[model.id] = used;
   }
@@ -96,6 +136,7 @@ class OnnxInferencePort implements InferencePort {
     final all = _sessions.values.toList();
     _sessions.clear();
     loadedWith.clear();
+    fallbackReasons.clear();
     for (final s in all) {
       try {
         await s.close();

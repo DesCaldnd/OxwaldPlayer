@@ -212,18 +212,27 @@ class AnalysisScheduler {
     await _port.registerPeriodic(AnalysisTasks.fmRetrainUnique, AnalysisTasks.fmRetrain, planFmRetrain());
   }
 
-  /// «Запустить сейчас»: foreground job without constraints; a no-op if one is already running.
-  Future<void> runNow() => _port.registerOneOff(
-    AnalysisTasks.nowUnique,
-    AnalysisTasks.now,
-    constraints: runNowConstraints,
-    notice: analysisNotice,
-  );
+  /// «Запустить сейчас»: foreground job without constraints. A job that is really running is left alone; one that is
+  /// merely queued (a stale retry, a job that never got going) is replaced - with `ExistingWorkPolicy.keep` such a
+  /// leftover would swallow the button press and the UI would wait for a job that is not coming.
+  Future<void> runNow() async {
+    if (await _port.stateOf(AnalysisTasks.nowUnique) == JobState.running) return;
+    await _port.registerOneOff(
+      AnalysisTasks.nowUnique,
+      AnalysisTasks.now,
+      constraints: runNowConstraints,
+      notice: analysisNotice,
+      replace: true,
+    );
+  }
 
   Future<void> cancelNow() => _port.cancel(AnalysisTasks.nowUnique);
 
   /// True while the «run now» job is running or queued.
   Future<bool> isNowActive() async => (await _port.stateOf(AnalysisTasks.nowUnique)) != JobState.none;
+
+  /// State of the «run now» job (for the analysis log).
+  Future<JobState> nowState() => _port.stateOf(AnalysisTasks.nowUnique);
 
   Future<JobState> periodicState() => _port.stateOf(AnalysisTasks.periodicUnique);
 

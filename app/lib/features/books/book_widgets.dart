@@ -5,6 +5,7 @@ import '../../domain/books.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/cover_art.dart';
+import '../../ui/widgets/track_cover.dart';
 import '../player/player_format.dart';
 import 'books_format.dart';
 
@@ -70,7 +71,13 @@ class ContinueBookCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CoverArt(size: 96, radius: AppRadii.r12, seed: 'book-${book.id}'),
+                  TrackCover(
+                    size: 96,
+                    radius: AppRadii.r12,
+                    seed: 'book-${book.id}',
+                    coverRef: book.cover,
+                    audioPath: item.coverAudioPath ?? '',
+                  ),
                   const SizedBox(width: AppSpacing.s14),
                   Expanded(
                     child: ExcludeSemantics(
@@ -168,7 +175,13 @@ class BookTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s10),
             child: Row(
               children: [
-                CoverArt(size: 56, radius: AppRadii.r10, seed: 'book-${book.id}'),
+                TrackCover(
+                  size: 56,
+                  radius: AppRadii.r10,
+                  seed: 'book-${book.id}',
+                  coverRef: book.cover,
+                  audioPath: item.coverAudioPath ?? '',
+                ),
                 const SizedBox(width: AppSpacing.s12),
                 Expanded(
                   child: Column(

@@ -13,6 +13,6 @@ void callbackDispatcher() {
   DartPluginRegistrant.ensureInitialized();
   Workmanager().executeTask(
     (task, inputData) => runBackgroundTask(task, ProductionTaskEnvironment()),
-    onTaskStopped: (task, reason) async => cancelActiveAnalysis(),
+    onTaskStopped: (task, reason) => onWorkerStopped(task, reason),
   );
 }

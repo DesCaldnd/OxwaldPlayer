@@ -7,6 +7,7 @@ export 'app_checkbox.dart';
 export 'app_icon_button.dart';
 export 'app_switch.dart';
 export 'cover_art.dart';
+export 'track_cover.dart';
 export 'mini_player.dart';
 export 'pills.dart';
 export 'section_header.dart';

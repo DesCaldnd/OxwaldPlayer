@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show ResultSetImplementation, TableUpdateQuery, countAll;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
+import 'package:oxwald_library/oxwald_library.dart' show embeddedCoverRef;
 
 import '../../domain/books.dart';
 
@@ -50,7 +51,17 @@ class DbBooksRepository implements BooksRepository {
   Future<List<BookListItem>> _loadAll() async {
     final books = await _books.allBooks();
     final counts = await _chapterCounts();
-    return [for (final b in books) BookListItem(book: b, chapterCount: counts[b.id] ?? 0)];
+    return [
+      for (final b in books)
+        BookListItem(book: b, chapterCount: counts[b.id] ?? 0, coverAudioPath: await _coverAudioPath(b)),
+    ];
+  }
+
+  /// First chapter's file of a book whose cover is the picture embedded in its audio.
+  Future<String?> _coverAudioPath(Book book) async {
+    if (book.cover != embeddedCoverRef) return null;
+    final id = (await _books.chapters(book.id)).map((c) => c.trackId).whereType<int>().firstOrNull;
+    return id == null ? null : (await _db.tracksDao.byId(id))?.path;
   }
 
   Future<Map<int, int>> _chapterCounts() async {
@@ -70,7 +81,11 @@ class DbBooksRepository implements BooksRepository {
   Stream<BookListItem?> watchBook(int bookId) => _watch<BookListItem?>(() async {
     final book = await _books.bookById(bookId);
     if (book == null) return null;
-    return BookListItem(book: book, chapterCount: (await _books.chapters(bookId)).length);
+    return BookListItem(
+      book: book,
+      chapterCount: (await _books.chapters(bookId)).length,
+      coverAudioPath: await _coverAudioPath(book),
+    );
   }, [_db.books, _db.bookChapters]);
 
   @override

@@ -193,6 +193,8 @@ class _PlaylistScreenState extends ConsumerState<PlaylistScreen> {
       title: track.title,
       subtitle: subtitle,
       coverSeed: track.album.isNotEmpty ? track.album : track.title,
+      coverRef: track.coverRef,
+      audioPath: track.path,
       trailing: reorderable ? TrackTileTrailing.dragHandle : TrackTileTrailing.none,
       dragHandleWrapper: (handle) => ReorderableDragStartListener(index: i, child: handle),
       onTap: () => ref.read(playlistActionsProvider).play(_id, summary.name, ids: _ids(shown), startIndex: i),

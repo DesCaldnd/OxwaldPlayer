@@ -12,6 +12,7 @@ class CoverArt extends StatelessWidget {
     this.colors,
     this.seed,
     this.image,
+    this.fadeIn = false,
   });
 
   /// Edge length.
@@ -29,6 +30,9 @@ class CoverArt extends StatelessWidget {
   /// Real artwork; when set, it is drawn over the gradient.
   final ImageProvider? image;
 
+  /// Fade [image] in over the gradient once decoded (async artwork) instead of painting it as a decoration.
+  final bool fadeIn;
+
   /// Deterministic gradient for [seed] (FNV-1a hash, stable across runs).
   static List<Color> gradientFor(String? seed) {
     const palette = AppColors.coverGradients;
@@ -43,16 +47,43 @@ class CoverArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = colors ?? gradientFor(seed);
+    final radiusAll = AppRadii.all(radius);
+    final fade = fadeIn && image != null;
+    final base = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radiusAll,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
+        image: image == null || fade ? null : DecorationImage(image: image!, fit: BoxFit.cover),
+      ),
+    );
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: AppRadii.all(radius),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
-            image: image == null ? null : DecorationImage(image: image!, fit: BoxFit.cover),
-          ),
-        ),
+        child: fade
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  base,
+                  ClipRRect(
+                    borderRadius: radiusAll,
+                    child: Image(
+                      image: image!,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      filterQuality: FilterQuality.low,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      frameBuilder: (context, child, frame, sync) => sync
+                          ? child
+                          : AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: const Duration(milliseconds: 180),
+                              child: child,
+                            ),
+                    ),
+                  ),
+                ],
+              )
+            : base,
       ),
     );
   }

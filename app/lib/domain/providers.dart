@@ -19,6 +19,7 @@ import 'tag_editor.dart';
 import 'transfer.dart';
 
 export 'books.dart';
+export 'cover_image_cache.dart';
 export 'library_repository.dart';
 export 'playback.dart';
 

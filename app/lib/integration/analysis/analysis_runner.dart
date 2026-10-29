@@ -9,8 +9,10 @@ import 'package:oxwald_infra/oxwald_infra.dart';
 import 'package:oxwald_library/oxwald_library.dart';
 import 'package:oxwald_ml/oxwald_ml.dart';
 
+import 'analysis_log.dart';
 import 'analysis_models.dart';
 import 'analysis_store.dart';
+import 'onnx_inference_port.dart';
 
 /// What the runner needs from [MoodEmbedder] (a final class, faked in tests).
 abstract interface class TrackAnalyzer {
@@ -24,10 +26,32 @@ abstract interface class TrackAnalyzer {
   Future<EmbedResult> embed(String path, int durationMs);
 }
 
-class MoodTrackAnalyzer implements TrackAnalyzer {
+/// Optional extra of a [TrackAnalyzer]: one line about the backend for the analysis log (execution providers,
+/// mel front-end).
+abstract interface class AnalyzerDiagnostics {
+  String describe();
+
+  /// Receives progress messages while the models load.
+  set onEvent(void Function(String message)? listener);
+}
+
+class MoodTrackAnalyzer implements TrackAnalyzer, AnalyzerDiagnostics {
   MoodTrackAnalyzer(this.embedder);
 
   final MoodEmbedder embedder;
+
+  @override
+  set onEvent(void Function(String message)? listener) {
+    final inference = embedder.inference;
+    if (inference is OnnxInferencePort) inference.onEvent = listener;
+  }
+
+  @override
+  String describe() {
+    final inference = embedder.inference;
+    final providers = inference is OnnxInferencePort ? inference.describeProviders() : inference.runtimeType;
+    return 'EP: $providers; mel: ${embedder.melBackend}';
+  }
 
   @override
   String get modelVer => embedder.modelVer;
@@ -48,7 +72,14 @@ class AnalysisConfig {
     this.pcaIterations = 15,
     this.maxAttempts = 3,
     this.backfillChunk = 100,
+    this.abortAfterConsecutiveFailures = 6,
+    this.initTimeout = const Duration(minutes: 4),
+    this.trackTimeout = const Duration(seconds: 90),
+    this.stageHeartbeat = const Duration(seconds: 15),
   });
+
+  /// Longest the model loading may take / one track may take / between «still in stage X» log lines.
+  final Duration initTimeout, trackTimeout, stageHeartbeat;
 
   /// Fit the style projection once this many tracks are analysed.
   final int minTracksForPca;
@@ -60,6 +91,11 @@ class AnalysisConfig {
   /// A track that failed this many times is skipped until the model version changes.
   final int maxAttempts;
   final int backfillChunk;
+
+  /// A run that has not analysed a single track yet and fails this many tracks in a row is stopped: the cause is the
+  /// environment (decoder, inference), not the files, so it must neither burn through the whole library nor count
+  /// against the tracks' [maxAttempts] (which would exclude them for good).
+  final int abortAfterConsecutiveFailures;
 }
 
 /// Fits a PCA on [backbones] and returns `StyleProjector.toBytes()`; runs off the UI isolate in production.
@@ -96,6 +132,7 @@ class AnalysisRunner {
     Future<void> Function()? reindex,
     this.config = const AnalysisConfig(),
     this.log,
+    this.journal,
     int Function()? microsClock,
   }) : store = store ?? AnalysisStore(db),
        _reindex = reindex ?? (() => _libraryReindex(db)),
@@ -107,6 +144,9 @@ class AnalysisRunner {
   final ProjectorFitter fitter;
   final AnalysisConfig config;
   final void Function(String line)? log;
+
+  /// Durable event log (see [AnalysisLog]); events are also sent to [log].
+  final AnalysisLog? journal;
   final Future<void> Function() _reindex;
   final int Function() _micros;
 
@@ -141,6 +181,13 @@ class AnalysisRunner {
   }
 
   Future<int> analyzedCount(String modelVer) => store.analyzedCount(modelVer);
+
+  Future<void> _note(String kind, String message) async {
+    log?.call('analysis[$kind]: $message');
+    await journal?.add(kind, message);
+  }
+
+  static String _secs(num ms) => '${(ms / 1000).toStringAsFixed(2)} s';
 
   Future<AnalysisRunStats> _run() async {
     _cancelled = false;
@@ -181,9 +228,77 @@ class AnalysisRunner {
       return stats;
     }
 
+    String stopReason(AnalysisRunStats s) => s.error != null
+        ? (s.error!.startsWith('systemic') ? 'systemic failure' : 'error')
+        : (s.cancelled ? 'cancelled' : 'completed');
+
+    Future<void> noteFinish(AnalysisRunStats s) => _note(
+      'job_end',
+      '${stopReason(s)}: ${s.processed} ok, ${s.failed} failed, ${s.skippedBroken} skipped (too many failures), '
+          '${s.remaining} left, ${s.analyzedTotal} analysed in total, '
+          'avg ${s.avgTrackMs == null ? '-' : _secs(s.avgTrackMs!)}/track, total ${_secs(s.durationMs)}'
+          '${s.projectorFitted ? ', style projector fitted' : ''}${s.reindexed ? ', library reindexed' : ''}'
+          '${s.error == null ? '' : ', error: ${s.error}'}',
+    );
+
+    final stageWatch = Stopwatch()..start();
+    var stage = 'starting';
+    void enter(String name) {
+      stage = name;
+      stageWatch
+        ..reset()
+        ..start();
+    }
+
+    // «Still in stage X» every few seconds: a stuck native call shows up in the log even though nothing ever returns.
+    final heartbeat = Timer.periodic(config.stageHeartbeat, (_) {
+      unawaited(_note('stuck?', 'still in stage «$stage» after ${_secs(stageWatch.elapsedMilliseconds)}'));
+    });
     try {
-      await analyzer.init();
-    } catch (e) {
+      return await _runStages(enter, finish, stopReason, noteFinish);
+    } finally {
+      heartbeat.cancel();
+    }
+  }
+
+  Future<AnalysisRunStats> _runStages(
+    void Function(String) enter,
+    AnalysisRunStats Function({
+      required int processed,
+      required int failed,
+      required int skippedBroken,
+      required int remaining,
+      required int analyzedTotal,
+      required int analyzeMicros,
+      bool projectorFitted,
+      bool reindexed,
+      String? error,
+    })
+    finish,
+    String Function(AnalysisRunStats) stopReason,
+    Future<void> Function(AnalysisRunStats) noteFinish,
+  ) async {
+    await _note('job_start', 'model set ${analyzer.modelVer}');
+    // The notification shows an indeterminate bar until the total is known.
+    _emit(AnalysisRunProgress(done: 0, total: 0));
+    enter('loading models');
+    final initWatch = Stopwatch()..start();
+    try {
+      final a0 = analyzer;
+      if (a0 is AnalyzerDiagnostics) (a0 as AnalyzerDiagnostics).onEvent = (m) => unawaited(_note('model', m));
+      await analyzer.init().timeout(
+        config.initTimeout,
+        onTimeout: () => throw TimeoutException('model loading', config.initTimeout),
+      );
+      final a = analyzer;
+      final backend = a is AnalyzerDiagnostics ? (a as AnalyzerDiagnostics).describe() : null;
+      await _note('models', 'loaded in ${_secs(initWatch.elapsedMilliseconds)}${backend == null ? '' : '; $backend'}');
+    } catch (e, st) {
+      await _note(
+        'init_failed',
+        'models could not be loaded after ${_secs(initWatch.elapsedMilliseconds)}: $e\n'
+            '${_head(st)}',
+      );
       final s = finish(
         processed: 0,
         failed: 0,
@@ -194,16 +309,18 @@ class AnalysisRunner {
         error: 'init: $e',
       );
       await _safeSave(s);
+      await noteFinish(s);
       _emit(AnalysisRunProgress(done: 0, total: 0, phase: AnalysisPhase.done));
       return s;
     }
 
     final modelVer = analyzer.modelVer;
+    enter('reading the queue');
     var processed = 0, failed = 0, analyzeMicros = 0, skippedBroken = 0;
     var remaining = 0, analyzedTotal = 0;
     var fitted = false, reindexed = false;
     String? error;
-    final failures = await store.loadFailures(modelVer);
+    final failures = await _loadFailures(modelVer);
     try {
       var projector = await _loadProjector(modelVer);
       final analyzedBefore = await analyzedCount(modelVer);
@@ -219,14 +336,24 @@ class AnalysisRunner {
       final total = analyzedBefore + queue.length;
       var done = analyzedBefore;
       var failedHere = 0;
+      await _note(
+        'queue',
+        '${queue.length} to analyse, $analyzedBefore already analysed, $skippedBroken skipped (failed '
+            '${config.maxAttempts}+ times)',
+      );
       _emit(AnalysisRunProgress(done: done, total: total));
 
+      // Consecutive failures since the last success (see AnalysisConfig.abortAfterConsecutiveFailures).
+      final streak = <int>[];
+      String? lastReason;
+      var failureLogs = 0;
       for (final id in queue) {
         if (_cancelled) break;
         final Track? track;
         try {
           track = await db.tracksDao.byId(id);
-        } catch (_) {
+        } catch (e) {
+          await _note('track_skip', '#$id could not be read from the database: $e');
           continue;
         }
         if (track == null) continue;
@@ -240,37 +367,78 @@ class AnalysisRunner {
             avgTrackMs: processed == 0 ? null : analyzeMicros / processed / 1000,
           ),
         );
+        enter('track #$id');
         final tick = _micros();
         var ok = false;
+        String? reason;
+        EmbedTimings timings = EmbedTimings.none;
         try {
-          final res = await analyzer.embed(track.path, track.durationMs);
+          final res = await analyzer
+              .embed(track.path, track.durationMs)
+              .timeout(config.trackTimeout, onTimeout: () => throw TimeoutException('track #$id', config.trackTimeout));
+          timings = res.timings;
           if (res is EmbedSuccess) {
             await _store(id, res.embedding, projector, modelVer);
             ok = true;
           } else {
-            log?.call('analysis: track $id failed: $res');
+            reason = '$res';
+            if (res is EmbedFailure && res.fragmentFailures.length > 1) {
+              reason = '$reason (+${res.fragmentFailures.length - 1} more fragments)';
+            }
           }
         } catch (e) {
-          log?.call('analysis: track $id threw: $e');
+          reason = 'threw: $e';
         }
+        final ms = (_micros() - tick) / 1000;
         if (ok) {
           analyzeMicros += _micros() - tick;
           processed++;
           done++;
           failures.remove(id);
+          streak.clear();
+          if (processed <= 3 || processed % 25 == 0) {
+            await _note('track_ok', '#$id «${track.title}» ${_secs(ms)} ($timings), $processed ok so far');
+          }
         } else {
           failed++;
           failedHere++;
           failures[id] = (failures[id] ?? 0) + 1;
+          streak.add(id);
+          lastReason = reason;
+          // The first failures of a run are logged in full, later ones are sampled (a dead decoder fails them all).
+          if (++failureLogs <= 20 || failureLogs % 10 == 0) {
+            await _note(
+              'track_fail',
+              '#$id «${track.title}» ${track.path}: $reason ($timings, attempt ${failures[id]})',
+            );
+          }
+          if (processed == 0 && streak.length >= config.abortAfterConsecutiveFailures) {
+            // Environment problem, not bad files: give the tracks their attempts back and stop.
+            for (final s in streak) {
+              final left = (failures[s] ?? 1) - 1;
+              if (left <= 0) {
+                failures.remove(s);
+              } else {
+                failures[s] = left;
+              }
+            }
+            error = 'systemic: ${streak.length} tracks in a row failed, none succeeded; last: $lastReason';
+            await _note('abort', error);
+            break;
+          }
         }
       }
+      enter('saving results');
       remaining = queue.length - processed + skippedBroken; // failed and untouched tracks stay pending
       try {
         await store.saveFailures(modelVer, failures);
-      } catch (_) {}
+      } catch (e) {
+        await _note('warn', 'failure counters were not saved: $e');
+      }
 
       analyzedTotal = await analyzedCount(modelVer);
-      if (!_cancelled) {
+      enter('style projection and reindex');
+      if (!_cancelled && error == null) {
         // 1. style projection: fit when enough tracks are analysed and none exists / the library grew ≥ 20 %.
         final meta = (await store.loadPca(modelVer))?.meta;
         if (shouldFitProjector(analyzedTotal, meta?.fittedOnCount, config)) {
@@ -299,6 +467,7 @@ class AnalysisRunner {
     } catch (e, st) {
       error = '$e';
       log?.call('analysis: run aborted: $e\n$st');
+      await _note('error', 'run aborted: $e\n${_head(st)}');
     }
     final stats = finish(
       processed: processed,
@@ -312,6 +481,7 @@ class AnalysisRunner {
       error: error,
     );
     await _safeSave(stats);
+    await noteFinish(stats);
     _emit(
       AnalysisRunProgress(
         done: analyzedTotal,
@@ -324,10 +494,24 @@ class AnalysisRunner {
     return stats;
   }
 
+  /// First lines of a stack trace (the log keeps events short).
+  static String _head(StackTrace st, [int lines = 5]) => st.toString().trim().split('\n').take(lines).join('\n');
+
+  Future<Map<int, int>> _loadFailures(String modelVer) async {
+    try {
+      return await store.loadFailures(modelVer);
+    } catch (e) {
+      await _note('warn', 'failure counters could not be read: $e');
+      return {};
+    }
+  }
+
   Future<void> _safeSave(AnalysisRunStats s) async {
     try {
       await store.saveLastRun(s);
-    } catch (_) {}
+    } catch (e) {
+      await _note('warn', 'last run was not saved: $e');
+    }
   }
 
   Future<StyleProjector?> _loadProjector(String modelVer) async {

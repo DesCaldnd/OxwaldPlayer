@@ -23,6 +23,7 @@ class MusicTrackRow extends ConsumerWidget {
     this.callbacks = const MusicCallbacks(),
     this.compact = false,
     this.subtitle,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
   });
 
   final TrackListItem item;
@@ -34,21 +35,28 @@ class MusicTrackRow extends ConsumerWidget {
   /// Overrides the default «Исполнитель · 3:41» subtitle.
   final String? subtitle;
 
+  /// Row padding (the all-tracks list leaves room for the alphabet index).
+  final EdgeInsetsGeometry padding;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = item.track.id;
-    final selection = ref.watch(musicSelectionProvider);
-    final selecting = selection.isNotEmpty;
-    final currentId = ref.watch(musicCurrentTrackIdProvider);
     final track = item.track;
+    final id = track.id;
+    // Narrow selects: playback ticks, other rows' selection and current-track changes elsewhere leave this row alone.
+    final selecting = ref.watch(musicSelectionProvider.select((s) => s.isNotEmpty));
+    final selected = ref.watch(musicSelectionProvider.select((s) => s.contains(id)));
+    final playing = ref.watch(musicCurrentTrackIdProvider.select((current) => current == id));
     return TrackTile(
       title: track.title,
       subtitle: subtitle ?? musicTrackSubtitle(context.l10n, item),
       coverSeed: track.album.isNotEmpty ? track.album : track.title,
-      isPlaying: id == currentId,
+      coverRef: track.coverRef,
+      audioPath: track.path,
+      isPlaying: playing,
       compact: compact,
+      padding: padding,
       selectionMode: selecting,
-      selected: selection.contains(id),
+      selected: selected,
       trailing: selecting ? TrackTileTrailing.none : TrackTileTrailing.menu,
       onTap: selecting ? () => ref.read(musicSelectionProvider.notifier).toggle(id) : () => onPlay(index),
       onLongPress: () => ref.read(musicSelectionProvider.notifier).toggle(id),
@@ -370,7 +378,13 @@ class MusicAlbumCard extends StatelessWidget {
           builder: (context, constraints) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CoverArt(size: constraints.maxWidth, radius: AppRadii.r14, seed: musicAlbumSeed(album)),
+              TrackCover(
+                size: constraints.maxWidth,
+                radius: AppRadii.r14,
+                seed: musicAlbumSeed(album),
+                coverRef: album.coverRef,
+                audioPath: album.coverPath ?? '',
+              ),
               const SizedBox(height: AppSpacing.s8),
               Text(
                 title,

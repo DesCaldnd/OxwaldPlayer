@@ -112,8 +112,22 @@ final musicTracksProvider = StreamProvider<MusicTrackList>((ref) {
     TrackSort.title || TrackSort.artist => query.sort,
     _ => null,
   };
-  return repo.watchTracks(query).map((items) => MusicTrackList(items, indexBy: indexBy));
+  return repo.watchTracks(query).distinct(sameRows).map((items) => MusicTrackList(items, indexBy: indexBy));
 }, retry: _noRetry);
+
+/// Whether two listings look the same: rows show the track, play count, like and never-played state, but not the
+/// analysis flag. Analysis of the library re-emits the list per analysed file; those emissions must not re-index and
+/// rebuild 5 000 rows.
+bool sameRows(List<TrackListItem> a, List<TrackListItem> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    final x = a[i], y = b[i];
+    if (identical(x, y)) continue;
+    if (x.plays != y.plays || x.rating != y.rating || x.track != y.track) return false;
+  }
+  return true;
+}
 
 /// Totals for the summary row and the analysis card.
 final musicCountsProvider = StreamProvider<LibraryCounts>(

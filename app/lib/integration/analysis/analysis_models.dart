@@ -137,7 +137,8 @@ class AnalysisRunStats {
   /// One line for the settings debug row, e.g. `Анализ: 120 треков, 1.42 с/трек, ошибок 2`.
   String get debugLine {
     final avg = avgTrackMs == null ? '—' : '${(avgTrackMs! / 1000).toStringAsFixed(2)} с/трек';
-    return 'Анализ: $processed треков, $avg, ошибок $failed${cancelled ? ', прерван' : ''}';
+    final err = error == null ? '' : ', ошибка: ${error!.length <= 80 ? error : '${error!.substring(0, 80)}…'}';
+    return 'Анализ: $processed треков, $avg, ошибок $failed${cancelled ? ', прерван' : ''}$err';
   }
 
   @override

@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
 import '../../ui/widgets/cover_art.dart';
+import '../../ui/widgets/track_cover.dart';
 import '../../ui/widgets/pills.dart';
 import '../player/player_providers.dart';
 import 'logic/lrc.dart';
@@ -69,7 +70,16 @@ class LyricsScreen extends ConsumerWidget {
                     semanticLabel: l10n.lyricsCollapse,
                     onPressed: close,
                   ),
-                  CoverArt(size: 44, radius: 10, seed: '${track?.id ?? 0}'),
+                  if (track == null)
+                    const CoverArt(size: 44, radius: 10, seed: '0')
+                  else
+                    TrackCover(
+                      size: 44,
+                      radius: 10,
+                      seed: '${track.id}',
+                      coverRef: track.coverRef,
+                      audioPath: track.path,
+                    ),
                   const SizedBox(width: AppSpacing.s12),
                   Expanded(
                     child: Column(

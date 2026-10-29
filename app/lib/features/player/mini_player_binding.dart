@@ -34,6 +34,8 @@ MiniPlayerViewModel? miniPlayerViewModelFrom(PlaybackSnapshot s, AppLocalization
     isPlaying: s.playing,
     progress: duration <= 0 ? 0 : (s.positionMs / duration).clamp(0.0, 1.0),
     coverSeed: '${track.id}',
+    coverRef: track.coverRef,
+    coverPath: track.path,
     nextTitle: hideNext ? null : nextTitle,
     hideNextTrack: hideNext,
   );

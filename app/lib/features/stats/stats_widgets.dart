@@ -279,6 +279,8 @@ class StatsTrackRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.coverSeed,
+    this.coverRef,
+    this.audioPath,
     this.onTap,
     this.onPlay,
     this.playLabel,
@@ -289,6 +291,8 @@ class StatsTrackRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final String coverSeed;
+  final String? coverRef;
+  final String? audioPath;
   final VoidCallback? onTap;
   final VoidCallback? onPlay;
   final String? playLabel;
@@ -306,7 +310,9 @@ class StatsTrackRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
           child: Row(
             children: [
-              CoverArt(seed: coverSeed),
+              audioPath == null
+                  ? CoverArt(seed: coverSeed)
+                  : TrackCover(seed: coverSeed, coverRef: coverRef, audioPath: audioPath!),
               const SizedBox(width: AppSpacing.rowGap),
               Expanded(
                 child: MergeSemantics(

@@ -18,17 +18,36 @@ final class FragmentFailure {
   String toString() => 'FragmentFailure($fragment: $error)';
 }
 
+/// Where the time of one [MoodEmbedder.embed] went (for the analysis log).
+final class EmbedTimings {
+  const EmbedTimings({this.decodeMs = 0, this.inferMs = 0});
+
+  /// Nothing measured (fakes).
+  static const none = EmbedTimings();
+
+  /// PCM decoding + mixdown to 16 kHz mono of all fragments.
+  final int decodeMs;
+
+  /// Log-mel, patching and all model runs.
+  final int inferMs;
+
+  @override
+  String toString() => 'decode $decodeMs ms, infer $inferMs ms';
+}
+
 /// Outcome of [MoodEmbedder.embed].
 sealed class EmbedResult {
-  const EmbedResult(this.fragmentFailures);
+  const EmbedResult(this.fragmentFailures, {this.timings = EmbedTimings.none});
 
   /// Fragments that failed to decode (the others were used).
   final List<FragmentFailure> fragmentFailures;
+
+  final EmbedTimings timings;
 }
 
 /// The track was analysed (possibly from fewer fragments than planned, see [fragmentFailures]).
 final class EmbedSuccess extends EmbedResult {
-  const EmbedSuccess(this.embedding, this.fragments, super.fragmentFailures);
+  const EmbedSuccess(this.embedding, this.fragments, super.fragmentFailures, {super.timings});
 
   final TrackEmbedding embedding;
 
@@ -38,14 +57,17 @@ final class EmbedSuccess extends EmbedResult {
 
 /// The track could not be analysed: every fragment failed to decode, or inference failed ([error]).
 final class EmbedFailure extends EmbedResult {
-  const EmbedFailure(this.reason, super.fragmentFailures, {this.error, this.stackTrace});
+  const EmbedFailure(this.reason, super.fragmentFailures, {this.error, this.stackTrace, super.timings});
 
   final String reason;
   final Object? error;
   final StackTrace? stackTrace;
 
+  /// The error that explains the failure best: the inference error, else the first fragment's decode error.
+  Object? get cause => error ?? (fragmentFailures.isEmpty ? null : fragmentFailures.first.error);
+
   @override
-  String toString() => 'EmbedFailure($reason${error == null ? '' : ': $error'})';
+  String toString() => 'EmbedFailure($reason${cause == null ? '' : ': $cause'})';
 }
 
 /// Spec §7.1 mood pipeline for one track:
@@ -94,6 +116,9 @@ final class MoodEmbedder {
     avHead,
   ];
 
+  /// Mel front-end in use: `native` or `dart`.
+  String get melBackend => mel.backend;
+
   /// Value for `embedding.model_ver`.
   String get modelVer => manifest.versionOf(modelIds);
 
@@ -129,6 +154,7 @@ final class MoodEmbedder {
 
   /// Analyses the track at [path] of [durationMs]. Never throws: failures are reported as [EmbedFailure].
   Future<EmbedResult> embed(String path, int durationMs) async {
+    final clock = Stopwatch()..start();
     final planned = durationMs > 0 ? mel.fragments(durationMs) : const [AudioFragment(0, MelFrontend.fragmentMs)];
     final failures = <FragmentFailure>[];
     final used = <AudioFragment>[];
@@ -144,11 +170,26 @@ final class MoodEmbedder {
         failures.add(FragmentFailure(f, e));
       }
     }
-    if (audio.isEmpty) return EmbedFailure('no fragment could be decoded', failures);
+    final decodeMs = clock.elapsedMilliseconds;
+    if (audio.isEmpty) {
+      return EmbedFailure('no fragment could be decoded', failures, timings: EmbedTimings(decodeMs: decodeMs));
+    }
     try {
-      return EmbedSuccess(await embedAudio(audio), used, failures);
+      final embedding = await embedAudio(audio);
+      return EmbedSuccess(
+        embedding,
+        used,
+        failures,
+        timings: EmbedTimings(decodeMs: decodeMs, inferMs: clock.elapsedMilliseconds - decodeMs),
+      );
     } catch (e, st) {
-      return EmbedFailure('inference failed', failures, error: e, stackTrace: st);
+      return EmbedFailure(
+        'inference failed',
+        failures,
+        error: e,
+        stackTrace: st,
+        timings: EmbedTimings(decodeMs: decodeMs, inferMs: clock.elapsedMilliseconds - decodeMs),
+      );
     }
   }
 

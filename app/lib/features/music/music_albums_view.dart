@@ -68,7 +68,7 @@ class MusicAlbumsView extends ConsumerWidget {
                 key: ValueKey(('album', a.title, a.artist)),
                 title: musicAlbumName(l10n, a.title),
                 subtitle: musicAlbumSubtitle(l10n, a),
-                leading: CoverArt(seed: musicAlbumSeed(a)),
+                leading: TrackCover(seed: musicAlbumSeed(a), coverRef: a.coverRef, audioPath: a.coverPath ?? ''),
                 onTap: () => open(a),
               );
             },
@@ -105,6 +105,7 @@ class MusicAlbumPage extends ConsumerWidget {
     final seed = summary != null
         ? musicAlbumSeed(summary)
         : (list.items.isEmpty ? '$album|$artist' : list.items.first.track.id.toString());
+    final cover = (list.items.map((i) => i.track).where((t) => t.coverRef != null)).firstOrNull;
     final year = list.items.map((i) => i.track.year).whereType<int>().firstOrNull;
     final totalMs = list.items.fold<int>(0, (s, i) => s + i.track.durationMs);
     final artistLine = [musicArtistName(l10n, artist), if (year != null) '$year'].reduce(l10n.commonMetaJoin);
@@ -122,7 +123,14 @@ class MusicAlbumPage extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CoverArt(size: coverSize, radius: AppRadii.r14, seed: seed),
+                  TrackCover(
+                    size: coverSize,
+                    radius: AppRadii.r14,
+                    seed: seed,
+                    coverRef: cover?.coverRef,
+                    audioPath: cover?.path ?? '',
+                    resolution: CoverSize.full,
+                  ),
                   const SizedBox(width: AppSpacing.s16),
                   Expanded(
                     child: Column(

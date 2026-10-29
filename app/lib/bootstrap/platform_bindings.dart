@@ -47,7 +47,7 @@ class PlatformBindings {
   final PermissionsPort permissions;
 
   /// Extracts the embedded picture of an audio file to a cached image file; returns its path.
-  final Future<String?> Function(String path)? extractCover;
+  final Future<String?> Function(String path, {int maxPx})? extractCover;
 
   /// Country override (by default the country comes from [location]).
   final CountryPort? country;

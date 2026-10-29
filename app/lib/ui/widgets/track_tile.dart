@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'app_checkbox.dart';
 import 'app_icon_button.dart';
 import 'cover_art.dart';
+import 'track_cover.dart';
 
 /// What a [TrackTile] shows on the right.
 enum TrackTileTrailing {
@@ -35,6 +36,8 @@ class TrackTile extends StatelessWidget {
     this.coverSeed,
     this.coverColors,
     this.coverImage,
+    this.coverRef,
+    this.audioPath,
     this.isPlaying = false,
     this.highlighted = false,
     this.selectionMode = false,
@@ -54,6 +57,11 @@ class TrackTile extends StatelessWidget {
   final String? coverSeed;
   final List<Color>? coverColors;
   final ImageProvider? coverImage;
+
+  /// `Track.coverRef` and `Track.path`: when [audioPath] is set the real artwork is loaded through the shared cover
+  /// cache (placeholder → fade-in); [coverImage] wins when given.
+  final String? coverRef;
+  final String? audioPath;
 
   /// This is the current track.
   final bool isPlaying;
@@ -88,8 +96,13 @@ class TrackTile extends StatelessWidget {
   /// Horizontal padding.
   final EdgeInsetsGeometry padding;
 
+  /// Test hook: called with [title] on every build (rebuild-count benchmarks).
+  @visibleForTesting
+  static void Function(String title)? debugBuildHook;
+
   @override
   Widget build(BuildContext context) {
+    debugBuildHook?.call(title);
     final t = context.tokens;
     final l10n = context.l10n;
     final titleColor = isPlaying ? (highlighted ? t.accentLight : t.accent) : t.textPrimary;
@@ -100,7 +113,10 @@ class TrackTile extends StatelessWidget {
     final row = Row(
       children: [
         if (selectionMode) ...[AppCheckbox(value: selected), const SizedBox(width: AppSpacing.rowGap)],
-        CoverArt(seed: coverSeed ?? title, colors: coverColors, image: coverImage),
+        if (audioPath != null && coverImage == null)
+          TrackCover(coverRef: coverRef, audioPath: audioPath!, seed: coverSeed ?? title, colors: coverColors)
+        else
+          CoverArt(seed: coverSeed ?? title, colors: coverColors, image: coverImage),
         const SizedBox(width: AppSpacing.rowGap),
         Expanded(
           child: Padding(

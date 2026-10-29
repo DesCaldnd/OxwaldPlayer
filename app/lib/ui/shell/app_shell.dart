@@ -32,12 +32,15 @@ class AppShell extends ConsumerWidget {
             if (nowPlaying != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s4),
-                child: MiniPlayer(
-                  viewModel: nowPlaying,
-                  onTap: () => _openPlayer(context, ref),
-                  onExpand: () => _openPlayer(context, ref),
-                  onPlayPause: () => miniPlayerPlayPause(ref),
-                  onNext: () => miniPlayerNext(ref),
+                // Its progress bar repaints ~4 times a second; keep that out of the layer behind it.
+                child: RepaintBoundary(
+                  child: MiniPlayer(
+                    viewModel: nowPlaying,
+                    onTap: () => _openPlayer(context, ref),
+                    onExpand: () => _openPlayer(context, ref),
+                    onPlayPause: () => miniPlayerPlayPause(ref),
+                    onNext: () => miniPlayerNext(ref),
+                  ),
                 ),
               ),
             AppBottomNav(

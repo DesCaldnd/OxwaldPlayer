@@ -47,6 +47,18 @@ abstract interface class AnalysisController {
   Future<void> runNow();
 }
 
+/// Diagnostics of the mood analysis (optional second interface of an [AnalysisController]): the last run's summary
+/// line and the durable event journal (for the «Журнал анализа» sheet).
+abstract interface class AnalysisDiagnostics {
+  /// «Анализ: 120 треков, 1.42 с/трек, ошибок 2» or null before the first run.
+  Future<String?> debugLine();
+
+  /// The journal as text, oldest event first; empty when nothing was logged yet.
+  Future<String> logText();
+
+  Future<void> clearLog();
+}
+
 /// Actions the settings screen delegates to the app.
 class SettingsCallbacks {
   const SettingsCallbacks({this.onCheckUpdates});

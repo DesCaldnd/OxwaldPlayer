@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../ui/theme/app_theme.dart';
+import '../../../domain/cover_image_cache.dart';
 import '../../../ui/widgets/cover_art.dart';
+import '../../../ui/widgets/track_cover.dart';
 
 /// Player artwork (r22, deep shadow). Follows a horizontal drag; past
 /// [swipeDistance] or [swipeVelocity] a left swipe calls [onNext] and a right
@@ -14,6 +16,8 @@ class SwipeableCover extends StatefulWidget {
     required this.size,
     this.seed,
     this.image,
+    this.coverRef,
+    this.audioPath,
     this.onNext,
     this.onPrevious,
   });
@@ -23,6 +27,10 @@ class SwipeableCover extends StatefulWidget {
   final double size;
   final String? seed;
   final ImageProvider? image;
+
+  /// `Track.coverRef` / `Track.path`: the artwork is loaded through the shared cover cache when [audioPath] is set.
+  final String? coverRef;
+  final String? audioPath;
   final VoidCallback? onNext;
   final VoidCallback? onPrevious;
 
@@ -70,7 +78,16 @@ class _SwipeableCoverState extends State<SwipeableCover> with SingleTickerProvid
         borderRadius: AppRadii.all(AppRadii.r22),
         boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 60, offset: Offset(0, 30))],
       ),
-      child: CoverArt(size: widget.size, radius: AppRadii.r22, seed: widget.seed, image: widget.image),
+      child: widget.audioPath != null && widget.image == null
+          ? TrackCover(
+              size: widget.size,
+              radius: AppRadii.r22,
+              seed: widget.seed,
+              coverRef: widget.coverRef,
+              audioPath: widget.audioPath!,
+              resolution: CoverSize.full,
+            )
+          : CoverArt(size: widget.size, radius: AppRadii.r22, seed: widget.seed, image: widget.image),
     );
     return GestureDetector(
       key: const ValueKey('playerCover'),

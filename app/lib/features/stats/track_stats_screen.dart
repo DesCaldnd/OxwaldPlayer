@@ -5,6 +5,7 @@ import 'package:oxwald_core/oxwald_core.dart';
 import '../../domain/providers.dart';
 import '../../domain/stats.dart';
 import '../../l10n/l10n.dart';
+import '../../domain/cover_image_cache.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/widgets.dart';
 import 'stats_charts.dart';
@@ -106,7 +107,14 @@ class TrackStatsScreen extends ConsumerWidget {
           top: AppSpacing.s16,
           Row(
             children: [
-              CoverArt(size: 72, radius: AppRadii.r12, seed: track.album.isNotEmpty ? track.album : track.title),
+              TrackCover(
+                size: 72,
+                radius: AppRadii.r12,
+                seed: track.album.isNotEmpty ? track.album : track.title,
+                coverRef: track.coverRef,
+                audioPath: track.path,
+                resolution: CoverSize.full,
+              ),
               const SizedBox(width: AppSpacing.s14),
               Expanded(
                 child: Column(
@@ -216,6 +224,8 @@ class TrackStatsScreen extends ConsumerWidget {
                 title: s.similar[i].title,
                 subtitle: s.similar[i].artist,
                 coverSeed: s.similar[i].album.isNotEmpty ? s.similar[i].album : s.similar[i].title,
+                coverRef: s.similar[i].coverRef,
+                audioPath: s.similar[i].path,
                 onTap: () => _play(ref, [for (final x in s.similar) x.id], i),
                 onPlay: () => _play(ref, [for (final x in s.similar) x.id], i),
                 playLabel: l10n.statsPlayTrack(s.similar[i].title),

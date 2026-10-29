@@ -2,13 +2,16 @@ import 'package:oxwald_core/oxwald_core.dart';
 
 /// A book with the numbers the Books tab needs (§4.2).
 class BookListItem {
-  const BookListItem({required this.book, this.chapterCount = 0});
+  const BookListItem({required this.book, this.chapterCount = 0, this.coverAudioPath});
 
   /// Title, author, cover, total, speed, status, absolute position, chapter index.
   final Book book;
 
   /// Number of chapters (files or M4B chapters); 0 when unknown.
   final int chapterCount;
+
+  /// Audio file of the book's first chapter: where an `embedded` [Book.cover] is extracted from.
+  final String? coverAudioPath;
 
   int get id => book.id;
   BookStatus get status => book.status;

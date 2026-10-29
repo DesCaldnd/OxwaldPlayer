@@ -78,6 +78,7 @@ class AlbumSummary {
     required this.trackCount,
     this.year,
     this.coverRef,
+    this.coverPath,
     this.coverSeedTrackId,
   });
   final String title;
@@ -85,6 +86,9 @@ class AlbumSummary {
   final int trackCount;
   final int? year;
   final String? coverRef;
+
+  /// File of the cover's track (source of an `embedded` [coverRef]).
+  final String? coverPath;
   final int? coverSeedTrackId;
 }
 

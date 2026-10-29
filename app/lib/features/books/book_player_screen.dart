@@ -10,7 +10,8 @@ import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
-import '../../ui/widgets/cover_art.dart';
+import '../../domain/cover_image_cache.dart';
+import '../../ui/widgets/track_cover.dart';
 import '../player/player_format.dart';
 import '../player/player_providers.dart';
 import '../player/sheets/player_sheets.dart';
@@ -200,7 +201,14 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
         ),
         const SizedBox(height: AppSpacing.s16),
         Center(
-          child: CoverArt(size: cover, radius: AppRadii.r18, seed: 'book-${v.bookId}'),
+          child: TrackCover(
+            size: cover,
+            radius: AppRadii.r18,
+            seed: 'book-${v.bookId}',
+            coverRef: v.book.cover,
+            audioPath: v.item.coverAudioPath ?? '',
+            resolution: CoverSize.full,
+          ),
         ),
         const SizedBox(height: AppSpacing.s20),
         Text(

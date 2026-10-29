@@ -784,5 +784,13 @@
   "meStats": "Statistics",
   "@meStats": {},
   "meEqualizer": "Equalizer",
-  "@meEqualizer": {}
+  "@meEqualizer": {},
+  "settingsAnalysisLogTitle": "Analysis log",
+  "settingsAnalysisLogNeverRun": "Not run yet",
+  "settingsAnalysisLogEmpty": "The log is empty. It fills in once an analysis has run.",
+  "settingsAnalysisLogCopy": "Copy",
+  "settingsAnalysisLogCopied": "Log copied",
+  "settingsAnalysisLogRefresh": "Refresh",
+  "settingsAnalysisLogClear": "Clear",
+  "settingsAnalysisLogStartFailed": "Could not start the analysis"
 }

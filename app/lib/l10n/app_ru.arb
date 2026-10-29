@@ -2402,5 +2402,21 @@
   "meStats": "Статистика",
   "@meStats": {},
   "meEqualizer": "Эквалайзер",
-  "@meEqualizer": {}
+  "@meEqualizer": {},
+  "settingsAnalysisLogTitle": "Журнал анализа",
+  "@settingsAnalysisLogTitle": {},
+  "settingsAnalysisLogNeverRun": "Ещё не запускался",
+  "@settingsAnalysisLogNeverRun": {},
+  "settingsAnalysisLogEmpty": "Журнал пуст. Он заполнится после запуска анализа.",
+  "@settingsAnalysisLogEmpty": {},
+  "settingsAnalysisLogCopy": "Копировать",
+  "@settingsAnalysisLogCopy": {},
+  "settingsAnalysisLogCopied": "Журнал скопирован",
+  "@settingsAnalysisLogCopied": {},
+  "settingsAnalysisLogRefresh": "Обновить",
+  "@settingsAnalysisLogRefresh": {},
+  "settingsAnalysisLogClear": "Очистить",
+  "@settingsAnalysisLogClear": {},
+  "settingsAnalysisLogStartFailed": "Не удалось запустить анализ",
+  "@settingsAnalysisLogStartFailed": {}
 }

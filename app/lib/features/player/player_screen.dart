@@ -252,6 +252,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             trackKey: track.id,
             size: coverSize,
             seed: '${track.id}',
+            coverRef: track.coverRef,
+            audioPath: track.path,
             onNext: facade.next,
             onPrevious: facade.previous,
           ),

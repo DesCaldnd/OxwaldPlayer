@@ -9,6 +9,7 @@ import 'package:oxwald_platform/oxwald_platform.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'analysis_log.dart';
 import 'analysis_models.dart';
 import 'analysis_runner.dart';
 import 'background_tasks.dart';
@@ -29,20 +30,40 @@ String moodModelVer(ModelManifest manifest, {String avHead = MoodEmbedder.defaul
 Future<ModelManifest> loadModelManifest() async =>
     ModelManifest.parse(await rootBundle.loadString('${kModelsAssetDir}manifest.json'));
 
-/// Opens the app database file for use from the background isolate: WAL + busy timeout so that the app's own
-/// connection and this one can write concurrently.
+/// Opens the app database file for use from the background isolate: busy timeout first (so even the `journal_mode`
+/// switch waits for the app's own connection instead of failing with «database is locked»), then WAL so that the
+/// app's connection and this one can write concurrently.
 Future<OxwaldDatabase> openBackgroundDatabase() async {
   final dir = await getApplicationDocumentsDirectory();
   return OxwaldDatabase(
     NativeDatabase(
       File('${dir.path}/$kDatabaseFileName'),
       setup: (raw) {
-        raw.execute('PRAGMA journal_mode = WAL');
         raw.execute('PRAGMA busy_timeout = 10000');
+        raw.execute('PRAGMA journal_mode = WAL');
       },
     ),
   );
 }
+
+/// The production analyzer: PCM decoder channel + ONNX Runtime over the bundled models.
+Future<MoodTrackAnalyzer> createMoodAnalyzer() async => MoodTrackAnalyzer(
+  MoodEmbedder(
+    decoder: PcmDecoderPlatform(),
+    inference: OnnxInferencePort(FlutterOrtBackend()),
+    manifest: await loadModelManifest(),
+  ),
+);
+
+/// A runner for the main isolate over the app's own database [db]: the fallback of «Запустить сейчас» when the
+/// WorkManager job cannot be scheduled or does not start. Same pipeline as the worker, events go to the journal with
+/// source `app`.
+Future<AnalysisRunner> createInProcessRunner(OxwaldDatabase db) async => AnalysisRunner(
+  db: db,
+  analyzer: await createMoodAnalyzer(),
+  journal: AnalysisLog(db),
+  log: (line) => debugPrint(line),
+);
 
 class ProductionTaskEnvironment implements TaskEnvironment {
   ProductionTaskEnvironment({ProgressNotifier? notifier}) : _notifier = notifier ?? LocalProgressNotifier();
@@ -53,21 +74,32 @@ class ProductionTaskEnvironment implements TaskEnvironment {
   Future<OxwaldDatabase> openDatabase() => openBackgroundDatabase();
 
   @override
-  Future<TrackAnalyzer> createAnalyzer() async => MoodTrackAnalyzer(
-    MoodEmbedder(
-      decoder: PcmDecoderPlatform(),
-      inference: OnnxInferencePort(FlutterOrtBackend()),
-      manifest: await loadModelManifest(),
-    ),
-  );
+  Future<TrackAnalyzer> createAnalyzer() => createMoodAnalyzer();
 
   @override
   Future<void> reportProgress(AnalysisRunProgress p) async {
-    await Workmanager().reportProgress(p.toJson());
-    if (p.phase == AnalysisPhase.analyzing || p.phase == AnalysisPhase.indexing) {
-      await _notifier.update(p.done, p.total);
+    // The notification does not depend on the WorkManager progress call (which may hang or fail on its own).
+    final notify = _notify(p);
+    try {
+      await Workmanager().reportProgress(p.toJson()).timeout(const Duration(seconds: 10));
+    } finally {
+      await notify;
     }
   }
+
+  Future<void> _notify(AnalysisRunProgress p) async {
+    try {
+      if (p.phase == AnalysisPhase.analyzing || p.phase == AnalysisPhase.indexing) {
+        await (p.total <= 0 ? _notifier.indeterminate(_loadingText) : _notifier.update(p.done, p.total));
+      } else if (p.phase != AnalysisPhase.done && p.phase != AnalysisPhase.idle) {
+        await _notifier.indeterminate(_loadingText); // style fitting / backfill
+      }
+    } catch (e) {
+      log('notification: $e');
+    }
+  }
+
+  static const _loadingText = 'Загрузка моделей…';
 
   @override
   Future<void> finished() => _notifier.clear();

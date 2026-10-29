@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
+import '../../domain/cover_image_cache.dart';
 import '../../domain/library_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
@@ -350,7 +351,10 @@ class _SearchHeader extends ConsumerWidget {
 
 /// «Все» content: summary row, analysis progress, the track list with the
 /// alphabet index.
-class MusicAllTracksView extends ConsumerStatefulWidget {
+///
+/// The summary (library counts, which change with every analysed file) and the list are separate widgets: a counts
+/// update rebuilds only the header, never the rows.
+class MusicAllTracksView extends StatelessWidget {
   const MusicAllTracksView({super.key, this.callbacks = const MusicCallbacks(), this.showSummary = true});
 
   final MusicCallbacks callbacks;
@@ -359,10 +363,49 @@ class MusicAllTracksView extends ConsumerStatefulWidget {
   final bool showSummary;
 
   @override
-  ConsumerState<MusicAllTracksView> createState() => _MusicAllTracksViewState();
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (showSummary) const _SummaryHeader(),
+      SizedBox(height: showSummary ? AppSpacing.s8 : 0),
+      Expanded(child: _AllTracksList(callbacks: callbacks)),
+    ],
+  );
 }
 
-class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
+/// Summary row + analysis card; hidden until the counts are known.
+class _SummaryHeader extends ConsumerWidget {
+  const _SummaryHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counts = ref.watch(musicCountsProvider).value;
+    if (counts == null) return const SizedBox.shrink();
+    List<int> ids() => ref.read(musicTracksProvider).value?.ids ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SummaryRow(
+          counts: counts,
+          onShuffle: () => ref.read(musicActionsProvider).shuffleAll(ids()),
+          onWave: () => ref.read(musicActionsProvider).wave(ids()),
+        ),
+        if (counts.tracks > 0 && counts.analyzed < counts.tracks) _AnalysisCard(counts: counts),
+      ],
+    );
+  }
+}
+
+class _AllTracksList extends ConsumerStatefulWidget {
+  const _AllTracksList({required this.callbacks});
+
+  final MusicCallbacks callbacks;
+
+  @override
+  ConsumerState<_AllTracksList> createState() => _AllTracksListState();
+}
+
+class _AllTracksListState extends ConsumerState<_AllTracksList> {
   final _scroll = ScrollController();
   final _currentLetter = ValueNotifier<String?>(null);
   MusicTrackList? _list;
@@ -388,12 +431,36 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
     _currentLetter.value = list.letterAt((offset / _extent).floor());
   }
 
+  /// Low-priority thumbnails of the first rows, so the top of the list is ready before the user scrolls.
+  void _prefetchCovers(MusicTrackList? list) {
+    if (list == null) return;
+    ref.read(coverImageCacheProvider).prefetch([
+      for (final item in list.items.take(_prefetchRows))
+        if (item.track.coverRef == 'embedded') item.track.path,
+    ], CoverSize.thumb);
+  }
+
+  static const _prefetchRows = 100;
+
   void _jumpToLetter(String letter) {
     final index = _list?.firstIndexOf(letter);
     if (index == null || !_scroll.hasClients) return;
     final position = _scroll.position;
     _scroll.jumpTo(math.min(index * _extent, position.maxScrollExtent));
     _currentLetter.value = letter;
+  }
+
+  TextScaler? _extentScaler;
+  TextStyle? _extentStyle;
+
+  /// [rowExtent], measured again only when the text scale or base style changed (it lays out two TextPainters).
+  double _rowExtentFor(TextScaler scaler, TextStyle base) {
+    if (_extentScaler != scaler || _extentStyle != base) {
+      _extentScaler = scaler;
+      _extentStyle = base;
+      _extent = rowExtent(scaler, base);
+    }
+    return _extent;
   }
 
   /// Row height: 60, or taller when the text scale needs it (fixed extent
@@ -425,14 +492,14 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
     });
     final tracks = ref.watch(musicTracksProvider);
     final list = tracks.value;
-    final currentId = ref.watch(musicCurrentTrackIdProvider);
-    final selection = ref.watch(musicSelectionProvider);
-    final selecting = selection.isNotEmpty;
-    _extent = rowExtent(MediaQuery.textScalerOf(context), DefaultTextStyle.of(context).style);
+    final selecting = ref.watch(musicSelectionProvider.select((s) => s.isNotEmpty));
+    _extent = _rowExtentFor(MediaQuery.textScalerOf(context), DefaultTextStyle.of(context).style);
     if (!identical(list, _list)) {
       _list = list;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _updateLetter();
+        if (!mounted) return;
+        _updateLetter();
+        _prefetchCovers(list);
       });
     }
 
@@ -457,26 +524,14 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
               itemExtent: _extent,
               itemCount: list.items.length,
               padding: const EdgeInsets.only(top: AppSpacing.s4, bottom: AppSpacing.s16),
-              itemBuilder: (context, i) {
-                final item = list.items[i];
-                final id = item.track.id;
-                return TrackTile(
-                  key: ValueKey(id),
-                  title: item.track.title,
-                  subtitle: musicTrackSubtitle(l10n, item),
-                  coverSeed: item.track.album.isNotEmpty ? item.track.album : item.track.title,
-                  isPlaying: id == currentId,
-                  selectionMode: selecting,
-                  selected: selection.contains(id),
-                  trailing: selecting ? TrackTileTrailing.none : TrackTileTrailing.menu,
-                  padding: tilePadding,
-                  onTap: selecting
-                      ? () => ref.read(musicSelectionProvider.notifier).toggle(id)
-                      : () => ref.read(musicActionsProvider).playFrom(list.ids, i),
-                  onLongPress: () => ref.read(musicSelectionProvider.notifier).toggle(id),
-                  onMenu: () => showTrackActionsSheet(context, item: item, callbacks: widget.callbacks),
-                );
-              },
+              itemBuilder: (context, i) => MusicTrackRow(
+                key: ValueKey(list.items[i].track.id),
+                item: list.items[i],
+                index: i,
+                padding: tilePadding,
+                callbacks: widget.callbacks,
+                onPlay: (index) => ref.read(musicActionsProvider).playFrom(list.ids, index),
+              ),
             ),
           ),
           if (showIndex)
@@ -484,34 +539,19 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
               top: 0,
               bottom: 0,
               right: AppSpacing.s4,
-              child: ValueListenableBuilder<String?>(
-                valueListenable: _currentLetter,
-                builder: (context, current, _) =>
-                    AlphabetIndex(letters: list.letters, current: current, onLetter: _jumpToLetter),
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: _currentLetter,
+                  builder: (context, current, _) =>
+                      AlphabetIndex(letters: list.letters, current: current, onLetter: _jumpToLetter),
+                ),
               ),
             ),
         ],
       );
     }
 
-    final counts = ref.watch(musicCountsProvider).value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.showSummary && counts != null) ...[
-          _SummaryRow(
-            counts: counts,
-            onShuffle: () => ref.read(musicActionsProvider).shuffleAll(list?.ids ?? const []),
-            onWave: () => ref.read(musicActionsProvider).wave(list?.ids ?? const []),
-          ),
-          if (counts.tracks > 0 && counts.analyzed < counts.tracks) _AnalysisCard(counts: counts),
-        ],
-        SizedBox(height: widget.showSummary ? AppSpacing.s8 : 0),
-        Expanded(
-          child: ColoredBox(color: t.bg, child: body),
-        ),
-      ],
-    );
+    return ColoredBox(color: t.bg, child: body);
   }
 }
 

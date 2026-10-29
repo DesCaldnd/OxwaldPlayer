@@ -7,6 +7,9 @@ import 'analysis_scheduler.dart';
 /// «3 120 / 4 830»).
 abstract interface class ProgressNotifier {
   Future<void> update(int done, int total);
+
+  /// Total not known yet (models are loading): an indeterminate bar.
+  Future<void> indeterminate(String text);
   Future<void> clear();
 }
 
@@ -39,9 +42,39 @@ class LocalProgressNotifier implements ProgressNotifier {
   final ForegroundNotice notice;
   Future<void>? _init;
 
+  /// Initialises the plugin once; a failed attempt is not cached (the next update tries again).
   Future<void> _ensureInit() => _init ??= _plugin
       .initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')))
-      .then((_) {});
+      .then(
+        (_) {},
+        onError: (Object e) {
+          _init = null;
+          throw e;
+        },
+      );
+
+  @override
+  Future<void> indeterminate(String text) async {
+    await _ensureInit();
+    await _plugin.show(
+      id: notice.id,
+      title: notice.title,
+      body: text,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          notice.channelId,
+          notice.channelName,
+          importance: Importance.low,
+          priority: Priority.low,
+          ongoing: true,
+          onlyAlertOnce: true,
+          showProgress: true,
+          indeterminate: true,
+          category: AndroidNotificationCategory.progress,
+        ),
+      ),
+    );
+  }
 
   @override
   Future<void> update(int done, int total) async {

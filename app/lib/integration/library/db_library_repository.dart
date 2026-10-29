@@ -128,6 +128,7 @@ class DbLibraryRepository implements LibraryRepository {
               trackCount: r.trackCount,
               year: r.year,
               coverRef: r.coverRef,
+              coverPath: r.coverPath,
               coverSeedTrackId: r.seedTrackId,
             ),
         ];
