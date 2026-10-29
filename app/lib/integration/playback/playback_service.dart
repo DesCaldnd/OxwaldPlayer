@@ -468,7 +468,11 @@ class PlaybackService implements PlaybackFacade {
     await _engine.seek(to);
     _positionMs = to;
     _autosaver.position(to);
-    _sleep.updatePosition(Duration(milliseconds: to), Duration(milliseconds: _durationMs), speed: _speed);
+    _sleep.updatePosition(
+      Duration(milliseconds: to),
+      Duration(milliseconds: _durationMs),
+      speed: _speed,
+    );
     _emit();
   }
 
@@ -516,7 +520,8 @@ class PlaybackService implements PlaybackFacade {
     final source = _contextSource;
     if (source == null) return null;
     try {
-      return source();
+      // Re-typed: a `() async => ctx` source yields a Future<ListeningContext>, which `timeout` can't widen.
+      return source().then<ListeningContext?>((c) => c);
     } catch (_) {
       return null;
     }
@@ -605,7 +610,11 @@ class PlaybackService implements PlaybackFacade {
       _tracker.position(positionMs);
       if (positionMs > 0) _failures = 0;
     }
-    _sleep.updatePosition(Duration(milliseconds: positionMs), Duration(milliseconds: _durationMs), speed: _speed);
+    _sleep.updatePosition(
+      Duration(milliseconds: positionMs),
+      Duration(milliseconds: _durationMs),
+      speed: _speed,
+    );
     _autosaver.position(positionMs);
     final now = _clock.nowMs();
     if (now - _lastPositionEmit >= positionInterval.inMilliseconds) _emit();
@@ -775,9 +784,7 @@ class PlaybackService implements PlaybackFacade {
 
   Future<List<QueueTrack>> _queueTracks(List<int> ids) async {
     final tracks = await _db.tracksDao.byIds(ids);
-    return [
-      for (final t in tracks) QueueTrack((_tracks[t.id] = t).id, artistKey: _artistKey(t)),
-    ];
+    return [for (final t in tracks) QueueTrack((_tracks[t.id] = t).id, artistKey: _artistKey(t))];
   }
 
   static String? _artistKey(Track t) {

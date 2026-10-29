@@ -1,6 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Library scan (MediaStore + tag reading). READ_MEDIA_AUDIO replaces READ_EXTERNAL_STORAGE on API 33+. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Optional "All files access" (API 30+) for user folders MediaStore does not index (e.g. .nomedia trees). -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Playback notification (API 33+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!--
-      No permissions are required. Optional, used only if the host app declares and grants them:
+      Optional, used only if the host app declares and grants them:
         READ_PHONE_STATE   (API 31+) - TelephonyCallback call-state listener; otherwise audio-mode listener is used.
         BLUETOOTH_CONNECT  (API 31+) - bonded device class (car detection); otherwise bluetoothSpeaker.
     -->

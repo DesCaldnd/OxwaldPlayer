@@ -10,7 +10,7 @@
 struct oxw_fm {
   int32_t n = 0;
   int32_t k = 0;
-  double lr = 0.05;
+  double lr = 0.01;
   double l2_w = 1e-4;
   double l2_v = 1e-4;
   int32_t epochs = 5;
@@ -94,23 +94,31 @@ int32_t check_rows(const oxw_fm* fm, int64_t n_rows, const int64_t* row_ptr, con
   return 0;
 }
 
-// y(x) of one row; fills sums[f] = S_f when sums != nullptr.
+// y(x) of one row; fills sums[f] = S_f when sums != nullptr. Per factor f, S_f and the sum of squares
+// accumulate over the nonzeros in row order; the interaction term then sums (S_f^2 - Q_f) over f in order
+// (DartFm uses the same order, so results agree to the last bit up to libm differences in exp/log).
 double logit(const oxw_fm* fm, int64_t nnz, const int32_t* idx, const float* val, double* sums) {
   const int32_t k = fm->k;
   const double* w = fm->w();
   const double* v = fm->v();
+  double s[OXW_FM_MAX_RANK];
+  double q[OXW_FM_MAX_RANK];
+  for (int32_t f = 0; f < k; ++f) s[f] = q[f] = 0.0;
   double y = fm->params[0];
-  for (int64_t j = 0; j < nnz; ++j) y += w[idx[j]] * static_cast<double>(val[j]);
-  double inter = 0.0;
-  for (int32_t f = 0; f < k; ++f) {
-    double s = 0.0, s2 = 0.0;
-    for (int64_t j = 0; j < nnz; ++j) {
-      const double t = v[static_cast<int64_t>(idx[j]) * k + f] * static_cast<double>(val[j]);
-      s += t;
-      s2 += t * t;
+  for (int64_t j = 0; j < nnz; ++j) {
+    const double x = static_cast<double>(val[j]);
+    y += w[idx[j]] * x;
+    const double* vi = v + static_cast<int64_t>(idx[j]) * k;
+    for (int32_t f = 0; f < k; ++f) {
+      const double t = vi[f] * x;
+      s[f] += t;
+      q[f] += t * t;
     }
-    if (sums != nullptr) sums[f] = s;
-    inter += s * s - s2;
+  }
+  double inter = 0.0;
+  for (int32_t f = 0; f < k; ++f) inter += s[f] * s[f] - q[f];
+  if (sums != nullptr) {
+    for (int32_t f = 0; f < k; ++f) sums[f] = s[f];
   }
   return y + 0.5 * inter;
 }

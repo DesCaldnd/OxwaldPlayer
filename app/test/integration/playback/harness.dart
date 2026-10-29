@@ -46,7 +46,8 @@ class Harness {
       focus: focus,
       clock: clock,
       random: Random(7),
-      sleepTimer: sleepTimer?.call(clock) ?? SleepTimerController(clock: clock, fadeDuration: const Duration(seconds: 10)),
+      sleepTimer:
+          sleepTimer?.call(clock) ?? SleepTimerController(clock: clock, fadeDuration: const Duration(seconds: 10)),
       autosaver: defaultAutosaver
           ? null
           : QueueAutosaver(QueuePersistence(db), timer: saveTimers.oneShot, periodic: saveTimers.periodic),

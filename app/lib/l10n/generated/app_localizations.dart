@@ -692,6 +692,66 @@ abstract class AppLocalizations {
   /// **'По году'**
   String get albumsSortByYear;
 
+  /// No description provided for @musicUnknownArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестный исполнитель'**
+  String get musicUnknownArtist;
+
+  /// No description provided for @musicUnknownAlbum.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без альбома'**
+  String get musicUnknownAlbum;
+
+  /// No description provided for @musicArtistsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{{count} исполнителей} one{{count} исполнитель} few{{count} исполнителя} many{{count} исполнителей} other{{count} исполнителя}}'**
+  String musicArtistsCount(int count);
+
+  /// No description provided for @musicSortOptionName.
+  ///
+  /// In ru, this message translates to:
+  /// **'По названию'**
+  String get musicSortOptionName;
+
+  /// No description provided for @musicSortOptionCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'По числу треков'**
+  String get musicSortOptionCount;
+
+  /// No description provided for @musicSortOptionPlays.
+  ///
+  /// In ru, this message translates to:
+  /// **'По прослушиваниям'**
+  String get musicSortOptionPlays;
+
+  /// No description provided for @musicSortOptionArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'По исполнителю'**
+  String get musicSortOptionArtist;
+
+  /// No description provided for @musicTracksSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Треки · {count}'**
+  String musicTracksSection(int count);
+
+  /// No description provided for @musicFoldersEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь нет папок'**
+  String get musicFoldersEmpty;
+
+  /// No description provided for @musicFolderPath.
+  ///
+  /// In ru, this message translates to:
+  /// **'Путь к папке'**
+  String get musicFolderPath;
+
   /// No description provided for @selectionCancel.
   ///
   /// In ru, this message translates to:

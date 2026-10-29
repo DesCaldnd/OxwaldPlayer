@@ -492,6 +492,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get albumsSortByYear => 'По году';
 
   @override
+  String get musicUnknownArtist => 'Неизвестный исполнитель';
+
+  @override
+  String get musicUnknownAlbum => 'Без альбома';
+
+  @override
+  String musicArtistsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString исполнителя',
+      many: '$countString исполнителей',
+      few: '$countString исполнителя',
+      one: '$countString исполнитель',
+      zero: '$countString исполнителей',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicSortOptionName => 'По названию';
+
+  @override
+  String get musicSortOptionCount => 'По числу треков';
+
+  @override
+  String get musicSortOptionPlays => 'По прослушиваниям';
+
+  @override
+  String get musicSortOptionArtist => 'По исполнителю';
+
+  @override
+  String musicTracksSection(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Треки · $countString';
+  }
+
+  @override
+  String get musicFoldersEmpty => 'Здесь нет папок';
+
+  @override
+  String get musicFolderPath => 'Путь к папке';
+
+  @override
   String get selectionCancel => 'Отменить выбор';
 
   @override

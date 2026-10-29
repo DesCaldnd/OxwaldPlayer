@@ -152,7 +152,7 @@ typedef struct oxw_fm oxw_fm;
 
 /*
  * New model: w0 = w = 0, V uniform in [-init_scale, init_scale] from splitmix64(seed).
- * Default hyperparameters: lr 0.05, l2_w 1e-4, l2_v 1e-4, epochs 5, seed = seed.
+ * Default hyperparameters: lr 0.01, l2_w 1e-4, l2_v 1e-4, epochs 5, seed = seed.
  * Returns NULL on invalid arguments (n_features in [1, OXW_FM_MAX_FEATURES], rank in
  * [0, OXW_FM_MAX_RANK], (1 + rank) * n_features + 1 <= OXW_FM_MAX_PARAMS, init_scale finite >= 0).
  */

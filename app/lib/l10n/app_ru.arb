@@ -377,6 +377,40 @@
   "@albumsViewToggle": {},
   "albumsSortByYear": "По году",
   "@albumsSortByYear": {},
+  "musicUnknownArtist": "Неизвестный исполнитель",
+  "@musicUnknownArtist": {},
+  "musicUnknownAlbum": "Без альбома",
+  "@musicUnknownAlbum": {},
+  "musicArtistsCount": "{count, plural, =0{{count} исполнителей} one{{count} исполнитель} few{{count} исполнителя} many{{count} исполнителей} other{{count} исполнителя}}",
+  "@musicArtistsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicSortOptionName": "По названию",
+  "@musicSortOptionName": {},
+  "musicSortOptionCount": "По числу треков",
+  "@musicSortOptionCount": {},
+  "musicSortOptionPlays": "По прослушиваниям",
+  "@musicSortOptionPlays": {},
+  "musicSortOptionArtist": "По исполнителю",
+  "@musicSortOptionArtist": {},
+  "musicTracksSection": "Треки · {count}",
+  "@musicTracksSection": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "musicFoldersEmpty": "Здесь нет папок",
+  "@musicFoldersEmpty": {},
+  "musicFolderPath": "Путь к папке",
+  "@musicFolderPath": {},
   "selectionCancel": "Отменить выбор",
   "@selectionCancel": {},
   "selectionCount": "Выбрано: {count}",

@@ -51,7 +51,7 @@ TEST(fm_learns_context_embedding_interaction) {
   const Batch test_set = fmsynth::make(5000, 2);
   oxw_fm* fm = oxw_fm_create(kN, 16, 0.05, 7);
   CHECK(fm != nullptr);
-  CHECK_EQ(oxw_fm_set_hyperparams(fm, 0.02, 1e-5, 1e-5, 8, 3), 0);
+  CHECK_EQ(oxw_fm_set_hyperparams(fm, 0.01, 1e-5, 1e-5, 8, 3), 0);
   std::vector<double> losses;
   CHECK_EQ(train(fm, train_set, &losses), 8);
   const double auc = fmsynth::auc(predict(fm, test_set), test_set.labels);
@@ -67,7 +67,7 @@ TEST(fm_noisy_labels_and_buckets) {
   const Batch train_set = fmsynth::make(20000, 11, 0.1, 50);
   const Batch test_set = fmsynth::make(5000, 12, 0.0, 50);
   oxw_fm* fm = oxw_fm_create(kN + 50, 16, 0.05, 1);
-  CHECK_EQ(oxw_fm_set_hyperparams(fm, 0.02, 1e-4, 1e-4, 6, 2), 0);
+  CHECK_EQ(oxw_fm_set_hyperparams(fm, 0.01, 1e-4, 1e-4, 6, 2), 0);
   CHECK_EQ(train(fm, train_set), 6);
   const double auc = fmsynth::auc(predict(fm, test_set), test_set.labels);
   std::printf("  fm synthetic (10%% label noise, 50 buckets): clean test AUC %.4f\n", auc);
@@ -237,6 +237,21 @@ TEST(fm_sample_weights) {
   oxw_fm_free(c);
 }
 
+TEST(fm_divergence_restores_model) {
+  const Batch b = fmsynth::make(2000, 21);
+  oxw_fm* fm = oxw_fm_create(kN, 16, 0.5, 1);
+  const auto before = params(fm);
+  CHECK_EQ(oxw_fm_set_hyperparams(fm, 5, 0, 0, 20, 1), 0);
+  std::vector<double> losses(20, -1);
+  CHECK_EQ(oxw_fm_train(fm, b.rows(), b.row_ptr.data(), b.indices.data(), b.values.data(), b.labels.data(), nullptr,
+                        losses.data(), 20),
+           OXW_E_DIVERGED);
+  CHECK(params(fm) == before);
+  CHECK(losses[0] == -1);
+  CHECK_EQ(oxw_fm_trained_rows(fm), 0);
+  oxw_fm_free(fm);
+}
+
 TEST(fm_edge_cases_and_bad_args) {
   CHECK(oxw_fm_create(0, 4, 0.1, 1) == nullptr);
   CHECK(oxw_fm_create(-1, 4, 0.1, 1) == nullptr);
@@ -267,7 +282,7 @@ TEST(fm_edge_cases_and_bad_args) {
   double lr = 0;
   int32_t epochs = 0;
   CHECK_EQ(oxw_fm_get_hyperparams(fm, &lr, nullptr, nullptr, &epochs, nullptr), 0);
-  CHECK(lr == 0.05 && epochs == 5);  // defaults kept
+  CHECK(lr == 0.01 && epochs == 5);  // defaults kept
 
   // Empty batch: valid, nothing changes, losses 0.
   double losses[5] = {1, 1, 1, 1, 1};
@@ -324,12 +339,6 @@ TEST(fm_edge_cases_and_bad_args) {
   CHECK_EQ(oxw_fm_logit(fm, -1, idx, val, &y), OXW_E_INVALID_ARG);
   CHECK_EQ(oxw_fm_logit(fm, 1, idx, val, nullptr), OXW_E_INVALID_ARG);
   CHECK_EQ(oxw_fm_logit(nullptr, 1, idx, val, &y), OXW_E_INVALID_ARG);
-  // Divergence: the model is restored and an error returned.
-  const float val_big[3] = {1e20f, 1e20f, -1e20f};
-  CHECK_EQ(oxw_fm_set_hyperparams(fm, 10, 0, 0, 3, 1), 0);
-  CHECK_EQ(oxw_fm_train(fm, 2, rp, idx, val_big, lab, wts, losses, 5), OXW_E_DIVERGED);
-  CHECK(params(fm) == before);
-  CHECK_EQ(oxw_fm_trained_rows(fm), 0);
   // Training with epochs = 0 only counts rows.
   CHECK_EQ(oxw_fm_set_hyperparams(fm, 0.1, 0, 0, 0, 1), 0);
   CHECK_EQ(oxw_fm_train(fm, 2, rp, idx, val, lab, wts, nullptr, 0), 0);

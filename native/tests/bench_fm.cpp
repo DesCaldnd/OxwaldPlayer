@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
   const int32_t buckets = 1024;
   const fmsynth::Batch b = fmsynth::make(rows, 42, 0.05, buckets);
   oxw_fm* fm = oxw_fm_create(fmsynth::kCtx + fmsynth::kEmb + buckets, 16, 0.05, 1);
-  oxw_fm_set_hyperparams(fm, 0.02, 1e-4, 1e-4, epochs, 1);
+  oxw_fm_set_hyperparams(fm, 0.01, 1e-4, 1e-4, epochs, 1);
   std::vector<double> losses(static_cast<std::size_t>(epochs));
   const auto t0 = std::chrono::steady_clock::now();
   oxw_fm_train(fm, b.rows(), b.row_ptr.data(), b.indices.data(), b.values.data(), b.labels.data(), b.weights.data(),

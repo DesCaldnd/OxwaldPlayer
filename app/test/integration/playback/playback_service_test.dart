@@ -125,7 +125,11 @@ void main() {
       expect(h.engine.current, isNotNull);
 
       await h.service.addToEnd([ids[1]]);
-      await h.service.playNext([ids[2]]);
+      await h.settle();
+      expect(h.engine.next!.uid, uidOf(ids[1]));
+
+      await h.service.playTracks([ids[0], ids[1]]);
+      await h.service.playNext([ids[2], ids[3]]);
       await h.settle();
       expect(h.engine.next!.uid, uidOf(ids[2]));
     });
@@ -541,7 +545,6 @@ void main() {
   group('persistence', () {
     test('restore after restart loads the queue and position paused (file DB)', () async {
       final dir = Directory.systemTemp.createTempSync('oxwald_playback');
-      addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/db.sqlite');
 
       final h1 = Harness(database: OxwaldDatabase(NativeDatabase(file)));
@@ -571,6 +574,9 @@ void main() {
       await h.play(1000);
       expect(h.engine.position, 31000);
       expect(h.service.snapshot.playing, isTrue);
+      await h.close();
+      dir.deleteSync(recursive: true);
+      h = Harness()..start();
     });
 
     test('restore with nothing saved does nothing; flush writes the queue', () async {
@@ -678,6 +684,16 @@ void main() {
       expect(h.engine.next, isNull);
     });
 
+    test('a broken last track with repeat off ends the queue', () async {
+      await setUpWith();
+      h.engine.throwOnLoad.add('/m/t2.mp3');
+      await h.service.playTracks(ids, startIndex: 2);
+      await h.settle();
+      expect(h.service.queue.state.status, QueueStatus.ended);
+      expect(h.service.snapshot.playing, isFalse);
+      expect(h.errors.single.trackId, ids[2]);
+    });
+
     test('a decoder error while playing skips to the next track', () async {
       await setUpWith();
       await h.service.playTracks(ids);
@@ -743,6 +759,7 @@ void main() {
       expect(h.service.queue.state.status, QueueStatus.awaitingMore);
       expect(h.service.snapshot.playing, isFalse);
       await h.service.playPause();
+      await h.service.next();
       pending.complete([ids[1], ids[2]]);
       await h.settle();
       expect(h.currentTrackId, ids[1]);

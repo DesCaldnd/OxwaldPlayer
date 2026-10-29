@@ -472,6 +472,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get albumsSortByYear => 'By year';
 
   @override
+  String get musicUnknownArtist => 'Unknown artist';
+
+  @override
+  String get musicUnknownAlbum => 'Unknown album';
+
+  @override
+  String musicArtistsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString artists',
+      one: '$countString artist',
+      zero: '$countString artists',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicSortOptionName => 'By name';
+
+  @override
+  String get musicSortOptionCount => 'By track count';
+
+  @override
+  String get musicSortOptionPlays => 'By plays';
+
+  @override
+  String get musicSortOptionArtist => 'By artist';
+
+  @override
+  String musicTracksSection(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tracks · $countString';
+  }
+
+  @override
+  String get musicFoldersEmpty => 'No folders here';
+
+  @override
+  String get musicFolderPath => 'Folder path';
+
+  @override
   String get selectionCancel => 'Cancel selection';
 
   @override

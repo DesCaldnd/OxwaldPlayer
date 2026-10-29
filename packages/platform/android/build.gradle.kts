@@ -46,6 +46,8 @@ android {
 
     defaultConfig {
         minSdk = 26
+        // Applied to the app's R8 run (release): JAudioTagger loads frame bodies by reflection.
+        consumerProguardFiles("consumer-proguard-rules.pro")
     }
 
     buildTypes {
@@ -77,5 +79,7 @@ kotlin {
 }
 
 dependencies {
+    // Tag reading (MP3/FLAC/Ogg/MP4/WMA/WAV/AIFF/DSF); other formats fall back to MediaMetadataRetriever.
+    implementation("net.jthink:jaudiotagger:3.0.1")
     testImplementation("junit:junit:4.13.2")
 }

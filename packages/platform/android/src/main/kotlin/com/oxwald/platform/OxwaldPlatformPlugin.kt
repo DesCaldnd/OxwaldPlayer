@@ -1,9 +1,20 @@
 package com.oxwald.platform
 
+import android.os.Handler
+import android.os.Looper
+import com.oxwald.platform.media.MediaStoreRows
+import com.oxwald.platform.media.MediaStoreSource
+import com.oxwald.platform.permissions.StoragePermissions
+import com.oxwald.platform.tags.CoverSizing
+import com.oxwald.platform.tags.TagReaderService
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Channels:
@@ -11,8 +22,14 @@ import io.flutter.plugin.common.MethodChannel
  *    abandon(), setPlaying({playing}).
  *  - EventChannel `oxwald/audio_focus/events`: {type: pause|resume|duck|unduck|noisy, reason, level?}.
  *  - EventChannel `oxwald/output_device`: {kind, id, name}; the current device is sent on listen.
+ *  - MethodChannel `oxwald/media_store`: queryAudio({afterId, pageSize}) → {rows: [entry], lastId, hasMore}.
+ *  - EventChannel `oxwald/media_store/changes`: null per ContentObserver change of the audio collection.
+ *  - MethodChannel `oxwald/permissions`: status() / request({notifications}) → {audio, notifications, manageAllFiles};
+ *    openManageAllFilesSettings() / openAppSettings() → bool.
+ *  - MethodChannel `oxwald/tags`: readTags({paths}) → [{path, tags} | {path, error}]; extractCover({path, maxPx}) →
+ *    cached JPEG path or null; clearCoverCache() → deleted count.
  */
-class OxwaldPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private lateinit var focusMethods: MethodChannel
     private lateinit var focusEvents: EventChannel
     private lateinit var outputEvents: EventChannel
@@ -21,6 +38,17 @@ class OxwaldPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var output: OutputDeviceMonitor? = null
     private var focusSink: EventChannel.EventSink? = null
     private var outputSink: EventChannel.EventSink? = null
+
+    private lateinit var mediaMethods: MethodChannel
+    private lateinit var mediaEvents: EventChannel
+    private lateinit var permissionMethods: MethodChannel
+    private lateinit var tagMethods: MethodChannel
+    private var mediaStore: MediaStoreSource? = null
+    private var permissions: StoragePermissions? = null
+    private var tags: TagReaderService? = null
+    private var activityBinding: ActivityPluginBinding? = null
+    private var io: ExecutorService? = null
+    private val main = Handler(Looper.getMainLooper())
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         val context = binding.applicationContext
@@ -56,6 +84,98 @@ class OxwaldPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
             })
         }
+
+        val store = MediaStoreSource(context.contentResolver)
+        mediaStore = store
+        io = Executors.newSingleThreadExecutor { r -> Thread(r, "oxwald-media-store").apply { isDaemon = true } }
+        mediaMethods = MethodChannel(messenger, MEDIA_METHODS).also { it.setMethodCallHandler(::onMediaCall) }
+        mediaEvents = EventChannel(messenger, MEDIA_EVENTS).also {
+            it.setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    store.startWatching { events.success(null) }
+                }
+
+                override fun onCancel(arguments: Any?) = store.stopWatching()
+            })
+        }
+        permissions = StoragePermissions(context)
+        permissionMethods = MethodChannel(messenger, PERMISSION_METHODS).also { it.setMethodCallHandler(::onPermissionCall) }
+        tags = TagReaderService(context)
+        tagMethods = MethodChannel(messenger, TAG_METHODS).also { it.setMethodCallHandler(::onTagCall) }
+    }
+
+    private fun onMediaCall(call: MethodCall, result: MethodChannel.Result) {
+        val store = mediaStore ?: return result.error("detached", "Plugin is not attached", null)
+        val executor = io ?: return result.error("detached", "Plugin is not attached", null)
+        when (call.method) {
+            "queryAudio" -> {
+                val afterId = call.argument<Number>("afterId")?.toLong() ?: 0L
+                val pageSize = MediaStoreRows.clampPageSize(call.argument<Number>("pageSize")?.toInt())
+                executor.execute {
+                    try {
+                        val page = store.queryPage(afterId, pageSize).toWire()
+                        main.post { result.success(page) }
+                    } catch (e: SecurityException) {
+                        main.post { result.error("permission", e.message, null) }
+                    } catch (e: Exception) {
+                        main.post { result.error("query_failed", e.message, null) }
+                    }
+                }
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun onPermissionCall(call: MethodCall, result: MethodChannel.Result) {
+        val p = permissions ?: return result.error("detached", "Plugin is not attached", null)
+        when (call.method) {
+            "status" -> result.success(p.status())
+            "request" -> p.request(call.argument<Boolean>("notifications") ?: false, result)
+            "openManageAllFilesSettings" -> result.success(p.openManageAllFilesSettings())
+            "openAppSettings" -> result.success(p.openAppSettings())
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun onTagCall(call: MethodCall, result: MethodChannel.Result) {
+        val reader = tags ?: return result.error("detached", "Plugin is not attached", null)
+        when (call.method) {
+            "readTags" -> {
+                val paths = call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>()
+                reader.readTags(paths) { result.success(it) }
+            }
+            "extractCover" -> {
+                val path = call.argument<String>("path") ?: return result.error("bad_args", "path is required", null)
+                val maxPx = call.argument<Number>("maxPx")?.toInt()?.takeIf { it > 0 } ?: CoverSizing.DEFAULT_MAX_PX
+                reader.extractCover(path, maxPx) { r ->
+                    r.fold({ result.success(it) }, { result.error("cover_failed", it.message, null) })
+                }
+            }
+            "clearCoverCache" -> reader.clearCoverCache { result.success(it) }
+            else -> result.notImplemented()
+        }
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activityBinding = binding
+        permissions?.let {
+            it.activity = binding.activity
+            binding.addRequestPermissionsResultListener(it)
+        }
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = detachActivity(configChange = true)
+
+    override fun onDetachedFromActivity() = detachActivity(configChange = false)
+
+    private fun detachActivity(configChange: Boolean) {
+        permissions?.let { p ->
+            activityBinding?.removeRequestPermissionsResultListener(p)
+            p.detach(configChange)
+        }
+        activityBinding = null
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -68,6 +188,18 @@ class OxwaldPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         output = null
         focusSink = null
         outputSink = null
+
+        mediaMethods.setMethodCallHandler(null)
+        mediaEvents.setStreamHandler(null)
+        permissionMethods.setMethodCallHandler(null)
+        tagMethods.setMethodCallHandler(null)
+        mediaStore?.stopWatching()
+        tags?.dispose()
+        io?.shutdownNow()
+        mediaStore = null
+        tags = null
+        permissions = null
+        io = null
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -96,5 +228,9 @@ class OxwaldPlatformPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         const val FOCUS_METHODS = "oxwald/audio_focus"
         const val FOCUS_EVENTS = "oxwald/audio_focus/events"
         const val OUTPUT_EVENTS = "oxwald/output_device"
+        const val MEDIA_METHODS = "oxwald/media_store"
+        const val MEDIA_EVENTS = "oxwald/media_store/changes"
+        const val PERMISSION_METHODS = "oxwald/permissions"
+        const val TAG_METHODS = "oxwald/tags"
     }
 }
