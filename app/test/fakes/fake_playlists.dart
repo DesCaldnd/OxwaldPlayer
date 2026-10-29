@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:oxwald_app/domain/playlists.dart';
+import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 
 /// One recorded call on [FakePlaylistsRepository].
@@ -84,11 +86,10 @@ class FakePlaylistsRepository implements PlaylistsRepository {
     );
   }
 
-  Stream<T> _watch<T>(T Function() read) => Stream<T>.multi((c) {
-    c.add(read());
-    final sub = _changes.stream.listen((_) => c.add(read()));
-    c.onCancel = sub.cancel;
-  });
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
 
   @override
   Stream<List<PlaylistSummary>> watchPlaylists() => _watch(() => [for (final e in _byId.values) _summary(e)]);
@@ -204,3 +205,8 @@ class _Entry {
   /// (itemId, trackId)
   final List<(int, int)> items = [];
 }
+
+/// Overrides [playlistsRepositoryProvider] with [repo].
+List<Override> fakePlaylistOverrides(FakePlaylistsRepository repo) => [
+  playlistsRepositoryProvider.overrideWithValue(repo),
+];

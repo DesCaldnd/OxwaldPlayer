@@ -1292,6 +1292,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lowers the volume so the bass boost does not distort.';
 
   @override
+  String get eqProfileCar => 'Car';
+
+  @override
+  String get eqProfileSpeaker => 'Speaker';
+
+  @override
+  String get eqProfileBluetoothSpeaker => 'Bluetooth speaker';
+
+  @override
+  String get eqProfileUnknown => 'Output';
+
+  @override
+  String get eqBooksProfile => 'Books';
+
+  @override
+  String get eqPresetElectronic => 'Electronic';
+
+  @override
+  String get eqSaveAsPreset => 'Save as preset';
+
+  @override
+  String get eqReset => 'Reset';
+
+  @override
+  String get eqPresetNameLabel => 'Preset name';
+
+  @override
+  String get eqSave => 'Save';
+
+  @override
+  String get eqRename => 'Rename';
+
+  @override
+  String get eqPresetDelete => 'Delete preset';
+
+  @override
+  String get eqPreampAuto => 'Auto';
+
+  @override
+  String get eqUnavailable => 'The equalizer is not available on this device.';
+
+  @override
+  String get eqBooksSpeech => 'Use «Speech» for books by default';
+
+  @override
+  String eqBand(String freq) {
+    return '$freq Hz';
+  }
+
+  @override
   String get lyricsCollapse => 'Collapse lyrics';
 
   @override
@@ -2565,4 +2615,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSkip => 'Skip';
+
+  @override
+  String get tagEditorAlbumArtist => 'Album artist';
+
+  @override
+  String get tagEditorTrackNo => 'Track №';
+
+  @override
+  String get tagEditorDiscNo => 'Disc №';
+
+  @override
+  String get tagEditorWrite => 'Write';
+
+  @override
+  String get tagEditorPatternLabel => 'Pattern';
+
+  @override
+  String get tagEditorPatternHelp =>
+      'Placeholders: %artist% %title% %album% %track% %year% %disc%. The file extension is ignored.';
+
+  @override
+  String get tagEditorPatternInvalid =>
+      'Add at least one placeholder, e.g. %artist% - %title%';
+
+  @override
+  String get tagEditorApplyTemplate => 'Apply';
+
+  @override
+  String tagEditorTemplateResult(int matched, int total) {
+    final intl.NumberFormat matchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String matchedString = matchedNumberFormat.format(matched);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Matched $matchedString of $totalString files';
+  }
+
+  @override
+  String get tagEditorTemplateNoMatch => 'No file name matches the pattern';
+
+  @override
+  String get tagEditorPreviewTitle => 'Changes to write';
+
+  @override
+  String get tagEditorNoChanges => 'Nothing to change';
+
+  @override
+  String get tagEditorCoverReplacedLine => 'Cover: replaced';
+
+  @override
+  String get tagEditorCoverRemovedLine => 'Cover: removed';
+
+  @override
+  String get tagEditorInvalidNumber => 'Digits only';
+
+  @override
+  String get tagEditorWriting => 'Writing tags…';
+
+  @override
+  String get tagEditorReportTitle => 'Result';
+
+  @override
+  String get tagEditorUndoneTitle => 'Edit undone';
+
+  @override
+  String tagEditorReportSummary(int ok, int failed) {
+    final intl.NumberFormat okNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String okString = okNumberFormat.format(ok);
+    final intl.NumberFormat failedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String failedString = failedNumberFormat.format(failed);
+
+    return 'Written: $okString, failed: $failedString';
+  }
+
+  @override
+  String get tagEditorReportFailures => 'Failed files';
+
+  @override
+  String get tagEditorDone => 'Done';
+
+  @override
+  String get tagEditorUndoLast => 'Undo last edit';
+
+  @override
+  String tagEditorUndoConfirm(String tracks, String when) {
+    return 'Restore the tags of $tracks changed on $when?';
+  }
+
+  @override
+  String get tagEditorRestore => 'Restore';
+
+  @override
+  String get tagEditorPickTrackTitle => 'Copy cover from track';
+
+  @override
+  String get tagEditorTrackNoCover => 'This track has no cover';
+
+  @override
+  String get tagEditorLoadError => 'Could not load the tracks';
+
+  @override
+  String get tagEditorCoverLabel => 'Cover';
 }

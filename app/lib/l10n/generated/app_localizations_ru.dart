@@ -1328,6 +1328,56 @@ class AppLocalizationsRu extends AppLocalizations {
       'Снижает громкость, чтобы усиление баса не хрипело.';
 
   @override
+  String get eqProfileCar => 'Авто';
+
+  @override
+  String get eqProfileSpeaker => 'Динамик';
+
+  @override
+  String get eqProfileBluetoothSpeaker => 'Bluetooth-колонка';
+
+  @override
+  String get eqProfileUnknown => 'Выход';
+
+  @override
+  String get eqBooksProfile => 'Книги';
+
+  @override
+  String get eqPresetElectronic => 'Электроника';
+
+  @override
+  String get eqSaveAsPreset => 'Сохранить как пресет';
+
+  @override
+  String get eqReset => 'Сбросить';
+
+  @override
+  String get eqPresetNameLabel => 'Название пресета';
+
+  @override
+  String get eqSave => 'Сохранить';
+
+  @override
+  String get eqRename => 'Переименовать';
+
+  @override
+  String get eqPresetDelete => 'Удалить пресет';
+
+  @override
+  String get eqPreampAuto => 'Авто';
+
+  @override
+  String get eqUnavailable => 'Эквалайзер недоступен на этом устройстве.';
+
+  @override
+  String get eqBooksSpeech => 'Для книг по умолчанию — «Речь»';
+
+  @override
+  String eqBand(String freq) {
+    return '$freq Гц';
+  }
+
+  @override
   String get lyricsCollapse => 'Свернуть текст';
 
   @override
@@ -2620,4 +2670,112 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingSkip => 'Пропустить';
+
+  @override
+  String get tagEditorAlbumArtist => 'Исполнитель альбома';
+
+  @override
+  String get tagEditorTrackNo => 'Номер трека';
+
+  @override
+  String get tagEditorDiscNo => 'Диск';
+
+  @override
+  String get tagEditorWrite => 'Записать';
+
+  @override
+  String get tagEditorPatternLabel => 'Шаблон';
+
+  @override
+  String get tagEditorPatternHelp =>
+      'Подстановки: %artist% %title% %album% %track% %year% %disc%. Расширение файла игнорируется.';
+
+  @override
+  String get tagEditorPatternInvalid =>
+      'Добавьте хотя бы одну подстановку, например %artist% - %title%';
+
+  @override
+  String get tagEditorApplyTemplate => 'Применить';
+
+  @override
+  String tagEditorTemplateResult(int matched, int total) {
+    final intl.NumberFormat matchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String matchedString = matchedNumberFormat.format(matched);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Подошло файлов: $matchedString из $totalString';
+  }
+
+  @override
+  String get tagEditorTemplateNoMatch =>
+      'Ни одно имя файла не подходит под шаблон';
+
+  @override
+  String get tagEditorPreviewTitle => 'Что изменится';
+
+  @override
+  String get tagEditorNoChanges => 'Изменений нет';
+
+  @override
+  String get tagEditorCoverReplacedLine => 'Обложка: заменена';
+
+  @override
+  String get tagEditorCoverRemovedLine => 'Обложка: удалена';
+
+  @override
+  String get tagEditorInvalidNumber => 'Только цифры';
+
+  @override
+  String get tagEditorWriting => 'Записываем теги…';
+
+  @override
+  String get tagEditorReportTitle => 'Результат';
+
+  @override
+  String get tagEditorUndoneTitle => 'Правка отменена';
+
+  @override
+  String tagEditorReportSummary(int ok, int failed) {
+    final intl.NumberFormat okNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String okString = okNumberFormat.format(ok);
+    final intl.NumberFormat failedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String failedString = failedNumberFormat.format(failed);
+
+    return 'Записано: $okString, ошибок: $failedString';
+  }
+
+  @override
+  String get tagEditorReportFailures => 'Не удалось записать';
+
+  @override
+  String get tagEditorDone => 'Готово';
+
+  @override
+  String get tagEditorUndoLast => 'Отменить последнюю правку';
+
+  @override
+  String tagEditorUndoConfirm(String tracks, String when) {
+    return 'Вернуть теги $tracks, изменённых $when?';
+  }
+
+  @override
+  String get tagEditorRestore => 'Вернуть';
+
+  @override
+  String get tagEditorPickTrackTitle => 'Взять обложку у трека';
+
+  @override
+  String get tagEditorTrackNoCover => 'У этого трека нет обложки';
+
+  @override
+  String get tagEditorLoadError => 'Не удалось загрузить треки';
+
+  @override
+  String get tagEditorCoverLabel => 'Обложка';
 }

@@ -4,15 +4,19 @@ import 'package:go_router/go_router.dart';
 
 import '../features/books/book_player_screen.dart';
 import '../features/books/books_screen.dart';
+import '../features/equalizer/eq_screen.dart';
 import '../features/lyrics/lyrics_screen.dart';
 import '../features/music/music_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_screen.dart';
+import '../features/playlists/playlist_screen.dart';
+import '../features/playlists/playlists_screen.dart';
 import '../features/queue/queue_screen.dart';
 import '../features/settings/me_tab_placeholder.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/transfer_stub_screen.dart';
 import '../features/stats/stats_screen.dart';
+import '../features/tag_editor/tag_editor_screen.dart';
 import '../features/stats/track_stats_screen.dart';
 import '../ui/screens/placeholder_tab_screen.dart';
 import '../ui/shell/app_shell.dart';
@@ -97,6 +101,11 @@ GoRouter buildAppRouter({
         ),
       ),
       GoRoute(
+        path: PlaylistScreen.routePath,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => PlaylistScreen(playlistId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1),
+      ),
+      GoRoute(
         path: SettingsScreen.location,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const SettingsScreen(),
@@ -105,6 +114,11 @@ GoRouter buildAppRouter({
         path: SettingsScreen.transferLocation,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const TransferStubScreen(),
+      ),
+      GoRoute(
+        path: EqualizerScreen.location,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const EqualizerScreen(),
       ),
       GoRoute(
         path: StatsScreen.location,
@@ -132,6 +146,12 @@ GoRouter buildAppRouter({
         ),
       ),
       GoRoute(
+        path: TagEditorScreen.location,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) =>
+            TagEditorScreen(trackIds: state.extra is List<int> ? state.extra! as List<int> : const []),
+      ),
+      GoRoute(
         path: OnboardingScreen.location,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const OnboardingScreen(),
@@ -146,6 +166,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     tabBuilders: {
       AppTab.music: (_) => const MusicScreen(),
       AppTab.books: (_) => const BooksScreen(),
+      AppTab.playlists: (_) => const PlaylistsScreen(),
       AppTab.me: (_) => const MeTabPlaceholder(),
     },
   );

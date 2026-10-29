@@ -27,12 +27,10 @@ final Track _track = Track(
 );
 
 ContextProfile _profile() => const ContextProfile({
-  ContextFeature.dayPart: [8, 0, 1, 20],
+  ContextFeature.dayPart: [12, 0, 1, 14],
   ContextFeature.weather: [1, 0, 12, 10, 0, 0],
-  ContextFeature.season: [10, 1, 1, 18],
-  ContextFeature.place: [3, 0, 0, 20, 1, 1],
-  ContextFeature.temperature: [0, 9, 1, 0, 0],
-  ContextFeature.light: [2, 28],
+  ContextFeature.season: [14, 1, 1, 16],
+  ContextFeature.place: [20, 0, 0, 1, 1, 1],
 }, total: 30);
 
 TrackStats _stats({ContextProfile? context, MoodCoordinates? mood = const MoodCoordinates(-0.5, -0.3)}) =>
@@ -87,7 +85,7 @@ void main() {
     expect(find.text('нояб'), findsOneWidget);
     expect(find.text('окт'), findsOneWidget);
     expect(find.byType(StatsBarChart), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^По месяцам: всего \d+ прослушивани\w+\. Больше всего — ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^По месяцам: всего \d+ прослушивани\S+\. Больше всего — ')), findsOneWidget);
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
@@ -102,6 +100,7 @@ void main() {
     expect(find.text('Вечер, ночь'), findsOneWidget);
     expect(find.text('Пасмурно, дождь'), findsOneWidget);
     expect(find.text('Осень, зима'), findsOneWidget);
+    expect(find.text('Дома'), findsOneWidget);
     expect(find.textContaining('Профиль выраженный'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'^Вечер, ночь: \d+%$')), findsOneWidget);
     semantics.dispose();
@@ -127,7 +126,7 @@ void main() {
     await tester.pump();
     expect(find.text('В дороге, в другом городе'), findsOneWidget);
     expect(find.text('Светло'), findsOneWidget);
-    expect(find.text('В машине'), findsOneWidget);
+    expect(find.text('Машина'), findsOneWidget);
     expect(find.text('Выходной'), findsOneWidget);
   });
 
@@ -201,6 +200,8 @@ void main() {
     await pumpStats(tester, const TrackStatsScreen(trackId: 1), repo: _repo(), playback: playback);
     final row = find.byKey(const ValueKey('similar-5'));
     await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Похожий 1'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Похожий 1'));
     await tester.pump();
     expect(playback.lastOf('playTracks')!.args['trackIds'], [5, 6]);

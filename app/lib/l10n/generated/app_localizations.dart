@@ -1987,6 +1987,102 @@ abstract class AppLocalizations {
   /// **'Снижает громкость, чтобы усиление баса не хрипело.'**
   String get eqPreampCaption;
 
+  /// No description provided for @eqProfileCar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто'**
+  String get eqProfileCar;
+
+  /// No description provided for @eqProfileSpeaker.
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамик'**
+  String get eqProfileSpeaker;
+
+  /// No description provided for @eqProfileBluetoothSpeaker.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth-колонка'**
+  String get eqProfileBluetoothSpeaker;
+
+  /// No description provided for @eqProfileUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выход'**
+  String get eqProfileUnknown;
+
+  /// No description provided for @eqBooksProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Книги'**
+  String get eqBooksProfile;
+
+  /// No description provided for @eqPresetElectronic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электроника'**
+  String get eqPresetElectronic;
+
+  /// No description provided for @eqSaveAsPreset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить как пресет'**
+  String get eqSaveAsPreset;
+
+  /// No description provided for @eqReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get eqReset;
+
+  /// No description provided for @eqPresetNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название пресета'**
+  String get eqPresetNameLabel;
+
+  /// No description provided for @eqSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get eqSave;
+
+  /// No description provided for @eqRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get eqRename;
+
+  /// No description provided for @eqPresetDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить пресет'**
+  String get eqPresetDelete;
+
+  /// No description provided for @eqPreampAuto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто'**
+  String get eqPreampAuto;
+
+  /// No description provided for @eqUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эквалайзер недоступен на этом устройстве.'**
+  String get eqUnavailable;
+
+  /// No description provided for @eqBooksSpeech.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для книг по умолчанию — «Речь»'**
+  String get eqBooksSpeech;
+
+  /// No description provided for @eqBand.
+  ///
+  /// In ru, this message translates to:
+  /// **'{freq} Гц'**
+  String eqBand(String freq);
+
   /// No description provided for @lyricsCollapse.
   ///
   /// In ru, this message translates to:
@@ -3987,6 +4083,174 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пропустить'**
   String get onboardingSkip;
+
+  /// No description provided for @tagEditorAlbumArtist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнитель альбома'**
+  String get tagEditorAlbumArtist;
+
+  /// No description provided for @tagEditorTrackNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер трека'**
+  String get tagEditorTrackNo;
+
+  /// No description provided for @tagEditorDiscNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диск'**
+  String get tagEditorDiscNo;
+
+  /// No description provided for @tagEditorWrite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать'**
+  String get tagEditorWrite;
+
+  /// No description provided for @tagEditorPatternLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон'**
+  String get tagEditorPatternLabel;
+
+  /// No description provided for @tagEditorPatternHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подстановки: %artist% %title% %album% %track% %year% %disc%. Расширение файла игнорируется.'**
+  String get tagEditorPatternHelp;
+
+  /// No description provided for @tagEditorPatternInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте хотя бы одну подстановку, например %artist% - %title%'**
+  String get tagEditorPatternInvalid;
+
+  /// No description provided for @tagEditorApplyTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get tagEditorApplyTemplate;
+
+  /// No description provided for @tagEditorTemplateResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подошло файлов: {matched} из {total}'**
+  String tagEditorTemplateResult(int matched, int total);
+
+  /// No description provided for @tagEditorTemplateNoMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ни одно имя файла не подходит под шаблон'**
+  String get tagEditorTemplateNoMatch;
+
+  /// No description provided for @tagEditorPreviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что изменится'**
+  String get tagEditorPreviewTitle;
+
+  /// No description provided for @tagEditorNoChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменений нет'**
+  String get tagEditorNoChanges;
+
+  /// No description provided for @tagEditorCoverReplacedLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обложка: заменена'**
+  String get tagEditorCoverReplacedLine;
+
+  /// No description provided for @tagEditorCoverRemovedLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обложка: удалена'**
+  String get tagEditorCoverRemovedLine;
+
+  /// No description provided for @tagEditorInvalidNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только цифры'**
+  String get tagEditorInvalidNumber;
+
+  /// No description provided for @tagEditorWriting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записываем теги…'**
+  String get tagEditorWriting;
+
+  /// No description provided for @tagEditorReportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат'**
+  String get tagEditorReportTitle;
+
+  /// No description provided for @tagEditorUndoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Правка отменена'**
+  String get tagEditorUndoneTitle;
+
+  /// No description provided for @tagEditorReportSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записано: {ok}, ошибок: {failed}'**
+  String tagEditorReportSummary(int ok, int failed);
+
+  /// No description provided for @tagEditorReportFailures.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось записать'**
+  String get tagEditorReportFailures;
+
+  /// No description provided for @tagEditorDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tagEditorDone;
+
+  /// No description provided for @tagEditorUndoLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить последнюю правку'**
+  String get tagEditorUndoLast;
+
+  /// No description provided for @tagEditorUndoConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть теги {tracks}, изменённых {when}?'**
+  String tagEditorUndoConfirm(String tracks, String when);
+
+  /// No description provided for @tagEditorRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть'**
+  String get tagEditorRestore;
+
+  /// No description provided for @tagEditorPickTrackTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взять обложку у трека'**
+  String get tagEditorPickTrackTitle;
+
+  /// No description provided for @tagEditorTrackNoCover.
+  ///
+  /// In ru, this message translates to:
+  /// **'У этого трека нет обложки'**
+  String get tagEditorTrackNoCover;
+
+  /// No description provided for @tagEditorLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить треки'**
+  String get tagEditorLoadError;
+
+  /// No description provided for @tagEditorCoverLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обложка'**
+  String get tagEditorCoverLabel;
 }
 
 class _AppLocalizationsDelegate
