@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oxwald_app/domain/playback.dart' show SourceHint;
 import 'package:oxwald_app/integration/audio_engine.dart';
 import 'package:oxwald_app/integration/playback/playback_service.dart';
 import 'package:oxwald_core/oxwald_core.dart';
@@ -789,6 +790,83 @@ void main() {
       pending.complete([ids[1]]);
       await h.settle();
       expect(h.service.queue.state.items, hasLength(1));
+    });
+  });
+
+  group('external recommendation hooks', () {
+    test('sourceHintOf feeds PlaybackSnapshot.sourceHint of the current item', () async {
+      await setUpWith();
+      h.service.sourceHintOf = (uid) => uid == h.service.queue.state.items.last.uid ? SourceHint.longNotHeard : null;
+      await h.service.playTracks(ids);
+      await h.settle();
+      expect(h.service.snapshot.sourceHint, isNull);
+      await h.service.jumpTo(h.service.queue.state.items.last.uid);
+      await h.settle();
+      expect(h.service.snapshot.sourceHint, SourceHint.longNotHeard);
+    });
+
+    test('onPlayRecorded gets the stored event and the uid it was played from (also with a late context)', () async {
+      await setUpWith(context: () async => _ctx);
+      final seen = <(PlayEvent, int?)>[];
+      h.service.onPlayRecorded = (e, uid) => seen.add((e, uid));
+      await h.service.playTracks(ids);
+      await h.settle();
+      final firstUid = h.service.queue.state.current!.uid;
+      await h.play(5000);
+      await h.service.next();
+      await h.settle();
+      expect(seen, hasLength(1));
+      expect(seen.single.$2, firstUid);
+      expect(seen.single.$1.trackId, ids[0]);
+      expect(seen.single.$1.context, _ctx);
+      expect((await h.events()).single.id, seen.single.$1.id);
+    });
+
+    test(
+      'onPlayRecorded without a context source is called synchronously after the sink; failures are reported',
+      () async {
+        await setUpWith();
+        var calls = 0;
+        h.service.onPlayRecorded = (e, uid) {
+          calls++;
+          throw StateError('listener broke');
+        };
+        await h.service.playTracks(ids);
+        await h.settle();
+        await h.play(2000);
+        await h.service.next();
+        await h.settle();
+        expect(calls, 1);
+        expect(h.errors.single.message, contains('listener broke'));
+      },
+    );
+
+    test('with externalRecommendations playback resumes when items are appended while waiting for more', () async {
+      await setUpWith(count: 4);
+      h.service.externalRecommendations = true;
+      await h.service.playTracks([ids[0]]);
+      await h.service.setSourceMode(QueueSourceMode.recommendations);
+      await h.settle();
+      await h.playToEnd();
+      expect(h.service.queue.state.status, QueueStatus.awaitingMore);
+      expect(h.service.snapshot.playing, isFalse);
+
+      h.service.queue.appendRecommendations([QueueTrack(ids[1]), QueueTrack(ids[2])]);
+      await h.settle();
+      expect(h.currentTrackId, ids[1]);
+      expect(h.service.snapshot.playing, isTrue);
+      expect(h.engine.next!.uid, uidOf(ids[2]));
+    });
+
+    test('without externalRecommendations appended items do not resume playback by themselves', () async {
+      await setUpWith(count: 4);
+      await h.service.playTracks([ids[0]]);
+      await h.service.setSourceMode(QueueSourceMode.recommendations);
+      await h.settle();
+      await h.playToEnd();
+      h.service.queue.appendRecommendations([QueueTrack(ids[1])]);
+      await h.settle();
+      expect(h.currentTrackId, ids[0]);
     });
   });
 

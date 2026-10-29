@@ -121,6 +121,17 @@ class PlaybackService implements PlaybackFacade {
   /// How long a finished play waits for its listening context before it is stored without one.
   final Duration contextTimeout;
 
+  /// Hint of a queue item for [PlaybackSnapshot.sourceHint] («Новое для вас» / «Давно не слушали»); set by the
+  /// recommendation integration that generates the queue's recommendations.
+  SourceHint? Function(int queueUid)? sourceHintOf;
+
+  /// Called after a finished play was stored, with the uid of the queue item it was played from (null if unknown).
+  void Function(PlayEvent event, int? queueUid)? onPlayRecorded;
+
+  /// True when a `DynamicQueue` bound to [queue] generates the recommendations itself (instead of the
+  /// `recommendations` source): playback then resumes by itself once items appear while the queue is waiting for more.
+  bool externalRecommendations = false;
+
   final _subs = <StreamSubscription<Object?>>[];
   final _snapshots = StreamController<PlaybackSnapshot>.broadcast();
   final _errors = StreamController<PlaybackError>.broadcast();
@@ -153,6 +164,7 @@ class PlaybackService implements PlaybackFacade {
   int _lastPositionEmit = -1 << 62;
   Timer? _tick;
   Future<ListeningContext?>? _playContext;
+  int? _playUid;
   bool _disposed = false;
   BookSession? _book;
   bool _rewindOnResume = false;
@@ -667,6 +679,7 @@ class PlaybackService implements PlaybackFacade {
       positionMs: _positionMs,
     );
     _playContext = _requestContext();
+    _playUid = item?.uid;
   }
 
   Future<ListeningContext?>? _requestContext() {
@@ -817,9 +830,21 @@ class PlaybackService implements PlaybackFacade {
     _scheduleSync();
   }
 
-  void _onQueueChanged(QueueState _) {
+  void _onQueueChanged(QueueState s) {
     _emit();
     _scheduleSync();
+    if (externalRecommendations && s.status == QueueStatus.awaitingMore && s.upcoming.isNotEmpty) {
+      _spawn(_resumeAwaitingMore);
+    }
+  }
+
+  /// Items were appended by an external generator while the queue was waiting for more: move on.
+  Future<void> _resumeAwaitingMore() async {
+    final s = _queue.state;
+    if (s.status != QueueStatus.awaitingMore || s.upcoming.isEmpty) return;
+    final play = _resumeWhenMore;
+    _resumeWhenMore = false;
+    await _afterAdvance(_queue.next(), play: play);
   }
 
   /// After a change made directly on [queue] (UI) or the sleep timer: follow the current item,
@@ -1135,6 +1160,7 @@ class PlaybackService implements PlaybackFacade {
       rating: _rating,
       queue: _queue.view,
       sleepTimer: _sleep.state,
+      sourceHint: s.current == null ? null : sourceHintOf?.call(s.current!.uid),
     );
   }
 
@@ -1149,11 +1175,27 @@ class PlaybackService implements PlaybackFacade {
   FutureOr<void> _deliver(PlayEvent e) {
     final context = _playContext;
     _playContext = null;
-    if (context == null || e.context != null) return _sink.add(e);
+    final uid = _playUid;
+    _playUid = null;
+    if (context == null || e.context != null) return _store(e, uid);
     return context
         .timeout(contextTimeout, onTimeout: () => null)
         .then<ListeningContext?>((c) => c, onError: (Object _) => null)
-        .then((c) => _sink.add(c == null ? e : _withContext(e, c)));
+        .then((c) => _store(c == null ? e : _withContext(e, c), uid));
+  }
+
+  FutureOr<void> _store(PlayEvent e, int? uid) {
+    final stored = _sink.add(e);
+    if (stored is Future<void>) return stored.then((_) => _notifyPlayRecorded(e, uid));
+    _notifyPlayRecorded(e, uid);
+  }
+
+  void _notifyPlayRecorded(PlayEvent e, int? uid) {
+    try {
+      onPlayRecorded?.call(e, uid);
+    } catch (err) {
+      _report('Play listener failed: $err');
+    }
   }
 
   static PlayEvent _withContext(PlayEvent e, ListeningContext c) => PlayEvent(

@@ -35,12 +35,16 @@ dependencies:
   workmanager: ^0.10.0
   battery_plus: ^7.1.2
   oxwald_ml: any
+  oxwald_reco: any
   flutter_local_notifications: ^22.3.3
   file_picker: ^13.3.0
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.4.2
   basic_utils: ^5.7.0
   share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
+  sqlite3: ^3.8.0
 
 dev_dependencies:
   flutter_test:
