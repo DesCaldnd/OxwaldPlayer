@@ -8,8 +8,11 @@ enum DecoderEngine {
   /// Media3 ExoPlayer built-in extractors/decoders.
   exoPlayer,
 
-  /// The FFmpeg extension decoder.
+  /// ExoPlayer with the Media3 FFmpeg extension decoder (ALAC, AC3, E-AC3, DTS, TrueHD).
   ffmpeg,
+
+  /// media_kit (libmpv/FFmpeg): formats ExoPlayer has no container extractor for.
+  mediaKit,
 
   /// Protected content: listed in the library but not playable.
   none,
@@ -23,10 +26,11 @@ abstract final class AudioFormats {
   /// Played by ExoPlayer itself.
   static const exoPlayerExtensions = {'mp3', 'aac', 'm4a', 'flac', 'ogg', 'opus', 'wav', 'amr', 'mka', 'm4b'};
 
-  /// Played through the FFmpeg extension. (ALAC lives in `.m4a`; see [engineFor].)
-  static const ffmpegExtensions = {
-    'ape', 'wv', 'wma', 'ac3', 'eac3', 'dts', 'tta', 'aiff', 'aif', 'dsf', 'dff', 'mpc', //
-  };
+  /// Played by ExoPlayer through the FFmpeg extension decoder. (ALAC lives in `.m4a`; see [engineFor].)
+  static const ffmpegExtensions = {'ac3', 'eac3', 'dts'};
+
+  /// Rare formats ExoPlayer cannot open at all (no container extractor): played by media_kit (libmpv).
+  static const mediaKitExtensions = {'ape', 'wv', 'wma', 'tta', 'aiff', 'aif', 'dsf', 'dff', 'mpc'};
 
   /// DRM-protected iTunes files: shown but not playable.
   static const drmExtensions = {'m4p'};
@@ -34,22 +38,19 @@ abstract final class AudioFormats {
   /// Playlists are not tracks; their paths are collected for later import.
   static const playlistExtensions = {'m3u', 'm3u8'};
 
-  /// Codec names (as reported by a tag reader) that need FFmpeg even inside
+  /// Codec names (as reported by a tag reader) that need the FFmpeg decoder even inside
   /// an ExoPlayer container.
-  static const ffmpegCodecs = {'alac', 'ape', 'wavpack', 'wma', 'ac3', 'eac3', 'dts', 'tta', 'dsd', 'mpc'};
+  static const ffmpegCodecs = {'alac', 'ac3', 'eac3', 'dts', 'truehd'};
 
   /// External cover file names (compared case-insensitively), by priority.
   static const coverFileNames = ['cover.jpg', 'folder.jpg', 'front.jpg'];
 
-  static Set<String> get audioExtensions => {...exoPlayerExtensions, ...ffmpegExtensions, ...drmExtensions};
+  static Set<String> get audioExtensions => {...exoPlayerExtensions, ...ffmpegExtensions, ...mediaKitExtensions, ...drmExtensions};
 
   static FileCategory categorize(String path) {
     final ext = extensionOf(path);
     if (playlistExtensions.contains(ext)) return FileCategory.playlist;
-    if (exoPlayerExtensions.contains(ext) || ffmpegExtensions.contains(ext) || drmExtensions.contains(ext)) {
-      return FileCategory.audio;
-    }
-    return FileCategory.other;
+    return audioExtensions.contains(ext) ? FileCategory.audio : FileCategory.other;
   }
 
   static bool isDrmProtected(String path) => drmExtensions.contains(extensionOf(path));
@@ -59,6 +60,7 @@ abstract final class AudioFormats {
   static DecoderEngine engineFor(String path, {String? codec}) {
     final ext = extensionOf(path);
     if (drmExtensions.contains(ext)) return DecoderEngine.none;
+    if (mediaKitExtensions.contains(ext)) return DecoderEngine.mediaKit;
     if (ffmpegExtensions.contains(ext)) return DecoderEngine.ffmpeg;
     if (codec != null && ffmpegCodecs.contains(codec.toLowerCase())) return DecoderEngine.ffmpeg;
     return DecoderEngine.exoPlayer;

@@ -1,11 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oxwald_app/integration/playback/playback_service.dart';
 import 'package:oxwald_app/integration/playback/replay_gain.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
-import 'package:oxwald_player/oxwald_player.dart';
 
 import 'harness.dart';
 
@@ -53,11 +51,11 @@ void main() {
     });
 
     test('peak prevents clipping', () {
-      // +5 dB gain on a track peaking at 0.5 (−6.02 dBFS): limited to +6.02 dB total → −... headroom included.
+      // +5 dB gain with the −6 dB headroom is −1 dB, well inside the peak limit (+6 dB for a 0.5 peak).
       final t = _t(tg: 5, tp: 0.5);
       expect(ReplayGainMath.engineGainDb(t, ReplayGainMode.track), closeTo(-1, 1e-9));
-      // Hot peak: the limit −20·log10(peak) is positive for peak < 1 but the result is then capped by gain.
-      final hot = _t(tg: -2, tp: 2.0); // inter-sample overs above full scale
+      // Peaks above full scale (inter-sample overs) pull the gain below the plain headroom.
+      final hot = _t(tg: 4, tp: 2.0); // inter-sample overs above full scale
       expect(ReplayGainMath.engineGainDb(hot, ReplayGainMode.track), closeTo(_peakLimit(2.0), 1e-9));
       expect(ReplayGainMath.engineGainDb(hot, ReplayGainMode.track), lessThan(-6));
     });

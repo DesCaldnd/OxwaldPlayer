@@ -59,7 +59,12 @@ void main() {
       expect(AudioFormats.engineFor('/a.mp3'), DecoderEngine.exoPlayer);
       expect(AudioFormats.engineFor('/a.m4a', codec: 'aac'), DecoderEngine.exoPlayer);
       expect(AudioFormats.engineFor('/a.m4a', codec: 'ALAC'), DecoderEngine.ffmpeg);
-      expect(AudioFormats.engineFor('/a.ape'), DecoderEngine.ffmpeg);
+      expect(AudioFormats.engineFor('/a.ac3'), DecoderEngine.ffmpeg);
+      expect(AudioFormats.engineFor('/a.mp4', codec: 'TrueHD'), DecoderEngine.ffmpeg);
+      for (final e in AudioFormats.mediaKitExtensions) {
+        expect(AudioFormats.engineFor('/a.$e'), DecoderEngine.mediaKit, reason: e);
+        expect(AudioFormats.categorize('/a.$e'), FileCategory.audio);
+      }
       expect(AudioFormats.engineFor('/a.m4p'), DecoderEngine.none);
       expect(AudioFormats.isDrmProtected('/a.M4P'), isTrue);
       expect(AudioFormats.isDrmProtected('/a.m4a'), isFalse);

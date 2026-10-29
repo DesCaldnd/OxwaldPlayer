@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:media_kit/media_kit.dart' as mk;
 import 'package:oxwald_context/oxwald_context.dart' show HttpGetPort;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
@@ -31,6 +32,8 @@ import '../integration/audio_engine.dart';
 import '../integration/books/db_books_repository.dart';
 import '../integration/books/service_book_playback.dart';
 import '../integration/engine/just_audio_engine.dart';
+import '../integration/engine/media_kit_engine.dart';
+import '../integration/engine/routing_audio_engine.dart';
 import '../integration/library/db_library_repository.dart';
 import '../integration/library/io_file_system.dart';
 import '../integration/media_session/media_mapping.dart';
@@ -154,7 +157,11 @@ class BootstrapFactories {
   final FolderPicker folderPicker;
   final PlaylistFilePicker playlistPicker;
 
-  static AudioEngine _justAudio() => JustAudioEngine();
+  static AudioEngine _justAudio() {
+    mk.MediaKit.ensureInitialized();
+    return RoutingAudioEngine(JustAudioEngine(), MediaKitEngine());
+  }
+
   static HttpGetPort _ioHttp() => IoHttpGetPort();
 }
 
@@ -396,6 +403,7 @@ class AppServices {
   Stream<int?> sessionIds() async* {
     final e = engine;
     yield e.audioSessionId;
+    if (e is RoutingAudioEngine) yield* e.audioSessionIdChanges;
     if (e is JustAudioEngine) yield* e.audioSessionIdChanges;
   }
 
