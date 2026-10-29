@@ -7,6 +7,7 @@ import 'package:oxwald_library/oxwald_library.dart';
 import 'package:oxwald_stats/oxwald_stats.dart';
 
 import 'estimate.dart';
+import 'exporter.dart' show loadAllTracks;
 import 'format.dart';
 import 'matching.dart';
 import 'ports.dart';
@@ -129,7 +130,7 @@ class BackupImporter {
       audioRestored = (await reader.restoreAudio(restorer, tracks: data.tracks)).length;
       await options.afterAudioRestore?.call();
     }
-    final targets = await db.tracksDao.all(const TrackFilter(hidden: null, includeMissing: true));
+    final targets = await loadAllTracks(db);
     final match = TrackMatcher(targets, paths: paths).match(data.tracks);
     final idMap = match.idMap;
     final targetById = {for (final t in targets) t.id: t};

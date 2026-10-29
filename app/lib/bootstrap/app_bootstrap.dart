@@ -29,7 +29,9 @@ class AppBootstrap extends StatefulWidget {
 class _AppBootstrapState extends State<AppBootstrap> {
   late Future<AppServices> _services = widget.start();
 
-  void _retry() => setState(() => _services = widget.start());
+  void _retry() => setState(() {
+    _services = widget.start();
+  });
 
   @override
   Widget build(BuildContext context) => FutureBuilder<AppServices>(

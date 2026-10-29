@@ -239,7 +239,7 @@ Future<void> seedState(OxwaldDatabase db, List<int> ids) async {
 
 /// Everything user-visible, keyed by path so ids do not matter.
 Future<Map<String, Object?>> snapshot(OxwaldDatabase db) async {
-  final tracks = await db.tracksDao.all(const TrackFilter(hidden: null, includeMissing: true));
+  final tracks = await loadAllTracks(db);
   final path = {for (final t in tracks) t.id: t.path};
   final stats = {for (final s in await db.statsDao.allStats()) path[s.trackId]!: s};
   final events = await db.playEventsDao.eventsBetween(0, 1 << 62);
@@ -279,7 +279,7 @@ Future<Map<String, Object?>> snapshot(OxwaldDatabase db) async {
 Future<String?> queueOf(OxwaldDatabase db) async {
   final q = await db.queueStateDao.load();
   if (q == null) return null;
-  final path = {for (final t in await db.tracksDao.all(const TrackFilter(hidden: null))) t.id: t.path};
+  final path = {for (final t in await loadAllTracks(db)) t.id: t.path};
   final items = (jsonDecode(q.itemsJson) as List).map((i) => path[(i as Map)['track_id']]).join(',');
   final sh = q.shuffleItemsJson == null
       ? ''

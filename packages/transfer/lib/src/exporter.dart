@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_library/oxwald_library.dart';
@@ -51,6 +52,11 @@ class BackupData {
   final List<BackupEmbedding> embeddings;
 }
 
+/// Every track row (hidden and missing included), by id. (`TracksDao.all` with
+/// `hidden: null, includeMissing: true` has no condition left and fails.)
+Future<List<Track>> loadAllTracks(OxwaldDatabase db) async =>
+    (await (db.select(db.tracks)..orderBy([(t) => OrderingTerm.asc(t.id)])).get()).map((r) => r.toModel()).toList();
+
 /// Writes `.oxbak` archives (§11.2.1). See the package docs for the layout.
 class BackupExporter {
   BackupExporter(this.db, {this.audio, this.clock = const SystemClock(), this.paths = const PathNormalizer()});
@@ -64,8 +70,7 @@ class BackupExporter {
 
   /// Reads the whole exportable state from the database.
   Future<BackupData> collect({Map<int, String> audioEntries = const {}, bool includeEmbeddings = true}) async {
-    final tracks = [...await db.tracksDao.all(const TrackFilter(hidden: null, includeMissing: true))]
-      ..sort((a, b) => a.id.compareTo(b.id));
+    final tracks = await loadAllTracks(db);
     final events = await db.playEventsDao.eventsBetween(0, 1 << 62);
     final ratings = <int, int>{
       for (final s in await db.statsDao.allStats())
