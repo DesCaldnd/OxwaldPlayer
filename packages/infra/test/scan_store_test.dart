@@ -34,21 +34,25 @@ void main() {
       expect((await db.tracksDao.all()).map((t) => t.id), [a]);
     });
 
-    test('markMissing is idempotent and keeps the original hidden flag', () async {
+    test('markMissing is idempotent and leaves the hidden flag alone', () async {
       final a = await add(track('/m/a.mp3', hidden: true));
+      final b = await add(track('/m/b.mp3'));
       await store.markMissing([]);
-      await store.markMissing([a]);
+      await store.markMissing([a, b]);
+      final since = testClock.nowMs();
+      testClock.advance(const Duration(minutes: 1));
       await store.markMissing([a, 999]);
-      expect(await store.missingIds(), {a});
-      final found = await store.findByHeadHash('h', 200000);
-      expect(found, isEmpty);
+      expect(await store.missingIds(), {a, b});
+      expect(await store.missingSince(a), since);
+      expect((await db.tracksDao.byId(a))!.hidden, isTrue);
+      expect((await db.tracksDao.byId(b))!.hidden, isFalse);
     });
 
-    test('findByHeadHash returns missing tracks with their real hidden flag', () async {
+    test('findByHeadHash returns missing tracks too', () async {
       final a = await add(track('/m/a.mp3', headHash: 'h'));
       final b = await add(track('/m/b.mp3', headHash: 'h', hidden: true, durationMs: 200500));
       await add(track('/m/c.mp3', headHash: 'h', durationMs: 300000));
-      await store.markMissing([a, b]);
+      await store.markMissing([a]);
       final found = await store.findByHeadHash('h', 200000);
       expect({for (final t in found) t.id: t.hidden}, {a: false, b: true});
       expect(await store.findByHeadHash('h', 200000, toleranceMs: 100), hasLength(1));
@@ -95,7 +99,7 @@ void main() {
       expect(await store.missingIds(), isEmpty);
       final t = (await db.tracksDao.byId(a))!;
       expect(t.headHash, 'h2');
-      expect(t.hidden, isTrue, reason: 'original user hidden flag restored');
+      expect(t.hidden, isTrue, reason: 'user hidden flag untouched');
     });
 
     test('updated keeps manual kind and hidden', () async {
@@ -136,13 +140,6 @@ void main() {
       expect(await store.ensureFolders({'/m/a': 5}), {'/m/a': ids['/m/a']});
     });
 
-    test('corrupt state rows read as empty', () async {
-      await db.settingsDao.setString(DbScanStore.folderMtimesKey, 'nope');
-      await db.settingsDao.setString(DbScanStore.missingKey, '[1]');
-      expect(await store.loadFolderMtimes(), isEmpty);
-      expect(await store.missingIds(), isEmpty);
-    });
-
     test('purgeMissing hard-deletes old missing tracks only', () async {
       final a = await add(track('/m/a.mp3'), chapters: [const EmbeddedChapter(title: 'c', startMs: 0)]);
       final b = await add(track('/m/b.mp3'));
@@ -156,7 +153,6 @@ void main() {
       expect(await store.chaptersFor([a]), isEmpty);
       testClock.advance(const Duration(days: 1));
       expect(await store.purgeMissing(beforeMs: testClock.nowMs()), [b]);
-      expect(await db.settingsDao.getString(DbScanStore.missingKey), isNull);
     });
   });
 

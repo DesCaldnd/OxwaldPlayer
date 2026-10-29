@@ -1,4 +1,3 @@
-import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:test/test.dart';
 
