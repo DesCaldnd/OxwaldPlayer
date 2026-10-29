@@ -17,8 +17,9 @@ String normalizeName(String s) {
 }
 
 /// Album title normalised for «have it?» checks: also drops «(Deluxe Edition)» / «[Remastered]» suffixes.
-String normalizeAlbum(String s) =>
-    normalizeName(s.replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').replaceAll(RegExp(r'\s*-\s*(ep|single)$'), ''));
+String normalizeAlbum(String s) => normalizeName(
+  s.toLowerCase().replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').replaceAll(RegExp(r'\s+-\s*(ep|single)$'), ''),
+);
 
 /// The [count] heaviest artists of [lib] (weight > 0), heaviest first.
 List<SeedArtist> selectSeeds(DiscoverLibrary lib, {int count = discoverSeedCount}) {

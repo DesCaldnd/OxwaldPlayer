@@ -11,4 +11,4 @@ export 'src/io_ports.dart';
 export 'src/matching.dart';
 export 'src/ports.dart';
 export 'src/reader.dart';
-export 'src/zip.dart' show ZipEntryInfo, ZipFormatException;
+export 'src/zip.dart' show DigestCatcher, ZipEntryInfo, ZipFormatException, ZipReader, ZipWriter;

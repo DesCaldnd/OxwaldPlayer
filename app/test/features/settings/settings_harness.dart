@@ -2,7 +2,7 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +23,7 @@ import 'package:oxwald_platform/oxwald_platform.dart';
 /// [AppSettings] over an in-memory database.
 AppSettings memorySettings() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  return AppSettings(OxwaldDatabase(NativeDatabase.memory()));
+  return AppSettings(OxwaldDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true)));
 }
 
 class FakeFolderPicker implements FolderPicker {

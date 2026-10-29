@@ -7,10 +7,10 @@ environment:
 dependencies:
   archive: ^3.6.1
   crypto: ^3.0.6
+  drift: ^2.28.0
   oxwald_core: any
   oxwald_data: any
   oxwald_library: any
   oxwald_stats: any
 dev_dependencies:
-  drift: ^2.28.0
   test: ^1.25.0

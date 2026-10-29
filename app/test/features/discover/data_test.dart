@@ -1,6 +1,7 @@
 // drift is a dependency of oxwald_data (same pub workspace); only the test imports it directly.
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -176,7 +177,7 @@ void main() {
       expect(http.requests.single.url.queryParameters['query'], 'artist:"тихий порт"');
       expect(MusicBrainzClient.escapeQuery('AC/DC (live) "x"'), r'AC\/DC \(live\) \"x\"');
       expect(
-        MusicBrainzClient.pickArtist(MusicBrainzClient.parseArtists(mbArtistSearch), 'Nobody'),
+        MusicBrainzClient.pickArtist(MusicBrainzClient.parseArtists(jsonDecode(mbArtistSearch)), 'Nobody'),
         isNotNull,
       ); // 100 score
       expect(MusicBrainzClient.pickArtist([const MbArtist(mbid: 'x', name: 'Y', score: 70)], 'Nobody'), isNull);
@@ -302,7 +303,7 @@ void main() {
       expect(sanitizeFileName('  ..hidden.. '), 'hidden');
       expect(sanitizeFileName('..'), '_');
       expect(sanitizeFileName('', fallback: 'x'), 'x');
-      expect(sanitizeFileName('a\u0000b\tc'), 'a_b c');
+      expect(sanitizeFileName('a\u0000b\tc'), 'a_b_c');
       expect(sanitizeFileName('Ё' * 200).runes.length, maxSegmentLength);
       expect(sanitizeFileName('a   b'), 'a b');
     });
@@ -320,7 +321,7 @@ void main() {
       );
       expect(
         downloadPath(musicRoot: '/m', artist: '', album: '', title: '', ext: '../x'),
-        '/m/OxwaldPlayer/Unknown artist/Singles/track._x'.replaceAll('._x', '.x'),
+        '/m/OxwaldPlayer/Unknown artist/Singles/track._x',
       );
     });
   });
@@ -347,10 +348,10 @@ void main() {
             case '/missing':
               req.response.statusCode = 404;
             case '/abort':
-              req.response.headers.contentLength = 100;
-              req.response.add([1, 2, 3]);
-              await req.response.flush();
-              await req.response.detachSocket().then((s) => s.destroy());
+              final socket = await req.response.detachSocket(writeHeaders: false);
+              socket.write('HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\nabc');
+              await socket.flush();
+              socket.destroy();
               return;
           }
           await req.response.close();

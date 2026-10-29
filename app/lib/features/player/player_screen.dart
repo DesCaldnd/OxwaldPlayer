@@ -14,6 +14,7 @@ import '../lyrics/lyrics_screen.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
 import '../../ui/widgets/pills.dart';
+import 'background/mood_providers.dart';
 import 'player_format.dart';
 import 'player_providers.dart';
 import 'sheets/player_sheets.dart';
@@ -129,9 +130,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final t = context.tokens;
     final snap = ref.watch(playbackSnapshotProvider).value;
     final track = snap?.current;
+    final settings = ref.watch(moodBackgroundSettingsProvider);
     return Scaffold(
       backgroundColor: t.bgPlayer,
       body: MoodBackground(
+        palette: ref.watch(currentMoodPaletteProvider),
+        intensity: settings.intensity,
+        animate: settings.enabled,
         child: SafeArea(
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
+import 'package:oxwald_app/features/player/background/mood_providers.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_player/oxwald_player.dart';
@@ -77,6 +78,11 @@ PlaybackSnapshot playingSnapshot({
   sourceHint: hint,
 );
 
+class _StaticMood extends MoodBackgroundSettingsNotifier {
+  @override
+  MoodBackgroundSettings build() => const MoodBackgroundSettings(enabled: false);
+}
+
 /// Pumps [child] with [playback] bound, at phone size.
 Future<void> pumpWithPlayback(
   WidgetTester tester,
@@ -92,7 +98,12 @@ Future<void> pumpWithPlayback(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [playbackProvider.overrideWithValue(playback), ...overrides],
+      overrides: [
+        playbackProvider.overrideWithValue(playback),
+        // The ambient background ticks forever; keep pumpAndSettle working.
+        moodBackgroundSettingsProvider.overrideWith(_StaticMood.new),
+        ...overrides,
+      ],
       child: MaterialApp(
         theme: buildDarkTheme(),
         locale: locale,

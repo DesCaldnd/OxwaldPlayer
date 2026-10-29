@@ -145,7 +145,7 @@ class ZipWriter {
     await _write(extra);
 
     var crc = 0, size = 0;
-    final digest = _DigestCatcher();
+    final digest = DigestCatcher();
     final hasher = sha256.startChunkedConversion(digest);
     await for (final chunk in data) {
       crc = getCrc32(chunk, crc);
@@ -258,7 +258,8 @@ class ZipWriter {
   }
 }
 
-class _DigestCatcher implements Sink<Digest> {
+/// Collects the single digest of a chunked hash conversion.
+class DigestCatcher implements Sink<Digest> {
   late Digest value;
 
   @override
@@ -351,9 +352,7 @@ class ZipReader {
         }
         e += 4 + sz;
       }
-      list.add(
-        ZipEntryInfo(name: name, size: usize, compressedSize: csize, crc32: crc, offset: off, method: method),
-      );
+      list.add(ZipEntryInfo(name: name, size: usize, compressedSize: csize, crc32: crc, offset: off, method: method));
       p += 46 + nameLen + extraLen + commentLen;
     }
     return ZipReader._(source, list);
@@ -377,7 +376,7 @@ class ZipReader {
 
   /// Uncompressed content in chunks of at most [chunkSize]; the CRC-32 is
   /// checked at the end of the stream.
-  Stream<Uint8List> open(ZipEntryInfo e, {int chunkSize = 1 << 20}) async* {
+  Stream<Uint8List> stream(ZipEntryInfo e, {int chunkSize = 1 << 20}) async* {
     final start = await _dataOffset(e);
     if (e.method == 0) {
       var crc = 0;
@@ -408,7 +407,7 @@ class ZipReader {
   /// Whole uncompressed content (for small entries).
   Future<Uint8List> readAll(ZipEntryInfo e) async {
     final out = BytesBuilder(copy: false);
-    await for (final c in open(e)) {
+    await for (final c in stream(e)) {
       out.add(c);
     }
     return out.toBytes();
