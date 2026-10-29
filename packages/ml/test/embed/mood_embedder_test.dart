@@ -57,6 +57,50 @@ void main() {
     expect(t.mood, hasLength(MoodVector.length));
   });
 
+  test('batch decoder: one call for all fragments, no per-fragment decodes', () async {
+    final dec = FakeDecoder((p, s, d) async => sinePcm(d, seed: s / 10000));
+    final batches = <List<AudioFragment>>[];
+    final e = MoodEmbedder(
+      decoder: dec,
+      inference: FakeInference(manifest),
+      manifest: manifest,
+      mel: mel,
+      decodeWindows: (path, fragments) async {
+        batches.add(fragments);
+        return [for (final f in fragments) await dec.decode(path, startMs: f.startMs, durationMs: f.lengthMs)];
+      },
+    );
+    final reference =
+        await embedder(
+              FakeDecoder((p, s, d) async => sinePcm(d, seed: s / 10000)),
+              FakeInference(manifest),
+            ).embed('/music/a.flac', 180000)
+            as EmbedSuccess;
+    final r = await e.embed('/music/a.flac', 180000) as EmbedSuccess;
+    expect(batches.single.map((f) => f.startMs), [40000, 85000, 130000]);
+    expect(r.fragments, hasLength(3));
+    expect(r.embedding.valence, closeTo(reference.embedding.valence, 1e-9));
+  });
+
+  test('batch decoder failure or a wrong-length answer falls back to per-fragment decoding', () async {
+    for (final bad in <Future<List<DecodedPcm>> Function(String, List<AudioFragment>)>[
+      (_, _) async => throw StateError('native batch failed'),
+      (_, _) async => const [],
+    ]) {
+      final dec = FakeDecoder((p, s, d) async => sinePcm(d));
+      final e = MoodEmbedder(
+        decoder: dec,
+        inference: FakeInference(manifest),
+        manifest: manifest,
+        mel: mel,
+        decodeWindows: bad,
+      );
+      final r = await e.embed('/music/a.flac', 180000);
+      expect(r, isA<EmbedSuccess>());
+      expect(dec.calls, hasLength(3));
+    }
+  });
+
   test('a backbone that collapses the batch to one row (XNNPACK on device) is re-run row by row', () async {
     final dec = FakeDecoder((p, s, d) async => sinePcm(d, seed: s / 10000));
     final reference = await embedder(dec, FakeInference(manifest)).embed('/music/a.flac', 180000) as EmbedSuccess;

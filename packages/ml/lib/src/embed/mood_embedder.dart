@@ -91,7 +91,13 @@ final class MoodEmbedder {
     required this.manifest,
     MelFrontend? mel,
     this.avHead = defaultAvHead,
+    this.decodeWindows,
   }) : mel = mel ?? MelFrontend.create();
+
+  /// Optional batch decoder: decodes all fragments of a track in one native call (one codec, checked seeks), usually
+  /// much faster than one [PcmDecoderPort.decode] per fragment. On any error the embedder falls back to per-fragment
+  /// decoding, so partial failures are still isolated per fragment.
+  final DecodeWindows? decodeWindows;
 
   static const String defaultAvHead = 'arousal_valence_deam';
   static const String effnetId = 'effnet';
@@ -159,9 +165,20 @@ final class MoodEmbedder {
     final failures = <FragmentFailure>[];
     final used = <AudioFragment>[];
     final audio = <Float32List>[];
-    for (final f in planned) {
+    List<DecodedPcm>? batch;
+    final batchDecode = decodeWindows;
+    if (batchDecode != null) {
       try {
-        final pcm = await decoder.decode(path, startMs: f.startMs, durationMs: f.lengthMs);
+        final got = await batchDecode(path, planned);
+        if (got.length == planned.length) batch = got;
+      } catch (_) {
+        batch = null; // fall back to per-fragment decoding below
+      }
+    }
+    for (var k = 0; k < planned.length; k++) {
+      final f = planned[k];
+      try {
+        final pcm = batch?[k] ?? await decoder.decode(path, startMs: f.startMs, durationMs: f.lengthMs);
         final mono = mel.toMono16k(pcm.samples, sampleRate: pcm.sampleRate, channels: pcm.channels);
         if (mono.isEmpty) throw StateError('no samples decoded');
         audio.add(mono);

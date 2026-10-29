@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../mel/mel_frontend.dart';
 import 'model_manifest.dart';
 
 /// A dense float32 tensor, row-major.
@@ -57,6 +58,9 @@ final class DecodedPcm {
 }
 
 /// Decodes a time range of an audio file to PCM. Implemented on Android with MediaExtractor + MediaCodec.
+/// Decodes several fragments of one file at once (results in [fragments] order). See `MoodEmbedder.decodeWindows`.
+typedef DecodeWindows = Future<List<DecodedPcm>> Function(String path, List<AudioFragment> fragments);
+
 abstract interface class PcmDecoderPort {
   /// Decodes [durationMs] of [path] starting at [startMs] (may return less near the end of the file). Throws on
   /// failure (unsupported codec, I/O error, DRM…).

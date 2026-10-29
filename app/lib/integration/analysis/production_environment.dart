@@ -47,13 +47,21 @@ Future<OxwaldDatabase> openBackgroundDatabase() async {
 }
 
 /// The production analyzer: PCM decoder channel + ONNX Runtime over the bundled models.
-Future<MoodTrackAnalyzer> createMoodAnalyzer() async => MoodTrackAnalyzer(
-  MoodEmbedder(
-    decoder: PcmDecoderPlatform(),
-    inference: OnnxInferencePort(FlutterOrtBackend()),
-    manifest: await loadModelManifest(),
-  ),
-);
+Future<MoodTrackAnalyzer> createMoodAnalyzer() async {
+  final decoder = PcmDecoderPlatform();
+  return MoodTrackAnalyzer(
+    MoodEmbedder(
+      decoder: decoder,
+      inference: OnnxInferencePort(FlutterOrtBackend()),
+      manifest: await loadModelManifest(),
+      // One native call per track; channels are averaged natively (half the payload). Resampling to 16 kHz stays in
+      // the C++ front-end that was verified against Essentia.
+      decodeWindows: (path, fragments) => decoder.decodeWindows(path, [
+        for (final f in fragments) PcmWindowRequest(startMs: f.startMs, durationMs: f.lengthMs),
+      ], mono: true),
+    ),
+  );
+}
 
 /// A runner for the main isolate over the app's own database [db]: the fallback of «Запустить сейчас» when the
 /// WorkManager job cannot be scheduled or does not start. Same pipeline as the worker, events go to the journal with
