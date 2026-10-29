@@ -306,6 +306,7 @@ class AppServices {
     final reco = f.reco;
     if (reco != null) {
       await _guard('recommendations', () async => services.reco = await reco(db, settings, playback, context));
+      services.stats.indexSource = () => services.reco?.recommender?.index;
     }
     await _guard('restore', playback.restore);
     await _guard('settings', applier.reapplyQueue);

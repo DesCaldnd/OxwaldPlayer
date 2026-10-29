@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import 'storage_permissions.dart' show PermissionState;
 
-/// One coarse location fix. Lives in memory only: [toString] hides the coordinates so they never reach logs.
+/// One location fix (approximate or precise, depending on what the user allowed). Lives in memory only: [toString] hides the coordinates so they never reach logs.
 class LocationFix {
   const LocationFix({required this.lat, required this.lon, required this.timeMs, this.accuracyMeters, this.speedMps});
 
@@ -52,12 +52,13 @@ class LocationFix {
   String toString() => 'LocationFix(t=$timeMs)';
 }
 
-/// Coarse location, country and the location permission (Android `LocationManager`, no Play Services).
+/// Location, country and the location permission (Android `LocationManager`, no Play Services).
 abstract interface class LocationPlatform {
-  /// Whether ACCESS_COARSE_LOCATION is granted (no prompt).
+  /// Whether location is granted, approximate or precise (no prompt).
   Future<PermissionState> permission();
 
-  /// Asks for ACCESS_COARSE_LOCATION (never fine or background location).
+  /// Asks for approximate and precise location together (Android 12+ lets the user pick either; both are respected).
+  /// Never asks for background location.
   Future<PermissionState> requestPermission();
 
   /// Freshest cached fix without starting a measurement; null when none or not permitted.
@@ -66,8 +67,9 @@ abstract interface class LocationPlatform {
   /// Fixes while listened to (low-power updates start on listen and stop on cancel).
   Stream<LocationFix> get fixes;
 
-  /// Tells the platform whether audio is playing: only then it may switch to the faster "road" update interval.
-  Future<void> setPlaying(bool playing);
+  /// Tells the platform whether audio is playing: only then it may switch to the faster "road" update interval (and,
+  /// with precise permission, to GPS). [car] says the output is car audio, a road hint that works without a speed.
+  Future<void> setPlaying(bool playing, {bool car = false});
 
   /// Offline ISO 3166-1 alpha-2 country: network, else SIM, else device locale; null when unknown.
   Future<String?> countryIso();
@@ -102,7 +104,8 @@ class ChannelLocationPlatform implements LocationPlatform {
       _fixes ??= _events.receiveBroadcastStream().map(LocationFix.fromMap).where((f) => f != null).cast<LocationFix>();
 
   @override
-  Future<void> setPlaying(bool playing) => _methods.invokeMethod<void>('setPlaying', {'playing': playing});
+  Future<void> setPlaying(bool playing, {bool car = false}) =>
+      _methods.invokeMethod<void>('setPlaying', {'playing': playing, 'car': car});
 
   @override
   Future<String?> countryIso() async {

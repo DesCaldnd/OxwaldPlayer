@@ -12,6 +12,7 @@ import 'package:oxwald_reco/oxwald_reco.dart';
 import '../analysis/analysis_store.dart';
 import '../analysis/fm_retrain.dart' show FmTrackEncoder;
 import 'context_scoring.dart';
+import 'liked_at.dart';
 
 /// Which `ctx(c)` implementation a snapshot uses.
 enum ContextScorerKind {
@@ -90,6 +91,12 @@ class RecoSnapshotBuilder {
       for (final s in await db.statsDao.allStats())
         if (s.rating != Rating.none) s.trackId: s.rating,
     };
+    // Like times (PlaylistService / rating listener), so the taste vector decays likes by age; unknown → now.
+    final stored = await LikedAtStore(db).load();
+    final likedAt = {
+      for (final e in ratings.entries)
+        if (e.value == Rating.like) e.key: stored[e.key] ?? now,
+    };
 
     // The model version of the vectors: the PCA's (the FM was trained with it), else the newest analysed one.
     final store = _store;
@@ -148,6 +155,7 @@ class RecoSnapshotBuilder {
       random: random ?? math.Random(),
       events: events,
       ratings: ratings,
+      likedAt: likedAt,
       config: RecoConfig(
         weights: weights,
         moodWeight: moodWeight,

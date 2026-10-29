@@ -7,6 +7,7 @@ import 'package:oxwald_app/domain/playback.dart';
 import 'package:oxwald_app/features/player/player_providers.dart';
 import 'package:oxwald_app/features/queue/queue_providers.dart' show QueueCallbacks;
 import 'package:oxwald_app/integration/analysis/analysis_store.dart';
+import 'package:oxwald_app/integration/reco/liked_at.dart';
 import 'package:oxwald_app/integration/reco/mood_labels.dart';
 import 'package:oxwald_app/integration/reco/reco_integration.dart';
 import 'package:oxwald_app/integration/reco/reco_overrides.dart';
@@ -265,6 +266,33 @@ void main() {
       expect(again.bandit.toJson(), isEmpty);
       await again.dispose();
       // dispose of the second one detached the hooks; restore the first for the tear-down
+    });
+  });
+
+  group('like times', () {
+    test('a like set through the stats DAO (player) gets a time; removing it drops the time', () async {
+      await boot(tracks: 6);
+      final id = lib.ids.first;
+      final liked = LikedAtStore(h.db);
+      expect(await liked.load(), isEmpty);
+
+      await h.db.statsDao.setRating(id, Rating.like);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await reco.whenIdle();
+      final at = (await liked.load())[id];
+      expect(at, h.db.clock.nowMs());
+      expect(reco.recommender!.likedAt, {id: at});
+
+      await h.db.statsDao.setRating(id, Rating.none);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await reco.whenIdle();
+      expect(await liked.load(), isEmpty);
+      expect(reco.recommender!.likedAt, isEmpty);
+    });
+
+    test('an existing like without a stored time gets one when the engine starts', () async {
+      await boot(tracks: 6, before: () => h.db.statsDao.setRating(lib.ids.first, Rating.like));
+      expect((await LikedAtStore(h.db).load()).keys, [lib.ids.first]);
     });
   });
 

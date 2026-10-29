@@ -1,25 +1,35 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart' hide TrackStats;
+import 'package:oxwald_reco/oxwald_reco.dart' show VectorIndex;
 import 'package:oxwald_stats/oxwald_stats.dart';
 
 import '../domain/library_repository.dart';
 import '../domain/stats.dart';
 import '../features/settings/settings_ports.dart';
+import '../integration/reco/reco_snapshot.dart' show EmbeddingBlobs, decodeEmbeddings;
 
 /// DEAM valence/arousal (1..9, as stored) → the stats mood plane (−1..1).
 MoodCoordinates moodCoordinatesOf(double valence, double arousal) =>
     MoodCoordinates(((valence - 5) / 4).clamp(-1.0, 1.0), ((arousal - 5) / 4).clamp(-1.0, 1.0));
 
 /// [StatsRepository] over the database: loads play events, tracks and books and aggregates them with
-/// `oxwald_stats`; mood coordinates come from the analysis embeddings. Similar tracks are not computed here (empty).
+/// `oxwald_stats`; mood coordinates come from the analysis embeddings. Similar tracks are the nearest neighbours in the
+/// recommender's [VectorIndex] ([indexSource]), else in an index built from the embeddings on demand.
 class DbStatsRepository implements StatsRepository {
   DbStatsRepository(this._db, {Clock clock = const SystemClock(), this.timeZone = const SystemTimeZone()})
     : _clock = clock;
 
   final OxwaldDatabase _db;
   final Clock _clock;
+
+  /// Number of similar tracks shown in the per-track stats.
+  static const similarCount = 10;
+
+  /// The recommender's current index (null while there is none); set once the recommendations are running.
+  VectorIndex? Function()? indexSource;
 
   @override
   final LocalTimeZone timeZone;
@@ -53,7 +63,32 @@ class DbStatsRepository implements StatsRepository {
       clock: _clock,
       zone: timeZone,
       mood: e == null ? null : moodCoordinatesOf(e.valence, e.arousal),
+      similar: await _similar(trackId, e),
     );
+  }
+
+  /// Up to [similarCount] present, visible tracks nearest to [trackId] by mood and style (most similar first).
+  Future<List<Track>> _similar(int trackId, EmbeddingRow? own) async {
+    if (own == null) return const [];
+    try {
+      var index = indexSource?.call();
+      if (index == null || !index.contains(trackId)) {
+        final rows = await _db.embeddingsDao.all(modelVer: own.modelVer);
+        final vectors = decodeEmbeddings([
+          for (final r in rows) EmbeddingBlobs(r.trackId, r.mood, r.style, Uint8List(0), r.valence, r.arousal),
+        ], null);
+        if (!vectors.containsKey(trackId)) return const [];
+        index = VectorIndex(vectors);
+      }
+      final ids = [for (final n in index.knnOf(trackId, similarCount * 3)) n.id];
+      final found = await _db.tracksDao.byIds(ids);
+      return [
+        for (final t in found)
+          if (!t.hidden && !t.isBook) t,
+      ].take(similarCount).toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   @override

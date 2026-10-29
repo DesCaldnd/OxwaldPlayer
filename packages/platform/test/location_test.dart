@@ -68,7 +68,9 @@ void main() {
       expect(await p.lastKnown(), isNull);
       await p.setPlaying(true);
       expect(calls.last.method, 'setPlaying');
-      expect(calls.last.arguments, {'playing': true});
+      expect(calls.last.arguments, {'playing': true, 'car': false});
+      await p.setPlaying(true, car: true);
+      expect(calls.last.arguments, {'playing': true, 'car': true});
       reply = (_) => 'ru';
       expect(await p.countryIso(), 'RU');
       reply = (_) => 'rus';

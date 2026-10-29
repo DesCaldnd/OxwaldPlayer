@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/integration/analysis/analysis_store.dart';
 import 'package:oxwald_app/integration/analysis/fm_retrain.dart';
 import 'package:oxwald_app/integration/reco/context_scoring.dart';
+import 'package:oxwald_app/integration/reco/liked_at.dart';
 import 'package:oxwald_app/integration/reco/reco_snapshot.dart';
 import 'package:oxwald_context/oxwald_context.dart' show ContextFeatures;
 import 'package:oxwald_core/oxwald_core.dart';
@@ -31,6 +32,22 @@ void main() {
     addTearDown(s.dispose);
     return s;
   }
+
+  group('like times', () {
+    test('stored like times reach the recommender; unknown likes are treated as made now', () async {
+      await lib.seed(4);
+      final now = h.db.clock.nowMs();
+      await h.db.statsDao.setRating(lib.ids[0], Rating.like);
+      await h.db.statsDao.setRating(lib.ids[1], Rating.like);
+      await h.db.statsDao.setRating(lib.ids[2], Rating.dislike);
+      await h.db.settingsDao.setString(
+        LikedAtStore.key,
+        '{"${lib.ids[0]}":1000,"${lib.ids[2]}":2000,"x":5,"${lib.ids[3]}":"bad"}',
+      );
+      final s = await build();
+      expect(s.recommender.likedAt, {lib.ids[0]: 1000, lib.ids[1]: now});
+    });
+  });
 
   group('loading', () {
     test('music that is present and not hidden, with vectors, ratings and events', () async {

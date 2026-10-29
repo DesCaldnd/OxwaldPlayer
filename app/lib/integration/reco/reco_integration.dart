@@ -15,6 +15,7 @@ import 'package:oxwald_reco/oxwald_reco.dart';
 import '../../domain/playback.dart';
 import '../analysis/analysis_store.dart';
 import '../playback/playback_service.dart';
+import 'liked_at.dart';
 import 'mood_labels.dart';
 import 'reco_snapshot.dart';
 
@@ -73,6 +74,7 @@ class RecoIntegration {
   bool _dirty = false;
   bool _disposed = false;
   Future<void> _persisting = Future.value();
+  Future<void> _likedSync = Future.value();
 
   double? _freshShare;
   final _freshChanges = StreamController<double?>.broadcast();
@@ -165,6 +167,7 @@ class RecoIntegration {
       await _rebuild();
     }
     await _persisting;
+    await _likedSync;
   }
 
   Future<void> dispose() async {
@@ -180,6 +183,7 @@ class RecoIntegration {
     playback.externalRecommendations = false;
     await _building;
     await _persisting;
+    await _likedSync;
     _snapshot?.dispose();
     _snapshot = null;
     await _freshChanges.close();
@@ -189,6 +193,9 @@ class RecoIntegration {
   // -------------------------------------------------------------- internals
 
   Future<void> _init({required bool languageFixed}) async {
+    try {
+      await LikedAtStore(db).sync(); // Likes made before this feature get a time (now) once, not at every build.
+    } catch (_) {}
     _snapshot = await _buildSnapshot();
     dynamicQueue = DynamicQueue(
       queue: playback.queue,
@@ -211,6 +218,8 @@ class RecoIntegration {
             .tableUpdates(TableUpdateQuery.onAllTables([db.tracks, db.embeddings, db.playEvents, db.trackStats]))
             .listen((_) => _markDirty()),
       )
+      // Ratings changed anywhere (player, lists, tags) get a like time, like PlaylistService.rate records.
+      ..add(db.tableUpdates(TableUpdateQuery.onTable(db.trackStats)).listen((_) => _syncLikedAt()))
       ..add(db.settingsDao.watchString(AnalysisStore.ctxMetaKey).skip(1).listen((_) => _markDirty()))
       ..add(db.settingsDao.watchString(AnalysisStore.pcaMetaKey).skip(1).listen((_) => _markDirty()))
       ..add(settings.watch(AppSettings.similarityAlpha).skip(1).listen((_) => _markDirty()))
@@ -229,6 +238,15 @@ class RecoIntegration {
 
   Future<RecoSnapshot> _buildSnapshot() async =>
       _builder.build(bandit: bandit, moodWeight: await settings.get(AppSettings.similarityAlpha), random: _random);
+
+  void _syncLikedAt() {
+    if (_disposed) return;
+    _likedSync = _likedSync
+        .then((_) async {
+          if (!_disposed) await LikedAtStore(db).sync();
+        })
+        .catchError((Object _) {});
+  }
 
   void _markDirty() {
     if (_disposed) return;

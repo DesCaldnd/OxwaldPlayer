@@ -11,8 +11,10 @@ import 'package:oxwald_infra/oxwald_infra.dart';
 import 'package:oxwald_platform/oxwald_platform.dart';
 
 class _Output implements OutputDevicePlatform {
+  final ctl = StreamController<OutputDevice>.broadcast();
+
   @override
-  Stream<OutputDevice> get devices => const Stream.empty();
+  Stream<OutputDevice> get devices => ctl.stream;
 }
 
 class _Http implements HttpGetPort {
@@ -34,6 +36,7 @@ class _Loc implements LocationPlatform {
   String? country = 'RU';
   bool failCalls = false;
   final playing = <bool>[];
+  final cars = <bool>[];
   final ctl = StreamController<LocationFix>.broadcast();
   late final Stream<LocationFix> _stream = ctl.stream
       .transform(
@@ -60,9 +63,10 @@ class _Loc implements LocationPlatform {
   Stream<LocationFix> get fixes => _stream;
 
   @override
-  Future<void> setPlaying(bool p) async {
+  Future<void> setPlaying(bool p, {bool car = false}) async {
     if (failCalls) throw StateError('x');
     playing.add(p);
+    cars.add(car);
   }
 
   @override
@@ -101,8 +105,15 @@ void main() {
     await db.close();
   });
 
-  ContextWiring make() =>
-      w = ContextWiring(settings: settings, output: _Output(), http: http, clock: clock, locationPlatform: loc);
+  late _Output output;
+
+  ContextWiring make() => w = ContextWiring(
+    settings: settings,
+    output: output = _Output(),
+    http: http,
+    clock: clock,
+    locationPlatform: loc,
+  );
 
   Future<void> settle() async {
     await pumpEventQueue();
@@ -161,6 +172,34 @@ void main() {
     }
     clock.set(DateTime(2026, 3, 2, 12, 4));
     expect((await w.snapshot())!.place, Place.onTheRoad);
+    await playing.close();
+  });
+
+  test('car audio is passed to the platform as a road hint, only while location is active', () async {
+    const car = OutputDevice(kind: AudioOutput.car, id: 'c', name: 'Car');
+    const speaker = OutputDevice(kind: AudioOutput.speaker, id: 's', name: 'Speaker');
+    await settings.set(AppSettings.locationEnabled, false);
+    make();
+    await settle();
+    output.ctl.add(car); // Location not active: nothing is sent.
+    await settle();
+    expect(loc.cars, isEmpty);
+    expect(w.route.isCar, isTrue);
+    final playing = StreamController<bool>();
+    w.bindPlaying(playing.stream);
+    await settings.set(AppSettings.locationEnabled, true);
+    await settle();
+    expect((loc.playing.last, loc.cars.last), (false, true));
+    playing.add(true);
+    await settle();
+    expect((loc.playing.last, loc.cars.last), (true, true));
+    output.ctl.add(car); // Same kind again: no extra call.
+    await settle();
+    final n = loc.cars.length;
+    output.ctl.add(speaker);
+    await settle();
+    expect(loc.cars.length, n + 1);
+    expect((loc.playing.last, loc.cars.last), (true, false));
     await playing.close();
   });
 

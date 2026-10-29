@@ -26,6 +26,35 @@ class LocationPolicyTest {
     }
 
     @Test
+    fun preciseRoadModeUsesGpsOnlyWhilePlayingAndMovingOrInCar() {
+        assertEquals(LocationPolicy.ROAD_PRECISE, LocationPolicy.plan(true, 5.0, precise = true))
+        assertEquals(LocationPolicy.ROAD_PRECISE, LocationPolicy.plan(true, null, car = true, precise = true))
+        assertEquals(LocationPolicy.IDLE, LocationPolicy.plan(false, 20.0, car = true, precise = true))
+        assertEquals(LocationPolicy.IDLE, LocationPolicy.plan(true, 1.0, precise = true))
+        // Coarse only: car audio alone changes nothing, moving still uses the network road plan.
+        assertEquals(LocationPolicy.IDLE, LocationPolicy.plan(true, null, car = true, precise = false))
+        assertEquals(LocationPolicy.ROAD, LocationPolicy.plan(true, 9.0, car = true, precise = false))
+        assertTrue(LocationPolicy.ROAD_PRECISE.gps)
+        assertFalse(LocationPolicy.ROAD.gps)
+    }
+
+    @Test
+    fun providersPerPlan() {
+        assertEquals(listOf("gps", "network", "passive"), LocationPolicy.providers(LocationPolicy.ROAD_PRECISE, true))
+        assertEquals(listOf("passive", "network"), LocationPolicy.providers(LocationPolicy.IDLE, true))
+        assertEquals(listOf("passive", "network"), LocationPolicy.providers(LocationPolicy.ROAD_PRECISE, false))
+        assertEquals(listOf("passive", "network"), LocationPolicy.providers(LocationPolicy.ROAD, false))
+    }
+
+    @Test
+    fun recentSpeedKeepsRoadModeThroughShortStops() {
+        assertNull(LocationPolicy.recentSpeed(emptyList()))
+        assertNull(LocationPolicy.recentSpeed(listOf(null, null)))
+        assertEquals(12.0, LocationPolicy.recentSpeed(listOf(12.0, 0.0, null))!!, 1e-9)
+        assertEquals(0.0, LocationPolicy.recentSpeed(listOf(20.0, 0.0, 0.0, 0.0))!!, 1e-9)
+    }
+
+    @Test
     fun speedFromFixThenDerived() {
         assertEquals(7.0, LocationPolicy.speedOf(null, fix(speed = 7.0))!!, 1e-9)
         assertEquals(0.0, LocationPolicy.speedOf(null, fix(speed = 0.0))!!, 1e-9)

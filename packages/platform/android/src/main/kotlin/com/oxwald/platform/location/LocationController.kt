@@ -16,9 +16,10 @@ import io.flutter.plugin.common.PluginRegistry
 import java.util.Locale
 
 /**
- * Coarse location without Google Play Services (`oxwald/location`): `android.location.LocationManager` with the PASSIVE
- * and NETWORK providers. Only ACCESS_COARSE_LOCATION is requested, never background or fine location. Fixes are
- * forwarded to [onFix] and kept in memory only.
+ * Location without Google Play Services (`oxwald/location`): `android.location.LocationManager` with the PASSIVE and
+ * NETWORK providers, plus GPS in road mode while playing when the user granted precise location. COARSE and FINE are
+ * requested together (the user may pick approximate only); never background location. Fixes are forwarded to
+ * [onFix] and kept in memory only.
  */
 class LocationController(private val context: Context) : PluginRegistry.RequestPermissionsResultListener {
     var activity: Activity? = null
@@ -28,6 +29,8 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
     private var pending: MethodChannel.Result? = null
     private var listening = false
     private var playing = false
+    private var car = false
+    private val speeds = ArrayDeque<Double?>()
     private var plan = LocationPolicy.IDLE
     private var best: Fix? = null
     private var previous: Fix? = null
@@ -37,6 +40,9 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
     private fun granted() =
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun precise() =
+        context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     fun status(justRequested: Boolean = false): String {
         val rationale = activity?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION) ?: true
@@ -48,7 +54,10 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
         if (pending != null) return result.error("busy", "A permission request is already running", null)
         if (granted()) return result.success(status())
         pending = result
-        a.requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQUEST_CODE)
+        a.requestPermissions(
+            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
+            REQUEST_CODE,
+        )
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
@@ -71,17 +80,21 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
         val fix = toFix(location)
         val speed = LocationPolicy.speedOf(previous, fix)
         previous = fix
+        speeds.addLast(speed)
+        while (speeds.size > LocationPolicy.RECENT_SPEEDS) speeds.removeFirst()
         if (LocationPolicy.isBetter(fix, best)) best = fix
         onFix?.invoke(fix.copy(speedMps = speed))
-        applyPlan(LocationPolicy.plan(playing, speed))
+        applyPlan(currentPlan())
     }
+
+    private fun currentPlan() = LocationPolicy.plan(playing, LocationPolicy.recentSpeed(speeds.toList()), car, precise())
 
     /** Freshest known fix from the providers (no new measurement), or null. */
     @SuppressLint("MissingPermission")
     fun lastKnown(): Fix? {
         val m = manager
         if (m != null && granted()) {
-            for (p in PROVIDERS) {
+            for (p in LocationPolicy.providers(IDLE_PLAN, precise())) {
                 val loc = try {
                     if (m.isProviderEnabled(p)) m.getLastKnownLocation(p) else null
                 } catch (_: Exception) {
@@ -97,7 +110,7 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
     /** Starts low-power updates; no-op without permission. */
     fun start() {
         listening = true
-        register(LocationPolicy.plan(playing, null))
+        register(currentPlan())
     }
 
     fun stop() {
@@ -109,9 +122,10 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
     }
 
     /** Playback state: road mode (faster updates) is allowed only while playing. */
-    fun setPlaying(value: Boolean) {
+    fun setPlaying(value: Boolean, carAudio: Boolean = false) {
         playing = value
-        if (!value) applyPlan(LocationPolicy.IDLE)
+        car = carAudio
+        applyPlan(if (value) currentPlan() else LocationPolicy.IDLE)
     }
 
     private fun applyPlan(next: UpdatePlan) {
@@ -128,7 +142,7 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
             m.removeUpdates(listener)
         } catch (_: Exception) {
         }
-        for (p in PROVIDERS) {
+        for (p in LocationPolicy.providers(next, precise())) {
             try {
                 if (m.allProviders.contains(p)) {
                     m.requestLocationUpdates(p, next.minTimeMs, next.minDistanceM, listener, Looper.getMainLooper())
@@ -159,10 +173,11 @@ class LocationController(private val context: Context) : PluginRegistry.RequestP
         onFix = null
         best = null
         previous = null
+        speeds.clear()
     }
 
     companion object {
         const val REQUEST_CODE = 0x0A5E
-        private val PROVIDERS = listOf(LocationManager.PASSIVE_PROVIDER, LocationManager.NETWORK_PROVIDER)
+        private val IDLE_PLAN = LocationPolicy.IDLE
     }
 }

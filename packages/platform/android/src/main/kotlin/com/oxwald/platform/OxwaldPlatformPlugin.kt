@@ -34,11 +34,11 @@ import java.util.concurrent.Executors
  *  - MethodChannel `oxwald/permissions`: status() / request({notifications}) →
  *    {audio, notifications, manageAllFiles};
  *    openManageAllFilesSettings() / openAppSettings() → bool.
- *  - MethodChannel `oxwald/location`: status() / request() → permission state of ACCESS_COARSE_LOCATION (granted |
- *    denied | permanentlyDenied; never background/fine); lastKnown() → {lat, lon, accuracy?, timeMs, speed?} | null;
- *    setPlaying({playing}); countryIso() → "RU" | null (network → SIM → locale, offline).
+ *  - MethodChannel `oxwald/location`: status() / request() → permission state (granted when coarse or fine is granted;
+ *    both are requested together; never background); lastKnown() → {lat, lon, accuracy?, timeMs, speed?} | null;
+ *    setPlaying({playing, car}); countryIso() → "RU" | null (network → SIM → locale, offline).
  *  - EventChannel `oxwald/location/fixes`: fixes in the same shape; updates (PASSIVE + NETWORK providers, 15 min /
- *    500 m, 90 s / 100 m in road mode while playing and moving) run only while it is listened to.
+ *    500 m, 90 s / 100 m in road mode while playing and moving; GPS in road mode with precise permission) run only while it is listened to.
  *  - MethodChannel `oxwald/tags`: readTags({paths}) → [{path, tags} | {path, error}]; extractCover({path, maxPx}) →
  *    cached JPEG path or null; clearCoverCache() → deleted count.
  *  - MethodChannel `oxwald/pcm`: decode({path, startMs, durationMs}) → {pcm: little-endian float32 bytes, sampleRate,
@@ -270,7 +270,7 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
             "request" -> l.request(result)
             "lastKnown" -> result.success(l.lastKnown()?.toWire())
             "setPlaying" -> {
-                l.setPlaying(call.argument<Boolean>("playing") ?: false)
+                l.setPlaying(call.argument<Boolean>("playing") ?: false, call.argument<Boolean>("car") ?: false)
                 result.success(null)
             }
             "countryIso" -> result.success(l.countryIso())

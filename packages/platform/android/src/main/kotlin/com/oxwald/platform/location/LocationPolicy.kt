@@ -23,7 +23,7 @@ data class Fix(
 }
 
 /** How often the platform listeners ask for updates. */
-data class UpdatePlan(val minTimeMs: Long, val minDistanceM: Float)
+data class UpdatePlan(val minTimeMs: Long, val minDistanceM: Float, val gps: Boolean = false)
 
 /** Pure policy for the location listeners (unit-tested). */
 object LocationPolicy {
@@ -32,6 +32,12 @@ object LocationPolicy {
 
     /** Road mode: only while playing and moving, 90 s or 100 m. */
     val ROAD = UpdatePlan(90_000L, 100f)
+
+    /** Road mode with precise permission: GPS provider, only while playing and moving (or car audio). */
+    val ROAD_PRECISE = UpdatePlan(3_000L, 10f, gps = true)
+
+    /** Number of latest speeds considered, so a short stop at a traffic light does not end road mode. */
+    const val RECENT_SPEEDS = 3
 
     /** Speed from which the user is considered to travel (about 14 km/h). */
     const val MOVING_SPEED_MPS = 4.0
@@ -42,8 +48,26 @@ object LocationPolicy {
     /** A cached fix older than this is not returned as "last known". */
     const val MAX_FIX_AGE_MS = 6 * 60 * 60_000L
 
-    fun plan(playing: Boolean, speedMps: Double?): UpdatePlan =
-        if (playing && speedMps != null && speedMps >= MOVING_SPEED_MPS) ROAD else IDLE
+    /**
+     * Update plan. Road mode needs [playing] and a speed from [MOVING_SPEED_MPS]. With the [precise] permission car
+     * audio ([car]) alone also enables it and the GPS provider is used; coarse-only keeps the network-based road plan.
+     */
+    fun plan(playing: Boolean, speedMps: Double?, car: Boolean = false, precise: Boolean = false): UpdatePlan {
+        val moving = speedMps != null && speedMps >= MOVING_SPEED_MPS
+        if (!playing || !(moving || (precise && car))) return IDLE
+        return if (precise) ROAD_PRECISE else ROAD
+    }
+
+    /** Highest of the last [RECENT_SPEEDS] known speeds (newest last), or null when none is known. */
+    fun recentSpeed(speeds: List<Double?>): Double? = speeds.takeLast(RECENT_SPEEDS).filterNotNull().maxOrNull()
+
+    /** Providers to listen to for [plan], in registration order. */
+    fun providers(plan: UpdatePlan, precise: Boolean): List<String> =
+        if (precise && plan.gps) listOf(GPS, NETWORK, PASSIVE) else listOf(PASSIVE, NETWORK)
+
+    const val GPS = "gps"
+    const val NETWORK = "network"
+    const val PASSIVE = "passive"
 
     /** Speed reported by the fix, else derived from [previous]; null when unknown. */
     fun speedOf(previous: Fix?, current: Fix): Double? {

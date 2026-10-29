@@ -48,8 +48,20 @@ class UnknownActivityPort implements ActivityPort {
 /// [AudioRoutePort] fed by [OutputDevicePlatform.devices] (keeps the latest device).
 class OutputDeviceRoutePort implements AudioRoutePort {
   OutputDeviceRoutePort(OutputDevicePlatform platform) {
-    _sub = platform.devices.listen((d) => _route = routeFor(d.kind), onError: (Object _) {});
+    _sub = platform.devices.listen((d) {
+      _route = routeFor(d.kind);
+      final car = d.kind == AudioOutput.car;
+      if (car == isCar) return;
+      isCar = car;
+      onCarChanged?.call(car);
+    }, onError: (Object _) {});
   }
+
+  /// Whether the current output is car audio (a road hint for location).
+  bool isCar = false;
+
+  /// Called when [isCar] changes.
+  void Function(bool car)? onCarChanged;
 
   StreamSubscription<OutputDevice>? _sub;
   AudioRoute? _route;
@@ -119,7 +131,8 @@ class SettingsPlaceStore implements PlaceStorePort {
 /// * fixes stay in memory: [PlaceTracker] persists rounded centroids only and the weather request rounds to 0.1°;
 /// * the permission is asked when the user turns the toggle on, and once when onboarding finishes with the toggle on
 ///   (never at plain app start); a grant made later in the system settings is picked up at the next [snapshot];
-/// * fast "road" updates are enabled by the platform only while playing ([bindPlaying]).
+/// * fast "road" updates (GPS too, if the user allowed precise location) are enabled by the platform only while playing
+///   and moving or on car audio ([bindPlaying]); an approximate-only choice is respected as is.
 class ContextWiring {
   ContextWiring({
     required AppSettings settings,
@@ -138,6 +151,7 @@ class ContextWiring {
            ? null
            : PlaceTracker(store: placeStore ?? SettingsPlaceStore(settings), enabled: false) {
     final platform = _platform;
+    route.onCarChanged = (_) => unawaited(_pushPlaying());
     service = ContextService(
       clock: clock,
       calendar: CalendarProvider(),
@@ -242,7 +256,7 @@ class ContextWiring {
     _active = true;
     tracker.enabled = true;
     _syncWeather();
-    unawaited(platform.setPlaying(_playing).catchError((Object _) {}));
+    unawaited(platform.setPlaying(_playing, car: route.isCar).catchError((Object _) {}));
     _fixSub = platform.fixes.listen((fix) {
       _latest = fix;
       unawaited(service.refresh());
@@ -260,11 +274,15 @@ class ContextWiring {
     await sub?.cancel();
   }
 
-  Future<void> _setPlaying(bool playing) async {
+  Future<void> _setPlaying(bool playing) {
     _playing = playing;
-    if (!_active) return;
+    return _pushPlaying();
+  }
+
+  Future<void> _pushPlaying() async {
+    if (!_active || _disposed) return;
     try {
-      await _platform!.setPlaying(playing);
+      await _platform!.setPlaying(_playing, car: route.isCar);
     } catch (_) {}
   }
 
