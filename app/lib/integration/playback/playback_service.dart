@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show File;
 import 'dart:math';
 
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
+import 'package:oxwald_library/oxwald_library.dart' show ChapterPosition;
 import 'package:oxwald_platform/oxwald_platform.dart';
 import 'package:oxwald_player/oxwald_player.dart';
 
 import '../../domain/playback.dart';
 import '../audio_engine.dart';
+import 'book_session.dart';
 import 'playback_ports.dart';
 
+export 'book_session.dart';
 export 'playback_ports.dart';
 
 /// Orchestrates playback: [QueueController] ↔ [AudioEngine] (gapless preload), play tracking,
@@ -20,6 +25,10 @@ export 'playback_ports.dart';
 /// diverge. Position ticks come from the engine's [AudioEngine.states] and from an internal
 /// ticker while playing; UI snapshots for position-only changes are throttled to
 /// [positionInterval] (~4 Hz).
+///
+/// Books started with [playBook] get one queue item per chapter (M4B chapters become engine clips;
+/// engine positions are relative to the clip), per-book speed, autosaved progress
+/// ([BookAutosave]), a resume rewind and chapter-crossing [skipBack]/[skipForward].
 class PlaybackService implements PlaybackFacade {
   PlaybackService({
     required AudioEngine engine,
@@ -37,6 +46,9 @@ class PlaybackService implements PlaybackFacade {
     RecommendationSource? recommendations,
     String Function()? playIdGenerator,
     PeriodicTimerFactory? ticker,
+    BookAutosave? bookAutosave,
+    AppSettings? settings,
+    Future<bool> Function(String path)? fileExists,
     this.positionInterval = const Duration(milliseconds: 250),
     this.restartThresholdMs = 3000,
     this.contextTimeout = const Duration(seconds: 10),
@@ -50,7 +62,11 @@ class PlaybackService implements PlaybackFacade {
        _speedCtl = SpeedController(speedStore ?? DbSpeedStore(db)),
        _contextSource = listeningContext,
        _recommend = recommendations,
-       _ticker = ticker ?? Timer.periodic {
+       _ticker = ticker ?? Timer.periodic,
+       _bookAutosave = bookAutosave ?? BookAutosave(store: DbBookProgressStore(db), clock: clock),
+       _ownsSettings = settings == null,
+       _settings = settings ?? AppSettings(db),
+       _fileExists = fileExists ?? _ioExists {
     _persistence = persistence ?? QueuePersistence(db);
     _autosaver = autosaver ?? QueueAutosaver(_persistence);
     _bookIdOf = bookIdOf ?? _bookByFolder;
@@ -79,6 +95,10 @@ class PlaybackService implements PlaybackFacade {
   final ListeningContextSource? _contextSource;
   final RecommendationSource? _recommend;
   final PeriodicTimerFactory _ticker;
+  final BookAutosave _bookAutosave;
+  final bool _ownsSettings;
+  final AppSettings _settings;
+  final Future<bool> Function(String path) _fileExists;
   late final QueuePersistence _persistence;
   late final QueueAutosaver _autosaver;
   late final BookIdResolver _bookIdOf;
@@ -90,6 +110,10 @@ class PlaybackService implements PlaybackFacade {
 
   /// [previous] restarts the current track when the position is beyond this.
   final int restartThresholdMs;
+
+  /// Settings keys of the persisted [PlaySource] and book binding (alongside the queue state).
+  static const sourceKey = 'queue.source';
+  static const bookKey = 'queue.book';
 
   /// How long a finished play waits for its listening context before it is stored without one.
   final Duration contextTimeout;
@@ -127,6 +151,8 @@ class PlaybackService implements PlaybackFacade {
   Timer? _tick;
   Future<ListeningContext?>? _playContext;
   bool _disposed = false;
+  BookSession? _book;
+  bool _rewindOnResume = false;
 
   // ---------------------------------------------------------------- reading
 
@@ -170,11 +196,58 @@ class PlaybackService implements PlaybackFacade {
     _endPlay(EndReason.selectedOther);
     _failures = 0;
     _playSource = source;
+    _book = null;
     _queue.setQueue(list, startIndex: start.clamp(0, list.isEmpty ? 0 : list.length - 1), sourceLabel: label);
     final cur = _queue.state.current;
     _queue.setSeeds([?cur?.trackId]);
+    await _persistSession();
     await _loadCurrentOrSkip(play: true);
   });
+
+  /// Plays book [bookId] with one queue item per chapter (in order, shuffle off).
+  ///
+  /// With [fromChapter] playback starts [positionMs] (default 0) into that chapter. Otherwise it
+  /// starts at the absolute [positionMs], or at the saved position minus the resume rewind
+  /// ([AppSettings.resumeRewindSec], may land in the previous chapter).
+  Future<void> playBook(int bookId, {int? fromChapter, int? positionMs}) => _serial(() async {
+    final book = await _db.booksDao.bookById(bookId);
+    final session = book == null ? null : await _sessionFor(book);
+    if (session == null) {
+      _report('Book $bookId has nothing to play');
+      return;
+    }
+    final tl = session.timeline;
+    final ChapterPosition start;
+    if (fromChapter != null) {
+      start = tl.fromAbsolute(tl.toAbsolute(fromChapter, positionMs ?? 0));
+    } else if (positionMs != null) {
+      start = tl.fromAbsolute(positionMs);
+    } else {
+      final saved = session.book.positionMs;
+      final rewind = saved > 0 ? await _settings.get(AppSettings.resumeRewindSec) : 0;
+      start = tl.fromAbsolute(tl.resumeAbsolute(saved, rewindSeconds: rewind));
+    }
+    _endPlay(EndReason.selectedOther);
+    _failures = 0;
+    _playSource = PlaySource.book;
+    _queue.setOrder(QueueOrder.sequential);
+    _queue.setQueue(
+      [for (final c in session.chapters) QueueTrack(c.trackId!)],
+      startIndex: start.chapterIdx,
+      sourceLabel: session.book.title,
+    );
+    session.bindItems(_queue.state.items);
+    _book = session;
+    _queue.setSeeds(const []);
+    await _persistSession();
+    await _loadCurrentOrSkip(play: true, positionMs: start.msInChapter);
+  });
+
+  /// Book: back by [AppSettings.skipBackSec] across chapters; music: back within the track.
+  Future<void> skipBack() => _serial(() async => _skip(-1000 * await _settings.get(AppSettings.skipBackSec)));
+
+  /// Book: forward by [AppSettings.skipForwardSec] across chapters; music: within the track.
+  Future<void> skipForward() => _serial(() async => _skip(1000 * await _settings.get(AppSettings.skipForwardSec)));
 
   @override
   Future<void> playNext(List<int> trackIds) => _serial(() async {
@@ -289,13 +362,18 @@ class PlaybackService implements PlaybackFacade {
   Future<void> restore() => _serial(() async {
     final saved = await _persistence.load();
     if (saved == null) return;
+    _playSource = PlaySource.values.asNameMap()[await _db.settingsDao.getString(sourceKey)] ?? PlaySource.library;
+    _book = await _restoreSession();
     _autosaver.position(saved.positionMs);
     _queue.restore(saved.state);
     await _loadCurrentOrSkip(play: false, positionMs: saved.positionMs);
   });
 
   /// Writes the pending queue state and position now (app going to background).
-  Future<void> flush() => _autosaver.flush();
+  Future<void> flush() async {
+    await _autosaver.flush();
+    await _bookAutosave.saveNow();
+  }
 
   /// Closes the current play ([EndReason.stopped]), saves the queue and releases resources.
   /// The engine itself is owned by the caller.
@@ -309,6 +387,9 @@ class PlaybackService implements PlaybackFacade {
     }
     await _tracker.flushOnShutdown(positionMs: _enginePosition());
     await _autosaver.dispose();
+    await _bookAutosave.exit(positionMs: _bookPosition()?.abs, chapterIdx: _bookPosition()?.idx);
+    _bookAutosave.dispose();
+    if (_ownsSettings) await _settings.dispose();
     if (_ownsSleepTimer) await _sleep.dispose();
     await _speedCtl.dispose();
     await _queue.dispose();
@@ -403,18 +484,21 @@ class PlaybackService implements PlaybackFacade {
       return false;
     }
     _current = track;
-    _durationMs = track.durationMs;
+    _durationMs = _itemDuration(item, track);
     _positionMs = positionMs;
+    _rewindOnResume = false;
+    if (_book?.chapterOf(item.uid) == null && _bookAutosave.bookId != null) await _bookAutosave.exit();
     if (track.drmProtected) {
       _report('DRM-protected: ${track.path}', trackId: track.id);
       return false;
     }
-    await _applySpeedFor(track);
+    await _applySpeedFor(item, track);
     await _applyVolume();
     try {
       await _engine.load(_sourceOf(item, track), positionMs: positionMs);
     } catch (e) {
       _report('Cannot play ${track.path}: $e', trackId: track.id);
+      await _markIfMissing(track);
       return false;
     }
     _engineLoaded = true;
@@ -433,6 +517,11 @@ class PlaybackService implements PlaybackFacade {
     if (!_engineLoaded) {
       if (_queue.state.current != null) await _loadCurrentOrSkip(play: true, positionMs: _positionMs);
       return;
+    }
+    // Book resumed after a pause: rewind a little (may reload the previous chapter, which plays).
+    if (_rewindOnResume) {
+      _rewindOnResume = false;
+      if (await _rewindBook()) return;
     }
     if (requestFocus && await _focus.request() == AudioFocusRequestResult.delayed) {
       // Focus comes later (e.g. during a call); a resume event follows.
@@ -455,10 +544,13 @@ class PlaybackService implements PlaybackFacade {
     _stopTicker();
     _positionMs = _enginePosition();
     _tracker.paused(positionMs: _positionMs);
+    final bp = _bookPosition();
+    if (bp != null) _rewindOnResume = true;
     await _engine.pause();
     await _focus.setPlaying(false);
     _emit();
     await _autosaver.flush();
+    if (bp != null) await _bookAutosave.paused(positionMs: bp.abs, chapterIdx: bp.idx);
   }
 
   Future<void> _seek(int positionMs) async {
@@ -486,6 +578,7 @@ class PlaybackService implements PlaybackFacade {
       _playing = false;
       await _focus.setPlaying(false);
     }
+    if (_bookAutosave.isPlaying) await _bookAutosave.paused();
     _emit();
   }
 
@@ -501,6 +594,8 @@ class PlaybackService implements PlaybackFacade {
   void _ensureTracking() {
     final track = _current;
     if (track == null) return;
+    final bp = _bookPosition();
+    if (bp != null) _bookAutosave.playing(_book!.bookId, positionMs: bp.abs, chapterIdx: bp.idx);
     if (_tracker.isTracking) {
       _tracker.resumed(positionMs: _positionMs);
       return;
@@ -508,7 +603,7 @@ class PlaybackService implements PlaybackFacade {
     final item = _queue.state.current;
     _tracker.trackStarted(
       trackId: track.id,
-      durationMs: track.durationMs,
+      durationMs: _durationMs,
       source: item != null && item.isRecommendation ? PlaySource.recommendations : _playSource,
       speed: _speed,
       positionMs: _positionMs,
@@ -534,7 +629,9 @@ class PlaybackService implements PlaybackFacade {
   Future<void> _onCompleted(int? newUid) async {
     final finished = _current;
     if (_loadedUid == null || finished == null) return;
-    _tracker.ended(EndReason.completed, positionMs: finished.durationMs);
+    _tracker.ended(EndReason.completed, positionMs: _durationMs);
+    final idx = _book?.chapterOf(_loadedUid);
+    if (idx != null) _bookAutosave.position(_book!.absolute(idx, _durationMs), chapterIdx: idx);
     _preloadValid = false;
     _preloadedUid = null;
     // May pause synchronously (SleepPause) before the queue moves on.
@@ -566,9 +663,9 @@ class PlaybackService implements PlaybackFacade {
     }
     _loadedUid = item.uid;
     _current = track;
-    _durationMs = track.durationMs;
+    _durationMs = _itemDuration(item, track);
     _positionMs = 0;
-    await _applySpeedFor(track);
+    await _applySpeedFor(item, track);
     _rating = await _db.statsDao.rating(track.id);
     if (_playing) _ensureTracking();
     await _syncPreload();
@@ -594,6 +691,7 @@ class PlaybackService implements PlaybackFacade {
     if (uid != _loadedUid || !_engineLoaded) return;
     final track = _current;
     _report('Cannot play ${track?.path}: ${error ?? 'error'}', trackId: track?.id);
+    if (track != null) await _markIfMissing(track);
     final wasPlaying = _playing;
     _endPlay(EndReason.stopped, positionMs: _enginePosition());
     await _stopEngine();
@@ -616,6 +714,8 @@ class PlaybackService implements PlaybackFacade {
       speed: _speed,
     );
     _autosaver.position(positionMs);
+    final bp = _bookPosition();
+    if (bp != null && _bookAutosave.bookId == _book!.bookId) _bookAutosave.position(bp.abs, chapterIdx: bp.idx);
     final now = _clock.nowMs();
     if (now - _lastPositionEmit >= positionInterval.inMilliseconds) _emit();
   }
@@ -754,8 +854,11 @@ class PlaybackService implements PlaybackFacade {
     await _engine.setNext(item == null ? null : _sourceOf(item, track!));
   }
 
-  Future<void> _applySpeedFor(Track track) async {
-    _target = await _targetFor(track);
+  Future<void> _applySpeedFor(QueueItem item, Track track) async {
+    final book = _book;
+    _target = book != null && book.chapterOf(item.uid) != null
+        ? SpeedTarget.book(book.bookId)
+        : await _targetFor(track);
     _speed = await _speedCtl.effectiveSpeedFor(_target);
     _keepPitch = await _speedCtl.keepPitch();
     await _engine.setSpeed(_speed, keepPitch: _keepPitch);
@@ -792,8 +895,115 @@ class PlaybackService implements PlaybackFacade {
     return a.isEmpty ? null : a;
   }
 
-  EngineSource _sourceOf(QueueItem item, Track track) =>
-      EngineSource(uid: item.uid, path: track.path, durationMs: track.durationMs);
+  EngineSource _sourceOf(QueueItem item, Track track) {
+    final c = _book?.chapterOfItem(item.uid);
+    if (c == null) return EngineSource(uid: item.uid, path: track.path, durationMs: track.durationMs);
+    return EngineSource(
+      uid: item.uid,
+      path: track.path,
+      durationMs: c.durationMs,
+      startMs: c.startMs,
+      endMs: BookSession.clipEnd(c, track.durationMs),
+    );
+  }
+
+  int _itemDuration(QueueItem item, Track track) => _book?.chapterOfItem(item.uid)?.durationMs ?? track.durationMs;
+
+  // ------------------------------------------------------------------ books
+
+  /// Chapter index and absolute book position of the loaded item, null when it is not a chapter.
+  ({int idx, int abs})? _bookPosition() {
+    final book = _book;
+    final idx = book?.chapterOf(_loadedUid);
+    if (book == null || idx == null) return null;
+    return (idx: idx, abs: book.absolute(idx, _enginePosition()));
+  }
+
+  /// Chapters with a file; a book without chapter rows plays its folder's files in natural order.
+  Future<BookSession?> _sessionFor(Book book) async {
+    var chapters = [
+      for (final c in await _db.booksDao.chapters(book.id))
+        if (c.trackId != null) c,
+    ];
+    final folder = book.folderId;
+    if (chapters.isEmpty && folder != null) {
+      final files = (await _db.tracksDao.tracksInFolder(folder))..sort((a, b) => naturalCompare(a.path, b.path));
+      chapters = [
+        for (var i = 0; i < files.length; i++)
+          BookChapter(
+            bookId: book.id,
+            idx: i,
+            title: files[i].title,
+            trackId: files[i].id,
+            startMs: 0,
+            endMs: files[i].durationMs,
+          ),
+      ];
+    }
+    if (chapters.isEmpty) return null;
+    for (final t in await _db.tracksDao.byIds({for (final c in chapters) c.trackId!}.toList())) {
+      _tracks[t.id] = t;
+    }
+    return BookSession(book, chapters);
+  }
+
+  Future<BookSession?> _restoreSession() async {
+    final raw = await _db.settingsDao.getString(bookKey);
+    if (raw == null) return null;
+    try {
+      final j = (jsonDecode(raw) as Map).cast<String, Object?>();
+      final book = await _db.booksDao.bookById(j['book']! as int);
+      final session = book == null ? null : await _sessionFor(book);
+      final uids = [for (final u in j['uids']! as List<Object?>) u! as int];
+      return session != null && session.bind(uids) ? session : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _persistSession() async {
+    await _db.settingsDao.setString(sourceKey, _playSource.name);
+    final book = _book;
+    if (book == null) {
+      await _db.settingsDao.remove(bookKey);
+    } else {
+      await _db.settingsDao.setString(bookKey, jsonEncode({'book': book.bookId, 'uids': book.uids}));
+    }
+  }
+
+  Future<void> _skip(int deltaMs) async {
+    final book = _book;
+    final idx = book?.chapterOf(_loadedUid);
+    if (book == null || idx == null) {
+      await _seek(_enginePosition() + deltaMs);
+      return;
+    }
+    await _seekBook(book.timeline.skipAbsolute(book.absolute(idx, _enginePosition()), deltaMs), play: _playing);
+  }
+
+  Future<bool> _rewindBook() async {
+    final bp = _bookPosition();
+    if (bp == null) return false;
+    final seconds = await _settings.get(AppSettings.resumeRewindSec);
+    return _seekBook(_book!.timeline.resumeAbsolute(bp.abs, rewindSeconds: seconds), play: true);
+  }
+
+  /// Moves to absolute book position [absMs]. True when another chapter was loaded (and, with
+  /// [play], started); false for a seek inside the loaded chapter.
+  Future<bool> _seekBook(int absMs, {required bool play}) async {
+    final book = _book!;
+    final cp = book.timeline.fromAbsolute(absMs);
+    final uid = book.uids[cp.chapterIdx];
+    if (uid == _loadedUid || !_queue.jumpTo(uid)) {
+      await _seek(uid == _loadedUid ? cp.msInChapter : _enginePosition());
+      return false;
+    }
+    _endPlay(EndReason.selectedOther, positionMs: _enginePosition());
+    await _loadCurrentOrSkip(play: play, positionMs: cp.msInChapter);
+    return true;
+  }
+
+  // ----------------------------------------------------------------- misc
 
   int _enginePosition() {
     final s = _engine.state;
@@ -811,6 +1021,18 @@ class PlaybackService implements PlaybackFacade {
     _tick?.cancel();
     _tick = null;
   }
+
+  /// Marks [track] missing only when its file is really gone (not for decoder errors / DRM).
+  Future<void> _markIfMissing(Track track) async {
+    try {
+      if (await _fileExists(track.path)) return;
+      await _db.tracksDao.markMissing([track.id], _clock.nowMs());
+    } catch (_) {
+      // Best effort: the track was skipped anyway.
+    }
+  }
+
+  static Future<bool> _ioExists(String path) => File(path).exists();
 
   void _report(String message, {int? trackId}) {
     if (trackId != null && !_reported.add(trackId)) return;

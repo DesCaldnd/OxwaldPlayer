@@ -29,6 +29,9 @@ class Harness {
   final saveTimers = ManualTimers();
   final errors = <PlaybackError>[];
   final snapshots = <PlaybackSnapshot>[];
+
+  /// Paths reported as not existing on disk.
+  final missingFiles = <String>{};
   late PlaybackService service;
   var _ids = 0;
 
@@ -56,6 +59,12 @@ class Harness {
       recommendations: recommendations,
       playIdGenerator: () => 'play-${++_ids}',
       ticker: ticks.periodic,
+      bookAutosave: BookAutosave(
+        store: DbBookProgressStore(db),
+        clock: clock,
+        interval: const Duration(milliseconds: 20),
+      ),
+      fileExists: (path) async => !missingFiles.contains(path),
     );
     service.errors.listen(errors.add);
     service.snapshots.listen(snapshots.add);

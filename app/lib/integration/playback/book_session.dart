@@ -49,5 +49,5 @@ class BookSession {
 
   /// Engine clip of [chapter] in a file of [fileDurationMs]: null end when it runs to the end of the file.
   static int? clipEnd(BookChapter chapter, int fileDurationMs) =>
-      chapter.startMs == 0 && chapter.endMs >= fileDurationMs ? null : chapter.endMs;
+      chapter.endMs >= fileDurationMs ? null : chapter.endMs;
 }
