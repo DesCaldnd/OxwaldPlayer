@@ -263,8 +263,8 @@ void main() {
       await setUpWith(count: 2);
       await h.service.playTracks(ids);
       await h.settle();
-      await h.service.playPause();
       await h.service.next();
+      await h.service.playPause();
       await h.settle();
       expect(h.currentTrackId, ids[1]);
       expect(h.service.snapshot.playing, isFalse);
@@ -758,8 +758,8 @@ void main() {
       await h.playToEnd();
       expect(h.service.queue.state.status, QueueStatus.awaitingMore);
       expect(h.service.snapshot.playing, isFalse);
-      await h.service.playPause();
       await h.service.next();
+      await h.service.playPause();
       pending.complete([ids[1], ids[2]]);
       await h.settle();
       expect(h.currentTrackId, ids[1]);
