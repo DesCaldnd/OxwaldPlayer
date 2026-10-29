@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
 import 'app_dimens.dart';
 import 'app_typography.dart';
 import 'oxwald_tokens.dart';

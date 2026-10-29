@@ -76,9 +76,7 @@ void main() {
 
   test('insert stores counted / quick_skip flags', () async {
     await dao.insert(event('s', t1, playedMs: 5000, endReason: EndReason.next));
-    final row = await db
-        .customSelect("SELECT counted, quick_skip FROM play_event WHERE id='s'")
-        .getSingle();
+    final row = await db.customSelect("SELECT counted, quick_skip FROM play_event WHERE id='s'").getSingle();
     expect(row.read<bool>('counted'), isFalse);
     expect(row.read<bool>('quick_skip'), isTrue);
   });
@@ -86,9 +84,7 @@ void main() {
   test('insert updates track_stats', () async {
     await dao.insert(event('a', t1, startedAt: 500, playedMs: 60000));
     await dao.insert(event('b', t1, startedAt: 100, playedMs: 40000));
-    await dao.insert(
-      event('c', t1, startedAt: 900, playedMs: 3000, endReason: EndReason.next),
-    );
+    await dao.insert(event('c', t1, startedAt: 900, playedMs: 3000, endReason: EndReason.next));
     await dao.insert(event('d', t1, startedAt: 700, playedMs: 31000));
     final s = (await db.statsDao.statsFor(t1))!;
     expect(s.plays, 3);
@@ -119,13 +115,9 @@ void main() {
 
   test('recomputeStats rebuilds from events and keeps rating', () async {
     await dao.insert(event('a', t1, startedAt: 100));
-    await dao.insert(
-      event('b', t1, startedAt: 200, playedMs: 1000, endReason: EndReason.next),
-    );
+    await dao.insert(event('b', t1, startedAt: 200, playedMs: 1000, endReason: EndReason.next));
     await db.statsDao.setRating(t1, Rating.dislike);
-    await db.customStatement(
-      'UPDATE track_stats SET plays = 99, total_ms = 0, quick_skips = 7',
-    );
+    await db.customStatement('UPDATE track_stats SET plays = 99, total_ms = 0, quick_skips = 7');
     await dao.recomputeStats(t1);
     final s = (await db.statsDao.statsFor(t1))!;
     expect(s.plays, 1);
@@ -165,13 +157,7 @@ void main() {
     await dao.insert(event('a', t1, startedAt: 100));
     await dao.insert(event('b', t2, startedAt: 200));
     await dao.insert(event('d', t2, startedAt: 400));
-    expect(
-      (await dao.eventsBetween(100, 400)).map((e) => e.id),
-      ['a', 'b', 'c'],
-    );
-    expect(
-      (await dao.eventsBetween(0, 1000, trackId: t2)).map((e) => e.id),
-      ['b', 'd'],
-    );
+    expect((await dao.eventsBetween(100, 400)).map((e) => e.id), ['a', 'b', 'c']);
+    expect((await dao.eventsBetween(0, 1000, trackId: t2)).map((e) => e.id), ['b', 'd']);
   });
 }

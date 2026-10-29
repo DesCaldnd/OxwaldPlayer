@@ -30,8 +30,7 @@ void main() {
     expect(s.rating, Rating.dislike);
     expect(s.plays, 1);
     final raw = await db
-        .customSelect('SELECT rating FROM track_stats WHERE track_id = ?',
-            variables: [Variable.withInt(ids[0])])
+        .customSelect('SELECT rating FROM track_stats WHERE track_id = ?', variables: [Variable.withInt(ids[0])])
         .getSingle();
     expect(raw.read<int>('rating'), -1);
   });
@@ -40,17 +39,11 @@ void main() {
     await dao.setRating(ids[0], Rating.like);
     await dao.setRating(ids[1], Rating.none);
     await dao.setRating(ids[2], Rating.dislike);
-    expect(await dao.ratings(ids), {
-      ids[0]: Rating.like,
-      ids[2]: Rating.dislike,
-    });
+    expect(await dao.ratings(ids), {ids[0]: Rating.like, ids[2]: Rating.dislike});
   });
 
   test('watchStatsFor and allStats', () async {
-    final exp = expectLater(
-      dao.watchStatsFor(ids[0]).map((s) => s?.rating),
-      emitsInOrder([null, Rating.like]),
-    );
+    final exp = expectLater(dao.watchStatsFor(ids[0]).map((s) => s?.rating), emitsInOrder([null, Rating.like]));
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await dao.setRating(ids[0], Rating.like);
     await exp;

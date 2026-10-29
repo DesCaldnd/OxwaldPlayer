@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../ui/screens/placeholder_tab_screen.dart';
+import '../ui/screens/player_placeholder_screen.dart';
+import '../ui/shell/app_shell.dart';
+import 'app_routes.dart';
+
+export 'app_routes.dart';
+
+/// Builds the app router: a [StatefulShellRoute] with one branch per
+/// [AppTab] (each keeps its own navigator & state) plus a root-level
+/// `/player` route that slides up over the shell.
+///
+/// [tabBuilders] overrides tab root screens (feature screens / tests).
+GoRouter buildAppRouter({
+  AppTab initialTab = AppTab.music,
+  Map<AppTab, WidgetBuilder> tabBuilders = const {},
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
+  final rootKey = navigatorKey ?? GlobalKey<NavigatorState>(debugLabel: 'root');
+  return GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: initialTab.path,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          for (final tab in AppTab.values)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: tab.path,
+                  builder: (context, state) =>
+                      tabBuilders[tab]?.call(context) ??
+                      PlaceholderTabScreen(tab: tab),
+                ),
+              ],
+            ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.player,
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: const PlayerPlaceholderScreen(),
+          transitionsBuilder: (context, animation, secondary, child) =>
+              SlideTransition(
+            position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                .chain(CurveTween(curve: Curves.easeOutCubic))
+                .animate(animation),
+            child: child,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// App-wide router instance.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = buildAppRouter();
+  ref.onDispose(router.dispose);
+  return router;
+});

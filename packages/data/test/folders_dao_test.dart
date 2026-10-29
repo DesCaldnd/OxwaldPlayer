@@ -63,8 +63,7 @@ void main() {
     expect(kids.map((f) => f.path), ['/m/a', '/m/b']);
   });
 
-  test('withTrackCounts direct and total, hidden excluded, kind filter',
-      () async {
+  test('withTrackCounts direct and total, hidden excluded, kind filter', () async {
     final a = await dao.ensurePath('/m/a');
     final aa = await dao.ensurePath('/m/a/x');
     final b = await dao.ensurePath('/m/b');
@@ -77,27 +76,21 @@ void main() {
       track('/loose'),
     ]);
     await db.tracksDao.setHidden([ids[4]], true);
-    final r = {
-      for (final f in await dao.withTrackCounts()) f.folder.path: f,
-    };
+    final r = {for (final f in await dao.withTrackCounts()) f.folder.path: f};
     expect(r.keys.toList(), ['/m', '/m/a', '/m/a/x', '/m/b']);
     expect(r['/m']!.direct, 0);
     expect(r['/m']!.total, 4);
     expect(r['/m/a']!.direct, 2);
     expect(r['/m/a']!.total, 3);
     expect(r['/m/b']!.total, 1);
-    final books = {
-      for (final f in await dao.withTrackCounts(kind: TrackKind.book))
-        f.folder.path: f.total,
-    };
+    final books = {for (final f in await dao.withTrackCounts(kind: TrackKind.book)) f.folder.path: f.total};
     expect(books, {'/m': 1, '/m/a': 1, '/m/a/x': 0, '/m/b': 0});
   });
 
   test('deleteByIds cascades to children and nulls track folder', () async {
     final a = await dao.ensurePath('/m/a');
     final m = (await dao.byPath('/m'))!.id;
-    final tid = (await db.tracksDao.upsertAll([track('/m/a/1', folderId: a)]))
-        .single;
+    final tid = (await db.tracksDao.upsertAll([track('/m/a/1', folderId: a)])).single;
     expect(await dao.deleteByIds([m]), 1);
     expect(await dao.byId(a), isNull);
     expect((await db.tracksDao.byId(tid))!.folderId, isNull);

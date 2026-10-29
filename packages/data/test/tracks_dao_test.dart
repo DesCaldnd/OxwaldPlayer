@@ -15,10 +15,7 @@ void main() {
 
   group('upsertAll', () {
     test('inserts new tracks and returns ids in order', () async {
-      final ids = await dao.upsertAll([
-        track('/m/a.mp3', title: 'A'),
-        track('/m/b.mp3', title: 'B'),
-      ]);
+      final ids = await dao.upsertAll([track('/m/a.mp3', title: 'A'), track('/m/b.mp3', title: 'B')]);
       expect(ids, hasLength(2));
       expect((await dao.byId(ids[0]))!.title, 'A');
       expect((await dao.byId(ids[1]))!.path, '/m/b.mp3');
@@ -57,14 +54,11 @@ void main() {
       expect(id, isNot(500));
     });
 
-    test('updates by path, keeping id, addedAt, hidden and manual kind',
-        () async {
+    test('updates by path, keeping id, addedAt, hidden and manual kind', () async {
       final id = (await dao.upsertAll([track('/m/a.mp3', addedAt: 5)])).single;
       await dao.setHidden([id], true);
       await dao.setKindManual([id], TrackKind.book);
-      final ids = await dao.upsertAll([
-        track('/m/a.mp3', title: 'New', addedAt: 999, kind: TrackKind.music),
-      ]);
+      final ids = await dao.upsertAll([track('/m/a.mp3', title: 'New', addedAt: 999, kind: TrackKind.music)]);
       expect(ids.single, id);
       final t = (await dao.byId(id))!;
       expect(t.title, 'New');
@@ -81,10 +75,7 @@ void main() {
     });
 
     test('duplicate paths in one call map to one row', () async {
-      final ids = await dao.upsertAll([
-        track('/a', title: '1'),
-        track('/a', title: '2'),
-      ]);
+      final ids = await dao.upsertAll([track('/a', title: '1'), track('/a', title: '2')]);
       expect(ids[0], ids[1]);
       expect((await dao.byId(ids[0]))!.title, '2');
     });
@@ -149,10 +140,7 @@ void main() {
     });
 
     test('hidden true / null', () async {
-      expect(
-        (await dao.all(const TrackFilter(hidden: true))).map((t) => t.path),
-        ['/3'],
-      );
+      expect((await dao.all(const TrackFilter(hidden: true))).map((t) => t.path), ['/3']);
       expect(await dao.all(const TrackFilter(hidden: null)), hasLength(4));
     });
 
@@ -165,25 +153,14 @@ void main() {
       await db.statsDao.setRating(ids[0], Rating.like);
       await db.statsDao.setRating(ids[3], Rating.dislike);
       await db.playEventsDao.insert(event('e1', ids[3]));
-      expect(
-        (await dao.all(const TrackFilter(likedOnly: true))).map((t) => t.path),
-        ['/1'],
-      );
+      expect((await dao.all(const TrackFilter(likedOnly: true))).map((t) => t.path), ['/1']);
       // /1 has a stats row (rating) with 0 plays, /2 has none, /4 played.
-      expect(
-        (await dao.all(const TrackFilter(neverPlayed: true))).map(
-          (t) => t.path,
-        ),
-        ['/2', '/1'],
-      );
+      expect((await dao.all(const TrackFilter(neverPlayed: true))).map((t) => t.path), ['/2', '/1']);
     });
 
     test('watchAll emits on change', () async {
       final stream = dao.watchAll(const TrackFilter(kind: TrackKind.music));
-      final expectation = expectLater(
-        stream.map((l) => l.length),
-        emitsInOrder([2, 3]),
-      );
+      final expectation = expectLater(stream.map((l) => l.length), emitsInOrder([2, 3]));
       await Future<void>.delayed(const Duration(milliseconds: 20));
       await dao.upsertAll([track('/5')]);
       await expectation;
@@ -193,8 +170,7 @@ void main() {
   group('search', () {
     setUp(() async {
       await dao.upsertAll([
-        track('/music/Кино/Группа крови.mp3',
-            title: 'Группа крови', artist: 'Кино', album: 'Группа крови'),
+        track('/music/Кино/Группа крови.mp3', title: 'Группа крови', artist: 'Кино', album: 'Группа крови'),
         track('/music/ddt/x.mp3', title: 'Осень', artist: 'ДДТ'),
         track('/music/en/song.mp3', title: 'Yellow', artist: 'Coldplay'),
         track('/music/ё/ёлка.mp3', title: 'Ёлка', artist: 'Ёлка'),
@@ -202,8 +178,7 @@ void main() {
       ]);
     });
 
-    Future<List<String>> titles(String q) async =>
-        (await dao.search(q)).map((t) => t.title).toList();
+    Future<List<String>> titles(String q) async => (await dao.search(q)).map((t) => t.title).toList();
 
     test('case-insensitive Cyrillic', () async {
       expect(await titles('КИНО'), ['Группа крови']);
@@ -232,13 +207,7 @@ void main() {
     test('empty query, limit and filter', () async {
       expect(await titles('   '), isEmpty);
       expect(await dao.search('music', limit: 2), hasLength(2));
-      expect(
-        await dao.search(
-          'music',
-          filter: const TrackFilter(kind: TrackKind.book),
-        ),
-        isEmpty,
-      );
+      expect(await dao.search('music', filter: const TrackFilter(kind: TrackKind.book)), isEmpty);
     });
 
     test('search text is refreshed on update', () async {
@@ -289,14 +258,12 @@ void main() {
       track('/m/rock/live/c.mp3', folderId: sub),
       track('/m/rock2/d.mp3', folderId: other),
     ]);
-    expect(
-      (await dao.tracksInFolder(f)).map((t) => t.path),
-      ['/m/rock/a.mp3', '/m/rock/b.mp3'],
-    );
-    expect(
-      (await dao.tracksInFolder(f, recursive: true)).map((t) => t.path),
-      ['/m/rock/a.mp3', '/m/rock/b.mp3', '/m/rock/live/c.mp3'],
-    );
+    expect((await dao.tracksInFolder(f)).map((t) => t.path), ['/m/rock/a.mp3', '/m/rock/b.mp3']);
+    expect((await dao.tracksInFolder(f, recursive: true)).map((t) => t.path), [
+      '/m/rock/a.mp3',
+      '/m/rock/b.mp3',
+      '/m/rock/live/c.mp3',
+    ]);
     expect(await dao.tracksInFolder(9999, recursive: true), isEmpty);
   });
 

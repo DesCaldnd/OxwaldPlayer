@@ -11,9 +11,7 @@ void main() {
 
   test('schema version 1 and all spec tables exist', () async {
     expect(db.schemaVersion, 1);
-    final rows = await db
-        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
-        .get();
+    final rows = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table'").get();
     final names = rows.map((r) => r.read<String>('name')).toSet();
     expect(
       names,
@@ -44,24 +42,13 @@ void main() {
         )
         .get();
     final names = rows.map((r) => r.read<String>('name')).toSet();
-    expect(
-      names,
-      containsAll([
-        'track_folder_idx',
-        'track_head_hash_idx',
-        'track_artist_idx',
-        'track_album_idx',
-      ]),
-    );
+    expect(names, containsAll(['track_folder_idx', 'track_head_hash_idx', 'track_artist_idx', 'track_album_idx']));
   });
 
   test('foreign keys are enforced', () async {
     final fk = await db.customSelect('PRAGMA foreign_keys').getSingle();
     expect(fk.read<int>('foreign_keys'), 1);
-    expect(
-      () => db.statsDao.setRating(999, Rating.like),
-      throwsA(anything),
-    );
+    expect(() => db.statsDao.setRating(999, Rating.like), throwsA(anything));
   });
 
   test('queue_state allows only id 1', () async {
