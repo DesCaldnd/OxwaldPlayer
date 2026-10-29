@@ -12,7 +12,9 @@ import '../features/settings/settings_ports.dart';
 ///
 /// * Launch: an incremental scan once the audio permission is granted ([onLaunch]).
 /// * MediaStore change notifications: debounced incremental scans (listening starts with the first permitted scan).
-/// * Manual / onboarding: [rescan] (full).
+/// * Manual / onboarding: [rescan] (full); [rescanTags] re-reads the tags of every file ([ScanMode.reread]).
+/// * Tag migration: when the stored [tagSchemaKey] is older than [kTagSchemaVersion], one background reread scan
+///   follows the launch scan (covers/ReplayGain/codec of rows scanned by earlier builds), then the version is stored.
 ///
 /// Every finished scan is followed by [LibraryIndexer.reindex] (kinds + books). The scheduler reads its
 /// [ScanConfig] synchronously, so the library settings are cached and refreshed before every scan we start and
@@ -44,6 +46,13 @@ class LibraryScanController implements ScanController {
   late final ScanScheduler scheduler;
 
   final _subs = <StreamSubscription<Object?>>[];
+
+  /// Settings key of the tag schema the stored tracks were scanned with.
+  static const tagSchemaKey = 'scan.tag_schema';
+
+  /// The background tag migration started by [onLaunch] (null when none was needed).
+  Future<void>? tagMigration;
+
   ScanConfig _config = const ScanConfig();
   Future<void> _indexing = Future.value();
   bool _started = false;
@@ -66,15 +75,48 @@ class LibraryScanController implements ScanController {
     if (!await _permitted()) return null;
     _start();
     await _refreshConfig();
+    final migrate = await _tagMigrationDue();
     final r = await scheduler.onLaunch();
     await _reindex();
+    // Queued behind any running scan; nothing waits for it. The version is stored only after a successful pass,
+    // so a failed one is retried on the next launch.
+    if (migrate) tagMigration = rescanTags().then<void>((_) {}, onError: (Object _) {});
     return r;
   }
+
+  /// Full tag re-read of the whole library (settings «Перечитать теги»).
+  Future<ScanResult> rescanTags() async {
+    if (await _permitted()) _start();
+    await _refreshConfig();
+    final r = await scheduler.rescanNow(mode: ScanMode.reread);
+    await _reindex();
+    await _storeTagSchema();
+    return r;
+  }
+
+  /// True when tracks scanned with an older tag schema exist. An empty library (fresh install) is stamped
+  /// with the current version right away: its first scan reads everything anyway.
+  Future<bool> _tagMigrationDue() async {
+    try {
+      final stored = await db.settingsDao.getInt(tagSchemaKey, fallback: 0);
+      if (stored! >= kTagSchemaVersion) return false;
+      if ((await db.tracksDao.all(const TrackFilter(hidden: null))).isEmpty) {
+        await _storeTagSchema();
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false; // database closing
+    }
+  }
+
+  Future<void> _storeTagSchema() => db.settingsDao.setInt(tagSchemaKey, kTagSchemaVersion);
 
   @override
   Future<ScanResult> rescan() async {
     if (await _permitted()) _start();
     await _refreshConfig();
+    await _tagMigrationDue(); // stamps an empty library
     final r = await scheduler.rescanNow();
     await _reindex();
     return r;
@@ -129,6 +171,7 @@ class LibraryScanController implements ScanController {
   }
 
   Future<void> dispose() async {
+    await tagMigration;
     for (final s in _subs) {
       await s.cancel();
     }

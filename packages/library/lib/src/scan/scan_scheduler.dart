@@ -63,7 +63,7 @@ class ScanScheduler {
   Future<ScanResult> request(ScanMode mode, ScanTrigger trigger) {
     if (_running == null) return _run(mode, trigger);
     final p = _pending ??= _Pending(mode, trigger);
-    if (mode == ScanMode.full) p.mode = ScanMode.full;
+    if (mode.index > p.mode.index) p.mode = mode;
     return p.completer.future;
   }
 

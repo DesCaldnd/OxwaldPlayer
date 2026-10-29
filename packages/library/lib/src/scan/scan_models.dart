@@ -52,7 +52,15 @@ enum ScanMode {
 
   /// Stats every file; ignores folder mtimes.
   full,
+
+  /// Like [full], and also re-reads the tags (cover, ReplayGain, codec, ...) of files whose key (path, size,
+  /// mtime) is unchanged, keeping their id, kind and stored head hash. Used after [kTagSchemaVersion] bumps.
+  reread,
 }
+
+/// Version of what the scanner extracts from a file's tags. Bump it when new `Track` fields are read, so
+/// the app re-reads tags of already scanned files once ([ScanMode.reread]).
+const kTagSchemaVersion = 2;
 
 /// Why a scan ran.
 enum ScanTrigger { launch, manual, mediaStoreChange }

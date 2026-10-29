@@ -148,6 +148,55 @@ void main() {
       expect(h.fs.statCalls, 6);
     });
 
+    test('reread: unchanged files get their tags re-read once; ids, stats and hashes stay', () async {
+      final before = {for (final t in h.store.present) t.path: t};
+      h.tags.tags['$root/A/01.mp3'] = const TagData(
+        title: 'New title',
+        durationMs: 3 * minute,
+        hasEmbeddedCover: true,
+        rgTrackGain: -6.5,
+        codec: 'mp3',
+      );
+      final events = <ScanProgress>[];
+      final sub = h.scanner.progress.listen(events.add);
+      final r = await h.scan(mode: ScanMode.reread);
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(r.mode, ScanMode.reread);
+      expect(r.updated, 4);
+      expect(r.added + r.moved + r.removed + r.unchanged, 0);
+      expect(h.tags.reads, hasLength(4));
+      expect(h.fs.headCalls, 0, reason: 'unchanged keys are not hashed again');
+      expect(
+        events.where((e) => e.phase == ScanPhase.processing).last,
+        ScanProgress(ScanPhase.processing, 4, 4, events.where((e) => e.phase == ScanPhase.processing).last.currentPath),
+      );
+      final a = h.store.byPath('$root/A/01.mp3');
+      expect(a.coverRef, embeddedCoverRef);
+      expect(a.title, 'New title');
+      expect(a.rgTrackGain, -6.5);
+      expect(a.format, 'mp3');
+      for (final t in h.store.present) {
+        final b = before[t.path]!;
+        expect((t.id, t.addedAt, t.headHash, t.size, t.mtime), (b.id, b.addedAt, b.headHash, b.size, b.mtime));
+      }
+      expect(h.store.present, hasLength(4));
+
+      h.tags.reads.clear();
+      expect((await h.scan()).updated, 0, reason: 'a normal scan afterwards stays quiet');
+      expect(h.tags.reads, isEmpty);
+    });
+
+    test('reread fills external covers and is batched', () async {
+      h.fs.addFile('$root/B/cover.jpg');
+      await h.scan(
+        mode: ScanMode.reread,
+        cfg: const ScanConfig(roots: [root], batchSize: 3),
+      );
+      expect(h.store.batchSizes, [3, 1]);
+      expect(h.store.byPath('$root/B/03.mp3').coverRef, '$root/B/cover.jpg');
+    });
+
     test('a file modified in place is caught by a full rescan and keeps its id', () async {
       final before = h.store.byPath('$root/A/01.mp3');
       h.fs.rewrite('$root/A/01.mp3', 'new content!'.codeUnits);

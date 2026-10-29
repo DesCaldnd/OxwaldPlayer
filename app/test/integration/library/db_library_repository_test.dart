@@ -263,6 +263,38 @@ void main() {
     });
   });
 
+  group('watchMusicFolders', () {
+    test('flat list of folders with direct visible music; name / count sort; re-emits', () async {
+      final rock = await db.foldersDao.ensurePath('/s/Music/Rock');
+      final metal = await db.foldersDao.ensurePath('/s/Music/Rock/Metal');
+      final jazz = await db.foldersDao.ensurePath('/s/Music/Jazz');
+      final books = await db.foldersDao.ensurePath('/s/Books');
+      final hidden = await db.foldersDao.ensurePath('/s/Hidden');
+      await add([
+        t('/s/Music/Rock/1.mp3', folderId: rock),
+        t('/s/Music/Rock/Metal/2.mp3', folderId: metal),
+        t('/s/Music/Rock/Metal/3.mp3', folderId: metal),
+        t('/s/Music/Jazz/4.mp3', folderId: jazz),
+        t('/s/Books/5.mp3', folderId: books, kind: TrackKind.book),
+        t('/s/Hidden/6.mp3', folderId: hidden, hidden: true),
+      ]);
+      final byName = await repo.watchMusicFolders().first;
+      expect([for (final f in byName) (f.name, f.trackCount)], [('Jazz', 1), ('Metal', 2), ('Rock', 1)]);
+      expect(byName.last.path, '/s/Music/Rock');
+      final byCount = await repo.watchMusicFolders(sortByCount: true).first;
+      expect([for (final f in byCount) f.name], ['Metal', 'Jazz', 'Rock']);
+
+      final seen = <int>[];
+      final sub = repo.watchMusicFolders().listen((l) => seen.add(l.length));
+      await pumpEventQueue();
+      await add([t('/s/New/7.mp3', folderId: await db.foldersDao.ensurePath('/s/New'))]);
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(seen.first, 3);
+      expect(seen.last, 4);
+    });
+  });
+
   group('watchArtists / watchAlbums / watchCounts', () {
     Future<List<int>> seed() async {
       final ids = await add([

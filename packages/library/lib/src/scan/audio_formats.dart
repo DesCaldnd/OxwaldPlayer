@@ -45,7 +45,12 @@ abstract final class AudioFormats {
   /// External cover file names (compared case-insensitively), by priority.
   static const coverFileNames = ['cover.jpg', 'folder.jpg', 'front.jpg'];
 
-  static Set<String> get audioExtensions => {...exoPlayerExtensions, ...ffmpegExtensions, ...mediaKitExtensions, ...drmExtensions};
+  static Set<String> get audioExtensions => {
+    ...exoPlayerExtensions,
+    ...ffmpegExtensions,
+    ...mediaKitExtensions,
+    ...drmExtensions,
+  };
 
   static FileCategory categorize(String path) {
     final ext = extensionOf(path);

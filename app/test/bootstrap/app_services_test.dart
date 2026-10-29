@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/bootstrap/app_services.dart';
 import 'package:oxwald_app/bootstrap/platform_bindings.dart';
+import 'package:oxwald_app/bootstrap/scan_wiring.dart';
 import 'package:oxwald_app/domain/lyrics.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/onboarding/onboarding_ports.dart';
@@ -100,6 +101,43 @@ void main() {
     expect((await s.scan.libraryCounts()).tracks, 3);
     final tracks = await s.db.tracksDao.all();
     expect(tracks.map((t) => t.title), containsAll(['t1', 't2', 't3']));
+  });
+
+  test('tag migration: one background reread after launch when the stored schema is older', () async {
+    final s = await start();
+    await s.launchScan;
+    expect(
+      await s.db.settingsDao.getInt(LibraryScanController.tagSchemaKey),
+      kTagSchemaVersion,
+      reason: 'fresh library',
+    );
+    expect(s.scan.tagMigration, isNull);
+
+    final modes = <ScanMode>[];
+    final sub = s.scan.scheduler.outcomes.listen((o) => modes.add(o.result.mode));
+    addTearDown(sub.cancel);
+    await s.db.settingsDao.setInt(LibraryScanController.tagSchemaKey, kTagSchemaVersion - 1);
+    await s.scan.onLaunch();
+    expect(s.scan.tagMigration, isNotNull);
+    await s.scan.tagMigration;
+    expect(modes, [ScanMode.incremental, ScanMode.reread]);
+    expect(await s.db.settingsDao.getInt(LibraryScanController.tagSchemaKey), kTagSchemaVersion);
+    expect((await s.scan.libraryCounts()).tracks, 3);
+
+    s.scan.tagMigration = null;
+    await s.scan.onLaunch();
+    expect(s.scan.tagMigration, isNull, reason: 'runs once');
+    expect(modes, [ScanMode.incremental, ScanMode.reread, ScanMode.incremental]);
+  });
+
+  test('manual tag re-read runs a reread scan and stamps the schema version', () async {
+    final s = await start();
+    await s.launchScan;
+    await s.db.settingsDao.setInt(LibraryScanController.tagSchemaKey, 0);
+    final r = await s.scan.rescanTags();
+    expect(r.mode, ScanMode.reread);
+    expect(r.updated, 3);
+    expect(await s.db.settingsDao.getInt(LibraryScanController.tagSchemaKey), kTagSchemaVersion);
   });
 
   test('no scan without the storage permission; rescan starts once granted', () async {

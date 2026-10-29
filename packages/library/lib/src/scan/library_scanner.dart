@@ -33,13 +33,16 @@ class _Candidate {
 }
 
 class _Work {
-  _Work(this.path, this.size, this.mtimeMs, this.media, this.known);
+  _Work(this.path, this.size, this.mtimeMs, this.media, this.known, {this.sameKey = false});
 
   final String path;
   final int size;
   final int mtimeMs;
   final MediaStoreEntry? media;
   final Track? known;
+
+  /// [known] has the file's current key: only the tags are re-read, the head hash is reused.
+  final bool sameKey;
 }
 
 /// Runs scans. One scan at a time; [ScanScheduler] serializes triggers.
@@ -271,6 +274,10 @@ class _Scan {
         mtime = st.mtimeMs;
       }
       if (k != null && k.size == size && k.mtime ~/ 1000 == mtime ~/ 1000) {
+        if (mode == ScanMode.reread) {
+          work.add(_Work(path, size, mtime, media, k, sameKey: true));
+          continue;
+        }
         unchanged++;
         await _refreshCover(k, path);
         continue;
@@ -321,7 +328,7 @@ class _Scan {
         if (w.known != null) removeIds.add(w.known!.id);
         return null;
       }
-      final hash = headHashOf(await s.fileSystem.readHead(path, headHashBytes));
+      final hash = w.sameKey ? (w.known!.headHash ?? '') : headHashOf(await s.fileSystem.readHead(path, headHashBytes));
       final dir = parentDir(path);
       final cover = tags.hasEmbeddedCover ? embeddedCoverRef : await _externalCover(dir);
       var base = w.known;

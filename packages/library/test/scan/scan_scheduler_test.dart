@@ -106,6 +106,24 @@ void main() {
     await sched.dispose();
   });
 
+  test('a reread request wins the merge over full and incremental', () async {
+    final h = Harness();
+    final scanner = _GatedScanner(h)..gate = Completer<void>();
+    final sched = ScanScheduler(scanner: scanner, config: () => h.config);
+    final first = sched.onLaunch();
+    final a = sched.request(ScanMode.reread, ScanTrigger.manual);
+    final b = sched.rescanNow();
+    final c = sched.request(ScanMode.incremental, ScanTrigger.manual);
+    final g = scanner.gate!;
+    scanner.gate = null;
+    g.complete();
+    await first;
+    expect((await a).mode, ScanMode.reread);
+    expect(identical(await a, await b) && identical(await b, await c), isTrue);
+    expect(scanner.modes, [ScanMode.incremental, ScanMode.reread]);
+    await sched.dispose();
+  });
+
   test('scan errors reach the caller and the outcomes stream; scheduler recovers', () async {
     final h = Harness();
     final scanner = _GatedScanner(h)..failWith = StateError('db');
