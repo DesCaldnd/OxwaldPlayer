@@ -28,14 +28,8 @@ class IoFileSystem implements FileSystemPort {
     return result;
   }
 
-  static String _name(String path) {
-    var p = path;
-    while (p.length > 1 && p.endsWith(Platform.pathSeparator)) {
-      p = p.substring(0, p.length - 1);
-    }
-    final i = p.lastIndexOf(Platform.pathSeparator);
-    return i < 0 ? p : p.substring(i + 1);
-  }
+  /// Entries of `Directory.list` are always `<dir>/<name>`.
+  static String _name(String path) => path.substring(path.lastIndexOf(Platform.pathSeparator) + 1);
 
   @override
   Future<FsStat?> stat(String path) async {

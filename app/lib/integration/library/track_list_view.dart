@@ -137,8 +137,16 @@ class TrackListView {
           ..add(stats.listen((v) => update(() => view.stats = v), onError: out.addError))
           ..add(analyzed.listen((v) => update(() => view.analyzed = v), onError: out.addError));
       },
-      onPause: () => subs.forEach((s) => s.pause()),
-      onResume: () => subs.forEach((s) => s.resume()),
+      onPause: () {
+        for (final s in subs) {
+          s.pause();
+        }
+      },
+      onResume: () {
+        for (final s in subs) {
+          s.resume();
+        }
+      },
       onCancel: () => Future.wait([for (final s in subs) s.cancel()]),
     );
     return out.stream;

@@ -10,8 +10,9 @@ import 'package:oxwald_data/oxwald_data.dart';
 
 import 'db_library_repository_test.dart' show openDb, t;
 
-/// 20 000-track benchmark (host, JIT): every emission of a sorted track list
-/// must stay well under the 100 ms target. Timings are printed.
+/// 20 000-track benchmark (host, `flutter test` JIT, in-memory DB). Stats and
+/// analysis updates must re-emit a sorted list within 100 ms; a `track`
+/// table write re-reads all rows (looser bound). Timings are printed.
 void main() {
   const n = 20000;
   late OxwaldDatabase db;
@@ -56,61 +57,52 @@ void main() {
     return sw.elapsedMilliseconds;
   }
 
-  /// Median time from a write to the re-emitted, sorted list.
-  Future<int> reEmissionMs(TrackQuery q) async {
+  /// Median time from a write ([write] with the round number) to the
+  /// re-emitted, sorted list.
+  Future<int> reEmissionMs(TrackQuery q, Future<void> Function(int i) write) async {
     final times = <int>[];
     final sw = Stopwatch();
-    var expected = 0;
     final done = StreamController<void>.broadcast();
     final sub = repo.watchTracks(q).listen((_) {
       times.add(sw.elapsedMilliseconds);
       done.add(null);
     });
     await done.stream.first; // initial
-    for (var i = 0; i < 5; i++) {
-      expected++;
+    for (var i = 0; i < 7; i++) {
       final next = done.stream.first;
       sw
         ..reset()
         ..start();
-      await repo.setRating(ids[i], i.isEven ? Rating.like : Rating.none);
+      await write(i);
       await next;
     }
     await sub.cancel();
     final rest = times.sublist(1)..sort();
-    expect(rest, hasLength(expected));
+    expect(rest, hasLength(7));
     return rest[rest.length ~/ 2];
   }
 
-  test('sorted by title', () async {
-    final cold = await firstEmissionMs(const TrackQuery());
-    final warm = await firstEmissionMs(const TrackQuery());
-    final again = await reEmissionMs(const TrackQuery());
-    debugPrint('benchmark: title  cold $cold ms, warm $warm ms, re-emission (median) $again ms');
-    expect(again, lessThan(250));
-  });
+  Future<void> rate(int i) => repo.setRating(ids[i], i.isEven ? Rating.like : Rating.none);
+  // Toggles the kind of one track back and forth: a `track` table write.
+  Future<void> touchTrack(int i) => db.tracksDao.setKindManual([ids[0]], TrackKind.music);
 
-  test('sorted by artist', () async {
-    final cold = await firstEmissionMs(const TrackQuery(sort: TrackSort.artist));
-    final warm = await firstEmissionMs(const TrackQuery(sort: TrackSort.artist, descending: true));
-    final again = await reEmissionMs(const TrackQuery(sort: TrackSort.artist));
-    debugPrint('benchmark: artist cold $cold ms, warm $warm ms, re-emission (median) $again ms');
-    expect(again, lessThan(250));
-  });
-
-  test('sort only (no SQL)', () async {
-    final rows = await db.tracksDao.watchListing().first;
-    final sw = Stopwatch()..start();
-    repo.sortTracks(rows, TrackSort.title);
-    final title = sw.elapsedMilliseconds;
-    sw.reset();
-    repo.sortTracks(rows, TrackSort.artist);
-    final artist = sw.elapsedMilliseconds;
-    sw.reset();
-    repo.sortTracks(rows, TrackSort.plays, descending: true);
-    debugPrint('benchmark: sort only title $title ms, artist $artist ms, plays ${sw.elapsedMilliseconds} ms');
-    expect(title, lessThan(100));
-  });
+  for (final (name, query) in [
+    ('title', const TrackQuery()),
+    ('artist', const TrackQuery(sort: TrackSort.artist)),
+    ('plays', const TrackQuery(sort: TrackSort.plays, descending: true)),
+  ]) {
+    test('sorted by $name', () async {
+      final cold = await firstEmissionMs(query);
+      final rating = await reEmissionMs(query, rate);
+      final tracks = await reEmissionMs(query, touchTrack);
+      debugPrint(
+        'benchmark: $name: first emission $cold ms; re-emission after rating $rating ms, '
+        'after track write $tracks ms (medians of 7)',
+      );
+      expect(rating, lessThan(100));
+      expect(tracks, lessThan(250));
+    });
+  }
 
   test('aggregations', () async {
     final sw = Stopwatch()..start();

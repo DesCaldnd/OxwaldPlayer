@@ -140,11 +140,9 @@ class DbLibraryRepository implements LibraryRepository {
           (a, b) => switch (sort) {
             AlbumSort.title => byTitle(a, b),
             // Newest first, undated last.
-            AlbumSort.year => switch ((a.year, b.year)) {
-              (final x?, final y?) when x != y => y.compareTo(x),
-              (null, _?) => 1,
-              (_?, null) => -1,
-              _ => byTitle(a, b),
+            AlbumSort.year => switch ((b.year ?? -1).compareTo(a.year ?? -1)) {
+              0 => byTitle(a, b),
+              final c => c,
             },
             AlbumSort.artist => switch (_collator.compare(a.artist, b.artist)) {
               0 => byTitle(a, b),
