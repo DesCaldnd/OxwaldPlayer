@@ -29,8 +29,7 @@ class SavedQueue {
 }
 
 @DriftAccessor(tables: [QueueStates])
-class QueueStateDao extends DatabaseAccessor<OxwaldDatabase>
-    with _$QueueStateDaoMixin {
+class QueueStateDao extends DatabaseAccessor<OxwaldDatabase> with _$QueueStateDaoMixin {
   QueueStateDao(super.attachedDatabase);
 
   Future<void> save(SavedQueue q) => into(queueStates).insertOnConflictUpdate(
@@ -48,12 +47,7 @@ class QueueStateDao extends DatabaseAccessor<OxwaldDatabase>
 
   /// Updates only the position (cheap periodic save). No-op without a row.
   Future<void> savePosition(int currentIdx, int positionMs) =>
-      update(queueStates).write(
-        QueueStatesCompanion(
-          currentIdx: Value(currentIdx),
-          positionMs: Value(positionMs),
-        ),
-      );
+      update(queueStates).write(QueueStatesCompanion(currentIdx: Value(currentIdx), positionMs: Value(positionMs)));
 
   Future<SavedQueue?> load() async {
     final r = await select(queueStates).getSingleOrNull();

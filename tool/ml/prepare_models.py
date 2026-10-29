@@ -29,7 +29,8 @@ PREPROCESSING = {
     "frame_size": 512,
     "hop_size": 256,
     "framing": "Essentia FrameCutter defaults: first frame centred on sample 0 (256 zeros "
-               "prepended), last partial frame zero-padded; n_frames = 1 + ceil((n_samples - 256) / 256)",
+               "prepended), frame k covers samples [256*k - 256, 256*k + 256), frames are emitted while their "
+               "start < n_samples, tail zero-padded; n_frames = ceil((n_samples + 256) / 256)",
     "window": "hann, symmetric, w[i] = 0.5 - 0.5*cos(2*pi*i/511), not normalized (zero-phase "
               "rotation is used by Essentia but does not change the magnitude spectrum)",
     "fft_size": 512,

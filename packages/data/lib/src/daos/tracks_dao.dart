@@ -9,12 +9,7 @@ part 'tracks_dao.g.dart';
 
 /// Filter for library listings.
 class TrackFilter {
-  const TrackFilter({
-    this.kind,
-    this.hidden = false,
-    this.likedOnly = false,
-    this.neverPlayed = false,
-  });
+  const TrackFilter({this.kind, this.hidden = false, this.likedOnly = false, this.neverPlayed = false});
 
   /// Only tracks of this kind; null = any.
   final TrackKind? kind;
@@ -31,10 +26,7 @@ class TrackFilter {
 }
 
 /// Escapes `%`, `_` and `\` for a LIKE pattern used with `ESCAPE '\'`.
-String escapeLike(String s) => s
-    .replaceAll(r'\', r'\\')
-    .replaceAll('%', r'\%')
-    .replaceAll('_', r'\_');
+String escapeLike(String s) => s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
 @DriftAccessor(tables: [Tracks, TrackStats, Folders])
 class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
@@ -53,13 +45,8 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
       final existing = <String, TrackRow>{};
       final paths = list.map((t) => t.path).toSet().toList();
       for (var i = 0; i < paths.length; i += _chunk) {
-        final part = paths.sublist(
-          i,
-          i + _chunk > paths.length ? paths.length : i + _chunk,
-        );
-        final rows = await (select(
-          tracks,
-        )..where((t) => t.path.isIn(part))).get();
+        final part = paths.sublist(i, i + _chunk > paths.length ? paths.length : i + _chunk);
+        final rows = await (select(tracks)..where((t) => t.path.isIn(part))).get();
         for (final r in rows) {
           existing[r.path] = r;
         }
@@ -73,9 +60,7 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
           existing[row.path] = row;
           ids.add(row.id);
         } else {
-          await (update(
-            tracks,
-          )..where((r) => r.id.equals(old.id))).write(
+          await (update(tracks)..where((r) => r.id.equals(old.id))).write(
             c.copyWith(
               addedAt: const Value.absent(),
               hidden: const Value.absent(),
@@ -93,62 +78,46 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   /// Replaces all columns of the row with `track.id` (e.g. after a move was
   /// detected and the path changed). Returns false when no such row.
   Future<bool> updateTrack(Track track) async {
-    final n = await (update(tracks)..where((t) => t.id.equals(track.id)))
-        .write(track.toCompanion().copyWith(id: const Value.absent()));
+    final n = await (update(
+      tracks,
+    )..where((t) => t.id.equals(track.id))).write(track.toCompanion().copyWith(id: const Value.absent()));
     return n > 0;
   }
 
-  Future<Track?> byId(int id) async => (await (select(
-    tracks,
-  )..where((t) => t.id.equals(id))).getSingleOrNull())?.toModel();
+  Future<Track?> byId(int id) async =>
+      (await (select(tracks)..where((t) => t.id.equals(id))).getSingleOrNull())?.toModel();
 
   /// Tracks for [ids], in the order of [ids] (missing ids are skipped).
   Future<List<Track>> byIds(List<int> ids) async {
     final found = <int, Track>{};
     for (var i = 0; i < ids.length; i += _chunk) {
-      final part = ids.sublist(
-        i,
-        i + _chunk > ids.length ? ids.length : i + _chunk,
-      );
+      final part = ids.sublist(i, i + _chunk > ids.length ? ids.length : i + _chunk);
       final rows = await (select(tracks)..where((t) => t.id.isIn(part))).get();
       for (final r in rows) {
         found[r.id] = r.toModel();
       }
     }
-    return [
-      for (final id in ids)
-        if (found[id] case final t?) t,
-    ];
+    return [for (final id in ids) ?found[id]];
   }
 
-  Future<Track?> byPath(String path) async => (await (select(
-    tracks,
-  )..where((t) => t.path.equals(path))).getSingleOrNull())?.toModel();
+  Future<Track?> byPath(String path) async =>
+      (await (select(tracks)..where((t) => t.path.equals(path))).getSingleOrNull())?.toModel();
 
   /// Candidates for move detection (§3.1.3): same head hash and duration
   /// within [toleranceMs].
-  Future<List<Track>> byHeadHash(
-    String headHash,
-    int durationMs, {
-    int toleranceMs = 1000,
-  }) async {
+  Future<List<Track>> byHeadHash(String headHash, int durationMs, {int toleranceMs = 1000}) async {
     final rows =
         await (select(tracks)..where(
               (t) =>
                   t.headHash.equals(headHash) &
-                  t.durationMs.isBetweenValues(
-                    durationMs - toleranceMs,
-                    durationMs + toleranceMs,
-                  ),
+                  t.durationMs.isBetweenValues(durationMs - toleranceMs, durationMs + toleranceMs),
             ))
             .get();
     return rows.map((r) => r.toModel()).toList();
   }
 
   JoinedSelectStatement<HasResultSet, dynamic> _filtered(TrackFilter f) {
-    final q = select(tracks).join([
-      leftOuterJoin(trackStats, trackStats.trackId.equalsExp(tracks.id)),
-    ]);
+    final q = select(tracks).join([leftOuterJoin(trackStats, trackStats.trackId.equalsExp(tracks.id))]);
     final conds = <Expression<bool>>[];
     if (f.kind case final k?) conds.add(tracks.kind.equalsValue(k));
     if (f.hidden case final h?) conds.add(tracks.hidden.equals(h));
@@ -168,28 +137,19 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
     return q;
   }
 
-  List<Track> _map(List<TypedResult> rows) =>
-      rows.map((r) => r.readTable(tracks).toModel()).toList();
+  List<Track> _map(List<TypedResult> rows) => rows.map((r) => r.readTable(tracks).toModel()).toList();
 
   /// All tracks matching [filter], ordered by artist/album/disc/track/title.
-  Future<List<Track>> all([TrackFilter filter = const TrackFilter()]) async =>
-      _map(await _filtered(filter).get());
+  Future<List<Track>> all([TrackFilter filter = const TrackFilter()]) async => _map(await _filtered(filter).get());
 
   /// Reactive variant of [all].
-  Stream<List<Track>> watchAll([TrackFilter filter = const TrackFilter()]) =>
-      _filtered(filter).watch().map(_map);
+  Stream<List<Track>> watchAll([TrackFilter filter = const TrackFilter()]) => _filtered(filter).watch().map(_map);
 
   /// Case-insensitive (Unicode/Cyrillic-safe) search over title, artist,
   /// album artist, album and path. Every whitespace-separated word of [query]
   /// must match. An empty query returns nothing.
-  Future<List<Track>> search(
-    String query, {
-    TrackFilter filter = const TrackFilter(),
-    int? limit,
-  }) async {
-    final words = normalizeForSearch(
-      query,
-    ).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  Future<List<Track>> search(String query, {TrackFilter filter = const TrackFilter(), int? limit}) async {
+    final words = normalizeForSearch(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty) return const [];
     final q = _filtered(filter);
     for (final w in words) {
@@ -200,50 +160,35 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   }
 
   /// Sets the kind manually (§4.1) — later scans won't override it.
-  Future<void> setKindManual(List<int> ids, TrackKind kind) =>
-      (update(tracks)..where((t) => t.id.isIn(ids))).write(
-        TracksCompanion(kind: Value(kind), kindManual: const Value(true)),
-      );
+  Future<void> setKindManual(List<int> ids, TrackKind kind) => (update(
+    tracks,
+  )..where((t) => t.id.isIn(ids))).write(TracksCompanion(kind: Value(kind), kindManual: const Value(true)));
 
   /// Drops the manual flag so the classifier decides again.
   Future<void> clearKindManual(List<int> ids) =>
-      (update(tracks)..where((t) => t.id.isIn(ids))).write(
-        const TracksCompanion(kindManual: Value(false)),
-      );
+      (update(tracks)..where((t) => t.id.isIn(ids))).write(const TracksCompanion(kindManual: Value(false)));
 
   Future<void> setHidden(List<int> ids, bool hidden) =>
-      (update(tracks)..where(
-            (t) => t.id.isIn(ids),
-          ))
-          .write(TracksCompanion(hidden: Value(hidden)));
+      (update(tracks)..where((t) => t.id.isIn(ids))).write(TracksCompanion(hidden: Value(hidden)));
 
   /// Deletes tracks; embeddings, stats, play events and playlist items
   /// cascade. Returns the number of deleted rows.
-  Future<int> deleteByIds(List<int> ids) =>
-      (delete(tracks)..where((t) => t.id.isIn(ids))).go();
+  Future<int> deleteByIds(List<int> ids) => (delete(tracks)..where((t) => t.id.isIn(ids))).go();
 
   /// Tracks directly in [folderId], or also in sub-folders when [recursive].
-  Future<List<Track>> tracksInFolder(
-    int folderId, {
-    bool recursive = false,
-  }) async {
+  Future<List<Track>> tracksInFolder(int folderId, {bool recursive = false}) async {
     final SimpleSelectStatement<$TracksTable, TrackRow> q;
     if (!recursive) {
       q = select(tracks)..where((t) => t.folderId.equals(folderId));
     } else {
-      final folder = await (select(
-        folders,
-      )..where((f) => f.id.equals(folderId))).getSingleOrNull();
+      final folder = await (select(folders)..where((f) => f.id.equals(folderId))).getSingleOrNull();
       if (folder == null) return const [];
       // Binary range: every path starting with "<folder>/" sorts between
       // "<folder>/" and "<folder>0" ('0' is the code point after '/').
       final p = folder.path;
       q = select(tracks)
         ..where(
-          (t) =>
-              t.folderId.equals(folderId) |
-              (t.path.isBiggerThanValue('$p/') &
-                  t.path.isSmallerThanValue('${p}0')),
+          (t) => t.folderId.equals(folderId) | (t.path.isBiggerThanValue('$p/') & t.path.isSmallerThanValue('${p}0')),
         );
     }
     q.orderBy([(t) => OrderingTerm.asc(t.path)]);
@@ -253,8 +198,6 @@ class TracksDao extends DatabaseAccessor<OxwaldDatabase> with _$TracksDaoMixin {
   /// All paths with their mtime/size — for fast incremental scans.
   Future<Map<String, ({int id, int size, int mtime})>> fileIndex() async {
     final rows = await select(tracks).get();
-    return {
-      for (final r in rows) r.path: (id: r.id, size: r.size, mtime: r.mtime),
-    };
+    return {for (final r in rows) r.path: (id: r.id, size: r.size, mtime: r.mtime)};
   }
 }

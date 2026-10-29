@@ -8,24 +8,16 @@ part 'embeddings_dao.g.dart';
 /// Audio embeddings (§8). Vectors are raw little-endian float16 blobs; the
 /// ml package encodes/decodes them.
 @DriftAccessor(tables: [Embeddings, Tracks])
-class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase>
-    with _$EmbeddingsDaoMixin {
+class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase> with _$EmbeddingsDaoMixin {
   EmbeddingsDao(super.attachedDatabase);
 
-  Future<void> put(EmbeddingRow row) =>
-      into(embeddings).insertOnConflictUpdate(row);
+  Future<void> put(EmbeddingRow row) => into(embeddings).insertOnConflictUpdate(row);
 
-  Future<EmbeddingRow?> get(int trackId) => (select(
-    embeddings,
-  )..where((e) => e.trackId.equals(trackId))).getSingleOrNull();
+  Future<EmbeddingRow?> get(int trackId) =>
+      (select(embeddings)..where((e) => e.trackId.equals(trackId))).getSingleOrNull();
 
-  Future<List<EmbeddingRow>> all({String? modelVer}) => (select(embeddings)
-        ..where(
-          (e) => modelVer == null
-              ? const Constant(true)
-              : e.modelVer.equals(modelVer),
-        ))
-      .get();
+  Future<List<EmbeddingRow>> all({String? modelVer}) =>
+      (select(embeddings)..where((e) => modelVer == null ? const Constant(true) : e.modelVer.equals(modelVer))).get();
 
   /// Music tracks without an embedding of [modelVer] (analysis backlog),
   /// skipping hidden and DRM-protected files.
@@ -35,8 +27,7 @@ class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase>
       ..join([
         leftOuterJoin(
           embeddings,
-          embeddings.trackId.equalsExp(tracks.id) &
-              embeddings.modelVer.equals(modelVer),
+          embeddings.trackId.equalsExp(tracks.id) & embeddings.modelVer.equals(modelVer),
           useColumns: false,
         ),
       ])
@@ -50,6 +41,5 @@ class EmbeddingsDao extends DatabaseAccessor<OxwaldDatabase>
     return [for (final r in await q.get()) r.read(tracks.id)!];
   }
 
-  Future<int> deleteFor(int trackId) =>
-      (delete(embeddings)..where((e) => e.trackId.equals(trackId))).go();
+  Future<int> deleteFor(int trackId) => (delete(embeddings)..where((e) => e.trackId.equals(trackId))).go();
 }

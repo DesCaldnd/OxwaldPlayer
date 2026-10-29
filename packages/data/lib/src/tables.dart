@@ -16,9 +16,7 @@ class Folders extends Table {
   String get tableName => 'folder';
   IntColumn get id => integer().autoIncrement()();
   TextColumn get path => text().unique()();
-  IntColumn get parentId => integer()
-      .nullable()
-      .references(Folders, #id, onDelete: KeyAction.cascade)();
+  IntColumn get parentId => integer().nullable().references(Folders, #id, onDelete: KeyAction.cascade)();
 }
 
 @DataClassName('TrackRow')
@@ -47,11 +45,8 @@ class Tracks extends Table {
   IntColumn get bitrate => integer().nullable()();
   IntColumn get sampleRate => integer().nullable()();
   TextColumn get coverRef => text().nullable()();
-  IntColumn get folderId => integer()
-      .nullable()
-      .references(Folders, #id, onDelete: KeyAction.setNull)();
-  TextColumn get kind =>
-      textEnum<TrackKind>().withDefault(const Constant('music'))();
+  IntColumn get folderId => integer().nullable().references(Folders, #id, onDelete: KeyAction.setNull)();
+  TextColumn get kind => textEnum<TrackKind>().withDefault(const Constant('music'))();
   BoolColumn get kindManual => boolean().withDefault(const Constant(false))();
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
   BoolColumn get drmProtected => boolean().withDefault(const Constant(false))();
@@ -65,8 +60,7 @@ class Tracks extends Table {
 class Embeddings extends Table {
   @override
   String get tableName => 'embedding';
-  IntColumn get trackId =>
-      integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
 
   /// 1280 × float16.
   BlobColumn get backbone => blob()();
@@ -92,8 +86,7 @@ class PlayEvents extends Table {
   @override
   String get tableName => 'play_event';
   TextColumn get id => text()();
-  IntColumn get trackId =>
-      integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
   IntColumn get startedAt => integer()();
   IntColumn get endedAt => integer()();
   IntColumn get playedMs => integer()();
@@ -123,16 +116,13 @@ class PlayEvents extends Table {
 class TrackStats extends Table {
   @override
   String get tableName => 'track_stats';
-  IntColumn get trackId =>
-      integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
   IntColumn get plays => integer().withDefault(const Constant(0))();
   IntColumn get quickSkips => integer().withDefault(const Constant(0))();
   IntColumn get totalMs => integer().withDefault(const Constant(0))();
   IntColumn get firstPlayed => integer().nullable()();
   IntColumn get lastPlayed => integer().nullable()();
-  IntColumn get rating => integer()
-      .map(const RatingConverter())
-      .withDefault(const Constant(0))();
+  IntColumn get rating => integer().map(const RatingConverter()).withDefault(const Constant(0))();
 
   @override
   Set<Column<Object>> get primaryKey => {trackId};
@@ -159,10 +149,8 @@ class PlaylistItems extends Table {
   @override
   String get tableName => 'playlist_item';
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get playlistId =>
-      integer().references(Playlists, #id, onDelete: KeyAction.cascade)();
-  IntColumn get trackId =>
-      integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get playlistId => integer().references(Playlists, #id, onDelete: KeyAction.cascade)();
+  IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
 
   /// LexoRank key.
   TextColumn get pos => text()();
@@ -175,14 +163,11 @@ class Books extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text()();
   TextColumn get author => text().withDefault(const Constant(''))();
-  IntColumn get folderId => integer()
-      .nullable()
-      .references(Folders, #id, onDelete: KeyAction.setNull)();
+  IntColumn get folderId => integer().nullable().references(Folders, #id, onDelete: KeyAction.setNull)();
   TextColumn get cover => text().nullable()();
   IntColumn get totalMs => integer()();
   RealColumn get speed => real().withDefault(const Constant(1.0))();
-  TextColumn get status =>
-      textEnum<BookStatus>().withDefault(const Constant('notStarted'))();
+  TextColumn get status => textEnum<BookStatus>().withDefault(const Constant('notStarted'))();
   IntColumn get positionMs => integer().withDefault(const Constant(0))();
   IntColumn get chapterIdx => integer().withDefault(const Constant(0))();
   IntColumn get updatedAt => integer()();
@@ -192,13 +177,10 @@ class Books extends Table {
 class BookChapters extends Table {
   @override
   String get tableName => 'book_chapter';
-  IntColumn get bookId =>
-      integer().references(Books, #id, onDelete: KeyAction.cascade)();
+  IntColumn get bookId => integer().references(Books, #id, onDelete: KeyAction.cascade)();
   IntColumn get idx => integer()();
   TextColumn get title => text()();
-  IntColumn get trackId => integer()
-      .nullable()
-      .references(Tracks, #id, onDelete: KeyAction.setNull)();
+  IntColumn get trackId => integer().nullable().references(Tracks, #id, onDelete: KeyAction.setNull)();
   IntColumn get startMs => integer()();
   IntColumn get endMs => integer()();
 
@@ -211,8 +193,7 @@ class Bookmarks extends Table {
   @override
   String get tableName => 'bookmark';
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get bookId =>
-      integer().references(Books, #id, onDelete: KeyAction.cascade)();
+  IntColumn get bookId => integer().references(Books, #id, onDelete: KeyAction.cascade)();
   IntColumn get positionMs => integer()();
   TextColumn get note => text().withDefault(const Constant(''))();
   IntColumn get createdAt => integer()();
@@ -223,7 +204,7 @@ class Bookmarks extends Table {
 class QueueStates extends Table {
   @override
   String get tableName => 'queue_state';
-  IntColumn get id => integer().check(id.equals(1))();
+  IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get itemsJson => text()();
   TextColumn get shuffleItemsJson => text().nullable()();
   IntColumn get currentIdx => integer()();
@@ -234,6 +215,9 @@ class QueueStates extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (id = 1)'];
 }
 
 @DataClassName('TagBackupRow')

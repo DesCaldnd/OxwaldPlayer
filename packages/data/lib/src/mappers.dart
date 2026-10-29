@@ -5,13 +5,11 @@ import 'database.dart';
 
 /// Normalizes text for case-insensitive, Cyrillic-safe substring search:
 /// lower-cases (Unicode-aware, done in Dart, not by SQLite) and folds `ё`→`е`.
-String normalizeForSearch(String s) =>
-    s.toLowerCase().replaceAll('ё', 'е').trim();
+String normalizeForSearch(String s) => s.toLowerCase().replaceAll('ё', 'е').trim();
 
 /// The value stored in `track.search_text` for [t].
-String trackSearchText(Track t) => normalizeForSearch(
-  [t.title, t.artist, t.albumArtist, t.album, t.path].join('\u0001'),
-);
+String trackSearchText(Track t) =>
+    normalizeForSearch([t.title, t.artist, t.albumArtist, t.album, t.path].join('\u0001'));
 
 extension TrackRowMapping on TrackRow {
   Track toModel() => Track(
@@ -172,22 +170,10 @@ extension BookModelMapping on Book {
 }
 
 extension BookChapterRowMapping on BookChapterRow {
-  BookChapter toModel() => BookChapter(
-    bookId: bookId,
-    idx: idx,
-    title: title,
-    trackId: trackId,
-    startMs: startMs,
-    endMs: endMs,
-  );
+  BookChapter toModel() =>
+      BookChapter(bookId: bookId, idx: idx, title: title, trackId: trackId, startMs: startMs, endMs: endMs);
 }
 
 extension BookmarkRowMapping on BookmarkRow {
-  Bookmark toModel() => Bookmark(
-    id: id,
-    bookId: bookId,
-    positionMs: positionMs,
-    note: note,
-    createdAt: createdAt,
-  );
+  Bookmark toModel() => Bookmark(id: id, bookId: bookId, positionMs: positionMs, note: note, createdAt: createdAt);
 }

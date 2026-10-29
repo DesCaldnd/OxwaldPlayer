@@ -16,8 +16,7 @@ class FolderWithCount {
 }
 
 @DriftAccessor(tables: [Folders, Tracks])
-class FoldersDao extends DatabaseAccessor<OxwaldDatabase>
-    with _$FoldersDaoMixin {
+class FoldersDao extends DatabaseAccessor<OxwaldDatabase> with _$FoldersDaoMixin {
   FoldersDao(super.attachedDatabase);
 
   /// Normalizes a folder path: no duplicate or trailing slashes.
@@ -42,32 +41,22 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase>
       for (final s in segs) {
         prefix = prefix == null ? s : '$prefix/$s';
         final p = prefix;
-        final existing = await (select(
-          folders,
-        )..where((f) => f.path.equals(p))).getSingleOrNull();
-        parent =
-            existing?.id ??
-            await into(folders).insert(
-              FoldersCompanion.insert(path: p, parentId: Value(parent)),
-            );
+        final existing = await (select(folders)..where((f) => f.path.equals(p))).getSingleOrNull();
+        parent = existing?.id ?? await into(folders).insert(FoldersCompanion.insert(path: p, parentId: Value(parent)));
       }
       return parent!;
     });
   }
 
-  Future<FolderRow?> byPath(String path) => (select(
-    folders,
-  )..where((f) => f.path.equals(normalize(path)))).getSingleOrNull();
+  Future<FolderRow?> byPath(String path) =>
+      (select(folders)..where((f) => f.path.equals(normalize(path)))).getSingleOrNull();
 
-  Future<FolderRow?> byId(int id) =>
-      (select(folders)..where((f) => f.id.equals(id))).getSingleOrNull();
+  Future<FolderRow?> byId(int id) => (select(folders)..where((f) => f.id.equals(id))).getSingleOrNull();
 
   /// Direct children of [parentId]; null returns root folders.
   Future<List<FolderRow>> children(int? parentId) {
     final q = select(folders)
-      ..where(
-        (f) => parentId == null ? f.parentId.isNull() : f.parentId.equals(parentId),
-      )
+      ..where((f) => parentId == null ? f.parentId.isNull() : f.parentId.equals(parentId))
       ..orderBy([(f) => OrderingTerm.asc(f.path)]);
     return q.get();
   }
@@ -84,12 +73,8 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase>
             (kind == null ? const Constant(true) : tracks.kind.equalsValue(kind)),
       )
       ..groupBy([tracks.folderId]);
-    final direct = {
-      for (final r in await q.get()) r.read(tracks.folderId)!: r.read(count)!,
-    };
-    final all = await (select(
-      folders,
-    )..orderBy([(f) => OrderingTerm.asc(f.path)])).get();
+    final direct = {for (final r in await q.get()) r.read(tracks.folderId)!: r.read(count)!};
+    final all = await (select(folders)..orderBy([(f) => OrderingTerm.asc(f.path)])).get();
     final total = <int, int>{};
     final byId = {for (final f in all) f.id: f};
     for (final f in all) {
@@ -102,13 +87,9 @@ class FoldersDao extends DatabaseAccessor<OxwaldDatabase>
         cur = cur.parentId == null ? null : byId[cur.parentId];
       }
     }
-    return [
-      for (final f in all)
-        FolderWithCount(f, direct: direct[f.id] ?? 0, total: total[f.id] ?? 0),
-    ];
+    return [for (final f in all) FolderWithCount(f, direct: direct[f.id] ?? 0, total: total[f.id] ?? 0)];
   }
 
   /// Deletes folders (descendants cascade; tracks get `folder_id = NULL`).
-  Future<int> deleteByIds(List<int> ids) =>
-      (delete(folders)..where((f) => f.id.isIn(ids))).go();
+  Future<int> deleteByIds(List<int> ids) => (delete(folders)..where((f) => f.id.isIn(ids))).go();
 }
