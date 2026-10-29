@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oxwald_app/domain/library_repository.dart';
-import 'package:oxwald_app/domain/playback.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/music/music_grouping_body.dart';
 import 'package:oxwald_app/features/music/music_providers.dart';
@@ -70,7 +68,9 @@ void main() {
   });
 
   testWidgets('current track title is highlighted and follows snapshots', (tester) async {
-    final h = MusicHarness(snapshot: PlaybackSnapshot(current: fakeTrack(6, title: 'Высота')));
+    final h = MusicHarness(
+      snapshot: PlaybackSnapshot(current: fakeTrack(6, title: 'Высота')),
+    );
     await h.pump(tester);
     final accent = OxwaldTokens.dark.accent;
     Color? colorOf(String title) => tester.widget<Text>(find.text(title)).style?.color;
@@ -215,7 +215,9 @@ void main() {
       Navigator.of(tester.element(find.byType(AppBottomSheet))).pop();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byWidgetPredicate((w) => w is AppIconButton && w.semanticLabel == 'Действия с треком').first);
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is AppIconButton && w.semanticLabel == 'Действия с треком').first,
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       Navigator.of(tester.element(find.byType(AppBottomSheet))).pop();

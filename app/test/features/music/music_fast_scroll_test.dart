@@ -23,7 +23,8 @@ List<TrackListItem> _bigLibrary(int count) {
       TrackListItem(
         track: fakeTrack(
           i + 1,
-          title: '${_alphabet[i ~/ perLetter] == '#' ? '0' : _alphabet[i ~/ perLetter]} ${i.toString().padLeft(6, '0')}',
+          title:
+              '${_alphabet[i ~/ perLetter] == '#' ? '0' : _alphabet[i ~/ perLetter]} ${i.toString().padLeft(6, '0')}',
         ),
         plays: 1,
       ),
@@ -58,8 +59,7 @@ void main() {
     expect(index.current, '#');
 
     final repo = h.repo.query(const TrackQuery());
-    String firstOf(String letter) =>
-        repo.firstWhere((i) => indexLetter(i.track.title) == letter).track.title;
+    String firstOf(String letter) => repo.firstWhere((i) => indexLetter(i.track.title) == letter).track.title;
 
     await tester.tapAt(_letterCenter(tester, 'М'));
     await tester.pumpAndSettle();
@@ -83,12 +83,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(_firstVisibleTitle(tester), firstOf('C'));
 
-    // The last letter clamps to the end of the list.
     await tester.tapAt(_letterCenter(tester, 'Я'));
     await tester.pumpAndSettle();
+    expect(_firstVisibleTitle(tester), firstOf('Я'));
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).last);
-    expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
-    expect(find.text(items.last.track.title), findsOneWidget);
 
     // Manual scrolling updates the highlighted letter.
     await tester.tapAt(_letterCenter(tester, '#'));
@@ -116,8 +114,26 @@ void main() {
     expect(tester.widget<AlphabetIndex>(find.byType(AlphabetIndex)).current, 'Я');
   });
 
+  testWidgets('jumping to a short last section clamps to the end', (tester) async {
+    final h = MusicHarness(
+      items: [
+        for (var i = 0; i < 30; i++) TrackListItem(track: fakeTrack(i + 1, title: 'А ${i.toString().padLeft(2, '0')}')),
+        TrackListItem(track: fakeTrack(100, title: 'Б 1')),
+        TrackListItem(track: fakeTrack(101, title: 'Б 2')),
+      ],
+    );
+    await h.pump(tester);
+    await tester.tapAt(_letterCenter(tester, 'Б'));
+    await tester.pumpAndSettle();
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).last);
+    expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
+    expect(find.text('Б 2'), findsOneWidget);
+  });
+
   testWidgets('no index for a single-letter list', (tester) async {
-    final h = MusicHarness(items: [TrackListItem(track: fakeTrack(1, title: 'Один'))]);
+    final h = MusicHarness(
+      items: [TrackListItem(track: fakeTrack(1, title: 'Один'))],
+    );
     await h.pump(tester);
     expect(find.byType(AlphabetIndex), findsNothing);
   });

@@ -54,11 +54,14 @@ Future<bool> confirmDeleteFiles(BuildContext context, int count) async {
 }
 
 /// Opens the per-track actions sheet.
-Future<void> showTrackActionsSheet(BuildContext context, {required TrackListItem item, MusicCallbacks callbacks = const MusicCallbacks()}) =>
-    showAppBottomSheet<void>(
-      context: context,
-      builder: (_) => TrackActionsSheet(item: item, callbacks: callbacks),
-    );
+Future<void> showTrackActionsSheet(
+  BuildContext context, {
+  required TrackListItem item,
+  MusicCallbacks callbacks = const MusicCallbacks(),
+}) => showAppBottomSheet<void>(
+  context: context,
+  builder: (_) => TrackActionsSheet(item: item, callbacks: callbacks),
+);
 
 /// «Действия с треком»: play next, add to end, playlist, artist/album,
 /// like, hide, delete file.
@@ -187,7 +190,9 @@ class SheetActionRow extends StatelessWidget {
               children: [
                 Icon(icon, size: AppSizes.iconM, color: iconColor ?? t.textSecondary),
                 const SizedBox(width: AppSpacing.s14),
-                Expanded(child: Text(label, style: AppTypography.body.copyWith(color: labelColor ?? t.textPrimary))),
+                Expanded(
+                  child: Text(label, style: AppTypography.body.copyWith(color: labelColor ?? t.textPrimary)),
+                ),
               ],
             ),
           ),
@@ -246,7 +251,10 @@ class SortFilterSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SectionHeader(title: l10n.musicSortSection, padding: const EdgeInsets.only(bottom: AppSpacing.s8)),
+            SectionHeader(
+              title: l10n.musicSortSection,
+              padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+            ),
             wrap([
               for (final sort in TrackSort.values)
                 pill(sortLabel(l10n, sort), query.sort == sort, () => notifier.setSort(sort)),

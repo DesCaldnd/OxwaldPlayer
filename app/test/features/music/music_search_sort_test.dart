@@ -18,7 +18,9 @@ void main() {
       final h = MusicHarness(
         items: [
           ...demoItems(),
-          TrackListItem(track: fakeTrack(20, title: 'Dust', artist: 'Nobody', path: '/storage/Download/rare.flac')),
+          TrackListItem(
+            track: fakeTrack(20, title: 'Dust', artist: 'Nobody', path: '/storage/Download/rare.flac'),
+          ),
         ],
       );
       await h.pump(tester);
@@ -111,7 +113,11 @@ void main() {
         'С лайком',
         'Скрытые',
       ]) {
-        expect(find.descendant(of: find.byType(AppBottomSheet), matching: find.text(label)), findsOneWidget, reason: label);
+        expect(
+          find.descendant(of: find.byType(AppBottomSheet), matching: find.text(label)),
+          findsOneWidget,
+          reason: label,
+        );
       }
       final selected = tester
           .widgetList<AppPill>(find.byType(AppPill))

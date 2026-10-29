@@ -54,9 +54,16 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
   List<int> _selectedIds() {
     final selection = ref.read(musicSelectionProvider);
     final listIds = ref.read(musicTracksProvider).value?.ids ?? const <int>[];
-    final ordered = [for (final id in listIds) if (selection.contains(id)) id];
+    final ordered = [
+      for (final id in listIds)
+        if (selection.contains(id)) id,
+    ];
     final seen = ordered.toSet();
-    return [...ordered, for (final id in selection) if (!seen.contains(id)) id];
+    return [
+      ...ordered,
+      for (final id in selection)
+        if (!seen.contains(id)) id,
+    ];
   }
 
   Future<void> _onSelectionAction(Future<void> Function(MusicActions actions, List<int> ids) action) async {
@@ -132,9 +139,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       header = MusicSelectionAppBar(
         count: selection.length,
         onCancel: ref.read(musicSelectionProvider.notifier).clear,
-        onSelectAll: () => ref
-            .read(musicSelectionProvider.notifier)
-            .selectAll(ref.read(musicTracksProvider).value?.ids ?? const []),
+        onSelectAll: () =>
+            ref.read(musicSelectionProvider.notifier).selectAll(ref.read(musicTracksProvider).value?.ids ?? const []),
       );
     } else if (_searching) {
       header = _SearchHeader(controller: _searchController, onClose: _closeSearch);
@@ -295,7 +301,8 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
       return h;
     }
 
-    final content = AppSpacing.s6 * 2 + lineHeight(AppTypography.listTitle) + AppSpacing.s2 + lineHeight(AppTypography.meta);
+    final content =
+        AppSpacing.s6 * 2 + lineHeight(AppTypography.listTitle) + AppSpacing.s2 + lineHeight(AppTypography.meta);
     return math.max(AppSizes.trackRow, content.ceilToDouble() + 2);
   }
 
@@ -390,7 +397,9 @@ class _MusicAllTracksViewState extends ConsumerState<MusicAllTracksView> {
           if (counts.tracks > 0 && counts.analyzed < counts.tracks) _AnalysisCard(counts: counts),
         ],
         SizedBox(height: widget.showSummary ? AppSpacing.s8 : 0),
-        Expanded(child: ColoredBox(color: t.bg, child: body)),
+        Expanded(
+          child: ColoredBox(color: t.bg, child: body),
+        ),
       ],
     );
   }
@@ -500,7 +509,10 @@ class _SmallButton extends StatelessWidget {
                 children: [
                   Icon(icon, size: AppSizes.iconXS, color: foreground),
                   const SizedBox(width: AppSpacing.s6),
-                  Text(label, style: (strong ? AppTypography.metaStrong : AppTypography.meta).copyWith(color: foreground)),
+                  Text(
+                    label,
+                    style: (strong ? AppTypography.metaStrong : AppTypography.meta).copyWith(color: foreground),
+                  ),
                 ],
               ),
             ),

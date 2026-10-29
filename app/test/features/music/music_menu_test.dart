@@ -72,7 +72,13 @@ void main() {
   });
 
   testWidgets('artist/album rows hidden when tags are empty', (tester) async {
-    final h = MusicHarness(items: [TrackListItem(track: fakeTrack(1, title: 'Без тегов', artist: '', album: ''))]);
+    final h = MusicHarness(
+      items: [
+        TrackListItem(
+          track: fakeTrack(1, title: 'Без тегов', artist: '', album: ''),
+        ),
+      ],
+    );
     await h.pump(tester);
     expect(find.text('3:20 · не играл'), findsOneWidget);
     await openMenu(tester, 'Без тегов');

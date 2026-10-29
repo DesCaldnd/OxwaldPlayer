@@ -45,8 +45,10 @@ class FakeLibraryRepository implements LibraryRepository {
     : _items = List.of(items);
 
   /// Convenience: wraps plain tracks into [TrackListItem]s.
-  factory FakeLibraryRepository.ofTracks(List<Track> tracks, {LibraryCounts? counts}) =>
-      FakeLibraryRepository(items: [for (final t in tracks) TrackListItem(track: t)], countsOverride: counts);
+  factory FakeLibraryRepository.ofTracks(List<Track> tracks, {LibraryCounts? counts}) => FakeLibraryRepository(
+    items: [for (final t in tracks) TrackListItem(track: t)],
+    countsOverride: counts,
+  );
 
   List<TrackListItem> _items;
   final _changes = StreamController<void>.broadcast();
