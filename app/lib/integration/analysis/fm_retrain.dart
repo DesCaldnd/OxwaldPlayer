@@ -106,12 +106,14 @@ class FmRetrainJob {
     this.config = const FmRetrainConfig(),
     this.preferNative = true,
     this.modelVer,
+    this.hyperParams = const FmHyperParams(),
   }) : store = store ?? AnalysisStore(db);
 
   final OxwaldDatabase db;
   final AnalysisStore store;
   final FmRetrainConfig config;
   final bool preferNative;
+  final FmHyperParams hyperParams;
 
   /// Model version whose PCA to use; when null the PCA of the newest stored embedding row is used.
   final String? modelVer;
@@ -145,7 +147,7 @@ class FmRetrainJob {
       return FmRetrainResult(FmRetrainStatus.notEnoughData, samples: samples.length, positives: positives);
     }
 
-    final model = ContextModel.create(preferNative: preferNative);
+    final model = ContextModel.create(preferNative: preferNative, hyperParams: hyperParams);
     try {
       final trainer = model.newTrainer();
       for (final s in samples) {

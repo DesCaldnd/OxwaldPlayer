@@ -20,7 +20,7 @@ final class MoodInput {
 }
 
 /// Written by the player integration on track change.
-final class MoodInputNotifier extends Notifier<MoodInput> {
+class MoodInputNotifier extends Notifier<MoodInput> {
   @override
   MoodInput build() => const MoodInput();
 
@@ -40,7 +40,7 @@ final class MoodBackgroundSettings {
       MoodBackgroundSettings(intensity: intensity ?? this.intensity, enabled: enabled ?? this.enabled);
 }
 
-final class MoodBackgroundSettingsNotifier extends Notifier<MoodBackgroundSettings> {
+class MoodBackgroundSettingsNotifier extends Notifier<MoodBackgroundSettings> {
   @override
   MoodBackgroundSettings build() => const MoodBackgroundSettings();
 

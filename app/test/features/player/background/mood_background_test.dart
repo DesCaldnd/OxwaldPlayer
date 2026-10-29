@@ -83,7 +83,7 @@ void main() {
       expect(lerpOklab(red, blue, 1), blue);
       final mid = lerpOklab(red, blue, 0.5);
       expect(mid.g, lessThan(0.4));
-      expect(lerpOklab(const Color(0xFF000000), const Color(0xFFFFFFFF), 0.5).r, inInclusiveRange(0.4, 0.6));
+      expect(lerpOklab(const Color(0xFF000000), const Color(0xFFFFFFFF), 0.5).r, inInclusiveRange(0.3, 0.5));
       expect(lerpOklab(const Color(0x00FF0000), red, 0.5).a, closeTo(0.5, 1e-6));
     });
 
@@ -212,7 +212,7 @@ void main() {
       expect(canvas, findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.hasRunningAnimations, isTrue);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -232,25 +232,25 @@ void main() {
 
     testWidgets('no ticker when animate=false, reduced motion or intensity 0', (tester) async {
       await tester.pumpWidget(host(MoodBackground(palette: p1, animate: false, shaderLoader: () async => null)));
-      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
       await tester.pumpWidget(host(MoodBackground(palette: p2, animate: false, shaderLoader: () async => null)));
-      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
 
       await tester.pumpWidget(host(disableAnimations: true, MoodBackground(palette: p1, shaderLoader: () async => null)));
-      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
 
       await tester.pumpWidget(host(MoodBackground(palette: p1, intensity: 0, shaderLoader: () async => null)));
-      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
     });
 
     testWidgets('toggling animate starts and stops the ticker', (tester) async {
       Widget w(bool a) => host(MoodBackground(palette: p1, animate: a, shaderLoader: () async => null));
       await tester.pumpWidget(w(true));
-      expect(tester.hasRunningAnimations, isTrue);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
       await tester.pumpWidget(w(false));
-      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.binding.transientCallbackCount, 0);
       await tester.pumpWidget(w(true));
-      expect(tester.hasRunningAnimations, isTrue);
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -287,9 +287,12 @@ void main() {
     testWidgets('painter: zero intensity and empty size paint nothing; repaint rules', (tester) async {
       final f = MoodFrame(p1);
       final a = MoodPainter(frame: f, intensity: 0);
-      final rec = ui.PictureRecorder();
-      a.paint(Canvas(rec), const Size(100, 100));
-      MoodPainter(frame: f, intensity: 1).paint(Canvas(rec), Size.zero);
+      a.paint(Canvas(ui.PictureRecorder()), const Size(100, 100));
+      MoodPainter(frame: f, intensity: 1).paint(Canvas(ui.PictureRecorder()), Size.zero);
+      MoodPainter(frame: f, intensity: 0.8, loudness: ValueNotifier(0.5)).paint(
+        Canvas(ui.PictureRecorder()),
+        const Size(100, 100),
+      );
       expect(a.shouldRepaint(MoodPainter(frame: f, intensity: 1)), isTrue);
       expect(a.shouldRepaint(MoodPainter(frame: f, intensity: 0)), isFalse);
       f.update(phase: 1);

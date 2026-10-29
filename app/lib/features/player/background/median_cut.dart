@@ -29,13 +29,24 @@ List<Color> medianCutPalette(Uint8List rgba, {required int width, required int h
     final box = boxes[bestI];
     final shift = _range(box).$1;
     box.sort((a, b) => ((a >> shift) & 0xFF).compareTo((b >> shift) & 0xFF));
-    final mid = box.length ~/ 2;
+    final mid = _splitIndex(box, shift);
     boxes = [...boxes]
       ..[bestI] = box.sublist(0, mid)
       ..add(box.sublist(mid));
   }
   boxes.sort((a, b) => b.length.compareTo(a.length));
   return [for (final b in boxes) _average(b)];
+}
+
+/// Index nearest to the median where the sorted channel value changes, so that flat colours are not cut in half.
+int _splitIndex(List<int> sorted, int shift) {
+  int v(int i) => (sorted[i] >> shift) & 0xFF;
+  final mid = sorted.length ~/ 2;
+  for (var d = 0; d < sorted.length; d++) {
+    if (mid + d < sorted.length && mid + d > 0 && v(mid + d) != v(mid + d - 1)) return mid + d;
+    if (mid - d > 0 && mid - d < sorted.length && v(mid - d) != v(mid - d - 1)) return mid - d;
+  }
+  return mid;
 }
 
 /// (bit shift of the channel with the widest spread, that spread).
