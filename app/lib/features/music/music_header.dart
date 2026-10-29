@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/theme/app_theme.dart';
-import 'music_grouping_widgets.dart' show musicLineHeight;
 
 /// What a header-sensitive widget depends on.
 enum MusicHeaderAspect {
@@ -134,31 +133,31 @@ class MusicHeaderMetrics {
 
   /// Row of chips + search / sort buttons.
   static double chipsRow(BuildContext context) {
-    final chip = musicLineHeight(context, AppTypography.chipSelected) + AppSpacing.s8;
+    final chip = _line(context, AppTypography.chipSelected) + AppSpacing.s8;
     return _max(AppSizes.hitTarget, _max(chip, AppSizes.segmentChipHeight) + AppSpacing.s4 + AppSpacing.s4);
   }
 
   /// Thin line «600 треков · 40 ч» + shuffle / wave buttons.
   static double summaryRow(BuildContext context) =>
-      _max(summaryButton, musicLineHeight(context, AppTypography.meta) + AppSpacing.s4);
+      _max(summaryButton, _line(context, AppTypography.meta) + AppSpacing.s4);
 
   /// Side of the compact shuffle / wave buttons.
   static const double summaryButton = 40;
 
   /// Analysis strip: tiny text + a 3 px progress line.
   static double analysisStrip(BuildContext context) =>
-      musicLineHeight(context, AppTypography.micro) + AppSpacing.s4 + analysisLine + AppSpacing.s2;
+      _line(context, AppTypography.micro) + AppSpacing.s4 + analysisLine + AppSpacing.s2;
 
   /// Thickness of the analysis progress line.
   static const double analysisLine = 3;
 
   /// Content height of the search bar.
   static double searchContent(BuildContext context) =>
-      _max(52, musicLineHeight(context, AppTypography.body) + AppSpacing.s28) + AppSpacing.s4;
+      _max(52, _line(context, AppTypography.body) + AppSpacing.s28) + AppSpacing.s4;
 
   /// Content height of the multiselect bar.
   static double selectionContent(BuildContext context) =>
-      _max(AppSizes.hitTarget + AppSpacing.s8, musicLineHeight(context, AppTypography.appBarTitle) + AppSpacing.s16) +
+      _max(AppSizes.hitTarget + AppSpacing.s8, _line(context, AppTypography.appBarTitle) + AppSpacing.s16) +
       AppSpacing.s4;
 
   /// Heights of the parts of the root header, measured once so the header and its sliver extent agree.
@@ -170,6 +169,20 @@ class MusicHeaderMetrics {
   );
 
   static double _max(double a, double b) => a > b ? a : b;
+
+  /// One line of [style] at the current text scale. Text inside the header sits under the `Material` of the
+  /// `Scaffold`, whose default style is the theme's `bodyMedium`; the screen measures from above that `Material`.
+  static double _line(BuildContext context, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: 'Ag', style: (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final h = painter.height;
+    painter.dispose();
+    return h;
+  }
 }
 
 /// Heights of the rows of the root header.

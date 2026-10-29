@@ -27,7 +27,7 @@ void main() {
       await tester.tap(findIconButton('Поиск'));
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('Музыка'), findsNothing);
+      expect(find.text('Папки'), findsNothing);
       expect(find.text('Перемешать'), findsNothing);
 
       final before = h.repo.trackQueries.length;
@@ -67,7 +67,7 @@ void main() {
       // Close resets the query.
       await tester.tap(findIconButton('Закрыть поиск'));
       await tester.pumpAndSettle();
-      expect(find.text('Музыка'), findsOneWidget);
+      expect(find.text('Папки'), findsOneWidget);
       expect(h.container.read(musicQueryProvider).search, '');
       expect(_visibleTitles(tester), contains('Вечерний трамвай'));
     });
@@ -84,7 +84,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('Музыка'), findsOneWidget);
+      expect(find.text('Папки'), findsOneWidget);
     });
   });
 

@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/music/alphabet.dart';
+import 'package:oxwald_app/features/music/music_root_header.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
@@ -31,8 +34,14 @@ List<TrackListItem> _bigLibrary(int count) {
   ];
 }
 
+/// Bottom edge of the header while it is on screen, else the top of the viewport.
+double _contentTop(WidgetTester tester) {
+  final header = find.byType(MusicRootHeader);
+  return header.evaluate().isEmpty ? 0 : math.max(0, tester.getRect(header).bottom);
+}
+
 String _firstVisibleTitle(WidgetTester tester) {
-  final listTop = tester.getTopLeft(find.byType(ListView)).dy;
+  final listTop = _contentTop(tester);
   final tiles = find.byType(TrackTile);
   final visible = tiles.evaluate().where((e) {
     final box = e.renderObject! as RenderBox;
@@ -54,6 +63,7 @@ void main() {
     // Only the visible rows are built.
     expect(find.byType(TrackTile).evaluate().length, lessThan(40));
 
+    final headerHeight = tester.getSize(find.byType(MusicRootHeader)).height;
     final index = tester.widget<AlphabetIndex>(find.byType(AlphabetIndex));
     expect(index.letters, _alphabet);
     expect(index.current, '#');
@@ -92,7 +102,11 @@ void main() {
     await tester.tapAt(_letterCenter(tester, '#'));
     await tester.pumpAndSettle();
     expect(tester.widget<AlphabetIndex>(find.byType(AlphabetIndex)).current, '#');
-    scrollable.position.jumpTo(AppSizes.trackRow * repo.indexWhere((i) => i.track.title.startsWith('Д')));
+    scrollable.position.jumpTo(
+      tester.getSize(find.byType(MusicRootHeader)).height +
+          4 +
+          AppSizes.trackRow * repo.indexWhere((i) => i.track.title.startsWith('Д')),
+    );
     await tester.pump();
     expect(tester.widget<AlphabetIndex>(find.byType(AlphabetIndex)).current, 'Д');
 

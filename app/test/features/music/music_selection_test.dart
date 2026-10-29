@@ -30,7 +30,7 @@ void main() {
     await h.pump(tester, size: const Size(390, 1400));
     await _select(tester, ['Вниз по течению', 'Вечерний трамвай', 'Время стали', 'Выход есть']);
     expect(find.text('Выбрано: 4'), findsOneWidget);
-    expect(find.text('Музыка'), findsNothing);
+    expect(find.text('Папки'), findsNothing);
     expect(find.byType(AlphabetIndex), findsNothing);
     final checked = tester.widgetList<AppCheckbox>(find.byType(AppCheckbox)).where((c) => c.value).length;
     expect(checked, 4);
@@ -53,19 +53,19 @@ void main() {
 
     await tester.tap(findIconButton('Отменить выбор'));
     await tester.pumpAndSettle();
-    expect(find.text('Музыка'), findsOneWidget);
+    expect(find.text('Папки'), findsOneWidget);
 
     await _select(tester, ['Высота']);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Музыка'), findsOneWidget);
+    expect(find.text('Папки'), findsOneWidget);
     expect(h.container.read(musicSelectionProvider), isEmpty);
 
     // Unchecking the last row also ends selection.
     await _select(tester, ['Высота']);
     await tester.tap(find.text('Высота'));
     await tester.pumpAndSettle();
-    expect(find.text('Музыка'), findsOneWidget);
+    expect(find.text('Папки'), findsOneWidget);
   });
 
   testWidgets('Играть plays the selection in list order', (tester) async {
@@ -76,7 +76,7 @@ void main() {
     final call = h.playback.lastOf('playTracks')!;
     expect(call.args['trackIds'], [1, 6]);
     expect(call.args['startIndex'], 0);
-    expect(find.text('Музыка'), findsOneWidget);
+    expect(find.text('Папки'), findsOneWidget);
   });
 
   testWidgets('Далее / В конец', (tester) async {
@@ -137,7 +137,7 @@ void main() {
     expect(h.repo.deleteCalls, [
       [6, 7],
     ]);
-    expect(find.text('Музыка'), findsOneWidget);
+    expect(find.text('Папки'), findsOneWidget);
   });
 
   testWidgets('hidden filter turns Скрыть into unhide', (tester) async {

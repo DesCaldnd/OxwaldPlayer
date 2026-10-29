@@ -22,15 +22,16 @@ void main() {
     final h = MusicHarness(counts: const LibraryCounts(tracks: 4830, totalMs: 312 * 3600000, analyzed: 3120));
     await h.pump(tester);
 
-    expect(find.text('Музыка'), findsOneWidget);
+    // The big «Музыка» title is gone (the bottom nav already says it): a compact chips row replaces it.
+    expect(find.text('Музыка'), findsNothing);
     expect(findIconButton('Поиск'), findsOneWidget);
     expect(findIconButton('Сортировка'), findsOneWidget);
     for (final chip in ['Все', 'Папки', 'Исполнители', 'Альбомы']) {
       expect(find.text(chip), findsOneWidget);
     }
     expect(find.byWidgetPredicate((w) => w is Text && _nbsp(w.data ?? '') == '4 830 треков · 312 ч'), findsOneWidget);
-    expect(find.text('Перемешать'), findsOneWidget);
-    expect(find.text('Волна'), findsOneWidget);
+    expect(findIconButton('Перемешать'), findsOneWidget);
+    expect(findIconButton('Волна'), findsOneWidget);
     expect(find.text('Анализ настроения · на зарядке'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is Text && _nbsp(w.data ?? '') == '3 120 / 4 830'), findsOneWidget);
     final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
@@ -86,7 +87,7 @@ void main() {
   testWidgets('Перемешать sets shuffle and plays all from a random track', (tester) async {
     final h = MusicHarness(snapshot: const PlaybackSnapshot(source: QueueSourceMode.recommendations));
     await h.pump(tester);
-    await tester.tap(find.text('Перемешать'));
+    await tester.tap(findIconButton('Перемешать'));
     await tester.pump();
     expect(h.playback.methods, ['setOrder', 'setSourceMode', 'playTracks']);
     expect(h.playback.calls[0].args['order'], QueueOrder.shuffle);
@@ -100,7 +101,7 @@ void main() {
   testWidgets('Волна switches to recommendations and plays', (tester) async {
     final h = MusicHarness();
     await h.pump(tester);
-    await tester.tap(find.text('Волна'));
+    await tester.tap(findIconButton('Волна'));
     await tester.pump();
     expect(h.playback.methods, ['setSourceMode', 'playTracks']);
     expect(h.playback.calls[0].args['mode'], QueueSourceMode.recommendations);
@@ -111,10 +112,10 @@ void main() {
     final h = MusicHarness(items: []);
     await h.pump(tester);
     expect(find.text('Здесь пока нет треков'), findsOneWidget);
-    await tester.tap(find.text('Перемешать'));
+    await tester.tap(findIconButton('Перемешать'));
     await tester.pump();
     expect(h.playback.calls, isEmpty);
-    await tester.tap(find.text('Волна'));
+    await tester.tap(findIconButton('Волна'));
     await tester.pump();
     expect(h.playback.methods, ['setSourceMode', 'playPause']);
   });
@@ -162,7 +163,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Музыка'), findsOneWidget);
     expect(find.text('Не удалось загрузить библиотеку'), findsOneWidget);
   });
 
@@ -194,8 +194,10 @@ void main() {
   testWidgets('English locale', (tester) async {
     final h = MusicHarness(counts: const LibraryCounts(tracks: 1, totalMs: 3600000));
     await h.pump(tester, locale: const Locale('en'));
-    expect(find.text('Music'), findsOneWidget);
-    expect(find.text('Shuffle'), findsOneWidget);
+    expect(find.text('Music'), findsNothing);
+    expect(findIconButton('Shuffle'), findsOneWidget);
+    expect(findIconButton('Search'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
     expect(find.text('Кольцевая · 3:41'), findsOneWidget);
   });
 
