@@ -97,8 +97,13 @@ class Pca {
     final eig = symmetricTopEigen(mat, m, kk, iterations: iterations);
     final comps = Float64List(k * d);
     final values = Float64List(k);
+    var valid = 0;
     for (var c = 0; c < kk; c++) {
-      values[c] = math.max(0, eig.values[c]);
+      final lambda = math.max(0.0, eig.values[c]);
+      // Gram eigenvectors with ~0 eigenvalue lie outside the sample span.
+      if (useGram && lambda <= 1e-12 * trace) break;
+      values[c] = lambda;
+      valid++;
       if (useGram) {
         // v = Xᵀu / ‖Xᵀu‖.
         final v = Float64List(d);
@@ -117,7 +122,7 @@ class Pca {
     }
     // Components beyond the sample rank (only with the Gram path): complete
     // the basis deterministically with zero-variance orthonormal directions.
-    _completeBasis(comps, kk, k, d);
+    _completeBasis(comps, valid, k, d);
     for (var c = 0; c < k; c++) {
       _fixSign(comps, c * d, d);
     }
@@ -150,21 +155,19 @@ class Pca {
   }
 
   static Float64List _covariance(Float64List x, int n, int d) {
-    final c = Float64List(d * d);
+    // Transpose so each feature column is contiguous, then C_ij = <col_i, col_j>.
+    final t = Float64List(d * n);
     for (var r = 0; r < n; r++) {
-      final o = r * d;
       for (var i = 0; i < d; i++) {
-        final xi = x[o + i];
-        if (xi == 0) continue;
-        final ci = i * d;
-        for (var j = i; j < d; j++) {
-          c[ci + j] += xi * x[o + j];
-        }
+        t[i * n + r] = x[r * d + i];
       }
     }
+    final c = Float64List(d * d);
     for (var i = 0; i < d; i++) {
-      for (var j = i + 1; j < d; j++) {
-        c[j * d + i] = c[i * d + j];
+      for (var j = i; j < d; j++) {
+        final v = _dot(t, i * n, t, j * n, n);
+        c[i * d + j] = v;
+        c[j * d + i] = v;
       }
     }
     return c;
@@ -174,10 +177,7 @@ class Pca {
     final g = Float64List(n * n);
     for (var a = 0; a < n; a++) {
       for (var b = a; b < n; b++) {
-        var s = 0.0;
-        for (var i = 0; i < d; i++) {
-          s += x[a * d + i] * x[b * d + i];
-        }
+        final s = _dot(x, a * d, x, b * d, d);
         g[a * n + b] = s;
         g[b * n + a] = s;
       }
@@ -338,15 +338,11 @@ Eigen jacobiEigen(Float64List input, int n, {int maxSweeps = 100}) {
 /// Rows of `Q·Aᵀ` = `(A·qᵢ)` for each row qᵢ of [q] (A symmetric).
 Float64List _mulRows(Float64List a, Float64List q, int p, int m) {
   final out = Float64List(p * m);
-  for (var r = 0; r < p; r++) {
-    final qo = r * m;
-    for (var i = 0; i < m; i++) {
-      var s = 0.0;
-      final ao = i * m;
-      for (var j = 0; j < m; j++) {
-        s += a[ao + j] * q[qo + j];
-      }
-      out[qo + i] = s;
+  // Row i of A stays in cache while it is dotted with every q_r.
+  for (var i = 0; i < m; i++) {
+    final ao = i * m;
+    for (var r = 0; r < p; r++) {
+      out[r * m + i] = _dot(a, ao, q, r * m, m);
     }
   }
   return out;
@@ -401,4 +397,20 @@ double _normalize(Float64List v) {
     }
   }
   return n;
+}
+
+/// `Σ a[ao + j]·b[bo + j]` for j < n, 4-way unrolled.
+double _dot(Float64List a, int ao, Float64List b, int bo, int n) {
+  var s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+  var j = 0;
+  for (; j + 3 < n; j += 4) {
+    s0 += a[ao + j] * b[bo + j];
+    s1 += a[ao + j + 1] * b[bo + j + 1];
+    s2 += a[ao + j + 2] * b[bo + j + 2];
+    s3 += a[ao + j + 3] * b[bo + j + 3];
+  }
+  for (; j < n; j++) {
+    s0 += a[ao + j] * b[bo + j];
+  }
+  return (s0 + s1) + (s2 + s3);
 }

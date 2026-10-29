@@ -11,19 +11,18 @@ const minute = 60000;
 /// 2026-10-29 12:00 UTC.
 final nowMs = DateTime.utc(2026, 10, 29, 12).millisecondsSinceEpoch;
 
-Track track(int id, {String artist = '', TrackKind kind = TrackKind.music, bool hidden = false, int? addedAt}) =>
-    Track(
-      id: id,
-      path: '/music/t$id.mp3',
-      size: 1,
-      mtime: 0,
-      durationMs: 200000,
-      title: 'T$id',
-      artist: artist,
-      kind: kind,
-      hidden: hidden,
-      addedAt: addedAt ?? nowMs - 365 * day,
-    );
+Track track(int id, {String artist = '', TrackKind kind = TrackKind.music, bool hidden = false, int? addedAt}) => Track(
+  id: id,
+  path: '/music/t$id.mp3',
+  size: 1,
+  mtime: 0,
+  durationMs: 200000,
+  title: 'T$id',
+  artist: artist,
+  kind: kind,
+  hidden: hidden,
+  addedAt: addedAt ?? nowMs - 365 * day,
+);
 
 const ctxEveningHome = ListeningContext(
   dayPart: DayPart.evening,
@@ -66,7 +65,8 @@ PlayEvent play(
 PlayEvent skip(int trackId, int startedAt, {ListeningContext? context}) =>
     play(trackId, startedAt, playedMs: 5000, endReason: EndReason.next, context: context);
 
-Float32List randomVec(math.Random r, int n) => Float32List.fromList([for (var i = 0; i < n; i++) r.nextDouble() * 2 - 1]);
+Float32List randomVec(math.Random r, int n) =>
+    Float32List.fromList([for (var i = 0; i < n; i++) r.nextDouble() * 2 - 1]);
 
 TrackVectors randomVectors(math.Random r, {int mood = 70, int style = 64}) =>
     TrackVectors(mood: randomVec(r, mood), style: randomVec(r, style), valence: 1 + 8 * r.nextDouble(), arousal: 5);

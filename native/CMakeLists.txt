@@ -18,6 +18,7 @@ set(OXW_SOURCES
   src/mel.cpp
   src/resample.cpp
   src/fragments.cpp
+  src/fm.cpp
 )
 
 # Object library so the shared library and the test runner share one compilation.
@@ -27,6 +28,10 @@ target_include_directories(oxw_native_obj PUBLIC include PRIVATE src)
 # No -ffast-math: results must match the reference across ABIs.
 target_compile_options(oxw_native_obj PRIVATE -Wall -Wextra -Wpedantic -Wshadow -fvisibility=hidden
   -fvisibility-inlines-hidden -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections)
+
+# The FM must reproduce the pure-Dart reference (DartFm) and give identical models on every ABI: no FMA
+# contraction (arm64 compilers contract a*b+c by default).
+set_source_files_properties(src/fm.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 
 add_library(oxw_native SHARED $<TARGET_OBJECTS:oxw_native_obj>)
 target_include_directories(oxw_native PUBLIC include)
@@ -43,7 +48,7 @@ endif()
 if(OXW_BUILD_TESTS AND NOT ANDROID)
   enable_testing()
   add_executable(oxw_native_tests tests/test_main.cpp tests/test_mel.cpp tests/test_resample.cpp
-    tests/test_fragments.cpp $<TARGET_OBJECTS:oxw_native_obj>)
+    tests/test_fragments.cpp tests/test_fm.cpp $<TARGET_OBJECTS:oxw_native_obj>)
   target_include_directories(oxw_native_tests PRIVATE include src tests)
   target_compile_options(oxw_native_tests PRIVATE -Wall -Wextra)
   target_link_libraries(oxw_native_tests PRIVATE m)
@@ -51,4 +56,7 @@ if(OXW_BUILD_TESTS AND NOT ANDROID)
   add_executable(oxw_native_bench tests/bench_mel.cpp $<TARGET_OBJECTS:oxw_native_obj>)
   target_include_directories(oxw_native_bench PRIVATE include)
   target_link_libraries(oxw_native_bench PRIVATE m)
+  add_executable(oxw_fm_bench tests/bench_fm.cpp $<TARGET_OBJECTS:oxw_native_obj>)
+  target_include_directories(oxw_fm_bench PRIVATE include)
+  target_link_libraries(oxw_fm_bench PRIVATE m)
 endif()

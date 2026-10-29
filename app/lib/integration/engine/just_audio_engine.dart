@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:audio_session/audio_session.dart'
+    show AndroidAudioAttributes, AndroidAudioContentType, AndroidAudioUsage;
 import 'package:just_audio/just_audio.dart';
 
 import '../audio_engine.dart';
@@ -110,6 +112,8 @@ class JustAudioEngine implements AudioEngine {
 
   final _states = StreamController<EngineState>.broadcast();
   final _completions = StreamController<int?>.broadcast();
+  final _sessionIds = StreamController<int?>.broadcast();
+  int? _lastSessionId;
 
   bool get _crossfadeMode => _crossfade > Duration.zero;
 
@@ -127,6 +131,9 @@ class JustAudioEngine implements AudioEngine {
 
   @override
   int? get audioSessionId => _active.player.androidAudioSessionId;
+
+  /// Fires when [audioSessionId] changes (new native player, crossfade deck swap) so the equalizer can re-attach.
+  Stream<int?> get audioSessionIdChanges => _sessionIds.stream;
 
   @override
   EngineState get state {
@@ -160,7 +167,7 @@ class JustAudioEngine implements AudioEngine {
     final deck = _Deck(_playerFactory());
     final p = deck.player;
     deck.subs
-      ..add(p.playbackEventStream.listen((e) => _onEvent(deck, e), onError: (Object e) => _onError(deck, e)))
+      ..add(p.playbackEventStream.listen((e) => _onEvent(deck, e)))
       ..add(p.playingStream.listen((_) => _onPlaying(deck)))
       ..add(p.errorStream.listen((e) => _onError(deck, e)));
     unawaited(_configure(deck));
@@ -170,7 +177,7 @@ class JustAudioEngine implements AudioEngine {
   Future<void> _configure(_Deck deck) async {
     final p = deck.player;
     await p.setAndroidAudioAttributes(
-      const AndroidAudioAttributes(contentType: AndroidAudioContentType.music, usage: AndroidAudioUsage.media),
+      AndroidAudioAttributes(contentType: AndroidAudioContentType.music, usage: AndroidAudioUsage.media),
     );
     await _applySpeed(deck);
     await _applyVolume(deck);
@@ -215,7 +222,11 @@ class JustAudioEngine implements AudioEngine {
   void _onCompleted(_Deck deck) {
     final standby = _standby;
     if (_crossfadeMode && _next != null && standby != null && standby.current?.uid == _next!.uid) {
-      _beginCrossfade(Duration.zero);
+      // Ended before the fade started (short source, seek to the end): switch at once, outside the event dispatch.
+      final next = _next;
+      scheduleMicrotask(() {
+        if (!_disposed && deck == _active && _next == next && _fade == null) _beginCrossfade(Duration.zero);
+      });
       return;
     }
     if (_completedReported) return;
@@ -252,7 +263,13 @@ class JustAudioEngine implements AudioEngine {
   }
 
   void _emit() {
-    if (!_disposed) _states.add(state);
+    if (_disposed) return;
+    _states.add(state);
+    final id = audioSessionId;
+    if (id != _lastSessionId) {
+      _lastSessionId = id;
+      _sessionIds.add(id);
+    }
   }
 
   // -------------------------------------------------------------- crossfade
@@ -267,7 +284,12 @@ class JustAudioEngine implements AudioEngine {
       currentDurationMs: s.durationMs,
       nextDurationMs: playableDurationMs(next),
     );
-    if (EngineMath.shouldStartCrossfade(positionMs: s.positionMs, durationMs: s.durationMs, crossfade: d, speed: _speed)) {
+    if (EngineMath.shouldStartCrossfade(
+      positionMs: s.positionMs,
+      durationMs: s.durationMs,
+      crossfade: d,
+      speed: _speed,
+    )) {
       _beginCrossfade(d);
     }
   }
@@ -467,5 +489,6 @@ class JustAudioEngine implements AudioEngine {
     }
     await _states.close();
     await _completions.close();
+    await _sessionIds.close();
   }
 }

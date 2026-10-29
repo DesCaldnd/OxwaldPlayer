@@ -33,7 +33,12 @@ void main() {
 
   test('ties resolve to the smaller id, deterministically', () {
     final v = TrackVectors.of([1, 0], [1, 0]);
-    final idx = VectorIndex({5: v, 3: v, 9: v, 1: TrackVectors.of([0, 1], [0, 1])});
+    final idx = VectorIndex({
+      5: v,
+      3: v,
+      9: v,
+      1: TrackVectors.of([0, 1], [0, 1]),
+    });
     expect(idx.knn(v, 2).map((n) => n.id), [3, 5]);
     expect(idx.ids, [1, 3, 5, 9]);
   });
@@ -70,11 +75,17 @@ void main() {
   });
 
   test('zero vectors have similarity 0; mismatched dims throw', () {
-    final idx = VectorIndex({1: TrackVectors.of([0, 0], [0, 0]), 2: TrackVectors.of([1, 0], [1, 0])});
+    final idx = VectorIndex({
+      1: TrackVectors.of([0, 0], [0, 0]),
+      2: TrackVectors.of([1, 0], [1, 0]),
+    });
     expect(idx.similarities(TrackVectors.of([1, 0], [1, 0]))[0], 0);
     expect(idx.similarities(TrackVectors.of([0, 0], [0, 0]))[1], 0);
     expect(
-      () => VectorIndex({1: TrackVectors.of([1, 0], [1]), 2: TrackVectors.of([1], [1])}),
+      () => VectorIndex({
+        1: TrackVectors.of([1, 0], [1]),
+        2: TrackVectors.of([1], [1]),
+      }),
       throwsArgumentError,
     );
     expect(() => VectorIndex({}, alpha: 2), throwsRangeError);
