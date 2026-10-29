@@ -36,7 +36,13 @@ void main() {
         artist: 'a', albumArtist: 'b', album: 'c', year: 2000, genre: 'g', trackNo: 1,
         discNo: 1, format: 'mp3', bitrate: 320, sampleRate: 44100, coverRef: 'cv',
         folderId: 5, kindManual: true, hidden: true, drmProtected: true, addedAt: 7,
+        rgTrackGain: -6.5, rgAlbumGain: -5, rgTrackPeak: 0.9, rgAlbumPeak: 1,
       );
+      expect([c.rgTrackGain, c.rgAlbumGain, c.rgTrackPeak, c.rgAlbumPeak], [-6.5, -5, 0.9, 1]);
+      expect(c, isNot(c.copyWith(rgAlbumPeak: 0.5)));
+      expect(c, isNot(c.copyWith(rgTrackPeak: 0.5)));
+      expect(c, isNot(c.copyWith(rgAlbumGain: 0.5)));
+      expect(c, isNot(c.copyWith(rgTrackGain: 0.5)));
       expect(c.id, 9);
       expect(c.headHash, 'h');
       expect(c.hidden && c.kindManual && c.drmProtected, isTrue);

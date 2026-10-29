@@ -14,6 +14,7 @@ import '../../domain/playback.dart';
 import '../audio_engine.dart';
 import 'book_session.dart';
 import 'playback_ports.dart';
+import 'replay_gain.dart';
 
 export 'book_session.dart';
 export 'playback_ports.dart';
@@ -80,6 +81,7 @@ class PlaybackService implements PlaybackFacade {
       _focus.events.listen((e) => _spawn(() => _onFocus(e))),
       _sleep.commands.listen(_onSleepCommand),
       _sleep.states.listen((_) => _onSleepState()),
+      _settings.watch(AppSettings.replayGain).listen((_) => _spawn(_reapplyGain)),
     ]);
     _snapshot = _build();
   }
@@ -564,6 +566,7 @@ class PlaybackService implements PlaybackFacade {
     }
     await _applySpeedFor(item, track);
     await _applyVolume();
+    await _applyGain(track);
     try {
       await _engine.load(_sourceOf(item, track), positionMs: positionMs);
     } catch (e) {
@@ -737,6 +740,7 @@ class PlaybackService implements PlaybackFacade {
     _durationMs = _itemDuration(item, track);
     _positionMs = 0;
     await _applySpeedFor(item, track);
+    await _applyGain(track);
     _rating = await _db.statsDao.rating(track.id);
     if (_playing) _ensureTracking();
     await _syncPreload();
@@ -956,6 +960,19 @@ class PlaybackService implements PlaybackFacade {
   Future<int?> _bookByFolder(Track track) async {
     final folder = track.folderId;
     return folder == null ? null : (await _db.booksDao.bookByFolder(folder))?.id;
+  }
+
+  /// Sets the engine's ReplayGain for [track] from the current [AppSettings.replayGain] mode.
+  Future<void> _applyGain(Track track) async {
+    final mode = await _settings.get(AppSettings.replayGain);
+    await _engine.setGainDb(ReplayGainMath.engineGainDb(track, mode));
+  }
+
+  /// The ReplayGain mode changed: re-applies it to the playing track.
+  Future<void> _reapplyGain() async {
+    final track = _current;
+    if (_disposed || track == null || !_engineLoaded) return;
+    await _applyGain(track);
   }
 
   Future<void> _applyVolume() => _engine.setVolume((_duck * _sleepVolume).clamp(0.0, 1.0));

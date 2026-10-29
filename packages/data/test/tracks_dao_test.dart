@@ -43,6 +43,10 @@ void main() {
         coverRef: 'c1',
         kind: TrackKind.book,
         drmProtected: true,
+        rgTrackGain: -6.5,
+        rgAlbumGain: 2.25,
+        rgTrackPeak: 0.988,
+        rgAlbumPeak: 1,
         addedAt: 77,
       );
       final id = (await dao.upsertAll([t])).single;

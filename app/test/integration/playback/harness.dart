@@ -78,6 +78,10 @@ class Harness {
     TrackKind kind = TrackKind.music,
     int? folderId,
     bool drm = false,
+    double? rgTrackGain,
+    double? rgAlbumGain,
+    double? rgTrackPeak,
+    double? rgAlbumPeak,
   }) => db.tracksDao.upsertAll([
     for (final n in names)
       Track(
@@ -91,6 +95,10 @@ class Harness {
         kind: kind,
         folderId: folderId,
         drmProtected: drm,
+        rgTrackGain: rgTrackGain,
+        rgAlbumGain: rgAlbumGain,
+        rgTrackPeak: rgTrackPeak,
+        rgAlbumPeak: rgAlbumPeak,
         addedAt: 1,
       ),
   ]);

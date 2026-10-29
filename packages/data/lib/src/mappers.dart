@@ -36,6 +36,10 @@ extension TrackRowMapping on TrackRow {
     kindManual: kindManual,
     hidden: hidden,
     drmProtected: drmProtected,
+    rgTrackGain: rgTrackGain,
+    rgAlbumGain: rgAlbumGain,
+    rgTrackPeak: rgTrackPeak,
+    rgAlbumPeak: rgAlbumPeak,
     addedAt: addedAt,
   );
 }
@@ -66,6 +70,10 @@ extension TrackModelMapping on Track {
     kindManual: Value(kindManual),
     hidden: Value(hidden),
     drmProtected: Value(drmProtected),
+    rgTrackGain: Value(rgTrackGain),
+    rgAlbumGain: Value(rgAlbumGain),
+    rgTrackPeak: Value(rgTrackPeak),
+    rgAlbumPeak: Value(rgAlbumPeak),
     addedAt: Value(addedAt),
     searchText: Value(trackSearchText(this)),
   );

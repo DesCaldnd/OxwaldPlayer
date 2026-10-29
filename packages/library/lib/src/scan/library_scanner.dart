@@ -357,6 +357,10 @@ class _Scan {
         kindManual: base?.kindManual ?? false,
         hidden: base?.hidden ?? false,
         drmProtected: tags.drmProtected || AudioFormats.isDrmProtected(path),
+        rgTrackGain: tags.rgTrackGain,
+        rgAlbumGain: tags.rgAlbumGain,
+        rgTrackPeak: tags.rgTrackPeak,
+        rgAlbumPeak: tags.rgAlbumPeak,
         addedAt: base?.addedAt ?? s.clock.nowMs(),
       );
       switch (change) {
@@ -465,5 +469,9 @@ Track _copy(Track t, {required String? coverRef}) => Track(
   kindManual: t.kindManual,
   hidden: t.hidden,
   drmProtected: t.drmProtected,
+  rgTrackGain: t.rgTrackGain,
+  rgAlbumGain: t.rgAlbumGain,
+  rgTrackPeak: t.rgTrackPeak,
+  rgAlbumPeak: t.rgAlbumPeak,
   addedAt: t.addedAt,
 );

@@ -23,6 +23,11 @@ data class TrackTags(
     val drmProtected: Boolean = false,
     val lyrics: String? = null,
     val lyricsSynced: Boolean = false,
+    /** ReplayGain in dB relative to −18 LUFS (Opus R128 converted) and linear peaks; null when untagged. */
+    val rgTrackGain: Double? = null,
+    val rgAlbumGain: Double? = null,
+    val rgTrackPeak: Double? = null,
+    val rgAlbumPeak: Double? = null,
     val source: TagSource = TagSource.PATH,
 ) {
     fun toWire(): Map<String, Any?> = mapOf(
@@ -43,7 +48,16 @@ data class TrackTags(
         "drmProtected" to drmProtected,
         "lyrics" to lyrics,
         "lyricsSynced" to lyricsSynced,
+        "rgTrackGain" to rgTrackGain,
+        "rgAlbumGain" to rgAlbumGain,
+        "rgTrackPeak" to rgTrackPeak,
+        "rgAlbumPeak" to rgAlbumPeak,
         "source" to source.wire,
+    )
+
+    /** These tags with the ReplayGain fields replaced by [rg]. */
+    fun withReplayGain(rg: ReplayGainTags): TrackTags = copy(
+        rgTrackGain = rg.trackGain, rgAlbumGain = rg.albumGain, rgTrackPeak = rg.trackPeak, rgAlbumPeak = rg.albumPeak,
     )
 
     /**

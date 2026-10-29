@@ -480,6 +480,42 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     $customConstraints: 'NOT NULL DEFAULT FALSE',
     defaultValue: const CustomExpression('FALSE'),
   );
+  static const VerificationMeta _rgTrackGainMeta = const VerificationMeta('rgTrackGain');
+  late final GeneratedColumn<double> rgTrackGain = GeneratedColumn<double>(
+    'rg_track_gain',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _rgAlbumGainMeta = const VerificationMeta('rgAlbumGain');
+  late final GeneratedColumn<double> rgAlbumGain = GeneratedColumn<double>(
+    'rg_album_gain',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _rgTrackPeakMeta = const VerificationMeta('rgTrackPeak');
+  late final GeneratedColumn<double> rgTrackPeak = GeneratedColumn<double>(
+    'rg_track_peak',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _rgAlbumPeakMeta = const VerificationMeta('rgAlbumPeak');
+  late final GeneratedColumn<double> rgAlbumPeak = GeneratedColumn<double>(
+    'rg_album_peak',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _addedAtMeta = const VerificationMeta('addedAt');
   late final GeneratedColumn<int> addedAt = GeneratedColumn<int>(
     'added_at',
@@ -533,6 +569,10 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     kindManual,
     hidden,
     drmProtected,
+    rgTrackGain,
+    rgAlbumGain,
+    rgTrackPeak,
+    rgAlbumPeak,
     addedAt,
     missingSince,
     searchText,
@@ -622,6 +662,18 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
     if (data.containsKey('drm_protected')) {
       context.handle(_drmProtectedMeta, drmProtected.isAcceptableOrUnknown(data['drm_protected']!, _drmProtectedMeta));
     }
+    if (data.containsKey('rg_track_gain')) {
+      context.handle(_rgTrackGainMeta, rgTrackGain.isAcceptableOrUnknown(data['rg_track_gain']!, _rgTrackGainMeta));
+    }
+    if (data.containsKey('rg_album_gain')) {
+      context.handle(_rgAlbumGainMeta, rgAlbumGain.isAcceptableOrUnknown(data['rg_album_gain']!, _rgAlbumGainMeta));
+    }
+    if (data.containsKey('rg_track_peak')) {
+      context.handle(_rgTrackPeakMeta, rgTrackPeak.isAcceptableOrUnknown(data['rg_track_peak']!, _rgTrackPeakMeta));
+    }
+    if (data.containsKey('rg_album_peak')) {
+      context.handle(_rgAlbumPeakMeta, rgAlbumPeak.isAcceptableOrUnknown(data['rg_album_peak']!, _rgAlbumPeakMeta));
+    }
     if (data.containsKey('added_at')) {
       context.handle(_addedAtMeta, addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta));
     } else if (isInserting) {
@@ -667,6 +719,10 @@ class Tracks extends Table with TableInfo<Tracks, TrackRow> {
       kindManual: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}kind_manual'])!,
       hidden: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}hidden'])!,
       drmProtected: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}drm_protected'])!,
+      rgTrackGain: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}rg_track_gain']),
+      rgAlbumGain: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}rg_album_gain']),
+      rgTrackPeak: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}rg_track_peak']),
+      rgAlbumPeak: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}rg_album_peak']),
       addedAt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}added_at'])!,
       missingSince: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}missing_since']),
       searchText: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}search_text'])!,
@@ -709,6 +765,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final bool kindManual;
   final bool hidden;
   final bool drmProtected;
+
+  /// ReplayGain tags (dB / linear peak); NULL = untagged.
+  final double? rgTrackGain;
+  final double? rgAlbumGain;
+  final double? rgTrackPeak;
+  final double? rgAlbumPeak;
   final int addedAt;
 
   /// Soft delete: when the scanner last found the file gone (ms). NULL =
@@ -742,6 +804,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     required this.kindManual,
     required this.hidden,
     required this.drmProtected,
+    this.rgTrackGain,
+    this.rgAlbumGain,
+    this.rgTrackPeak,
+    this.rgAlbumPeak,
     required this.addedAt,
     this.missingSince,
     required this.searchText,
@@ -790,6 +856,18 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     map['kind_manual'] = Variable<bool>(kindManual);
     map['hidden'] = Variable<bool>(hidden);
     map['drm_protected'] = Variable<bool>(drmProtected);
+    if (!nullToAbsent || rgTrackGain != null) {
+      map['rg_track_gain'] = Variable<double>(rgTrackGain);
+    }
+    if (!nullToAbsent || rgAlbumGain != null) {
+      map['rg_album_gain'] = Variable<double>(rgAlbumGain);
+    }
+    if (!nullToAbsent || rgTrackPeak != null) {
+      map['rg_track_peak'] = Variable<double>(rgTrackPeak);
+    }
+    if (!nullToAbsent || rgAlbumPeak != null) {
+      map['rg_album_peak'] = Variable<double>(rgAlbumPeak);
+    }
     map['added_at'] = Variable<int>(addedAt);
     if (!nullToAbsent || missingSince != null) {
       map['missing_since'] = Variable<int>(missingSince);
@@ -823,6 +901,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       kindManual: Value(kindManual),
       hidden: Value(hidden),
       drmProtected: Value(drmProtected),
+      rgTrackGain: rgTrackGain == null && nullToAbsent ? const Value.absent() : Value(rgTrackGain),
+      rgAlbumGain: rgAlbumGain == null && nullToAbsent ? const Value.absent() : Value(rgAlbumGain),
+      rgTrackPeak: rgTrackPeak == null && nullToAbsent ? const Value.absent() : Value(rgTrackPeak),
+      rgAlbumPeak: rgAlbumPeak == null && nullToAbsent ? const Value.absent() : Value(rgAlbumPeak),
       addedAt: Value(addedAt),
       missingSince: missingSince == null && nullToAbsent ? const Value.absent() : Value(missingSince),
       searchText: Value(searchText),
@@ -855,6 +937,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       kindManual: serializer.fromJson<bool>(json['kind_manual']),
       hidden: serializer.fromJson<bool>(json['hidden']),
       drmProtected: serializer.fromJson<bool>(json['drm_protected']),
+      rgTrackGain: serializer.fromJson<double?>(json['rg_track_gain']),
+      rgAlbumGain: serializer.fromJson<double?>(json['rg_album_gain']),
+      rgTrackPeak: serializer.fromJson<double?>(json['rg_track_peak']),
+      rgAlbumPeak: serializer.fromJson<double?>(json['rg_album_peak']),
       addedAt: serializer.fromJson<int>(json['added_at']),
       missingSince: serializer.fromJson<int?>(json['missing_since']),
       searchText: serializer.fromJson<String>(json['search_text']),
@@ -887,6 +973,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'kind_manual': serializer.toJson<bool>(kindManual),
       'hidden': serializer.toJson<bool>(hidden),
       'drm_protected': serializer.toJson<bool>(drmProtected),
+      'rg_track_gain': serializer.toJson<double?>(rgTrackGain),
+      'rg_album_gain': serializer.toJson<double?>(rgAlbumGain),
+      'rg_track_peak': serializer.toJson<double?>(rgTrackPeak),
+      'rg_album_peak': serializer.toJson<double?>(rgAlbumPeak),
       'added_at': serializer.toJson<int>(addedAt),
       'missing_since': serializer.toJson<int?>(missingSince),
       'search_text': serializer.toJson<String>(searchText),
@@ -917,6 +1007,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     bool? kindManual,
     bool? hidden,
     bool? drmProtected,
+    Value<double?> rgTrackGain = const Value.absent(),
+    Value<double?> rgAlbumGain = const Value.absent(),
+    Value<double?> rgTrackPeak = const Value.absent(),
+    Value<double?> rgAlbumPeak = const Value.absent(),
     int? addedAt,
     Value<int?> missingSince = const Value.absent(),
     String? searchText,
@@ -944,6 +1038,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     kindManual: kindManual ?? this.kindManual,
     hidden: hidden ?? this.hidden,
     drmProtected: drmProtected ?? this.drmProtected,
+    rgTrackGain: rgTrackGain.present ? rgTrackGain.value : this.rgTrackGain,
+    rgAlbumGain: rgAlbumGain.present ? rgAlbumGain.value : this.rgAlbumGain,
+    rgTrackPeak: rgTrackPeak.present ? rgTrackPeak.value : this.rgTrackPeak,
+    rgAlbumPeak: rgAlbumPeak.present ? rgAlbumPeak.value : this.rgAlbumPeak,
     addedAt: addedAt ?? this.addedAt,
     missingSince: missingSince.present ? missingSince.value : this.missingSince,
     searchText: searchText ?? this.searchText,
@@ -973,6 +1071,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       kindManual: data.kindManual.present ? data.kindManual.value : this.kindManual,
       hidden: data.hidden.present ? data.hidden.value : this.hidden,
       drmProtected: data.drmProtected.present ? data.drmProtected.value : this.drmProtected,
+      rgTrackGain: data.rgTrackGain.present ? data.rgTrackGain.value : this.rgTrackGain,
+      rgAlbumGain: data.rgAlbumGain.present ? data.rgAlbumGain.value : this.rgAlbumGain,
+      rgTrackPeak: data.rgTrackPeak.present ? data.rgTrackPeak.value : this.rgTrackPeak,
+      rgAlbumPeak: data.rgAlbumPeak.present ? data.rgAlbumPeak.value : this.rgAlbumPeak,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
       missingSince: data.missingSince.present ? data.missingSince.value : this.missingSince,
       searchText: data.searchText.present ? data.searchText.value : this.searchText,
@@ -1005,6 +1107,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('kindManual: $kindManual, ')
           ..write('hidden: $hidden, ')
           ..write('drmProtected: $drmProtected, ')
+          ..write('rgTrackGain: $rgTrackGain, ')
+          ..write('rgAlbumGain: $rgAlbumGain, ')
+          ..write('rgTrackPeak: $rgTrackPeak, ')
+          ..write('rgAlbumPeak: $rgAlbumPeak, ')
           ..write('addedAt: $addedAt, ')
           ..write('missingSince: $missingSince, ')
           ..write('searchText: $searchText')
@@ -1037,6 +1143,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     kindManual,
     hidden,
     drmProtected,
+    rgTrackGain,
+    rgAlbumGain,
+    rgTrackPeak,
+    rgAlbumPeak,
     addedAt,
     missingSince,
     searchText,
@@ -1068,6 +1178,10 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.kindManual == this.kindManual &&
           other.hidden == this.hidden &&
           other.drmProtected == this.drmProtected &&
+          other.rgTrackGain == this.rgTrackGain &&
+          other.rgAlbumGain == this.rgAlbumGain &&
+          other.rgTrackPeak == this.rgTrackPeak &&
+          other.rgAlbumPeak == this.rgAlbumPeak &&
           other.addedAt == this.addedAt &&
           other.missingSince == this.missingSince &&
           other.searchText == this.searchText);
@@ -1097,6 +1211,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<bool> kindManual;
   final Value<bool> hidden;
   final Value<bool> drmProtected;
+  final Value<double?> rgTrackGain;
+  final Value<double?> rgAlbumGain;
+  final Value<double?> rgTrackPeak;
+  final Value<double?> rgAlbumPeak;
   final Value<int> addedAt;
   final Value<int?> missingSince;
   final Value<String> searchText;
@@ -1124,6 +1242,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.kindManual = const Value.absent(),
     this.hidden = const Value.absent(),
     this.drmProtected = const Value.absent(),
+    this.rgTrackGain = const Value.absent(),
+    this.rgAlbumGain = const Value.absent(),
+    this.rgTrackPeak = const Value.absent(),
+    this.rgAlbumPeak = const Value.absent(),
     this.addedAt = const Value.absent(),
     this.missingSince = const Value.absent(),
     this.searchText = const Value.absent(),
@@ -1152,6 +1274,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.kindManual = const Value.absent(),
     this.hidden = const Value.absent(),
     this.drmProtected = const Value.absent(),
+    this.rgTrackGain = const Value.absent(),
+    this.rgAlbumGain = const Value.absent(),
+    this.rgTrackPeak = const Value.absent(),
+    this.rgAlbumPeak = const Value.absent(),
     required int addedAt,
     this.missingSince = const Value.absent(),
     this.searchText = const Value.absent(),
@@ -1185,6 +1311,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<bool>? kindManual,
     Expression<bool>? hidden,
     Expression<bool>? drmProtected,
+    Expression<double>? rgTrackGain,
+    Expression<double>? rgAlbumGain,
+    Expression<double>? rgTrackPeak,
+    Expression<double>? rgAlbumPeak,
     Expression<int>? addedAt,
     Expression<int>? missingSince,
     Expression<String>? searchText,
@@ -1213,6 +1343,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (kindManual != null) 'kind_manual': kindManual,
       if (hidden != null) 'hidden': hidden,
       if (drmProtected != null) 'drm_protected': drmProtected,
+      if (rgTrackGain != null) 'rg_track_gain': rgTrackGain,
+      if (rgAlbumGain != null) 'rg_album_gain': rgAlbumGain,
+      if (rgTrackPeak != null) 'rg_track_peak': rgTrackPeak,
+      if (rgAlbumPeak != null) 'rg_album_peak': rgAlbumPeak,
       if (addedAt != null) 'added_at': addedAt,
       if (missingSince != null) 'missing_since': missingSince,
       if (searchText != null) 'search_text': searchText,
@@ -1243,6 +1377,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<bool>? kindManual,
     Value<bool>? hidden,
     Value<bool>? drmProtected,
+    Value<double?>? rgTrackGain,
+    Value<double?>? rgAlbumGain,
+    Value<double?>? rgTrackPeak,
+    Value<double?>? rgAlbumPeak,
     Value<int>? addedAt,
     Value<int?>? missingSince,
     Value<String>? searchText,
@@ -1271,6 +1409,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       kindManual: kindManual ?? this.kindManual,
       hidden: hidden ?? this.hidden,
       drmProtected: drmProtected ?? this.drmProtected,
+      rgTrackGain: rgTrackGain ?? this.rgTrackGain,
+      rgAlbumGain: rgAlbumGain ?? this.rgAlbumGain,
+      rgTrackPeak: rgTrackPeak ?? this.rgTrackPeak,
+      rgAlbumPeak: rgAlbumPeak ?? this.rgAlbumPeak,
       addedAt: addedAt ?? this.addedAt,
       missingSince: missingSince ?? this.missingSince,
       searchText: searchText ?? this.searchText,
@@ -1349,6 +1491,18 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (drmProtected.present) {
       map['drm_protected'] = Variable<bool>(drmProtected.value);
     }
+    if (rgTrackGain.present) {
+      map['rg_track_gain'] = Variable<double>(rgTrackGain.value);
+    }
+    if (rgAlbumGain.present) {
+      map['rg_album_gain'] = Variable<double>(rgAlbumGain.value);
+    }
+    if (rgTrackPeak.present) {
+      map['rg_track_peak'] = Variable<double>(rgTrackPeak.value);
+    }
+    if (rgAlbumPeak.present) {
+      map['rg_album_peak'] = Variable<double>(rgAlbumPeak.value);
+    }
     if (addedAt.present) {
       map['added_at'] = Variable<int>(addedAt.value);
     }
@@ -1387,6 +1541,10 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('kindManual: $kindManual, ')
           ..write('hidden: $hidden, ')
           ..write('drmProtected: $drmProtected, ')
+          ..write('rgTrackGain: $rgTrackGain, ')
+          ..write('rgAlbumGain: $rgAlbumGain, ')
+          ..write('rgTrackPeak: $rgTrackPeak, ')
+          ..write('rgAlbumPeak: $rgAlbumPeak, ')
           ..write('addedAt: $addedAt, ')
           ..write('missingSince: $missingSince, ')
           ..write('searchText: $searchText')
@@ -6610,6 +6768,10 @@ typedef $TracksCreateCompanionBuilder =
       Value<bool> kindManual,
       Value<bool> hidden,
       Value<bool> drmProtected,
+      Value<double?> rgTrackGain,
+      Value<double?> rgAlbumGain,
+      Value<double?> rgTrackPeak,
+      Value<double?> rgAlbumPeak,
       required int addedAt,
       Value<int?> missingSince,
       Value<String> searchText,
@@ -6639,6 +6801,10 @@ typedef $TracksUpdateCompanionBuilder =
       Value<bool> kindManual,
       Value<bool> hidden,
       Value<bool> drmProtected,
+      Value<double?> rgTrackGain,
+      Value<double?> rgAlbumGain,
+      Value<double?> rgTrackPeak,
+      Value<double?> rgAlbumPeak,
       Value<int> addedAt,
       Value<int?> missingSince,
       Value<String> searchText,
@@ -6792,6 +6958,18 @@ class $TracksFilterComposer extends Composer<_$OxwaldDatabase, Tracks> {
 
   ColumnFilters<bool> get drmProtected =>
       $composableBuilder(column: $table.drmProtected, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rgTrackGain =>
+      $composableBuilder(column: $table.rgTrackGain, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rgAlbumGain =>
+      $composableBuilder(column: $table.rgAlbumGain, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rgTrackPeak =>
+      $composableBuilder(column: $table.rgTrackPeak, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rgAlbumPeak =>
+      $composableBuilder(column: $table.rgAlbumPeak, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => ColumnFilters(column));
@@ -6984,6 +7162,18 @@ class $TracksOrderingComposer extends Composer<_$OxwaldDatabase, Tracks> {
   ColumnOrderings<bool> get drmProtected =>
       $composableBuilder(column: $table.drmProtected, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get rgTrackGain =>
+      $composableBuilder(column: $table.rgTrackGain, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get rgAlbumGain =>
+      $composableBuilder(column: $table.rgAlbumGain, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get rgTrackPeak =>
+      $composableBuilder(column: $table.rgTrackPeak, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get rgAlbumPeak =>
+      $composableBuilder(column: $table.rgAlbumPeak, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => ColumnOrderings(column));
 
@@ -7066,6 +7256,18 @@ class $TracksAnnotationComposer extends Composer<_$OxwaldDatabase, Tracks> {
 
   GeneratedColumn<bool> get drmProtected =>
       $composableBuilder(column: $table.drmProtected, builder: (column) => column);
+
+  GeneratedColumn<double> get rgTrackGain =>
+      $composableBuilder(column: $table.rgTrackGain, builder: (column) => column);
+
+  GeneratedColumn<double> get rgAlbumGain =>
+      $composableBuilder(column: $table.rgAlbumGain, builder: (column) => column);
+
+  GeneratedColumn<double> get rgTrackPeak =>
+      $composableBuilder(column: $table.rgTrackPeak, builder: (column) => column);
+
+  GeneratedColumn<double> get rgAlbumPeak =>
+      $composableBuilder(column: $table.rgAlbumPeak, builder: (column) => column);
 
   GeneratedColumn<int> get addedAt => $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
@@ -7237,6 +7439,10 @@ class $TracksTableManager
                 Value<bool> kindManual = const Value.absent(),
                 Value<bool> hidden = const Value.absent(),
                 Value<bool> drmProtected = const Value.absent(),
+                Value<double?> rgTrackGain = const Value.absent(),
+                Value<double?> rgAlbumGain = const Value.absent(),
+                Value<double?> rgTrackPeak = const Value.absent(),
+                Value<double?> rgAlbumPeak = const Value.absent(),
                 Value<int> addedAt = const Value.absent(),
                 Value<int?> missingSince = const Value.absent(),
                 Value<String> searchText = const Value.absent(),
@@ -7264,6 +7470,10 @@ class $TracksTableManager
                 kindManual: kindManual,
                 hidden: hidden,
                 drmProtected: drmProtected,
+                rgTrackGain: rgTrackGain,
+                rgAlbumGain: rgAlbumGain,
+                rgTrackPeak: rgTrackPeak,
+                rgAlbumPeak: rgAlbumPeak,
                 addedAt: addedAt,
                 missingSince: missingSince,
                 searchText: searchText,
@@ -7293,6 +7503,10 @@ class $TracksTableManager
                 Value<bool> kindManual = const Value.absent(),
                 Value<bool> hidden = const Value.absent(),
                 Value<bool> drmProtected = const Value.absent(),
+                Value<double?> rgTrackGain = const Value.absent(),
+                Value<double?> rgAlbumGain = const Value.absent(),
+                Value<double?> rgTrackPeak = const Value.absent(),
+                Value<double?> rgAlbumPeak = const Value.absent(),
                 required int addedAt,
                 Value<int?> missingSince = const Value.absent(),
                 Value<String> searchText = const Value.absent(),
@@ -7320,6 +7534,10 @@ class $TracksTableManager
                 kindManual: kindManual,
                 hidden: hidden,
                 drmProtected: drmProtected,
+                rgTrackGain: rgTrackGain,
+                rgAlbumGain: rgAlbumGain,
+                rgTrackPeak: rgTrackPeak,
+                rgAlbumPeak: rgAlbumPeak,
                 addedAt: addedAt,
                 missingSince: missingSince,
                 searchText: searchText,

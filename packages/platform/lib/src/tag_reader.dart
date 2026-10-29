@@ -35,6 +35,10 @@ class NativeTags {
     this.drmProtected = false,
     this.lyrics,
     this.lyricsSynced = false,
+    this.rgTrackGain,
+    this.rgAlbumGain,
+    this.rgTrackPeak,
+    this.rgAlbumPeak,
     this.source = TagSource.path,
   });
 
@@ -59,6 +63,10 @@ class NativeTags {
       drmProtected: m['drmProtected'] == true,
       lyrics: m['lyrics'] is String && (m['lyrics'] as String).isNotEmpty ? m['lyrics'] as String : null,
       lyricsSynced: m['lyricsSynced'] == true,
+      rgTrackGain: _doubleOrNull(m['rgTrackGain']),
+      rgAlbumGain: _doubleOrNull(m['rgAlbumGain']),
+      rgTrackPeak: _doubleOrNull(m['rgTrackPeak']),
+      rgAlbumPeak: _doubleOrNull(m['rgAlbumPeak']),
       source: TagSource.values.where((s) => s.name == m['source']).firstOrNull ?? TagSource.path,
     );
   }
@@ -90,6 +98,12 @@ class NativeTags {
   /// Lyrics text; LRC (`[mm:ss.xx]line`) when [lyricsSynced].
   final String? lyrics;
   final bool lyricsSynced;
+
+  /// ReplayGain in dB relative to the −18 LUFS reference (Opus R128 already converted) / linear peak.
+  final double? rgTrackGain;
+  final double? rgAlbumGain;
+  final double? rgTrackPeak;
+  final double? rgAlbumPeak;
   final TagSource source;
 
   TagData toTagData() => TagData(
@@ -108,6 +122,10 @@ class NativeTags {
     hasEmbeddedCover: hasEmbeddedCover,
     chapters: chapters,
     drmProtected: drmProtected,
+    rgTrackGain: rgTrackGain,
+    rgAlbumGain: rgAlbumGain,
+    rgTrackPeak: rgTrackPeak,
+    rgAlbumPeak: rgAlbumPeak,
   );
 }
 
@@ -232,3 +250,5 @@ EmbeddedChapter? _chapter(Object? raw) {
 String _str(Object? v) => v is String ? v : '';
 
 int? _intOrNull(Object? v) => v is int ? v : (v is num ? v.toInt() : null);
+
+double? _doubleOrNull(Object? v) => v is num ? v.toDouble() : null;

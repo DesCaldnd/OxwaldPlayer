@@ -21,7 +21,7 @@ class TrackTagsTest {
         assertEquals(320, wire["bitrate"])
         assertEquals(listOf(mapOf("title" to "c", "startMs" to 0L, "endMs" to 10L)), wire["chapters"])
         assertEquals("jaudiotagger", wire["source"])
-        assertEquals(18, wire.size)
+        assertEquals(22, wire.size)
         assertEquals("path", TrackTags().toWire()["source"])
     }
 

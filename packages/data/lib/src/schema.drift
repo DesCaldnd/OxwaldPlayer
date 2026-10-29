@@ -33,6 +33,11 @@ CREATE TABLE track (
   kind_manual BOOLEAN NOT NULL DEFAULT FALSE,
   hidden BOOLEAN NOT NULL DEFAULT FALSE,
   drm_protected BOOLEAN NOT NULL DEFAULT FALSE,
+  -- ReplayGain tags (dB / linear peak); NULL = untagged.
+  rg_track_gain REAL,
+  rg_album_gain REAL,
+  rg_track_peak REAL,
+  rg_album_peak REAL,
   added_at INTEGER NOT NULL,
   -- Soft delete: when the scanner last found the file gone (ms). NULL =
   -- present. Missing rows keep stats so a later move/re-insert restores them.

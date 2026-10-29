@@ -26,6 +26,10 @@ class Track {
     this.kindManual = false,
     this.hidden = false,
     this.drmProtected = false,
+    this.rgTrackGain,
+    this.rgAlbumGain,
+    this.rgTrackPeak,
+    this.rgAlbumPeak,
     required this.addedAt,
   });
 
@@ -56,6 +60,18 @@ class Track {
   final bool kindManual;
   final bool hidden;
   final bool drmProtected;
+
+  /// ReplayGain track gain in dB (relative to the −18 LUFS reference), null when untagged.
+  final double? rgTrackGain;
+
+  /// ReplayGain album gain in dB, null when untagged.
+  final double? rgAlbumGain;
+
+  /// ReplayGain track peak as linear sample amplitude (1.0 = full scale), null when untagged.
+  final double? rgTrackPeak;
+
+  /// ReplayGain album peak (linear), null when untagged.
+  final double? rgAlbumPeak;
 
   /// ms since epoch.
   final int addedAt;
@@ -99,6 +115,10 @@ class Track {
     bool? kindManual,
     bool? hidden,
     bool? drmProtected,
+    double? rgTrackGain,
+    double? rgAlbumGain,
+    double? rgTrackPeak,
+    double? rgAlbumPeak,
     int? addedAt,
   }) =>
       Track(
@@ -125,6 +145,10 @@ class Track {
         kindManual: kindManual ?? this.kindManual,
         hidden: hidden ?? this.hidden,
         drmProtected: drmProtected ?? this.drmProtected,
+        rgTrackGain: rgTrackGain ?? this.rgTrackGain,
+        rgAlbumGain: rgAlbumGain ?? this.rgAlbumGain,
+        rgTrackPeak: rgTrackPeak ?? this.rgTrackPeak,
+        rgAlbumPeak: rgAlbumPeak ?? this.rgAlbumPeak,
         addedAt: addedAt ?? this.addedAt,
       );
 
@@ -154,13 +178,17 @@ class Track {
       other.kindManual == kindManual &&
       other.hidden == hidden &&
       other.drmProtected == drmProtected &&
+      other.rgTrackGain == rgTrackGain &&
+      other.rgAlbumGain == rgAlbumGain &&
+      other.rgTrackPeak == rgTrackPeak &&
+      other.rgAlbumPeak == rgAlbumPeak &&
       other.addedAt == addedAt;
 
   @override
   int get hashCode => Object.hashAll([
         id, path, size, mtime, headHash, durationMs, title, artist, albumArtist, album, year,
         genre, trackNo, discNo, format, bitrate, sampleRate, coverRef, folderId, kind,
-        kindManual, hidden, drmProtected, addedAt,
+        kindManual, hidden, drmProtected, rgTrackGain, rgAlbumGain, rgTrackPeak, rgAlbumPeak, addedAt,
       ]);
 
   @override

@@ -7,6 +7,7 @@ import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.Tag
 import org.jaudiotagger.tag.TagOptionSingleton
 import org.jaudiotagger.tag.id3.AbstractID3v2Frame
+import org.jaudiotagger.tag.mp4.Mp4Tag
 import org.jaudiotagger.tag.id3.framebody.FrameBodySYLT
 import org.jaudiotagger.tag.id3.framebody.FrameBodyTXXX
 import java.io.File
@@ -41,6 +42,7 @@ object JaudiotaggerReader {
             }
         }
         val lyrics = Lyrics.select(ext, lyricFields)
+        val rg = ReplayGain.select(replayGainFields(af, tag))
         val hasCover = tag?.let { t -> runCatching { t.artworkList.isNotEmpty() }.getOrDefault(false) } ?: false
         val durationMs = header?.let { h ->
             val precise = runCatching { h.preciseTrackLength }.getOrDefault(0.0)
@@ -61,9 +63,47 @@ object JaudiotaggerReader {
             hasEmbeddedCover = hasCover,
             lyrics = lyrics?.text,
             lyricsSynced = lyrics?.synced ?: false,
+            rgTrackGain = rg.trackGain,
+            rgAlbumGain = rg.albumGain,
+            rgTrackPeak = rg.trackPeak,
+            rgAlbumPeak = rg.albumPeak,
             source = TagSource.JAUDIOTAGGER,
         )
         return tags to (header?.encodingType ?: header?.format)
+    }
+
+    /**
+     * Raw ReplayGain values: ID3 `TXXX` descriptions, else the format's native names (Vorbis comment names; MP4
+     * freeform atoms `----:com.apple.iTunes:replaygain_*`, written with either case by taggers).
+     */
+    private fun replayGainFields(af: AudioFile, tag: Tag?): Map<String, String?> {
+        val out = HashMap<String, String?>()
+        (af as? MP3File)?.let { out.putAll(userTextFields(it)) }
+        if (tag == null) return out
+        for (key in ReplayGain.keys) {
+            if (out[key] != null) continue
+            val candidates = if (tag is Mp4Tag) {
+                listOf(key.lowercase(Locale.ROOT), key).map { "----:com.apple.iTunes:$it" }
+            } else {
+                listOf(key)
+            }
+            out[key] = candidates.firstNotNullOfOrNull { id ->
+                runCatching { tag.getFirst(id) }.getOrNull()?.takeIf { it.isNotBlank() }
+            }
+        }
+        return out
+    }
+
+    /** ID3 `TXXX` frames as description → text. */
+    private fun userTextFields(mp3: MP3File): Map<String, String?> {
+        val tag = mp3.iD3v2Tag ?: return emptyMap()
+        val frames = listOf("TXXX", "TXX").flatMap { id -> runCatching { tag.getFrame(id) }.getOrNull().orEmpty() }
+        val out = HashMap<String, String?>()
+        for (f in frames) {
+            val body = (f as? AbstractID3v2Frame)?.body as? FrameBodyTXXX ?: continue
+            out.putIfAbsent(body.description.uppercase(Locale.ROOT), body.firstTextValue)
+        }
+        return out
     }
 
     private fun syncedLyrics(mp3: MP3File): String? {

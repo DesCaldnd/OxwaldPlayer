@@ -420,6 +420,20 @@ void main() {
       expect(t.format, 'alac');
     });
 
+    test('ReplayGain tags are carried onto the track', () async {
+      h.fs.addFile('$root/rg.mp3');
+      h.tags.tags['$root/rg.mp3'] = const TagData(
+        durationMs: minute,
+        rgTrackGain: -6.5,
+        rgAlbumGain: -4,
+        rgTrackPeak: 0.97,
+        rgAlbumPeak: 1,
+      );
+      await h.scan();
+      final t = h.store.byPath('$root/rg.mp3');
+      expect([t.rgTrackGain, t.rgAlbumGain, t.rgTrackPeak, t.rgAlbumPeak], [-6.5, -4.0, 0.97, 1.0]);
+    });
+
     test('MediaStore entries that are not audio files are ignored', () async {
       h.fs.addFile('/storage/emulated/0/DCIM/v.3gp');
       h.media!.index(h.fs, '/storage/emulated/0/DCIM/v.3gp');

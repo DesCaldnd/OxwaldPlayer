@@ -97,6 +97,10 @@ class TagData {
     this.hasEmbeddedCover = false,
     this.chapters = const [],
     this.drmProtected = false,
+    this.rgTrackGain,
+    this.rgAlbumGain,
+    this.rgTrackPeak,
+    this.rgAlbumPeak,
   });
 
   final String title;
@@ -118,6 +122,12 @@ class TagData {
   final bool hasEmbeddedCover;
   final List<EmbeddedChapter> chapters;
   final bool drmProtected;
+
+  /// ReplayGain (dB relative to −18 LUFS / linear peak); null when untagged.
+  final double? rgTrackGain;
+  final double? rgAlbumGain;
+  final double? rgTrackPeak;
+  final double? rgAlbumPeak;
 }
 
 /// Reads tags (TagLib/FFmpeg on device). Throws on unreadable files.

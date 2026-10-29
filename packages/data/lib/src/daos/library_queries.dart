@@ -63,7 +63,8 @@ const _displayArtistSql = "CASE WHEN t.artist <> '' THEN t.artist ELSE t.album_a
 const _listColumns =
     't.id, t.path, t.size, t.mtime, t.head_hash, t.duration_ms, t.title, t.artist, t.album_artist, t.album, '
     't.year, t.genre, t.track_no, t.disc_no, t.format, t.bitrate, t.sample_rate, t.cover_ref, t.folder_id, '
-    't.kind, t.kind_manual, t.hidden, t.drm_protected, t.added_at';
+    't.kind, t.kind_manual, t.hidden, t.drm_protected, '
+    't.rg_track_gain, t.rg_album_gain, t.rg_track_peak, t.rg_album_peak, t.added_at';
 final _kinds = {for (final k in TrackKind.values) k.name: k};
 final _ratings = {for (final r in Rating.values) r.value: r};
 
@@ -91,6 +92,10 @@ Track _trackOf(Map<String, Object?> d) => Track(
   kindManual: d['kind_manual'] != 0,
   hidden: d['hidden'] != 0,
   drmProtected: d['drm_protected'] != 0,
+  rgTrackGain: (d['rg_track_gain'] as num?)?.toDouble(),
+  rgAlbumGain: (d['rg_album_gain'] as num?)?.toDouble(),
+  rgTrackPeak: (d['rg_track_peak'] as num?)?.toDouble(),
+  rgAlbumPeak: (d['rg_album_peak'] as num?)?.toDouble(),
   addedAt: d['added_at']! as int,
 );
 

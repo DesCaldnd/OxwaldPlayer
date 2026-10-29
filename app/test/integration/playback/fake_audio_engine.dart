@@ -22,6 +22,7 @@ class FakeAudioEngine implements AudioEngine {
   bool playing = false;
   int position = 0;
   double volume = 1.0;
+  double gainDb = 0;
   double speed = 1.0;
   bool keepPitch = true;
 
@@ -114,7 +115,7 @@ class FakeAudioEngine implements AudioEngine {
   Future<void> setVolume(double volume) async => this.volume = volume;
 
   @override
-  Future<void> setGainDb(double db) async {}
+  Future<void> setGainDb(double db) async => gainDb = db;
 
   @override
   Future<void> setCrossfade(Duration duration) async {}

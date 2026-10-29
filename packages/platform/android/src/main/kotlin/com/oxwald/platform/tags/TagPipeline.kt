@@ -23,8 +23,17 @@ object TagPipeline {
         val (base, encoding) = primary
             ?: runCatching { fallback(path) }.getOrNull()
             ?: (TagValues.fromPath(path) to null)
-        return base.finish(path, encoding, mp4)
+        return withOpusReplayGain(file, base).finish(path, encoding, mp4)
     }
+
+    /** JAudioTagger does not read Opus (it goes through the retriever), so its `R128_*` comments are scanned here. */
+    private fun withOpusReplayGain(file: File, base: TrackTags): TrackTags {
+        if (FormatDetection.extensionOf(file.path) !in opusContainers || base.rgTrackGain != null) return base
+        val rg = ReplayGain.readOpus(file)
+        return if (rg.isEmpty) base else base.withReplayGain(rg)
+    }
+
+    private val opusContainers = setOf("opus", "ogg", "oga")
 
     fun probeMp4(file: File): Mp4Info? = runCatching {
         RandomAccessFile(file, "r").use { Mp4Parser(FileByteSource(it)).parse() }

@@ -24,6 +24,10 @@ Map<String, Object?> _tags(String title, {Map<String, Object?> extra = const {}}
   'drmProtected': false,
   'lyrics': '[00:01.00]x',
   'lyricsSynced': true,
+  'rgTrackGain': -6.5,
+  'rgAlbumGain': 2,
+  'rgTrackPeak': 0.988,
+  'rgAlbumPeak': null,
   'source': 'jaudiotagger',
   ...extra,
 };
@@ -77,6 +81,10 @@ void main() {
       expect(d.codec, 'alac');
       expect(d.hasEmbeddedCover, isTrue);
       expect(d.drmProtected, isFalse);
+      expect(d.rgTrackGain, -6.5);
+      expect(d.rgAlbumGain, 2.0);
+      expect(d.rgTrackPeak, 0.988);
+      expect(d.rgAlbumPeak, isNull);
       expect(d.chapters, const [
         EmbeddedChapter(title: 'One', startMs: 0, endMs: 1000),
         EmbeddedChapter(title: 'Two', startMs: 1000),
