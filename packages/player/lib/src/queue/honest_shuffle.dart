@@ -15,12 +15,7 @@ import 'queue_item.dart';
 ///
 /// The choice at each step is uniform over all items that keep the remainder
 /// arrangeable, so the result is driven only by [random].
-List<QueueItem> honestShuffle(
-  List<QueueItem> items,
-  Random random, {
-  String? previousArtist,
-  int? avoidFirstUid,
-}) {
+List<QueueItem> honestShuffle(List<QueueItem> items, Random random, {String? previousArtist, int? avoidFirstUid}) {
   final buckets = <String, List<QueueItem>>{};
   final free = <QueueItem>[];
   for (final item in items) {
@@ -55,8 +50,7 @@ List<QueueItem> honestShuffle(
     final ceilRest = (rest + 1) ~/ 2;
     final floorRest = rest ~/ 2;
 
-    int eligible(List<QueueItem> pool) =>
-        pool.length - (avoid != null && pool.any((i) => i.uid == avoid) ? 1 : 0);
+    int eligible(List<QueueItem> pool) => pool.length - (avoid != null && pool.any((i) => i.uid == avoid) ? 1 : 0);
 
     // Feasible weights (number of eligible items per choice).
     final weights = <String?, int>{};

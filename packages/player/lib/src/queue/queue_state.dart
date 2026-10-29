@@ -30,18 +30,17 @@ class QueueState {
     this.hidden = false,
     this.nextUid = 1,
     this.status = QueueStatus.active,
-  })  : items = List.unmodifiable(items),
-        shuffled = shuffled == null ? null : List.unmodifiable(shuffled),
-        seeds = List.unmodifiable(seeds);
+  }) : items = List.unmodifiable(items),
+       shuffled = shuffled == null ? null : List.unmodifiable(shuffled),
+       seeds = List.unmodifiable(seeds);
 
   /// Restores a snapshot written by [toJson]. Throws [FormatException] on
   /// malformed input.
   factory QueueState.fromJson(Map<String, Object?> json) {
     try {
       List<QueueItem> list(Object? raw) => [
-            for (final e in raw! as List<Object?>)
-              QueueItem.fromJson((e! as Map).cast<String, Object?>()),
-          ];
+        for (final e in raw! as List<Object?>) QueueItem.fromJson((e! as Map).cast<String, Object?>()),
+      ];
       final items = list(json['items']);
       final shuffled = json['shuffled'] == null ? null : list(json['shuffled']);
       final active = shuffled ?? items;
@@ -51,9 +50,7 @@ class QueueState {
       }
       final uids = {for (final i in items) i.uid};
       if (uids.length != items.length ||
-          (shuffled != null &&
-              (shuffled.length != items.length ||
-                  !shuffled.every((i) => uids.contains(i.uid))))) {
+          (shuffled != null && (shuffled.length != items.length || !shuffled.every((i) => uids.contains(i.uid))))) {
         throw const FormatException('shuffled list is not a permutation');
       }
       return QueueState(
@@ -109,8 +106,7 @@ class QueueState {
 
   final QueueStatus status;
 
-  QueueOrder get order =>
-      shuffled == null ? QueueOrder.sequential : QueueOrder.shuffle;
+  QueueOrder get order => shuffled == null ? QueueOrder.sequential : QueueOrder.shuffle;
 
   /// The list playback walks: the shuffle copy in shuffle mode, else [items].
   List<QueueItem> get active => shuffled ?? items;
@@ -118,24 +114,23 @@ class QueueState {
   QueueItem? get current => currentIndex < 0 ? null : active[currentIndex];
 
   /// Items after the current one in [active].
-  List<QueueItem> get upcoming =>
-      currentIndex < 0 ? const [] : active.sublist(currentIndex + 1);
+  List<QueueItem> get upcoming => currentIndex < 0 ? const [] : active.sublist(currentIndex + 1);
 
   bool get isEmpty => items.isEmpty;
 
   Map<String, Object?> toJson() => {
-        'version': jsonVersion,
-        'items': [for (final i in items) i.toJson()],
-        'shuffled': shuffled == null ? null : [for (final i in shuffled!) i.toJson()],
-        'current_index': currentIndex,
-        'repeat': repeat.name,
-        'order': order.name,
-        'source': source.name,
-        'source_label': sourceLabel,
-        'seeds': seeds,
-        'seen_until': seenUntil,
-        'hidden': hidden,
-        'next_uid': nextUid,
-        'status': status.name,
-      };
+    'version': jsonVersion,
+    'items': [for (final i in items) i.toJson()],
+    'shuffled': shuffled == null ? null : [for (final i in shuffled!) i.toJson()],
+    'current_index': currentIndex,
+    'repeat': repeat.name,
+    'order': order.name,
+    'source': source.name,
+    'source_label': sourceLabel,
+    'seeds': seeds,
+    'seen_until': seenUntil,
+    'hidden': hidden,
+    'next_uid': nextUid,
+    'status': status.name,
+  };
 }

@@ -43,9 +43,8 @@ int bruteMin(List<QueueItem> items, String? prev, int? avoidFirst) {
 }
 
 List<QueueItem> randomItems(Random r, int n, {int artists = 4, double nullRate = 0.15}) => [
-      for (var i = 0; i < n; i++)
-        item(i + 1, r.nextDouble() < nullRate ? null : 'a${r.nextInt(artists)}'),
-    ];
+  for (var i = 0; i < n; i++) item(i + 1, r.nextDouble() < nullRate ? null : 'a${r.nextInt(artists)}'),
+];
 
 void main() {
   test('empty and single', () {
@@ -68,9 +67,7 @@ void main() {
 
   test('different seeds give different permutations', () {
     final input = randomItems(Random(5), 30, artists: 10);
-    final perms = {
-      for (var s = 0; s < 20; s++) honestShuffle(input, Random(s)).map((i) => i.uid).join(','),
-    };
+    final perms = {for (var s = 0; s < 20; s++) honestShuffle(input, Random(s)).map((i) => i.uid).join(',')};
     expect(perms.length, greaterThan(15));
   });
 
@@ -84,7 +81,11 @@ void main() {
       final out = honestShuffle(items, Random(seed * 7 + 1), previousArtist: prev, avoidFirstUid: avoid);
       expect(out.map((i) => i.uid).toList()..sort(), [for (final i in items) i.uid], reason: 'seed $seed');
       if (avoid != null && n > 1) expect(out.first.uid, isNot(avoid), reason: 'seed $seed');
-      expect(clashes(out, prev), bruteMin(items, prev, avoid), reason: 'seed $seed $items prev=$prev avoid=$avoid -> $out');
+      expect(
+        clashes(out, prev),
+        bruteMin(items, prev, avoid),
+        reason: 'seed $seed $items prev=$prev avoid=$avoid -> $out',
+      );
     }
   });
 

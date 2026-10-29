@@ -24,19 +24,14 @@ class QueueTrack {
 /// One entry of the queue. The same [trackId] may appear several times; [uid]
 /// is unique within a queue.
 class QueueItem {
-  const QueueItem({
-    required this.uid,
-    required this.trackId,
-    required this.origin,
-    this.artistKey,
-  });
+  const QueueItem({required this.uid, required this.trackId, required this.origin, this.artistKey});
 
   factory QueueItem.fromJson(Map<String, Object?> json) => QueueItem(
-        uid: json['uid']! as int,
-        trackId: json['track_id']! as int,
-        origin: QueueOrigin.values.byName(json['origin']! as String),
-        artistKey: json['artist'] as String?,
-      );
+    uid: json['uid']! as int,
+    trackId: json['track_id']! as int,
+    origin: QueueOrigin.values.byName(json['origin']! as String),
+    artistKey: json['artist'] as String?,
+  );
 
   final int uid;
   final int trackId;
@@ -47,11 +42,11 @@ class QueueItem {
   bool get isRecommendation => origin == QueueOrigin.recommendation;
 
   Map<String, Object?> toJson() => {
-        'uid': uid,
-        'track_id': trackId,
-        'origin': origin.name,
-        if (artistKey != null) 'artist': artistKey,
-      };
+    'uid': uid,
+    'track_id': trackId,
+    'origin': origin.name,
+    if (artistKey != null) 'artist': artistKey,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -65,6 +60,7 @@ class QueueItem {
   int get hashCode => Object.hash(uid, trackId, origin, artistKey);
 
   @override
-  String toString() => 'QueueItem(#$uid track=$trackId ${origin.name}'
+  String toString() =>
+      'QueueItem(#$uid track=$trackId ${origin.name}'
       '${artistKey == null ? '' : ' $artistKey'})';
 }

@@ -141,10 +141,7 @@ class QueueView {
 QueueItem? _nextAfterCurrent(QueueState s) {
   final up = s.upcoming;
   if (up.isNotEmpty) return up.first;
-  if (s.repeat == RepeatMode.all &&
-      s.source == QueueSourceMode.normal &&
-      s.shuffled == null &&
-      s.items.length > 1) {
+  if (s.repeat == RepeatMode.all && s.source == QueueSourceMode.normal && s.shuffled == null && s.items.length > 1) {
     // Sequential repeat-all wraps to the start (a shuffled pass is not yet
     // generated, so its first item is unknown).
     return s.items.first;

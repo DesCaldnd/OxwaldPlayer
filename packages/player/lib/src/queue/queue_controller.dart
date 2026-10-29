@@ -50,12 +50,8 @@ class QueueUndo {
 /// Pure queue logic (§6.1–6.4). All mutations produce a new immutable
 /// [QueueState], published to [listen]ers and the [changes] stream.
 class QueueController {
-  QueueController({
-    Random? random,
-    QueueState? initial,
-    this.recommendationThreshold = 5,
-    this.onNeedMore,
-  }) : _random = random ?? Random() {
+  QueueController({Random? random, QueueState? initial, this.recommendationThreshold = 5, this.onNeedMore})
+    : _random = random ?? Random() {
     _load(initial ?? QueueState());
   }
 
@@ -114,9 +110,9 @@ class QueueController {
 
   /// Track ids in playback order, for "save as playlist".
   List<int> snapshotTrackIds({bool includeRecommendations = false}) => [
-        for (final i in _active)
-          if (includeRecommendations || !i.isRecommendation) i.trackId,
-      ];
+    for (final i in _active)
+      if (includeRecommendations || !i.isRecommendation) i.trackId,
+  ];
 
   Future<void> dispose() => _controller.close();
 
@@ -167,9 +163,7 @@ class QueueController {
     _structural();
   }
 
-  void toggleShuffle() => setOrder(
-        _shuffled == null ? QueueOrder.shuffle : QueueOrder.sequential,
-      );
+  void toggleShuffle() => setOrder(_shuffled == null ? QueueOrder.shuffle : QueueOrder.sequential);
 
   /// "Reshuffle": a new shuffle copy with the current item first. Turns
   /// shuffle on if it was off.
@@ -278,12 +272,7 @@ class QueueController {
     }
     if (_shuffled != null) {
       final last = _shuffled!.last;
-      _shuffled = honestShuffle(
-        _shuffled!,
-        _random,
-        previousArtist: last.artistKey,
-        avoidFirstUid: last.uid,
-      );
+      _shuffled = honestShuffle(_shuffled!, _random, previousArtist: last.artistKey, avoidFirstUid: last.uid);
       _revision++;
     }
     _currentUid = _active.first.uid;
@@ -353,7 +342,10 @@ class QueueController {
   bool _moveSelection(Iterable<int> uids, {required bool toStart}) {
     final sel = uids.toSet()..remove(_currentUid);
     final list = _active;
-    final picked = [for (final i in list) if (sel.contains(i.uid)) i];
+    final picked = [
+      for (final i in list)
+        if (sel.contains(i.uid)) i,
+    ];
     if (picked.isEmpty) return false;
     list.removeWhere((i) => sel.contains(i.uid));
     list.insertAll(toStart ? _indexOf(list, _currentUid) + 1 : list.length, picked);
@@ -376,15 +368,17 @@ class QueueController {
 
   /// "Clear upcoming": removes everything after the current item of the
   /// active list (and those items from the original too).
-  QueueUndo? clearUpcoming() =>
-      removeAll([for (final i in _state.upcoming) i.uid]);
+  QueueUndo? clearUpcoming() => removeAll([for (final i in _state.upcoming) i.uid]);
 
   /// Restores items removed with [token] at their recorded positions
   /// (clamped if the queue changed since). Items already present are
   /// skipped. Returns the number of restored items.
   int undo(QueueUndo token) {
     final present = {for (final i in _items) i.uid};
-    final todo = [for (final e in token.entries) if (!present.contains(e.item.uid)) e];
+    final todo = [
+      for (final e in token.entries)
+        if (!present.contains(e.item.uid)) e,
+    ];
     if (todo.isEmpty) return 0;
     todo.sort((a, b) => a.originalIndex.compareTo(b.originalIndex));
     for (final e in todo) {
@@ -393,13 +387,18 @@ class QueueController {
     final copy = _shuffled;
     if (copy != null) {
       final cur = _indexOf(copy, _currentUid);
-      final known = [for (final e in todo) if (e.shuffledIndex != null) e]
-        ..sort((a, b) => a.shuffledIndex!.compareTo(b.shuffledIndex!));
+      final known = [
+        for (final e in todo)
+          if (e.shuffledIndex != null) e,
+      ]..sort((a, b) => a.shuffledIndex!.compareTo(b.shuffledIndex!));
       for (final e in known) {
         copy.insert(e.shuffledIndex!.clamp(0, copy.length), e.item);
       }
       // Removed while sequential: put them right after the current item.
-      copy.insertAll(cur + 1, [for (final e in todo) if (e.shuffledIndex == null) e.item]);
+      copy.insertAll(cur + 1, [
+        for (final e in todo)
+          if (e.shuffledIndex == null) e.item,
+      ]);
     }
     if (_currentUid == null) {
       _currentUid = _active.first.uid;
@@ -445,12 +444,8 @@ class QueueController {
     return -1;
   }
 
-  QueueItem _make(QueueTrack t, QueueOrigin origin) => QueueItem(
-        uid: _nextUid++,
-        trackId: t.trackId,
-        origin: origin,
-        artistKey: t.artistKey,
-      );
+  QueueItem _make(QueueTrack t, QueueOrigin origin) =>
+      QueueItem(uid: _nextUid++, trackId: t.trackId, origin: origin, artistKey: t.artistKey);
 
   List<QueueItem> _shuffleAroundCurrent(List<QueueItem> source) {
     final cur = _indexOf(source, _currentUid);
@@ -532,18 +527,18 @@ class QueueController {
   }
 
   QueueState _build() => QueueState(
-        items: _items,
-        shuffled: _shuffled,
-        currentIndex: _currentIndex,
-        repeat: _repeat,
-        source: _source,
-        sourceLabel: _sourceLabel,
-        seeds: _seeds,
-        seenUntil: _seenUntil,
-        hidden: _hidden,
-        nextUid: _nextUid,
-        status: _status,
-      );
+    items: _items,
+    shuffled: _shuffled,
+    currentIndex: _currentIndex,
+    repeat: _repeat,
+    source: _source,
+    sourceLabel: _sourceLabel,
+    seeds: _seeds,
+    seenUntil: _seenUntil,
+    hidden: _hidden,
+    nextUid: _nextUid,
+    status: _status,
+  );
 
   void _emit() {
     _state = _build();
