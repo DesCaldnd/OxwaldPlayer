@@ -2549,6 +2549,359 @@ abstract class AppLocalizations {
   /// **'Волна от этого трека'**
   String get trackStatsWaveFromTrack;
 
+  /// No description provided for @statsScreenTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get statsScreenTitle;
+
+  /// No description provided for @statsPreviousPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий период'**
+  String get statsPreviousPeriod;
+
+  /// No description provided for @statsNextPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий период'**
+  String get statsNextPeriod;
+
+  /// No description provided for @statsRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'{start} – {end}'**
+  String statsRange(String start, String end);
+
+  /// No description provided for @statsUniqueTracksLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{уникальный трек} few{уникальных трека} many{уникальных треков} other{уникального трека}}'**
+  String statsUniqueTracksLabel(int count);
+
+  /// No description provided for @statsHoursPerMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часов в месяц'**
+  String get statsHoursPerMonth;
+
+  /// No description provided for @statsChartSemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'{title}: всего {total}. Больше всего — {peak}, {date}.'**
+  String statsChartSemantics(
+    String title,
+    String total,
+    String peak,
+    String date,
+  );
+
+  /// No description provided for @statsPeriodEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период прослушиваний нет'**
+  String get statsPeriodEmpty;
+
+  /// No description provided for @statsTops.
+  ///
+  /// In ru, this message translates to:
+  /// **'Топ'**
+  String get statsTops;
+
+  /// No description provided for @statsTopTracksTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Треки'**
+  String get statsTopTracksTab;
+
+  /// No description provided for @statsTopArtistsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнители'**
+  String get statsTopArtistsTab;
+
+  /// No description provided for @statsTopAlbumsTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Альбомы'**
+  String get statsTopAlbumsTab;
+
+  /// No description provided for @statsTopFoldersTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папки'**
+  String get statsTopFoldersTab;
+
+  /// No description provided for @statsTopRowSemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'{rank}. {name}, {value}'**
+  String statsTopRowSemantics(int rank, String name, String value);
+
+  /// No description provided for @statsMoodEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Треки ещё анализируются'**
+  String get statsMoodEmpty;
+
+  /// No description provided for @statsMoodSemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта настроения: {tracks}. Больше всего времени — {area}.'**
+  String statsMoodSemantics(String tracks, String area);
+
+  /// No description provided for @statsMoodAreaEnergeticBright.
+  ///
+  /// In ru, this message translates to:
+  /// **'энергично и светло'**
+  String get statsMoodAreaEnergeticBright;
+
+  /// No description provided for @statsMoodAreaEnergeticDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'энергично и мрачно'**
+  String get statsMoodAreaEnergeticDark;
+
+  /// No description provided for @statsMoodAreaCalmBright.
+  ///
+  /// In ru, this message translates to:
+  /// **'спокойно и светло'**
+  String get statsMoodAreaCalmBright;
+
+  /// No description provided for @statsMoodAreaCalmDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'спокойно и мрачно'**
+  String get statsMoodAreaCalmDark;
+
+  /// No description provided for @statsActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда вы слушаете'**
+  String get statsActivity;
+
+  /// No description provided for @statsActivitySemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность по дням и часам. Чаще всего — {day}, {hour}:00.'**
+  String statsActivitySemantics(String day, int hour);
+
+  /// No description provided for @statsLibraryShareTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прослушано из библиотеки'**
+  String get statsLibraryShareTitle;
+
+  /// No description provided for @statsLibraryShareCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'{listened} из {total}'**
+  String statsLibraryShareCaption(int listened, String total);
+
+  /// No description provided for @statsNeverOpenedEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы открывали каждый трек'**
+  String get statsNeverOpenedEmpty;
+
+  /// No description provided for @statsForgottenEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забытых любимых нет'**
+  String get statsForgottenEmpty;
+
+  /// No description provided for @statsShowMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get statsShowMore;
+
+  /// No description provided for @statsPlayTrack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Играть «{title}»'**
+  String statsPlayTrack(String title);
+
+  /// No description provided for @statsDeleteTrack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить «{title}»'**
+  String statsDeleteTrack(String title);
+
+  /// No description provided for @statsListensCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} прослушивание} few{{count} прослушивания} many{{count} прослушиваний} other{{count} прослушивания}}'**
+  String statsListensCount(int count);
+
+  /// No description provided for @statsAudiobooks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аудиокниги'**
+  String get statsAudiobooks;
+
+  /// No description provided for @statsBooksFinishedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{книга дочитана} few{книги дочитаны} many{книг дочитано} other{книги дочитано}}'**
+  String statsBooksFinishedLabel(int count);
+
+  /// No description provided for @statsLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось посчитать статистику'**
+  String get statsLoadError;
+
+  /// No description provided for @statsRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get statsRetry;
+
+  /// No description provided for @trackStatsNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'ещё не слушали'**
+  String get trackStatsNever;
+
+  /// No description provided for @trackStatsCompletion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дослушано до конца: {percent}%'**
+  String trackStatsCompletion(int percent);
+
+  /// No description provided for @trackStatsProfileStrong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль выраженный: волна ставит его в такие моменты.'**
+  String get trackStatsProfileStrong;
+
+  /// No description provided for @trackStatsProfileWeak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль ровный: трек звучит в разное время.'**
+  String get trackStatsProfileWeak;
+
+  /// No description provided for @trackStatsContextEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока мало прослушиваний, чтобы понять, когда он звучит.'**
+  String get trackStatsContextEmpty;
+
+  /// No description provided for @trackStatsContextRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'{label}: {percent}%'**
+  String trackStatsContextRow(String label, int percent);
+
+  /// No description provided for @trackStatsSeasonWinter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зима'**
+  String get trackStatsSeasonWinter;
+
+  /// No description provided for @trackStatsSeasonSpring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весна'**
+  String get trackStatsSeasonSpring;
+
+  /// No description provided for @trackStatsSeasonSummer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лето'**
+  String get trackStatsSeasonSummer;
+
+  /// No description provided for @trackStatsSeasonAutumn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осень'**
+  String get trackStatsSeasonAutumn;
+
+  /// No description provided for @trackStatsTempFrost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мороз'**
+  String get trackStatsTempFrost;
+
+  /// No description provided for @trackStatsTempCold.
+  ///
+  /// In ru, this message translates to:
+  /// **'Холодно'**
+  String get trackStatsTempCold;
+
+  /// No description provided for @trackStatsTempCool.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прохладно'**
+  String get trackStatsTempCool;
+
+  /// No description provided for @trackStatsTempWarm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тепло'**
+  String get trackStatsTempWarm;
+
+  /// No description provided for @trackStatsTempHot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жарко'**
+  String get trackStatsTempHot;
+
+  /// No description provided for @trackStatsLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светло'**
+  String get trackStatsLight;
+
+  /// No description provided for @trackStatsDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Темно'**
+  String get trackStatsDark;
+
+  /// No description provided for @trackStatsPlaceOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'В другом месте'**
+  String get trackStatsPlaceOther;
+
+  /// No description provided for @trackStatsSimilar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похожие треки'**
+  String get trackStatsSimilar;
+
+  /// No description provided for @trackStatsMood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроение'**
+  String get trackStatsMood;
+
+  /// No description provided for @trackStatsMoodSemantics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настроение трека: {area}'**
+  String trackStatsMoodSemantics(String area);
+
+  /// No description provided for @trackStatsNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Трек не найден'**
+  String get trackStatsNotFound;
+
+  /// No description provided for @trackStatsSampleRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{khz} кГц'**
+  String trackStatsSampleRate(String khz);
+
+  /// No description provided for @trackStatsBitrate.
+  ///
+  /// In ru, this message translates to:
+  /// **'{kbps} кбит/с'**
+  String trackStatsBitrate(int kbps);
+
   /// No description provided for @discoverTitle.
   ///
   /// In ru, this message translates to:

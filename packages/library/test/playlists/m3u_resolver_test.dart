@@ -47,7 +47,8 @@ void main() {
 
   test('relative paths: subfolder, .., Windows separators, ./', () {
     final r = resolve(
-      r'..\Music\Rock\track.mp3' '\n../Music/Кино/02 Закрой за мной дверь.mp3\n./../Download/track.mp3\n',
+      r'..\Music\Rock\track.mp3'
+      '\n../Music/Кино/02 Закрой за мной дверь.mp3\n./../Download/track.mp3\n',
     );
     expect(r.trackIds, [3, 2, 4]);
     expect(r.matches.map((m) => m.kind), everyElement(M3uMatchKind.relativePath));

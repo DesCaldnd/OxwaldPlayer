@@ -1738,6 +1738,244 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trackStatsWaveFromTrack => 'Волна от этого трека';
 
   @override
+  String get statsScreenTitle => 'Статистика';
+
+  @override
+  String get statsPreviousPeriod => 'Предыдущий период';
+
+  @override
+  String get statsNextPeriod => 'Следующий период';
+
+  @override
+  String statsRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String statsUniqueTracksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'уникального трека',
+      many: 'уникальных треков',
+      few: 'уникальных трека',
+      one: 'уникальный трек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsHoursPerMonth => 'Часов в месяц';
+
+  @override
+  String statsChartSemantics(
+    String title,
+    String total,
+    String peak,
+    String date,
+  ) {
+    return '$title: всего $total. Больше всего — $peak, $date.';
+  }
+
+  @override
+  String get statsPeriodEmpty => 'За этот период прослушиваний нет';
+
+  @override
+  String get statsTops => 'Топ';
+
+  @override
+  String get statsTopTracksTab => 'Треки';
+
+  @override
+  String get statsTopArtistsTab => 'Исполнители';
+
+  @override
+  String get statsTopAlbumsTab => 'Альбомы';
+
+  @override
+  String get statsTopFoldersTab => 'Папки';
+
+  @override
+  String statsTopRowSemantics(int rank, String name, String value) {
+    return '$rank. $name, $value';
+  }
+
+  @override
+  String get statsMoodEmpty => 'Треки ещё анализируются';
+
+  @override
+  String statsMoodSemantics(String tracks, String area) {
+    return 'Карта настроения: $tracks. Больше всего времени — $area.';
+  }
+
+  @override
+  String get statsMoodAreaEnergeticBright => 'энергично и светло';
+
+  @override
+  String get statsMoodAreaEnergeticDark => 'энергично и мрачно';
+
+  @override
+  String get statsMoodAreaCalmBright => 'спокойно и светло';
+
+  @override
+  String get statsMoodAreaCalmDark => 'спокойно и мрачно';
+
+  @override
+  String get statsActivity => 'Когда вы слушаете';
+
+  @override
+  String statsActivitySemantics(String day, int hour) {
+    return 'Активность по дням и часам. Чаще всего — $day, $hour:00.';
+  }
+
+  @override
+  String get statsLibraryShareTitle => 'Прослушано из библиотеки';
+
+  @override
+  String statsLibraryShareCaption(int listened, String total) {
+    return '$listened из $total';
+  }
+
+  @override
+  String get statsNeverOpenedEmpty => 'Вы открывали каждый трек';
+
+  @override
+  String get statsForgottenEmpty => 'Забытых любимых нет';
+
+  @override
+  String get statsShowMore => 'Показать ещё';
+
+  @override
+  String statsPlayTrack(String title) {
+    return 'Играть «$title»';
+  }
+
+  @override
+  String statsDeleteTrack(String title) {
+    return 'Удалить «$title»';
+  }
+
+  @override
+  String statsListensCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прослушивания',
+      many: '$count прослушиваний',
+      few: '$count прослушивания',
+      one: '$count прослушивание',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAudiobooks => 'Аудиокниги';
+
+  @override
+  String statsBooksFinishedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'книги дочитано',
+      many: 'книг дочитано',
+      few: 'книги дочитаны',
+      one: 'книга дочитана',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsLoadError => 'Не удалось посчитать статистику';
+
+  @override
+  String get statsRetry => 'Повторить';
+
+  @override
+  String get trackStatsNever => 'ещё не слушали';
+
+  @override
+  String trackStatsCompletion(int percent) {
+    return 'Дослушано до конца: $percent%';
+  }
+
+  @override
+  String get trackStatsProfileStrong =>
+      'Профиль выраженный: волна ставит его в такие моменты.';
+
+  @override
+  String get trackStatsProfileWeak =>
+      'Профиль ровный: трек звучит в разное время.';
+
+  @override
+  String get trackStatsContextEmpty =>
+      'Пока мало прослушиваний, чтобы понять, когда он звучит.';
+
+  @override
+  String trackStatsContextRow(String label, int percent) {
+    return '$label: $percent%';
+  }
+
+  @override
+  String get trackStatsSeasonWinter => 'Зима';
+
+  @override
+  String get trackStatsSeasonSpring => 'Весна';
+
+  @override
+  String get trackStatsSeasonSummer => 'Лето';
+
+  @override
+  String get trackStatsSeasonAutumn => 'Осень';
+
+  @override
+  String get trackStatsTempFrost => 'Мороз';
+
+  @override
+  String get trackStatsTempCold => 'Холодно';
+
+  @override
+  String get trackStatsTempCool => 'Прохладно';
+
+  @override
+  String get trackStatsTempWarm => 'Тепло';
+
+  @override
+  String get trackStatsTempHot => 'Жарко';
+
+  @override
+  String get trackStatsLight => 'Светло';
+
+  @override
+  String get trackStatsDark => 'Темно';
+
+  @override
+  String get trackStatsPlaceOther => 'В другом месте';
+
+  @override
+  String get trackStatsSimilar => 'Похожие треки';
+
+  @override
+  String get trackStatsMood => 'Настроение';
+
+  @override
+  String trackStatsMoodSemantics(String area) {
+    return 'Настроение трека: $area';
+  }
+
+  @override
+  String get trackStatsNotFound => 'Трек не найден';
+
+  @override
+  String trackStatsSampleRate(String khz) {
+    return '$khz кГц';
+  }
+
+  @override
+  String trackStatsBitrate(int kbps) {
+    return '$kbps кбит/с';
+  }
+
+  @override
   String get discoverTitle => 'Обзор';
 
   @override

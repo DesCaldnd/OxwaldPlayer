@@ -1693,6 +1693,237 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackStatsWaveFromTrack => 'Wave from this track';
 
   @override
+  String get statsScreenTitle => 'Statistics';
+
+  @override
+  String get statsPreviousPeriod => 'Previous period';
+
+  @override
+  String get statsNextPeriod => 'Next period';
+
+  @override
+  String statsRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String statsUniqueTracksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'unique tracks',
+      one: 'unique track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsHoursPerMonth => 'Hours per month';
+
+  @override
+  String statsChartSemantics(
+    String title,
+    String total,
+    String peak,
+    String date,
+  ) {
+    return '$title: $total in total. Peak $peak on $date.';
+  }
+
+  @override
+  String get statsPeriodEmpty => 'No listening in this period';
+
+  @override
+  String get statsTops => 'Top';
+
+  @override
+  String get statsTopTracksTab => 'Tracks';
+
+  @override
+  String get statsTopArtistsTab => 'Artists';
+
+  @override
+  String get statsTopAlbumsTab => 'Albums';
+
+  @override
+  String get statsTopFoldersTab => 'Folders';
+
+  @override
+  String statsTopRowSemantics(int rank, String name, String value) {
+    return '$rank. $name, $value';
+  }
+
+  @override
+  String get statsMoodEmpty => 'Tracks are still being analyzed';
+
+  @override
+  String statsMoodSemantics(String tracks, String area) {
+    return 'Mood map: $tracks. Most time: $area.';
+  }
+
+  @override
+  String get statsMoodAreaEnergeticBright => 'energetic and bright';
+
+  @override
+  String get statsMoodAreaEnergeticDark => 'energetic and dark';
+
+  @override
+  String get statsMoodAreaCalmBright => 'calm and bright';
+
+  @override
+  String get statsMoodAreaCalmDark => 'calm and dark';
+
+  @override
+  String get statsActivity => 'When you listen';
+
+  @override
+  String statsActivitySemantics(String day, int hour) {
+    return 'Activity by day and hour. Most often: $day, $hour:00.';
+  }
+
+  @override
+  String get statsLibraryShareTitle => 'Library listened';
+
+  @override
+  String statsLibraryShareCaption(int listened, String total) {
+    return '$listened of $total';
+  }
+
+  @override
+  String get statsNeverOpenedEmpty => 'You\'ve opened every track';
+
+  @override
+  String get statsForgottenEmpty => 'No forgotten favorites';
+
+  @override
+  String get statsShowMore => 'Show more';
+
+  @override
+  String statsPlayTrack(String title) {
+    return 'Play “$title”';
+  }
+
+  @override
+  String statsDeleteTrack(String title) {
+    return 'Delete “$title”';
+  }
+
+  @override
+  String statsListensCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listens',
+      one: '$count listen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsAudiobooks => 'Audiobooks';
+
+  @override
+  String statsBooksFinishedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'books finished',
+      one: 'book finished',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsLoadError => 'Couldn\'t compute statistics';
+
+  @override
+  String get statsRetry => 'Retry';
+
+  @override
+  String get trackStatsNever => 'not yet';
+
+  @override
+  String trackStatsCompletion(int percent) {
+    return 'Played to the end: $percent%';
+  }
+
+  @override
+  String get trackStatsProfileStrong =>
+      'Distinct profile: the wave plays it at moments like these.';
+
+  @override
+  String get trackStatsProfileWeak => 'Even profile: it plays at any time.';
+
+  @override
+  String get trackStatsContextEmpty =>
+      'Not enough listens yet to tell when it plays.';
+
+  @override
+  String trackStatsContextRow(String label, int percent) {
+    return '$label: $percent%';
+  }
+
+  @override
+  String get trackStatsSeasonWinter => 'Winter';
+
+  @override
+  String get trackStatsSeasonSpring => 'Spring';
+
+  @override
+  String get trackStatsSeasonSummer => 'Summer';
+
+  @override
+  String get trackStatsSeasonAutumn => 'Autumn';
+
+  @override
+  String get trackStatsTempFrost => 'Frost';
+
+  @override
+  String get trackStatsTempCold => 'Cold';
+
+  @override
+  String get trackStatsTempCool => 'Cool';
+
+  @override
+  String get trackStatsTempWarm => 'Warm';
+
+  @override
+  String get trackStatsTempHot => 'Hot';
+
+  @override
+  String get trackStatsLight => 'Daylight';
+
+  @override
+  String get trackStatsDark => 'Dark';
+
+  @override
+  String get trackStatsPlaceOther => 'Elsewhere';
+
+  @override
+  String get trackStatsSimilar => 'Similar tracks';
+
+  @override
+  String get trackStatsMood => 'Mood';
+
+  @override
+  String trackStatsMoodSemantics(String area) {
+    return 'Track mood: $area';
+  }
+
+  @override
+  String get trackStatsNotFound => 'Track not found';
+
+  @override
+  String trackStatsSampleRate(String khz) {
+    return '$khz kHz';
+  }
+
+  @override
+  String trackStatsBitrate(int kbps) {
+    return '$kbps kbps';
+  }
+
+  @override
   String get discoverTitle => 'Discover';
 
   @override

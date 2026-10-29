@@ -1413,6 +1413,248 @@
   "@trackStatsProfileHint": {},
   "trackStatsWaveFromTrack": "Волна от этого трека",
   "@trackStatsWaveFromTrack": {},
+  "statsScreenTitle": "Статистика",
+  "@statsScreenTitle": {},
+  "statsPreviousPeriod": "Предыдущий период",
+  "@statsPreviousPeriod": {},
+  "statsNextPeriod": "Следующий период",
+  "@statsNextPeriod": {},
+  "statsRange": "{start} – {end}",
+  "@statsRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "statsUniqueTracksLabel": "{count, plural, one{уникальный трек} few{уникальных трека} many{уникальных треков} other{уникального трека}}",
+  "@statsUniqueTracksLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHoursPerMonth": "Часов в месяц",
+  "@statsHoursPerMonth": {},
+  "statsChartSemantics": "{title}: всего {total}. Больше всего — {peak}, {date}.",
+  "@statsChartSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPeriodEmpty": "За этот период прослушиваний нет",
+  "@statsPeriodEmpty": {},
+  "statsTops": "Топ",
+  "@statsTops": {},
+  "statsTopTracksTab": "Треки",
+  "@statsTopTracksTab": {},
+  "statsTopArtistsTab": "Исполнители",
+  "@statsTopArtistsTab": {},
+  "statsTopAlbumsTab": "Альбомы",
+  "@statsTopAlbumsTab": {},
+  "statsTopFoldersTab": "Папки",
+  "@statsTopFoldersTab": {},
+  "statsTopRowSemantics": "{rank}. {name}, {value}",
+  "@statsTopRowSemantics": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMoodEmpty": "Треки ещё анализируются",
+  "@statsMoodEmpty": {},
+  "statsMoodSemantics": "Карта настроения: {tracks}. Больше всего времени — {area}.",
+  "@statsMoodSemantics": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMoodAreaEnergeticBright": "энергично и светло",
+  "@statsMoodAreaEnergeticBright": {},
+  "statsMoodAreaEnergeticDark": "энергично и мрачно",
+  "@statsMoodAreaEnergeticDark": {},
+  "statsMoodAreaCalmBright": "спокойно и светло",
+  "@statsMoodAreaCalmBright": {},
+  "statsMoodAreaCalmDark": "спокойно и мрачно",
+  "@statsMoodAreaCalmDark": {},
+  "statsActivity": "Когда вы слушаете",
+  "@statsActivity": {},
+  "statsActivitySemantics": "Активность по дням и часам. Чаще всего — {day}, {hour}:00.",
+  "@statsActivitySemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLibraryShareTitle": "Прослушано из библиотеки",
+  "@statsLibraryShareTitle": {},
+  "statsLibraryShareCaption": "{listened} из {total}",
+  "@statsLibraryShareCaption": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNeverOpenedEmpty": "Вы открывали каждый трек",
+  "@statsNeverOpenedEmpty": {},
+  "statsForgottenEmpty": "Забытых любимых нет",
+  "@statsForgottenEmpty": {},
+  "statsShowMore": "Показать ещё",
+  "@statsShowMore": {},
+  "statsPlayTrack": "Играть «{title}»",
+  "@statsPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeleteTrack": "Удалить «{title}»",
+  "@statsDeleteTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsListensCount": "{count, plural, one{{count} прослушивание} few{{count} прослушивания} many{{count} прослушиваний} other{{count} прослушивания}}",
+  "@statsListensCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAudiobooks": "Аудиокниги",
+  "@statsAudiobooks": {},
+  "statsBooksFinishedLabel": "{count, plural, one{книга дочитана} few{книги дочитаны} many{книг дочитано} other{книги дочитано}}",
+  "@statsBooksFinishedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLoadError": "Не удалось посчитать статистику",
+  "@statsLoadError": {},
+  "statsRetry": "Повторить",
+  "@statsRetry": {},
+  "trackStatsNever": "ещё не слушали",
+  "@trackStatsNever": {},
+  "trackStatsCompletion": "Дослушано до конца: {percent}%",
+  "@trackStatsCompletion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trackStatsProfileStrong": "Профиль выраженный: волна ставит его в такие моменты.",
+  "@trackStatsProfileStrong": {},
+  "trackStatsProfileWeak": "Профиль ровный: трек звучит в разное время.",
+  "@trackStatsProfileWeak": {},
+  "trackStatsContextEmpty": "Пока мало прослушиваний, чтобы понять, когда он звучит.",
+  "@trackStatsContextEmpty": {},
+  "trackStatsContextRow": "{label}: {percent}%",
+  "@trackStatsContextRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trackStatsSeasonWinter": "Зима",
+  "@trackStatsSeasonWinter": {},
+  "trackStatsSeasonSpring": "Весна",
+  "@trackStatsSeasonSpring": {},
+  "trackStatsSeasonSummer": "Лето",
+  "@trackStatsSeasonSummer": {},
+  "trackStatsSeasonAutumn": "Осень",
+  "@trackStatsSeasonAutumn": {},
+  "trackStatsTempFrost": "Мороз",
+  "@trackStatsTempFrost": {},
+  "trackStatsTempCold": "Холодно",
+  "@trackStatsTempCold": {},
+  "trackStatsTempCool": "Прохладно",
+  "@trackStatsTempCool": {},
+  "trackStatsTempWarm": "Тепло",
+  "@trackStatsTempWarm": {},
+  "trackStatsTempHot": "Жарко",
+  "@trackStatsTempHot": {},
+  "trackStatsLight": "Светло",
+  "@trackStatsLight": {},
+  "trackStatsDark": "Темно",
+  "@trackStatsDark": {},
+  "trackStatsPlaceOther": "В другом месте",
+  "@trackStatsPlaceOther": {},
+  "trackStatsSimilar": "Похожие треки",
+  "@trackStatsSimilar": {},
+  "trackStatsMood": "Настроение",
+  "@trackStatsMood": {},
+  "trackStatsMoodSemantics": "Настроение трека: {area}",
+  "@trackStatsMoodSemantics": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsNotFound": "Трек не найден",
+  "@trackStatsNotFound": {},
+  "trackStatsSampleRate": "{khz} кГц",
+  "@trackStatsSampleRate": {
+    "placeholders": {
+      "khz": {
+        "type": "String"
+      }
+    }
+  },
+  "trackStatsBitrate": "{kbps} кбит/с",
+  "@trackStatsBitrate": {
+    "placeholders": {
+      "kbps": {
+        "type": "int"
+      }
+    }
+  },
   "discoverTitle": "Обзор",
   "@discoverTitle": {},
   "discoverSubtitle": "Что скачать — по вашей библиотеке. Обновлено сегодня.",

@@ -21,7 +21,12 @@ abstract interface class ScanController {
 
 /// Mood/audio analysis state (§4).
 class AnalysisProgress {
-  const AnalysisProgress({required this.done, required this.total, this.running = false, this.waitingForCharger = false});
+  const AnalysisProgress({
+    required this.done,
+    required this.total,
+    this.running = false,
+    this.waitingForCharger = false,
+  });
 
   final int done;
   final int total;

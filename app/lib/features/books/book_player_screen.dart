@@ -3,7 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
-import 'package:oxwald_player/oxwald_player.dart';
+import 'package:oxwald_library/oxwald_library.dart' show BookProgress;
+import 'package:oxwald_player/oxwald_player.dart' show SleepAtEndOfTrack, SleepTimerState;
 
 import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
@@ -79,9 +80,22 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
   Future<void> _previousChapter() async {
     final v = _view;
     if (v == null) return;
-    final inChapter = v.positionMs - v.chapterStartMs;
-    await _jumpToChapter(inChapter > BookPlayerScreen.restartChapterMs ? v.chapterIdx : v.chapterIdx - 1);
+    await _seek(_previousChapterMs(v));
   }
+
+  /// Start of the current chapter, or of the previous one right after a chapter start.
+  static int _previousChapterMs(BookView v) {
+    final inChapter = v.positionMs - v.chapterStartMs;
+    final idx = inChapter > BookPlayerScreen.restartChapterMs ? v.chapterIdx : v.chapterIdx - 1;
+    return v.timeline.chapterStartMs(idx.clamp(0, v.chapterCount - 1));
+  }
+
+  /// Start of the next chapter (end of the book after the last one).
+  static int _nextChapterMs(BookView v) =>
+      v.chapterIdx + 1 < v.chapterCount ? v.timeline.chapterStartMs(v.chapterIdx + 1) : v.totalMs;
+
+  static BookProgress _progressAt(BookView v, int absMs) =>
+      BookProgress(positionMs: absMs, totalMs: v.totalMs, speed: v.speed);
 
   Future<void> _addBookmark() async {
     final v = _view;
@@ -261,8 +275,10 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
                   semanticLabel: l10n.bookPlayerBookSeek,
                   semanticValue: l10n.bookProgressLine(p),
                   onSeek: (f) => _seek((f * total).round()),
-                  onIncrease: () => _jumpToChapter(v.chapterIdx + 1),
-                  onDecrease: _previousChapter,
+                  increasedValue: l10n.bookProgressLine(_progressAt(v, _nextChapterMs(v))),
+                  decreasedValue: l10n.bookProgressLine(_progressAt(v, _previousChapterMs(v))),
+                  onIncrease: () => _seek(_nextChapterMs(v)),
+                  onDecrease: () => _seek(_previousChapterMs(v)),
                 ),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -295,6 +311,12 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
           semanticLabel: l10n.bookPlayerChapterSeek,
           semanticValue: l10n.bookPlayerChapterElapsed(formatDuration(chapterPos)),
           onSeek: (f) => _seek(v.chapterStartMs + (f * chapterDur).round()),
+          increasedValue: l10n.bookPlayerChapterElapsed(
+            formatDuration((chapterPos + 1000 * v.skipForwardSec).clamp(0, chapterDur)),
+          ),
+          decreasedValue: l10n.bookPlayerChapterElapsed(
+            formatDuration((chapterPos - 1000 * v.skipBackSec).clamp(0, chapterDur)),
+          ),
           onIncrease: () => _skip(true),
           onDecrease: () => _skip(false),
         ),

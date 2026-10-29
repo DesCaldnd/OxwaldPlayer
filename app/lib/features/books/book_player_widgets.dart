@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -15,6 +16,8 @@ class BookSeekBar extends StatefulWidget {
     required this.semanticValue,
     this.onIncrease,
     this.onDecrease,
+    this.increasedValue = '',
+    this.decreasedValue = '',
     this.ticks = const [],
     this.height = 8,
     this.thumb = false,
@@ -33,6 +36,10 @@ class BookSeekBar extends StatefulWidget {
   final VoidCallback? onIncrease;
   final VoidCallback? onDecrease;
 
+  /// [semanticValue] after [onIncrease] / [onDecrease].
+  final String increasedValue;
+  final String decreasedValue;
+
   /// Chapter boundaries as fractions (0..1).
   final List<double> ticks;
   final double height;
@@ -48,83 +55,97 @@ class BookSeekBar extends StatefulWidget {
 class _BookSeekBarState extends State<BookSeekBar> {
   double? _drag;
 
-  double _at(Offset local, double width) => width <= 0 ? 0 : (local.dx / width).clamp(0.0, 1.0);
+  double _at(Offset local) {
+    final w = context.size?.width ?? 0;
+    return w <= 0 ? 0 : (local.dx / w).clamp(0.0, 1.0);
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final fill = widget.fillColor ?? t.amber;
-    final value = (_drag ?? widget.fraction).clamp(0.0, 1.0);
     return Semantics(
       slider: true,
       label: widget.semanticLabel,
       value: widget.semanticValue,
+      increasedValue: widget.increasedValue,
+      decreasedValue: widget.decreasedValue,
       onIncrease: widget.onIncrease,
       onDecrease: widget.onDecrease,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final w = c.maxWidth;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => widget.onSeek(_at(d.localPosition, w)),
-            onHorizontalDragStart: (d) => setState(() => _drag = _at(d.localPosition, w)),
-            onHorizontalDragUpdate: (d) => setState(() => _drag = _at(d.localPosition, w)),
-            onHorizontalDragEnd: (_) {
-              final v = _drag;
-              setState(() => _drag = null);
-              if (v != null) widget.onSeek(v);
-            },
-            child: SizedBox(
-              height: 28,
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                clipBehavior: Clip.none,
-                children: [
-                  ClipRRect(
-                    borderRadius: AppRadii.all(widget.height / 2),
-                    child: SizedBox(
-                      height: widget.height,
-                      width: w,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(child: ColoredBox(color: widget.trackColor ?? t.track)),
-                          Positioned(
-                            left: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: w * value,
-                            child: ColoredBox(color: fill),
-                          ),
-                          for (final tick in widget.ticks)
-                            if (tick > 0 && tick < 1)
-                              Positioned(
-                                left: w * tick - 1,
-                                top: 0,
-                                bottom: 0,
-                                width: 2,
-                                child: ColoredBox(color: widget.tickColor),
-                              ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (widget.thumb)
-                    Positioned(
-                      left: (w * value - 8).clamp(-8, w - 8),
-                      child: Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) => widget.onSeek(_at(d.localPosition)),
+        onHorizontalDragStart: (d) => setState(() => _drag = _at(d.localPosition)),
+        onHorizontalDragUpdate: (d) => setState(() => _drag = _at(d.localPosition)),
+        onHorizontalDragEnd: (_) {
+          final v = _drag;
+          setState(() => _drag = null);
+          if (v != null) widget.onSeek(v);
         },
+        child: SizedBox(
+          height: 28,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _SeekBarPainter(
+              value: (_drag ?? widget.fraction).clamp(0.0, 1.0),
+              ticks: widget.ticks,
+              barHeight: widget.height,
+              thumb: widget.thumb,
+              fill: widget.fillColor ?? t.amber,
+              track: widget.trackColor ?? t.track,
+              tick: widget.tickColor,
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+class _SeekBarPainter extends CustomPainter {
+  _SeekBarPainter({
+    required this.value,
+    required this.ticks,
+    required this.barHeight,
+    required this.thumb,
+    required this.fill,
+    required this.track,
+    required this.tick,
+  });
+
+  final double value;
+  final List<double> ticks;
+  final double barHeight;
+  final bool thumb;
+  final Color fill;
+  final Color track;
+  final Color tick;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = (size.height - barHeight) / 2;
+    final bar = RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, barHeight), Radius.circular(barHeight / 2));
+    canvas
+      ..save()
+      ..clipRRect(bar)
+      ..drawRect(bar.outerRect, Paint()..color = track)
+      ..drawRect(Rect.fromLTWH(0, top, size.width * value, barHeight), Paint()..color = fill);
+    final tickPaint = Paint()..color = tick;
+    for (final f in ticks) {
+      if (f > 0 && f < 1) canvas.drawRect(Rect.fromLTWH(size.width * f - 1, top, 2, barHeight), tickPaint);
+    }
+    canvas.restore();
+    if (thumb) canvas.drawCircle(Offset(size.width * value, size.height / 2), 8, Paint()..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_SeekBarPainter old) =>
+      old.value != value ||
+      old.barHeight != barHeight ||
+      old.thumb != thumb ||
+      old.fill != fill ||
+      old.track != track ||
+      old.tick != tick ||
+      !listEquals(old.ticks, ticks);
 }
 
 /// Book transport row (DESIGN #35): prev chapter 44 · −15 56 · play 76 amber · +30 56 · next chapter 44.

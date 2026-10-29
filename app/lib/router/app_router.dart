@@ -5,8 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../features/books/book_player_screen.dart';
 import '../features/books/books_screen.dart';
 import '../features/music/music_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
 import '../features/player/player_screen.dart';
 import '../features/queue/queue_screen.dart';
+import '../features/settings/me_tab_placeholder.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/settings/transfer_stub_screen.dart';
 import '../ui/screens/placeholder_tab_screen.dart';
 import '../ui/shell/app_shell.dart';
 import 'app_routes.dart';
@@ -18,15 +22,17 @@ export 'app_routes.dart';
 /// `/player` route that slides up over the shell.
 ///
 /// [tabBuilders] overrides tab root screens (feature screens / tests).
+/// [showOnboarding] starts at `/onboarding` (first launch, see `needsOnboarding`).
 GoRouter buildAppRouter({
   AppTab initialTab = AppTab.music,
+  bool showOnboarding = false,
   Map<AppTab, WidgetBuilder> tabBuilders = const {},
   GlobalKey<NavigatorState>? navigatorKey,
 }) {
   final rootKey = navigatorKey ?? GlobalKey<NavigatorState>(debugLabel: 'root');
   return GoRouter(
     navigatorKey: rootKey,
-    initialLocation: initialTab.path,
+    initialLocation: showOnboarding ? OnboardingScreen.location : initialTab.path,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -87,6 +93,21 @@ GoRouter buildAppRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: SettingsScreen.location,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: SettingsScreen.transferLocation,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const TransferStubScreen(),
+      ),
+      GoRoute(
+        path: OnboardingScreen.location,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
     ],
   );
 }
@@ -94,7 +115,11 @@ GoRouter buildAppRouter({
 /// App-wide router instance.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = buildAppRouter(
-    tabBuilders: {AppTab.music: (_) => const MusicScreen(), AppTab.books: (_) => const BooksScreen()},
+    tabBuilders: {
+      AppTab.music: (_) => const MusicScreen(),
+      AppTab.books: (_) => const BooksScreen(),
+      AppTab.me: (_) => const MeTabPlaceholder(),
+    },
   );
   ref.onDispose(router.dispose);
   return router;
