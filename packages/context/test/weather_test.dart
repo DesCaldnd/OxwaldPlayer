@@ -97,8 +97,10 @@ void main() {
     test('errors', () {
       expect(() => OpenMeteoWeatherService.parse('<html>'), throwsFormatException);
       expect(() => OpenMeteoWeatherService.parse('[1]'), throwsFormatException);
-      expect(() => OpenMeteoWeatherService.parse('{"error":true,"reason":"Latitude must be in range"}'),
-          throwsFormatException);
+      expect(
+        () => OpenMeteoWeatherService.parse('{"error":true,"reason":"Latitude must be in range"}'),
+        throwsFormatException,
+      );
       expect(() => OpenMeteoWeatherService.parse('{"hourly":{}}'), throwsFormatException);
       expect(() => OpenMeteoWeatherService.parse('{"current":{"time":"x"}}'), throwsFormatException);
     });

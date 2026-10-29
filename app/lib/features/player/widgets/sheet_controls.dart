@@ -43,19 +43,21 @@ class SheetSegmentedControl<T> extends StatelessWidget {
         decoration: BoxDecoration(color: t.sheetTile, borderRadius: AppRadii.all(AppRadii.r12)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final o in options)
-                Expanded(
-                  child: _SegmentCell(
-                    label: o.label,
-                    selected: o.value == selected,
-                    accent: accentValues.contains(o.value),
-                    onTap: onChanged == null ? null : () => onChanged!(o.value),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final o in options)
+                  Expanded(
+                    child: _SegmentCell(
+                      label: o.label,
+                      selected: o.value == selected,
+                      accent: accentValues.contains(o.value),
+                      onTap: onChanged == null ? null : () => onChanged!(o.value),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -151,7 +153,10 @@ class PresetGrid extends StatelessWidget {
               children: [
                 for (var i = 0; i < rows[r].length; i++) ...[
                   if (i > 0) const SizedBox(width: AppSpacing.s8),
-                  Expanded(flex: rows[r][i].span, child: _PresetTile(item: rows[r][i], selectedColor: selectedColor)),
+                  Expanded(
+                    flex: rows[r][i].span,
+                    child: _PresetTile(item: rows[r][i], selectedColor: selectedColor),
+                  ),
                 ],
                 // Keep tile widths equal in a partially filled row.
                 if (rows[r].fold<int>(0, (a, i) => a + i.span) case final n when n < columns) ...[

@@ -199,7 +199,11 @@ class _SleepTimerSheetState extends ConsumerState<SleepTimerSheet> {
               style: (big.length > 8 ? AppTypography.playerTitle : AppTypography.numericXL).copyWith(color: t.teal),
             ),
             const SizedBox(height: AppSpacing.s6),
-            Text(caption, textAlign: TextAlign.center, style: AppTypography.meta.copyWith(color: t.textSecondary)),
+            Text(
+              caption,
+              textAlign: TextAlign.center,
+              style: AppTypography.meta.copyWith(color: t.textSecondary),
+            ),
           ],
         ),
       ),
@@ -253,7 +257,11 @@ class _BigValue extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: AppSpacing.s6,
         children: [
-          Text(value, key: const ValueKey('timerValue'), style: AppTypography.numericXL.copyWith(color: t.textPrimary)),
+          Text(
+            value,
+            key: const ValueKey('timerValue'),
+            style: AppTypography.numericXL.copyWith(color: t.textPrimary),
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s8),
             child: Text(unit, style: AppTypography.appBarTitle.copyWith(color: t.textSecondary).withWeight(400)),

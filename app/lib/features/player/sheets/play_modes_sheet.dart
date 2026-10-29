@@ -32,7 +32,10 @@ class PlayModesSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: title, padding: const EdgeInsets.only(bottom: AppSpacing.s6)),
+        SectionHeader(
+          title: title,
+          padding: const EdgeInsets.only(bottom: AppSpacing.s6),
+        ),
         control,
         const SizedBox(height: AppSpacing.s6),
         Text(hint, style: hintStyle),
@@ -105,11 +108,7 @@ class PlayModesSheet extends ConsumerWidget {
               const SizedBox(height: AppSpacing.s14),
             ],
             if (wave)
-              _WaveCard(
-                seeds: facade.queue.state.seeds.length,
-                factors: listening?.factors(l10n),
-                fresh: fresh,
-              ),
+              _WaveCard(seeds: facade.queue.state.seeds.length, factors: listening?.factors(l10n), fresh: fresh),
           ],
         ),
       ),
@@ -159,8 +158,14 @@ class _WaveCard extends StatelessWidget {
                       borderRadius: AppRadii.all(AppRadii.r4),
                       child: Row(
                         children: [
-                          Expanded(flex: (1000 * (1 - freshShare)).round(), child: ColoredBox(color: t.accent)),
-                          Expanded(flex: (1000 * freshShare).round(), child: ColoredBox(color: t.amber)),
+                          Expanded(
+                            flex: (1000 * (1 - freshShare)).round(),
+                            child: ColoredBox(color: t.accent),
+                          ),
+                          Expanded(
+                            flex: (1000 * freshShare).round(),
+                            child: ColoredBox(color: t.amber),
+                          ),
                         ],
                       ),
                     ),
@@ -173,7 +178,10 @@ class _WaveCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppSpacing.s8),
-            Text(l10n.modesBalanceFootnote, style: AppTypography.small.copyWith(color: t.textSecondary).withWeight(400)),
+            Text(
+              l10n.modesBalanceFootnote,
+              style: AppTypography.small.copyWith(color: t.textSecondary).withWeight(400),
+            ),
           ],
         ),
       ),

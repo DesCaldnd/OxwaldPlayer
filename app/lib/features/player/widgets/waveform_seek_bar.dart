@@ -173,7 +173,10 @@ class WaveformPainter extends CustomPainter {
     for (var i = 0; i < bars.length; i++) {
       final h = min(bars[i], size.height);
       final rect = Rect.fromLTWH(i * (w + gap), (size.height - h) / 2, w, h);
-      canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.r2)), i < split ? playedPaint : restPaint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(AppRadii.r2)),
+        i < split ? playedPaint : restPaint,
+      );
     }
   }
 

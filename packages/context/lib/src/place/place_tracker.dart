@@ -376,7 +376,8 @@ class PlaceTracker {
     if (country != null && hc != null && country.toUpperCase() != hc) return Place.abroad;
     final h = home;
     if (h != null) return haversineMeters(p, h.centroid) > otherCityMeters ? Place.otherCity : Place.other;
-    if (matched == null && nearestOther != null && nearestOther > otherCityMeters) return Place.otherCity;
+    // nearestOther is measured to clusters known before this point, so a matched cluster never qualifies.
+    if (nearestOther != null && nearestOther > otherCityMeters) return Place.otherCity;
     return Place.other;
   }
 

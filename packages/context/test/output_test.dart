@@ -9,7 +9,16 @@ void main() {
   );
 
   test('wired / usb / ble headsets → headphones', () {
-    for (final t in ['TYPE_WIRED_HEADSET', 'wired_headphones', 'usbHeadset', 'USB_DEVICE', 22, '11', 26, 'hearing_aid']) {
+    for (final t in [
+      'TYPE_WIRED_HEADSET',
+      'wired_headphones',
+      'usbHeadset',
+      'USB_DEVICE',
+      22,
+      '11',
+      26,
+      'hearing_aid',
+    ]) {
       expect(m(t), AudioOutput.headphones, reason: '$t');
     }
   });

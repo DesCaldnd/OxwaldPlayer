@@ -34,10 +34,8 @@ class SwipeableCover extends StatefulWidget {
 }
 
 class _SwipeableCoverState extends State<SwipeableCover> with SingleTickerProviderStateMixin {
-  late final AnimationController _settle = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 180),
-  )..addListener(() => setState(() => _dx = _settleFrom * (1 - _settle.value)));
+  late final AnimationController _settle = AnimationController(vsync: this, duration: const Duration(milliseconds: 180))
+    ..addListener(() => setState(() => _dx = _settleFrom * (1 - _settle.value)));
   double _dx = 0;
   double _settleFrom = 0;
 

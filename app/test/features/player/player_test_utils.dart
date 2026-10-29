@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +28,7 @@ class TestPlayback extends FakePlaybackFacade {
 
   final FakeClock clock;
 
+  // ignore: overridden_fields
   @override
   late final SleepTimerController sleepTimer = SleepTimerController(clock: clock);
 

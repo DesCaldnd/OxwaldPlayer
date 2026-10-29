@@ -160,7 +160,9 @@ class OpenMeteoWeatherService {
       final e = _cache[key]!;
       return Future.value(e.ok ? e.reading : WeatherReading.unknown);
     }
-    return _inFlight[key] ??= _load(key, lat, lon).whenComplete(() => _inFlight.remove(key));
+    return _inFlight[key] ??= _load(key, lat, lon).whenComplete(() {
+      _inFlight.remove(key); // Block body: returning the removed future would make whenComplete await itself.
+    });
   }
 
   Future<WeatherReading> _load(String key, double lat, double lon) async {

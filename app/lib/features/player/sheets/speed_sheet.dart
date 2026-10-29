@@ -79,7 +79,9 @@ class _SpeedSheetState extends ConsumerState<SpeedSheet> {
               min: PlaybackSpeed.min,
               max: PlaybackSpeed.max,
               divisions: _divisions,
-              ticks: [for (final v in const [0.25, 1.0, 2.0, 3.0]) l10n.speedCompact(v)],
+              ticks: [
+                for (final v in const [0.25, 1.0, 2.0, 3.0]) l10n.speedCompact(v),
+              ],
               semanticFormatter: l10n.speedLabel,
               onChanged: (v) => setState(() => _drag = PlaybackSpeed.normalize(v)),
               onChangeEnd: (v) {

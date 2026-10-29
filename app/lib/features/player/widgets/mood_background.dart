@@ -14,11 +14,7 @@ class MoodBackground extends StatelessWidget {
   final List<Color> colors;
   final Widget? child;
 
-  static const _blobs = [
-    (Alignment(-0.9, -0.85), 0.85),
-    (Alignment(1.0, 0.1), 0.7),
-    (Alignment(-0.6, 0.95), 0.6),
-  ];
+  static const _blobs = [(Alignment(-0.9, -0.85), 0.85), (Alignment(1.0, 0.1), 0.7), (Alignment(-0.6, 0.95), 0.6)];
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +30,10 @@ class MoodBackground extends StatelessWidget {
                 gradient: RadialGradient(
                   center: _blobs[i].$1,
                   radius: 0.9,
-                  colors: [colors[i].withValues(alpha: _blobs[i].$2), colors[i].withValues(alpha: 0)],
+                  colors: [
+                    colors[i].withValues(alpha: _blobs[i].$2),
+                    colors[i].withValues(alpha: 0),
+                  ],
                   stops: const [0, 0.65],
                 ),
               ),

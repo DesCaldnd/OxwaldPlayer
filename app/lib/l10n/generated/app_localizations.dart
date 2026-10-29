@@ -1147,6 +1147,78 @@ abstract class AppLocalizations {
   /// **'Снег'**
   String get playerWeatherSnow;
 
+  /// No description provided for @playerWeatherPartlyCloudy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Облачно'**
+  String get playerWeatherPartlyCloudy;
+
+  /// No description provided for @playerWeatherFog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Туман'**
+  String get playerWeatherFog;
+
+  /// No description provided for @playerContextShortened.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сокращённый'**
+  String get playerContextShortened;
+
+  /// No description provided for @playerPlaceHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дома'**
+  String get playerPlaceHome;
+
+  /// No description provided for @playerPlaceWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'На работе'**
+  String get playerPlaceWork;
+
+  /// No description provided for @playerPlaceOnTheRoad.
+  ///
+  /// In ru, this message translates to:
+  /// **'В дороге'**
+  String get playerPlaceOnTheRoad;
+
+  /// No description provided for @playerPlaceOtherCity.
+  ///
+  /// In ru, this message translates to:
+  /// **'В другом городе'**
+  String get playerPlaceOtherCity;
+
+  /// No description provided for @playerPlaceAbroad.
+  ///
+  /// In ru, this message translates to:
+  /// **'За границей'**
+  String get playerPlaceAbroad;
+
+  /// No description provided for @playerOutputHeadphones.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наушники'**
+  String get playerOutputHeadphones;
+
+  /// No description provided for @playerOutputBluetoothSpeaker.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колонка'**
+  String get playerOutputBluetoothSpeaker;
+
+  /// No description provided for @playerOutputCar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Машина'**
+  String get playerOutputCar;
+
+  /// No description provided for @playerOutputSpeaker.
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамик'**
+  String get playerOutputSpeaker;
+
   /// Weather chip; temperature already signed (+6, −3)
   ///
   /// In ru, this message translates to:

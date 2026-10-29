@@ -115,7 +115,9 @@ class ContextService {
 
   /// Pulls a location fix and country, feeds the place tracker (persisting when changed) and refreshes the
   /// weather. Concurrent calls share one run. Never throws.
-  Future<void> refresh() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+  Future<void> refresh() => _refreshing ??= _refresh().whenComplete(() {
+    _refreshing = null;
+  });
 
   Future<T?> _bounded<T>(Future<T?> Function()? call) async {
     if (call == null) return null;

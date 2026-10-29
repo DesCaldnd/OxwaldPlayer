@@ -8,12 +8,15 @@ void main() {
   group('DayPartBoundaries', () {
     test('defaults: night 0–5, morning 6–11, day 12–17, evening 18–23', () {
       const b = DayPartBoundaries();
-      expect([for (var h = 0; h < 24; h++) b.of(h)], [
-        ...List.filled(6, DayPart.night),
-        ...List.filled(6, DayPart.morning),
-        ...List.filled(6, DayPart.day),
-        ...List.filled(6, DayPart.evening),
-      ]);
+      expect(
+        [for (var h = 0; h < 24; h++) b.of(h)],
+        [
+          ...List.filled(6, DayPart.night),
+          ...List.filled(6, DayPart.morning),
+          ...List.filled(6, DayPart.day),
+          ...List.filled(6, DayPart.evening),
+        ],
+      );
       expect(b.of(24), DayPart.night);
     });
     test('configurable, incl. late night start', () {

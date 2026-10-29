@@ -23,7 +23,7 @@ final sleepTimerStateProvider = StreamProvider<SleepTimerState>((ref) async* {
 
 /// Listening context for the player chips; null hides the chips row.
 /// Overridden by the context integration.
-final listeningContextProvider = Provider<ListeningContext?>((ref) => null);
+final listeningContextProvider = Provider<PlayerContext?>((ref) => null);
 
 /// Mood badge text of the current track («тёмное · эпичное»); null hides it.
 final currentMoodLabelProvider = Provider<String?>((ref) => null);

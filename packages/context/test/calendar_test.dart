@@ -307,15 +307,20 @@ void main() {
 
     test('network failure, bad JSON, implausible data and missing ports → false', () async {
       expect(await CalendarProvider().updateFromNetwork(2027), isFalse);
-      expect(await CalendarProvider(http: FakeHttp((u) async => throw StateError('offline'))).updateFromNetwork(2027),
-          isFalse);
+      expect(
+        await CalendarProvider(http: FakeHttp((u) async => throw StateError('offline'))).updateFromNetwork(2027),
+        isFalse,
+      );
       expect(await CalendarProvider(http: FakeHttp((u) async => 'nope')).updateFromNetwork(2027), isFalse);
       // All days non-working → implausible.
       final allOff = jsonEncode({
         'year': 2027,
         'months': [
           for (var m = 1; m <= 12; m++)
-            {'month': m, 'days': [for (var d = 1; d <= DateTime.utc(2027, m + 1, 0).day; d++) '$d'].join(',')},
+            {
+              'month': m,
+              'days': [for (var d = 1; d <= DateTime.utc(2027, m + 1, 0).day; d++) '$d'].join(','),
+            },
         ],
       });
       final c = CalendarProvider(http: FakeHttp((u) async => allOff));

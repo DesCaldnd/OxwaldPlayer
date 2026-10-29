@@ -802,6 +802,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playerWeatherSnow => 'Снег';
 
   @override
+  String get playerWeatherPartlyCloudy => 'Облачно';
+
+  @override
+  String get playerWeatherFog => 'Туман';
+
+  @override
+  String get playerContextShortened => 'Сокращённый';
+
+  @override
+  String get playerPlaceHome => 'Дома';
+
+  @override
+  String get playerPlaceWork => 'На работе';
+
+  @override
+  String get playerPlaceOnTheRoad => 'В дороге';
+
+  @override
+  String get playerPlaceOtherCity => 'В другом городе';
+
+  @override
+  String get playerPlaceAbroad => 'За границей';
+
+  @override
+  String get playerOutputHeadphones => 'Наушники';
+
+  @override
+  String get playerOutputBluetoothSpeaker => 'Колонка';
+
+  @override
+  String get playerOutputCar => 'Машина';
+
+  @override
+  String get playerOutputSpeaker => 'Динамик';
+
+  @override
   String playerContextWeatherSigned(String condition, String temperature) {
     return '$condition, $temperature°';
   }

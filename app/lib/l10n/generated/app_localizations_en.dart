@@ -776,6 +776,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerWeatherSnow => 'Snow';
 
   @override
+  String get playerWeatherPartlyCloudy => 'Partly cloudy';
+
+  @override
+  String get playerWeatherFog => 'Fog';
+
+  @override
+  String get playerContextShortened => 'Short day';
+
+  @override
+  String get playerPlaceHome => 'At home';
+
+  @override
+  String get playerPlaceWork => 'At work';
+
+  @override
+  String get playerPlaceOnTheRoad => 'On the road';
+
+  @override
+  String get playerPlaceOtherCity => 'In another city';
+
+  @override
+  String get playerPlaceAbroad => 'Abroad';
+
+  @override
+  String get playerOutputHeadphones => 'Headphones';
+
+  @override
+  String get playerOutputBluetoothSpeaker => 'Speaker';
+
+  @override
+  String get playerOutputCar => 'Car';
+
+  @override
+  String get playerOutputSpeaker => 'Phone speaker';
+
+  @override
   String playerContextWeatherSigned(String condition, String temperature) {
     return '$condition, $temperature°';
   }
