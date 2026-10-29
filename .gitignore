@@ -13,3 +13,7 @@ local.properties
 /models/
 native/build*/
 dist/
+app/assets/models/*
+!app/assets/models/.gitkeep
+__pycache__/
+*.pyc
