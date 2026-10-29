@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/features/settings/settings_format.dart';
 import 'package:oxwald_app/features/settings/settings_screen.dart';
@@ -307,6 +308,47 @@ void main() {
     h.analysis.controller.add(const AnalysisProgress(done: 4830, total: 4830));
     await tester.pump();
     expect(find.textContaining(RegExp(r'4.830 / 4.830')), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testS('analysis log: summary line on the row, sheet with the journal, copy and clear', (tester) async {
+    h.analysis.initial = const AnalysisProgress(done: 1, total: 4);
+    String? clipboard;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await h.pump(tester);
+    await _show(tester, find.text('Журнал анализа'));
+    expect(find.text('Анализ: 120 треков, 1.42 с/трек, ошибок 2'), findsOneWidget);
+
+    await tester.tap(find.text('Журнал анализа'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<SelectableText>(find.byType(SelectableText)).data, contains('[worker.now] job_start: x'));
+
+    await tester.tap(find.text('Копировать'));
+    await tester.pump();
+    expect(clipboard, contains('job_start: x'));
+    expect(find.text('Журнал скопирован'), findsOneWidget);
+
+    await tester.tap(find.text('Очистить'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(h.analysis.clears, 1);
+    expect(find.textContaining('Журнал пуст'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testS('run now that throws shows a message instead of failing silently', (tester) async {
+    h.analysis.initial = const AnalysisProgress(done: 0, total: 4);
+    h.analysis.failRun = true;
+    await h.pump(tester);
+    await _show(tester, find.text('Запустить сейчас'));
+    await tester.tap(find.text('Запустить сейчас'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Не удалось запустить анализ'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
@@ -46,6 +47,9 @@ class FakeBackend implements OrtBackend {
   var delay = Duration.zero;
   Object? failAlways;
 
+  /// Provider lists whose session creation never completes (a hung native call).
+  final hangFor = <List<OrtExecutionProvider>>[];
+
   @override
   Future<OrtSessionHandle> createSession(
     String assetKey, {
@@ -53,6 +57,9 @@ class FakeBackend implements OrtBackend {
     required int intraOpThreads,
   }) async {
     await Future<void>.delayed(delay);
+    if (hangFor.any((f) => f.length == providers.length && f.first == providers.first)) {
+      await Completer<void>().future;
+    }
     if (failAlways != null) throw failAlways!;
     if (failFor.any((f) => f.length == providers.length && f.first == providers.first)) {
       throw StateError('xnnpack unsupported');
@@ -98,6 +105,7 @@ class FakePlatform extends FlutterOnnxruntimePlatform {
 }
 
 void main() {
+  onnxDiagnosticsTests();
   group('OnnxInferencePort', () {
     late FakeBackend backend;
     late OnnxInferencePort port;
@@ -291,6 +299,54 @@ void main() {
       expect(platform.released, ['in0']);
       await session.close();
       expect(platform.released.last, 'session:s1');
+    });
+  });
+}
+
+void onnxDiagnosticsTests() {
+  group('OnnxInferencePort diagnostics', () {
+    late FakeBackend backend;
+
+    setUp(() => backend = FakeBackend());
+
+    test('remembers why XNNPACK was rejected and describes the providers for the log', () async {
+      final port = OnnxInferencePort(backend);
+      backend.failFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
+      await port.load(spec('effnet', 'e.onnx'));
+      expect(port.fallbackReasons['effnet'], contains('xnnpack unsupported'));
+      expect(port.describeProviders(), allOf(contains('cpu×1'), contains('fell back to CPU: 1'), contains('effnet')));
+
+      backend.failFor.clear();
+      await port.load(spec('musicnn', 'm.onnx'));
+      expect(port.describeProviders(), contains('xnnpack+cpu×1'));
+      await port.close();
+      expect(port.fallbackReasons, isEmpty);
+      expect(port.describeProviders(), 'no models');
+    });
+
+    test('reports every model load and its time through onEvent', () async {
+      final events = <String>[];
+      final port = OnnxInferencePort(backend, onEvent: events.add);
+      await port.load(spec('effnet', 'e.onnx'));
+      expect(events.first, contains('loading effnet'));
+      expect(events.last, allOf(contains('effnet ready in'), contains('xnnpack+cpu')));
+    });
+
+    test('a session creation that never returns times out and falls back to CPU', () async {
+      final events = <String>[];
+      final port = OnnxInferencePort(backend, sessionTimeout: const Duration(milliseconds: 30), onEvent: events.add);
+      backend.hangFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
+      await port.load(spec('m', 'm.onnx'));
+      expect(port.loadedWith['m'], [OrtExecutionProvider.cpu]);
+      expect(port.fallbackReasons['m'], contains('TimeoutException'));
+      expect(events.any((e) => e.contains('retrying on CPU')), isTrue);
+    });
+
+    test('a CPU session that hangs fails the load instead of blocking forever', () async {
+      final port = OnnxInferencePort(backend, sessionTimeout: const Duration(milliseconds: 30));
+      backend.hangFor.add([OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu]);
+      backend.hangFor.add([OrtExecutionProvider.cpu]);
+      await expectLater(port.load(spec('m', 'm.onnx')), throwsA(isA<TimeoutException>()));
     });
   });
 }

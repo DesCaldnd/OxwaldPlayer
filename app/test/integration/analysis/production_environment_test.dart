@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/integration/analysis/analysis_models.dart';
+import 'package:oxwald_app/integration/analysis/analysis_runner.dart' show AnalyzerDiagnostics;
 import 'package:oxwald_app/integration/analysis/analysis_scheduler.dart' show analysisNotice;
 import 'package:oxwald_app/integration/analysis/background_entry.dart';
 import 'package:oxwald_app/integration/analysis/paths.dart';
@@ -28,6 +29,10 @@ class FakePathProvider extends PathProviderPlatform with MockPlatformInterfaceMi
 class RecordingNotifier implements ProgressNotifier {
   final updates = <(int, int)>[];
   var cleared = 0;
+  final indeterminates = <String>[];
+
+  @override
+  Future<void> indeterminate(String text) async => indeterminates.add(text);
 
   @override
   Future<void> update(int done, int total) async => updates.add((done, total));
@@ -111,6 +116,28 @@ void main() {
       expect(notifier.cleared, 1);
     });
 
+    test('the notification is indeterminate until the total is known, then determinate', () async {
+      final env = ProductionTaskEnvironment(notifier: notifier);
+      await env.reportProgress(const AnalysisRunProgress(done: 0, total: 0));
+      await env.reportProgress(const AnalysisRunProgress(done: 0, total: 600));
+      await env.reportProgress(const AnalysisRunProgress(done: 10, total: 600, phase: AnalysisPhase.fittingStyle));
+      expect(notifier.indeterminates, hasLength(2));
+      expect(notifier.updates, [(0, 600)]);
+    });
+
+    test('a failing WorkManager progress call still updates the notification', () async {
+      WorkmanagerPlatform.instance = _FailingProgressWorkmanager();
+      final env = ProductionTaskEnvironment(notifier: notifier);
+      await expectLater(env.reportProgress(const AnalysisRunProgress(done: 1, total: 5)), throwsStateError);
+      expect(notifier.updates, [(1, 5)]);
+    });
+
+    test('a failing notification does not fail the progress report', () async {
+      final env = ProductionTaskEnvironment(notifier: _ThrowingNotifier());
+      await env.reportProgress(const AnalysisRunProgress(done: 1, total: 5));
+      expect(wm.reported, hasLength(1));
+    });
+
     test('log and clock', () {
       final env = ProductionTaskEnvironment(notifier: notifier);
       final lines = <String>[];
@@ -125,6 +152,7 @@ void main() {
     test('creates the mood analyzer from the bundled manifest', () async {
       final analyzer = await ProductionTaskEnvironment(notifier: notifier).createAnalyzer();
       expect(analyzer.modelVer, startsWith('mood1-'));
+      expect((analyzer as AnalyzerDiagnostics).describe(), allOf(contains('EP: no models'), contains('mel:')));
     }, skip: modelsPresent ? false : 'run tool/fetch_models.sh');
 
     test('the WorkManager entry point registers the task handler without throwing', () async {
@@ -175,6 +203,32 @@ void main() {
       expect(platform['ongoing'], isTrue);
     });
 
+    test('indeterminate shows a bar without a value', () async {
+      await LocalProgressNotifier().indeterminate('Загрузка моделей…');
+      final args = Map<String, dynamic>.from(calls.last.arguments as Map);
+      expect(args['body'], 'Загрузка моделей…');
+      final platform = Map<String, dynamic>.from(args['platformSpecifics'] as Map);
+      expect(platform['indeterminate'], isTrue);
+      expect(platform['showProgress'], isTrue);
+    });
+
+    test('a failed initialisation is retried by the next update', () async {
+      var fail = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dexterous.com/flutter/local_notifications'),
+        (call) async {
+          calls.add(call);
+          if (call.method == 'initialize' && fail) throw PlatformException(code: 'x');
+          return call.method == 'initialize' ? true : null;
+        },
+      );
+      final n = LocalProgressNotifier();
+      await expectLater(n.update(1, 2), throwsA(isA<PlatformException>()));
+      fail = false;
+      await n.update(1, 2);
+      expect(calls.where((c) => c.method == 'initialize'), hasLength(2));
+    });
+
     test('an empty library still gives a valid bar; clear cancels the notification', () async {
       final n = LocalProgressNotifier();
       await n.update(0, 0);
@@ -186,6 +240,20 @@ void main() {
       expect(calls.last.method, 'cancel');
     });
   });
+}
+
+class _FailingProgressWorkmanager extends WorkmanagerPlatform {
+  @override
+  Future<void> reportProgress(Map<String, dynamic> progress) async => throw StateError('no worker');
+}
+
+class _ThrowingNotifier implements ProgressNotifier {
+  @override
+  Future<void> update(int done, int total) async => throw StateError('no notification permission');
+  @override
+  Future<void> indeterminate(String text) async => throw StateError('no notification permission');
+  @override
+  Future<void> clear() async {}
 }
 
 class _NoDecoder implements PcmDecoderPort {

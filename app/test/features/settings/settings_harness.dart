@@ -66,7 +66,23 @@ class FakeScanController implements ScanController {
   Future<({int tracks, int books})> libraryCounts() async => counts;
 }
 
-class FakeAnalysisController implements AnalysisController {
+class FakeAnalysisController implements AnalysisController, AnalysisDiagnostics {
+  String? debug = 'Анализ: 120 треков, 1.42 с/трек, ошибок 2';
+  String log = '2026-05-01 12:00:00.000 [worker.now] job_start: x';
+  int clears = 0;
+
+  @override
+  Future<String?> debugLine() async => debug;
+
+  @override
+  Future<String> logText() async => log;
+
+  @override
+  Future<void> clearLog() async {
+    clears++;
+    log = '';
+  }
+
   final controller = StreamController<AnalysisProgress>.broadcast(sync: true);
   AnalysisProgress? initial;
   int runs = 0;
@@ -77,8 +93,13 @@ class FakeAnalysisController implements AnalysisController {
     yield* controller.stream;
   }
 
+  bool failRun = false;
+
   @override
-  Future<void> runNow() async => runs++;
+  Future<void> runNow() async {
+    runs++;
+    if (failRun) throw StateError('cannot start');
+  }
 }
 
 class FakePermissions implements PermissionsPort {

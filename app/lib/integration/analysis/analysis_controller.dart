@@ -226,7 +226,7 @@ class MlAnalysisController implements ui.AnalysisController, ui.AnalysisDiagnost
   /// The worker announces itself with a `worker_start` journal entry as soon as it has opened the database; without it
   /// (and without any progress report) the job never got going.
   Future<void> _checkWorkerStarted(int pressedAt) async {
-    if (_disposed || !_running || _inProcess != null) return;
+    if (_disposed || _inProcess != null) return;
     try {
       final alive = _lastRun != null || await log.hasEvent('worker_start', sinceMs: pressedAt, sourcePrefix: 'worker');
       if (alive) return;

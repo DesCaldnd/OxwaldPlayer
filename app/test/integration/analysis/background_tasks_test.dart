@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/bootstrap/app_services.dart' as bootstrap;
+import 'package:oxwald_app/integration/analysis/analysis_log.dart';
 import 'package:oxwald_app/integration/analysis/analysis_models.dart';
 import 'package:oxwald_app/integration/analysis/analysis_runner.dart';
 import 'package:oxwald_app/integration/analysis/analysis_store.dart';
@@ -141,6 +142,50 @@ void main() {
     analyzer.initError = StateError('asset missing');
     expect(await runBackgroundTask(AnalysisTasks.periodic, env), isFalse);
     expect(env.finishedCalls, 1);
+  });
+
+  test('«run now» never asks for a retry: a retry would hide the failure in an invisible queued job', () async {
+    analyzer.initError = StateError('asset missing');
+    expect(await runBackgroundTask(AnalysisTasks.now, env), isTrue);
+    env.analyzerError = StateError('no models');
+    expect(await runBackgroundTask(AnalysisTasks.now, env), isTrue);
+    final log = await withDb((db) => AnalysisLog(db).entries());
+    expect(log.map((e) => e.kind), containsAll(['init_failed', 'worker_error', 'worker_end']));
+    expect(log.where((e) => e.kind == 'worker_end').last.message, contains('crashed'));
+    expect(log.first.source, 'worker.now');
+  });
+
+  test('the worker leaves its trail in the analysis log: start, models, tracks, end', () async {
+    await runBackgroundTask(AnalysisTasks.periodic, env, progressInterval: Duration.zero);
+    final log = await withDb((db) => AnalysisLog(db).entries());
+    expect(
+      log.map((e) => e.kind),
+      containsAllInOrder(['worker_start', 'job_start', 'models', 'queue', 'job_end', 'worker_end']),
+    );
+    expect(log.first.source, 'worker.periodic');
+    expect(log.first.message, contains(AnalysisTasks.periodic));
+    expect(log.last.message, contains('success'));
+  });
+
+  test('onWorkerStopped records why WorkManager stopped the worker and cancels the run', () async {
+    final started = Completer<void>();
+    final release = Completer<void>();
+    analyzer.hook = (path, d, call) async {
+      if (call == 1) {
+        started.complete();
+        await release.future;
+      }
+      return EmbedSuccess(fakeEmbedding(call), const [], const []);
+    };
+    final run = runBackgroundTask(AnalysisTasks.now, env, progressInterval: Duration.zero);
+    await started.future;
+    await onWorkerStopped(AnalysisTasks.now, 'timeout');
+    release.complete();
+    await run;
+    final log = await withDb((db) => AnalysisLog(db).entries());
+    expect(log.firstWhere((e) => e.kind == 'worker_stopped').message, contains('timeout'));
+    expect((await withDb((db) => AnalysisStore(db).lastRun()))!.cancelled, isTrue);
+    await onWorkerStopped(AnalysisTasks.now, 'again'); // no run: harmless
   });
 
   test('environment failures ask for a retry and are logged', () async {

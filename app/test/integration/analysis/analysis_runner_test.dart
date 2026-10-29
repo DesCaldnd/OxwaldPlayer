@@ -137,7 +137,7 @@ void main() {
       await pumpEventQueue();
       await sub.cancel();
 
-      final analyzing = events.where((e) => e.phase == AnalysisPhase.analyzing).toList();
+      final analyzing = events.where((e) => e.phase == AnalysisPhase.analyzing && e.total > 0).toList();
       expect(analyzing.first.done, 4);
       expect(analyzing.first.total, 5);
       expect(analyzing.any((e) => e.currentTitle == 'Title of /m/2.mp3'), isTrue);
@@ -289,7 +289,7 @@ void main() {
       };
       final stats = await makeRunner(micros: () => t).run();
       expect(stats.avgTrackMs, closeTo(1200, 0.001));
-      expect(logs.last, contains('avg 1200 ms/track'));
+      expect(logs.any((l) => l.contains('avg 1200 ms/track')), isTrue);
       final saved = (await AnalysisStore(db).lastRun())!;
       expect(saved.avgTrackMs, closeTo(1200, 0.001));
       expect(saved.debugLine, 'Анализ: 4 треков, 1.20 с/трек, ошибок 0');
@@ -497,7 +497,7 @@ void main() {
     );
     final r = AnalysisRunStats.decode(s.encode());
     expect(r.toJson(), s.toJson());
-    expect(r.debugLine, 'Анализ: 7 треков, 1.23 с/трек, ошибок 1, прерван');
+    expect(r.debugLine, 'Анализ: 7 треков, 1.23 с/трек, ошибок 1, прерван, ошибка: x');
     expect(s.toString(), s.debugLine);
 
     const p = AnalysisRunProgress(

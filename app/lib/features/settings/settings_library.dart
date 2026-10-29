@@ -11,6 +11,7 @@ import '../../ui/widgets/app_bottom_sheet.dart';
 import '../../ui/widgets/app_icon_button.dart';
 import '../../ui/widgets/section_header.dart';
 import '../../ui/widgets/setting_row.dart';
+import 'analysis_log_sheet.dart';
 import 'settings_format.dart';
 import 'settings_ports.dart';
 import 'settings_widgets.dart';
@@ -237,6 +238,20 @@ class AnalysisRow extends ConsumerStatefulWidget {
 class _AnalysisRowState extends ConsumerState<AnalysisRow> {
   late final AnalysisController _analysis = ref.read(analysisControllerProvider);
   late final Stream<AnalysisProgress> _stream = _analysis.watch();
+  late final AnalysisDiagnostics? _diagnostics = switch (_analysis) {
+    final AnalysisDiagnostics d => d,
+    _ => null,
+  };
+
+  Future<void> _runNow() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.settingsAnalysisLogStartFailed;
+    try {
+      await _analysis.runNow();
+    } catch (_) {
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -253,10 +268,7 @@ class _AnalysisRowState extends ConsumerState<AnalysisRow> {
           _ => counter,
         };
         final canRun = a != null && !a.running && a.done < a.total;
-        final button = AccentButton(
-          label: l.settingsRunNow,
-          onPressed: canRun ? () => unawaited(_analysis.runNow()) : null,
-        );
+        final button = AccentButton(label: l.settingsRunNow, onPressed: canRun ? _runNow : null);
         // Large fonts: the button goes under the label instead of squeezing it.
         final large = MediaQuery.textScalerOf(context).scale(10) > 13;
         return Padding(
@@ -272,10 +284,59 @@ class _AnalysisRowState extends ConsumerState<AnalysisRow> {
                   child: Align(alignment: AlignmentDirectional.centerStart, child: button),
                 ),
               InlineProgressBar(value: a?.fraction ?? 0, semanticsLabel: l.settingsMoodAnalysis),
+              if (_diagnostics != null) _LogRow(diagnostics: _diagnostics, refreshKey: (a?.running, a?.done)),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// «Журнал анализа» row: the last run's summary line (avg s/track, failures) as caption, opens [AnalysisLogSheet].
+class _LogRow extends StatefulWidget {
+  const _LogRow({required this.diagnostics, required this.refreshKey});
+
+  final AnalysisDiagnostics diagnostics;
+
+  /// Changes whenever the summary may have changed (run started/finished, counter moved).
+  final Object refreshKey;
+
+  @override
+  State<_LogRow> createState() => _LogRowState();
+}
+
+class _LogRowState extends State<_LogRow> {
+  String? _line;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(_LogRow old) {
+    super.didUpdateWidget(old);
+    if (old.refreshKey != widget.refreshKey) unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final line = await widget.diagnostics.debugLine();
+    if (mounted && line != _line) setState(() => _line = line);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SettingRow(
+      title: l.settingsAnalysisLogTitle,
+      caption: _line ?? l.settingsAnalysisLogNeverRun,
+      showChevron: true,
+      onTap: () => showAppBottomSheet<void>(
+        context: context,
+        builder: (_) => AnalysisLogSheet(diagnostics: widget.diagnostics),
+      ),
     );
   }
 }

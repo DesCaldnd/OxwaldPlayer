@@ -132,7 +132,28 @@ void main() {
       expect(f.reason, 'no fragment could be decoded');
       expect(f.fragmentFailures, hasLength(3));
       expect(f.toString(), contains('no fragment'));
+      expect(f.cause, isNotNull, reason: 'the first fragment error explains the failure');
+      expect(f.toString(), contains(f.fragmentFailures.first.error.toString()));
     }
+  });
+
+  test('embed measures where the time went (decode vs inference) for the analysis log', () async {
+    final dec = FakeDecoder((p, s, d) async {
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      return sinePcm(d);
+    });
+    final r = await embedder(dec, FakeInference(manifest)).embed('t', 60000) as EmbedSuccess;
+    expect(r.timings.decodeMs, greaterThanOrEqualTo(40), reason: '3 fragments x 15 ms');
+    expect(r.timings.inferMs, greaterThanOrEqualTo(0));
+    expect(r.timings.toString(), allOf(contains('decode'), contains('infer')));
+    final f =
+        await embedder(
+              FakeDecoder((p, s, d) => Future.error(Exception('io'))),
+              FakeInference(manifest),
+            ).embed('t', 60000)
+            as EmbedFailure;
+    expect(f.timings, isNotNull);
+    expect(embedder(dec, FakeInference(manifest)).melBackend, anyOf('native', 'dart'));
   });
 
   test('inference errors and malformed outputs become EmbedFailure', () async {
