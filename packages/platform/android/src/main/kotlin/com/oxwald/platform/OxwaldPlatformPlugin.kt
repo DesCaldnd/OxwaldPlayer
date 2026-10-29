@@ -164,7 +164,10 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
                 if (paths.isEmpty()) return result.success(emptyList<Any>())
                 ops.deleteFiles(paths, reply)
             }
-            "resolveUris" -> ops.resolveUris(call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>(), reply)
+            "resolveUris" -> {
+                val paths = call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>()
+                ops.resolveUris(paths, reply)
+            }
             else -> result.notImplemented()
         }
     }
