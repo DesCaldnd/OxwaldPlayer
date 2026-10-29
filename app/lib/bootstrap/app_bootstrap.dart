@@ -12,6 +12,7 @@ import '../features/player/background/mood_providers.dart';
 import '../features/settings/settings_ports.dart';
 import '../features/updates/update_checker.dart' show UpdateCheckStatus;
 import '../features/updates/update_providers.dart';
+import '../l10n/l10n.dart';
 import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
 import '../router/app_router.dart';
 import '../ui/theme/app_colors.dart';
@@ -159,13 +160,11 @@ class _OxwaldRootState extends State<OxwaldRoot> {
     if (ctx == null || !ctx.mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(ctx);
     final info = result.info;
-    final ru = Localizations.localeOf(ctx).languageCode == 'ru';
-    // TODO(l10n): move these strings to the ARB files.
+    final l = ctx.l10n;
     final text = switch (result.status) {
-      UpdateCheckStatus.available when info != null =>
-        ru ? 'Доступна версия ${info.version}' : 'Version ${info.version} is available',
-      UpdateCheckStatus.upToDate => ru ? 'Установлена последняя версия' : 'You have the latest version',
-      _ => ru ? 'Не удалось проверить обновления' : 'Could not check for updates',
+      UpdateCheckStatus.available when info != null => l.updateSnackAvailable(info.version),
+      UpdateCheckStatus.upToDate => l.updateSnackUpToDate,
+      _ => l.updateSnackFailed,
     };
     messenger?.showSnackBar(
       SnackBar(
@@ -173,7 +172,7 @@ class _OxwaldRootState extends State<OxwaldRoot> {
         action: info == null
             ? null
             : SnackBarAction(
-                label: ru ? 'Скачать' : 'Download',
+                label: l.updateDownload,
                 onPressed: () => unawaited(_container.read(urlOpenerProvider)(info.apkUrl)),
               ),
       ),

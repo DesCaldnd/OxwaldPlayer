@@ -1768,7 +1768,7 @@ abstract class AppLocalizations {
   /// No description provided for @timerEndOfTrack.
   ///
   /// In ru, this message translates to:
-  /// **'Конец трека'**
+  /// **'Конец трека / главы'**
   String get timerEndOfTrack;
 
   /// No description provided for @timerStopAfterTracks.
@@ -3265,7 +3265,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverSimilarTo.
   ///
   /// In ru, this message translates to:
-  /// **'Похоже на {artists}'**
+  /// **'Похоже на: {artists}'**
   String discoverSimilarTo(String artists);
 
   /// No description provided for @discoverDownload.
@@ -4347,6 +4347,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Обложка'**
   String get tagEditorCoverLabel;
+
+  /// No description provided for @transferFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папки с аудио'**
+  String get transferFolders;
+
+  /// No description provided for @transferShowQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать QR-код'**
+  String get transferShowQr;
+
+  /// No description provided for @transferPreparing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовим данные…'**
+  String get transferPreparing;
+
+  /// No description provided for @transferWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём новый телефон…'**
+  String get transferWaiting;
+
+  /// No description provided for @transferCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get transferCancel;
+
+  /// No description provided for @transferSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идёт передача'**
+  String get transferSending;
+
+  /// No description provided for @transferVerifying.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем данные…'**
+  String get transferVerifying;
+
+  /// No description provided for @transferImporting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переносим данные…'**
+  String get transferImporting;
+
+  /// No description provided for @transferSentDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово. Данные переданы на новый телефон.'**
+  String get transferSentDone;
+
+  /// No description provided for @transferSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл сохранён'**
+  String get transferSaved;
+
+  /// No description provided for @transferShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get transferShare;
+
+  /// No description provided for @transferRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get transferRetry;
+
+  /// No description provided for @transferScanHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на QR-код на старом телефоне'**
+  String get transferScanHint;
+
+  /// No description provided for @transferPickFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать файл (.oxbak)'**
+  String get transferPickFile;
+
+  /// No description provided for @transferReceiveFootnote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте «Отправить» на старом телефоне и отсканируйте код. Или выберите готовый файл .oxbak.'**
+  String get transferReceiveFootnote;
+
+  /// No description provided for @transferNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не найдены'**
+  String get transferNotFound;
+
+  /// No description provided for @transferDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get transferDone;
+
+  /// No description provided for @transferCameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите её в настройках или выберите файл.'**
+  String get transferCameraDenied;
+
+  /// No description provided for @transferAudioRestored.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировано аудиофайлов: {count}'**
+  String transferAudioRestored(int count);
+
+  /// No description provided for @transferAndMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'и ещё {count}'**
+  String transferAndMore(int count);
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version} — скачать'**
+  String updateAvailableTitle(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать'**
+  String get updateDownload;
+
+  /// No description provided for @updateSnackAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна версия {version}'**
+  String updateSnackAvailable(String version);
+
+  /// No description provided for @updateSnackUpToDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установлена последняя версия'**
+  String get updateSnackUpToDate;
+
+  /// No description provided for @updateSnackFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить обновления'**
+  String get updateSnackFailed;
+
+  /// No description provided for @meStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get meStats;
+
+  /// No description provided for @meEqualizer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эквалайзер'**
+  String get meEqualizer;
 }
 
 class _AppLocalizationsDelegate

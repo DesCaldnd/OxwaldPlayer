@@ -62,10 +62,7 @@ void main() {
     final l = await loadL10n('ru');
     final summary = l.musicSummary(l.commonTracks(4830), 312);
     expect(summary.replaceAll(' ', ' '), '4 830 треков · 312 ч');
-    expect(
-      l.commonMetaJoin(l.commonAlbums(3), l.commonTracks(41)),
-      '3 альбома · 41 трек',
-    );
+    expect(l.commonMetaJoin(l.commonAlbums(3), l.commonTracks(41)), '3 альбома · 41 трек');
   });
 
   testWidgets('context.l10n resolves inside the tree', (tester) async {

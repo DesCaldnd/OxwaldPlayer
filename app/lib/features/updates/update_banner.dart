@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import 'update_checker.dart';
 import 'update_providers.dart';
 
 /// «Доступна версия 1.3 — скачать»; hidden when there is no update. Tapping opens the APK URL.
-/// Strings are passed in by the host (l10n lives in the integration layer); defaults are Russian.
+/// Strings default to the l10n ones; hosts may override them.
 class UpdateBanner extends ConsumerStatefulWidget {
-  const UpdateBanner({super.key, this.titleBuilder, this.actionLabel = 'Скачать'});
+  const UpdateBanner({super.key, this.titleBuilder, this.actionLabel});
 
   final String Function(String version)? titleBuilder;
-  final String actionLabel;
+  final String? actionLabel;
 
   @override
   ConsumerState<UpdateBanner> createState() => _UpdateBannerState();
@@ -25,14 +26,12 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
     if (info == null || _dismissed) return const SizedBox.shrink();
     return UpdateBannerView(
       info: info,
-      title: (widget.titleBuilder ?? defaultTitle)(info.version),
-      actionLabel: widget.actionLabel,
+      title: (widget.titleBuilder ?? context.l10n.updateAvailableTitle)(info.version),
+      actionLabel: widget.actionLabel ?? context.l10n.updateDownload,
       onDownload: () => ref.read(urlOpenerProvider)(info.apkUrl),
       onDismiss: () => setState(() => _dismissed = true),
     );
   }
-
-  static String defaultTitle(String v) => 'Доступна версия $v — скачать';
 }
 
 class UpdateBannerView extends StatelessWidget {

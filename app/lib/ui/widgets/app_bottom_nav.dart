@@ -5,11 +5,7 @@ import '../theme/app_theme.dart';
 /// One destination of [AppBottomNav].
 @immutable
 class AppNavItem {
-  const AppNavItem({
-    required this.icon,
-    required this.label,
-    IconData? activeIcon,
-  }) : activeIcon = activeIcon ?? icon;
+  const AppNavItem({required this.icon, required this.label, IconData? activeIcon}) : activeIcon = activeIcon ?? icon;
 
   final IconData icon;
   final IconData activeIcon;
@@ -47,27 +43,19 @@ class AppBottomNav extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: t.bg,
-          border: showTopBorder
-              ? Border(top: BorderSide(color: t.navBorder))
-              : null,
+          border: showTopBorder ? Border(top: BorderSide(color: t.navBorder)) : null,
         ),
         child: SafeArea(
           top: false,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppSizes.bottomNavHeight,
-            ),
+            constraints: const BoxConstraints(minHeight: AppSizes.bottomNavHeight),
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.s6),
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++)
                     Expanded(
-                      child: _NavButton(
-                        item: items[i],
-                        active: i == currentIndex,
-                        onTap: () => onSelected(i),
-                      ),
+                      child: _NavButton(item: items[i], active: i == currentIndex, onTap: () => onSelected(i)),
                     ),
                 ],
               ),
@@ -80,11 +68,7 @@ class AppBottomNav extends StatelessWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({
-    required this.item,
-    required this.active,
-    required this.onTap,
-  });
+  const _NavButton({required this.item, required this.active, required this.onTap});
 
   final AppNavItem item;
   final bool active;
@@ -105,19 +89,12 @@ class _NavButton extends StatelessWidget {
         containedInkWell: false,
         radius: 36,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: 56,
-            minHeight: AppSizes.bottomNavHeight - AppSpacing.s6,
-          ),
+          constraints: const BoxConstraints(minWidth: 56, minHeight: AppSizes.bottomNavHeight - AppSpacing.s6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                active ? item.activeIcon : item.icon,
-                size: AppSizes.iconL,
-                color: color,
-              ),
+              Icon(active ? item.activeIcon : item.icon, size: AppSizes.iconL, color: color),
               const SizedBox(height: AppSpacing.s4),
               // Labels are capped at 1.3× so five fit side by side; the
               // full label is still announced by TalkBack.
@@ -128,11 +105,7 @@ class _NavButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,
-                  style:
-                      (active
-                              ? AppTypography.navLabelActive
-                              : AppTypography.navLabel)
-                          .copyWith(color: color),
+                  style: (active ? AppTypography.navLabelActive : AppTypography.navLabel).copyWith(color: color),
                 ),
               ),
             ],

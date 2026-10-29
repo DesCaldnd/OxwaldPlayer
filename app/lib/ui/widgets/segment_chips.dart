@@ -11,12 +11,7 @@ class SegmentChips extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.semanticLabel,
-    this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.gutter,
-      AppSpacing.s12,
-      AppSpacing.gutter,
-      0,
-    ),
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s12, AppSpacing.gutter, 0),
   });
 
   /// Chip labels.
@@ -48,11 +43,7 @@ class SegmentChips extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++) ...[
               if (i > 0) const SizedBox(width: AppSpacing.chipGap),
-              _SegmentChip(
-                label: labels[i],
-                selected: i == selectedIndex,
-                onTap: () => onSelected(i),
-              ),
+              _SegmentChip(label: labels[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
             ],
           ],
         ),
@@ -62,11 +53,7 @@ class SegmentChips extends StatelessWidget {
 }
 
 class _SegmentChip extends StatelessWidget {
-  const _SegmentChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+  const _SegmentChip({required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -86,27 +73,18 @@ class _SegmentChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppSizes.segmentChipHeight,
-            ),
+            constraints: const BoxConstraints(minHeight: AppSizes.segmentChipHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.s16,
-                vertical: AppSpacing.s4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s4),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
                 child: Text(
                   label,
                   maxLines: 1,
-                  style:
-                      (selected
-                              ? AppTypography.chipSelected
-                              : AppTypography.chip)
-                          .copyWith(
-                            color: selected ? t.textOnLight : t.textPrimary,
-                          ),
+                  style: (selected ? AppTypography.chipSelected : AppTypography.chip).copyWith(
+                    color: selected ? t.textOnLight : t.textPrimary,
+                  ),
                 ),
               ),
             ),

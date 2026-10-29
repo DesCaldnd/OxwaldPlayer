@@ -230,7 +230,7 @@ void main() {
       expect(find.text('МОЖНО СКАЧАТЬ ЛЕГАЛЬНО'), findsOneWidget);
       expect(find.text('Береговая линия'), findsOneWidget);
       expect(find.text('Солёный Ветер · альбом · 9 треков'), findsOneWidget);
-      expect(find.text('Похоже на Тихий Порт и Серый Шёлк'), findsOneWidget);
+      expect(find.text('Похоже на: Тихий Порт, Серый Шёлк'), findsOneWidget);
       expect(find.text('Jamendo · CC BY-SA'), findsOneWidget);
       expect(find.text('Нетлейбл «Полынь» · трек'), findsOneWidget);
       expect(find.text('Слушают вместе с Северный Свет'), findsWidgets);

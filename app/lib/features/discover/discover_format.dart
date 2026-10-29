@@ -1,7 +1,7 @@
 import '../../domain/discover.dart';
 import '../../l10n/l10n.dart';
 
-/// «Похоже на A и B», «У вас 2 из 5 альбомов», …
+/// «Похоже на: A, B», «У вас 2 из 5 альбомов», …
 String reasonText(AppLocalizations l10n, DiscoverReason r) => switch (r.kind) {
   DiscoverReasonKind.similarTo => l10n.discoverSimilarTo(_joinNames(l10n, r.names)),
   DiscoverReasonKind.haveAlbums => l10n.discoverReasonHaveAlbums(r.owned, r.total),
@@ -10,8 +10,8 @@ String reasonText(AppLocalizations l10n, DiscoverReason r) => switch (r.kind) {
   DiscoverReasonKind.earlyAlbum => l10n.discoverReasonEarlyAlbum,
 };
 
-String _joinNames(AppLocalizations l10n, List<String> names) =>
-    names.length < 2 ? names.join() : '${names[0]} ${l10n.localeName == 'ru' ? 'и' : 'and'} ${names[1]}';
+/// Names are listed with commas (no conjunction), so no case inflection is needed in any language.
+String _joinNames(AppLocalizations l10n, List<String> names) => names.take(2).join(', ');
 
 /// Tile title: «Исполнитель: X», or «Артист — «Альбом» (2020)» / «(сингл, 2025)».
 String suggestionTitle(AppLocalizations l10n, DiscoverItem item) {

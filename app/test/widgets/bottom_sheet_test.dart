@@ -6,9 +6,7 @@ import 'package:oxwald_app/ui/widgets/widgets.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('AppBottomSheet has 24 radius, grabber and title', (
-    tester,
-  ) async {
+  testWidgets('AppBottomSheet has 24 radius, grabber and title', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpApp(
       tester,
@@ -21,22 +19,11 @@ void main() {
     expect(tester.getSize(find.byType(SheetGrabber)), const Size(40, 4));
     expect(find.text('body'), findsOneWidget);
     final material = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(AppBottomSheet),
-            matching: find.byType(Material),
-          )
-          .first,
+      find.descendant(of: find.byType(AppBottomSheet), matching: find.byType(Material)).first,
     );
     expect(material.color, AppColors.sheet);
-    expect(
-      (material.shape! as RoundedRectangleBorder).borderRadius,
-      AppRadii.sheet,
-    );
-    expect(
-      tester.getSemantics(find.text('Таймер сна')),
-      isSemantics(isHeader: true),
-    );
+    expect((material.shape! as RoundedRectangleBorder).borderRadius, AppRadii.sheet);
+    expect(tester.getSemantics(find.text('Таймер сна')), isSemantics(isHeader: true));
     handle.dispose();
   });
 
@@ -47,11 +34,7 @@ void main() {
         builder: (context) => TextButton(
           onPressed: () => showAppBottomSheet<void>(
             context: context,
-            builder: (_) => const AppBottomSheet(
-              title: 'Скорость',
-              titleCentered: true,
-              child: Text('content'),
-            ),
+            builder: (_) => const AppBottomSheet(title: 'Скорость', titleCentered: true, child: Text('content')),
           ),
           child: const Text('open'),
         ),
@@ -60,13 +43,8 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('content'), findsOneWidget);
-    final barrier = tester
-        .widgetList<ModalBarrier>(find.byType(ModalBarrier))
-        .last;
+    final barrier = tester.widgetList<ModalBarrier>(find.byType(ModalBarrier)).last;
     expect(barrier.color, AppColors.scrim);
-    expect(
-      tester.widget<Text>(find.text('Скорость')).textAlign,
-      TextAlign.center,
-    );
+    expect(tester.widget<Text>(find.text('Скорость')).textAlign, TextAlign.center);
   });
 }

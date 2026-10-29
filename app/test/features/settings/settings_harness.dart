@@ -13,7 +13,6 @@ import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/onboarding/onboarding_screen.dart';
 import 'package:oxwald_app/features/settings/me_tab_placeholder.dart';
 import 'package:oxwald_app/features/settings/settings_screen.dart';
-import 'package:oxwald_app/features/settings/transfer_stub_screen.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
 import 'package:oxwald_data/oxwald_data.dart';
@@ -187,7 +186,10 @@ class SettingsHarness {
         ),
         GoRoute(path: '/me-tab', builder: (_, _) => const MeTabPlaceholder()),
         GoRoute(path: SettingsScreen.location, builder: (_, _) => const SettingsScreen()),
-        GoRoute(path: SettingsScreen.transferLocation, builder: (_, _) => const TransferStubScreen()),
+        GoRoute(
+          path: SettingsScreen.transferLocation,
+          builder: (_, _) => const Scaffold(body: Text('TRANSFER')),
+        ),
         GoRoute(path: OnboardingScreen.location, builder: (_, _) => const OnboardingScreen()),
       ],
     );

@@ -49,14 +49,8 @@ class CoverArt extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: AppRadii.all(radius),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: gradient,
-            ),
-            image: image == null
-                ? null
-                : DecorationImage(image: image!, fit: BoxFit.cover),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
+            image: image == null ? null : DecorationImage(image: image!, fit: BoxFit.cover),
           ),
         ),
       ),

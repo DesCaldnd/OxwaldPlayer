@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oxwald_app/domain/lyrics.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/lyrics/lyrics_providers.dart';
+import 'package:oxwald_app/features/player/background/mood_providers.dart';
 import 'package:oxwald_app/features/lyrics/lyrics_screen.dart';
 import 'package:oxwald_app/features/player/player_screen.dart';
 import 'package:oxwald_app/l10n/l10n.dart';
@@ -199,7 +200,11 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [playbackProvider.overrideWithValue(playback), lyricsRepositoryProvider.overrideWithValue(repo)],
+          overrides: [
+            playbackProvider.overrideWithValue(playback),
+            lyricsRepositoryProvider.overrideWithValue(repo),
+            moodBackgroundSettingsProvider.overrideWith(StaticMoodSettings.new),
+          ],
           child: MaterialApp.router(
             routerConfig: router,
             locale: const Locale('ru'),

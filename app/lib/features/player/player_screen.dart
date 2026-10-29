@@ -109,9 +109,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           if (found?.result == null) {
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               SnackBar(
-                content: Text(
-                  found?.status == LyricsLookupStatus.failed ? l10n.lyricsOffline : l10n.lyricsNotFound,
-                ),
+                content: Text(found?.status == LyricsLookupStatus.failed ? l10n.lyricsOffline : l10n.lyricsNotFound),
               ),
             );
             return;

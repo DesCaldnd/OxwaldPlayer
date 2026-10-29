@@ -117,10 +117,18 @@ class MlAnalysisController implements ui.AnalysisController {
     } catch (_) {
       return _state; // database closed / plugin not ready: keep the last known state
     }
-    final s = ui.AnalysisProgress(done: done, total: total < done ? done : total, running: _running, waitingForCharger: waiting);
+    final s = ui.AnalysisProgress(
+      done: done,
+      total: total < done ? done : total,
+      running: _running,
+      waitingForCharger: waiting,
+    );
     if (_disposed) return s;
     final changed =
-        s.done != _state.done || s.total != _state.total || s.running != _state.running || s.waitingForCharger != _state.waitingForCharger;
+        s.done != _state.done ||
+        s.total != _state.total ||
+        s.running != _state.running ||
+        s.waitingForCharger != _state.waitingForCharger;
     _state = s;
     if (changed) _changes.add(s);
     return s;

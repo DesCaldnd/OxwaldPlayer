@@ -52,10 +52,7 @@ void main() {
       expect(AppColors.like, const Color(0xFFFF8FA3));
       expect(AppColors.danger, const Color(0xFFFF9AAA));
       expect(AppColors.folder, const Color(0xFFE2B86B));
-      expect(AppColors.miniPlayerGradient, const [
-        Color(0xFF2B2546),
-        Color(0xFF1E2A3A),
-      ]);
+      expect(AppColors.miniPlayerGradient, const [Color(0xFF2B2546), Color(0xFF1E2A3A)]);
     });
 
     test('translucent tokens have design alphas', () {
@@ -93,10 +90,7 @@ void main() {
 
     test('text styles use Onest, tab title uses Unbounded', () {
       expect(theme.textTheme.bodyLarge!.fontFamily, AppTypography.onest);
-      expect(
-        theme.textTheme.displayMedium!.fontFamily,
-        AppTypography.unbounded,
-      );
+      expect(theme.textTheme.displayMedium!.fontFamily, AppTypography.unbounded);
       expect(theme.textTheme.displayMedium!.fontSize, 26);
       expect(theme.textTheme.displayMedium!.fontWeight, FontWeight.w600);
       expect(AppTypography.tabTitle.letterSpacing, -0.5);
@@ -104,9 +98,7 @@ void main() {
       expect(AppTypography.listTitle.fontSize, 15);
       expect(AppTypography.overline.fontWeight, FontWeight.w600);
       expect(AppTypography.caption.height, 1.45);
-      expect(AppTypography.badge.fontVariations, [
-        const FontVariation('wght', 600),
-      ]);
+      expect(AppTypography.badge.fontVariations, [const FontVariation('wght', 600)]);
     });
 
     test('switch and slider states resolve to tokens', () {
@@ -127,24 +119,15 @@ void main() {
       expect(theme.brightness, Brightness.light);
       expect(tokens, same(OxwaldTokens.light));
       expect(theme.scaffoldBackgroundColor, AppColors.lightBg);
-      expect(
-        tokens.textPrimary.computeLuminance(),
-        lessThan(tokens.bg.computeLuminance()),
-      );
+      expect(tokens.textPrimary.computeLuminance(), lessThan(tokens.bg.computeLuminance()));
     });
   });
 
   group('dynamic colour', () {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: Colors.green,
-      brightness: Brightness.dark,
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.green, brightness: Brightness.dark);
 
     test('overrides the accent when enabled and supplied', () {
-      final theme = buildDarkTheme(
-        dynamicScheme: scheme,
-        useDynamicColor: true,
-      );
+      final theme = buildDarkTheme(dynamicScheme: scheme, useDynamicColor: true);
       final tokens = theme.extension<OxwaldTokens>()!;
       expect(theme.colorScheme.primary, scheme.primary);
       expect(tokens.accent, scheme.primary);
@@ -157,14 +140,8 @@ void main() {
     });
 
     test('ignored when flag is off or scheme is null', () {
-      expect(
-        buildDarkTheme(dynamicScheme: scheme).colorScheme.primary,
-        AppColors.accent,
-      );
-      expect(
-        buildDarkTheme(useDynamicColor: true).colorScheme.primary,
-        AppColors.accent,
-      );
+      expect(buildDarkTheme(dynamicScheme: scheme).colorScheme.primary, AppColors.accent);
+      expect(buildDarkTheme(useDynamicColor: true).colorScheme.primary, AppColors.accent);
       final light = buildLightTheme(
         dynamicScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useDynamicColor: true,
@@ -215,10 +192,7 @@ void main() {
     expect(AppSizes.bottomNavHeight, 72);
     expect(AppSizes.miniPlayerHeight, 64);
     expect(AppSizes.trackRow, 60);
-    expect(
-      AppRadii.sheet,
-      const BorderRadius.vertical(top: Radius.circular(24)),
-    );
+    expect(AppRadii.sheet, const BorderRadius.vertical(top: Radius.circular(24)));
     expect(AppRadii.all(14), BorderRadius.circular(14));
   });
 }

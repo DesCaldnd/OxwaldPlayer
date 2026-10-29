@@ -1201,7 +1201,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timerMinutesUnit => 'мин';
 
   @override
-  String get timerEndOfTrack => 'Конец трека';
+  String get timerEndOfTrack => 'Конец трека / главы';
 
   @override
   String get timerStopAfterTracks => 'По трекам: остановить после';
@@ -2178,7 +2178,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String discoverSimilarTo(String artists) {
-    return 'Похоже на $artists';
+    return 'Похоже на: $artists';
   }
 
   @override
@@ -2832,4 +2832,95 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tagEditorCoverLabel => 'Обложка';
+
+  @override
+  String get transferFolders => 'Папки с аудио';
+
+  @override
+  String get transferShowQr => 'Показать QR-код';
+
+  @override
+  String get transferPreparing => 'Готовим данные…';
+
+  @override
+  String get transferWaiting => 'Ждём новый телефон…';
+
+  @override
+  String get transferCancel => 'Отмена';
+
+  @override
+  String get transferSending => 'Идёт передача';
+
+  @override
+  String get transferVerifying => 'Проверяем данные…';
+
+  @override
+  String get transferImporting => 'Переносим данные…';
+
+  @override
+  String get transferSentDone => 'Готово. Данные переданы на новый телефон.';
+
+  @override
+  String get transferSaved => 'Файл сохранён';
+
+  @override
+  String get transferShare => 'Поделиться';
+
+  @override
+  String get transferRetry => 'Повторить';
+
+  @override
+  String get transferScanHint => 'Наведите камеру на QR-код на старом телефоне';
+
+  @override
+  String get transferPickFile => 'Выбрать файл (.oxbak)';
+
+  @override
+  String get transferReceiveFootnote =>
+      'Откройте «Отправить» на старом телефоне и отсканируйте код. Или выберите готовый файл .oxbak.';
+
+  @override
+  String get transferNotFound => 'Не найдены';
+
+  @override
+  String get transferDone => 'Готово';
+
+  @override
+  String get transferCameraDenied =>
+      'Нет доступа к камере. Разрешите её в настройках или выберите файл.';
+
+  @override
+  String transferAudioRestored(int count) {
+    return 'Скопировано аудиофайлов: $count';
+  }
+
+  @override
+  String transferAndMore(int count) {
+    return 'и ещё $count';
+  }
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Доступна версия $version — скачать';
+  }
+
+  @override
+  String get updateDownload => 'Скачать';
+
+  @override
+  String updateSnackAvailable(String version) {
+    return 'Доступна версия $version';
+  }
+
+  @override
+  String get updateSnackUpToDate => 'Установлена последняя версия';
+
+  @override
+  String get updateSnackFailed => 'Не удалось проверить обновления';
+
+  @override
+  String get meStats => 'Статистика';
+
+  @override
+  String get meEqualizer => 'Эквалайзер';
 }

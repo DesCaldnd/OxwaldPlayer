@@ -45,7 +45,12 @@ abstract interface class PlaybackFacade {
   Stream<PlaybackSnapshot> get snapshots;
   PlaybackSnapshot get snapshot;
 
-  Future<void> playTracks(List<int> trackIds, {int startIndex = 0, PlaySource source = PlaySource.library, String? label});
+  Future<void> playTracks(
+    List<int> trackIds, {
+    int startIndex = 0,
+    PlaySource source = PlaySource.library,
+    String? label,
+  });
   Future<void> playNext(List<int> trackIds);
   Future<void> addToEnd(List<int> trackIds);
   Future<void> playPause();

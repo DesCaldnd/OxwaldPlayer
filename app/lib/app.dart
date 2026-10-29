@@ -34,14 +34,8 @@ class OxwaldApp extends ConsumerWidget {
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
-      theme: buildLightTheme(
-        dynamicScheme: dynamicLightScheme,
-        useDynamicColor: useDynamicColor,
-      ),
-      darkTheme: buildDarkTheme(
-        dynamicScheme: dynamicDarkScheme,
-        useDynamicColor: useDynamicColor,
-      ),
+      theme: buildLightTheme(dynamicScheme: dynamicLightScheme, useDynamicColor: useDynamicColor),
+      darkTheme: buildDarkTheme(dynamicScheme: dynamicDarkScheme, useDynamicColor: useDynamicColor),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

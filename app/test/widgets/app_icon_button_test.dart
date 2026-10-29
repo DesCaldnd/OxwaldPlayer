@@ -5,19 +5,13 @@ import 'package:oxwald_app/ui/widgets/widgets.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('has TalkBack label, 44×44 target and calls back', (
-    tester,
-  ) async {
+  testWidgets('has TalkBack label, 44×44 target and calls back', (tester) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
     await pumpApp(
       tester,
       Center(
-        child: AppIconButton(
-          icon: Icons.search,
-          semanticLabel: 'Поиск',
-          onPressed: () => taps++,
-        ),
+        child: AppIconButton(icon: Icons.search, semanticLabel: 'Поиск', onPressed: () => taps++),
       ),
     );
     expect(tester.getSize(find.byType(IconButton)), const Size(44, 44));
@@ -37,9 +31,6 @@ void main() {
         child: AppIconButton(icon: Icons.search, semanticLabel: 'x'),
       ),
     );
-    expect(
-      tester.widget<IconButton>(find.byType(IconButton)).onPressed,
-      isNull,
-    );
+    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNull);
   });
 }

@@ -228,24 +228,13 @@ abstract final class AppColors {
   static const Color lightFolder = Color(0xFFB8862A);
 
   /// Mini-player background gradient (100°).
-  static const List<Color> miniPlayerGradient = [
-    Color(0xFF2B2546),
-    Color(0xFF1E2A3A),
-  ];
+  static const List<Color> miniPlayerGradient = [Color(0xFF2B2546), Color(0xFF1E2A3A)];
 
   /// Default player ambient blob colours c1, c2, c3.
-  static const List<Color> ambientBlobs = [
-    Color(0xFF5A45C8),
-    Color(0xFF1F5C7A),
-    Color(0xFF7A3E8F),
-  ];
+  static const List<Color> ambientBlobs = [Color(0xFF5A45C8), Color(0xFF1F5C7A), Color(0xFF7A3E8F)];
 
   /// Alternative c1 blob colours.
-  static const List<Color> ambientAlternatives = [
-    Color(0xFFE07A3F),
-    Color(0xFF2F9C8E),
-    Color(0xFFC2364A),
-  ];
+  static const List<Color> ambientAlternatives = [Color(0xFFE07A3F), Color(0xFF2F9C8E), Color(0xFFC2364A)];
 
   /// Mood-map dots / mood accents: accent, amber, teal, like.
   static const List<Color> moodAccents = [accent, amber, teal, like];
@@ -267,12 +256,6 @@ abstract final class AppColors {
 
   /// Smart playlist gradients.
   static const List<Color> smartLiked = [Color(0xFFFF7A90), Color(0xFF7A2E4F)];
-  static const List<Color> smartEvening = [
-    Color(0xFF6E6A8F),
-    Color(0xFF1F3A5C),
-  ];
-  static const List<Color> smartUnplayed = [
-    Color(0xFFFFB86B),
-    Color(0xFF8A4A1E),
-  ];
+  static const List<Color> smartEvening = [Color(0xFF6E6A8F), Color(0xFF1F3A5C)];
+  static const List<Color> smartUnplayed = [Color(0xFFFFB86B), Color(0xFF8A4A1E)];
 }

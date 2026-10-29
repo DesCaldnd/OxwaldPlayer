@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/features/settings/settings_ports.dart' as ui;
 import 'package:oxwald_app/integration/analysis/analysis_controller.dart';
@@ -130,7 +129,10 @@ void main() {
     expect(states.last.running, isTrue);
 
     await analyse([ids[2]]);
-    port.listener!(AnalysisTasks.nowUnique, const AnalysisRunProgress(done: 3, total: 3, phase: AnalysisPhase.done).toJson());
+    port.listener!(
+      AnalysisTasks.nowUnique,
+      const AnalysisRunProgress(done: 3, total: 3, phase: AnalysisPhase.done).toJson(),
+    );
     await pumpEventQueue();
     expect(c.running, isFalse);
     expect(states.last.done, 3);

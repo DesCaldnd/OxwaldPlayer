@@ -39,9 +39,9 @@ class LocalProgressNotifier implements ProgressNotifier {
   final ForegroundNotice notice;
   Future<void>? _init;
 
-  Future<void> _ensureInit() => _init ??= _plugin.initialize(
-    settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
-  ).then((_) {});
+  Future<void> _ensureInit() => _init ??= _plugin
+      .initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')))
+      .then((_) {});
 
   @override
   Future<void> update(int done, int total) async {

@@ -66,7 +66,8 @@ class AnalysisStore {
     await _s.setString(pcaMetaKey, jsonEncode(meta.toJson()));
   });
 
-  Future<void> markPcaBackfilled(PcaMeta meta) => _s.setString(pcaMetaKey, jsonEncode(meta.copyWith(backfilled: true).toJson()));
+  Future<void> markPcaBackfilled(PcaMeta meta) =>
+      _s.setString(pcaMetaKey, jsonEncode(meta.copyWith(backfilled: true).toJson()));
 
   // ---------------------------------------------------------------- failures
 
@@ -88,7 +89,10 @@ class AnalysisStore {
     failuresKey,
     jsonEncode({
       'modelVer': modelVer,
-      'counts': {for (final e in counts.entries) if (e.value > 0) '${e.key}': e.value},
+      'counts': {
+        for (final e in counts.entries)
+          if (e.value > 0) '${e.key}': e.value,
+      },
     }),
   );
 
@@ -154,8 +158,12 @@ class PcaMeta {
   /// All stored style blobs were re-projected with this PCA.
   final bool backfilled;
 
-  PcaMeta copyWith({bool? backfilled}) =>
-      PcaMeta(modelVer: modelVer, fittedOnCount: fittedOnCount, fittedAt: fittedAt, backfilled: backfilled ?? this.backfilled);
+  PcaMeta copyWith({bool? backfilled}) => PcaMeta(
+    modelVer: modelVer,
+    fittedOnCount: fittedOnCount,
+    fittedAt: fittedAt,
+    backfilled: backfilled ?? this.backfilled,
+  );
 
   Map<String, Object?> toJson() => {
     'modelVer': modelVer,

@@ -12,12 +12,7 @@ void main() {
     int? tapped;
     await pumpApp(
       tester,
-      SegmentChips(
-        labels: labels,
-        selectedIndex: 0,
-        onSelected: (i) => tapped = i,
-        semanticLabel: 'Группировка',
-      ),
+      SegmentChips(labels: labels, selectedIndex: 0, onSelected: (i) => tapped = i, semanticLabel: 'Группировка'),
     );
     for (final l in labels) {
       expect(find.text(l), findsOneWidget);
@@ -28,10 +23,7 @@ void main() {
 
   testWidgets('selected chip is inverted and marked selected', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(
-      tester,
-      SegmentChips(labels: labels, selectedIndex: 2, onSelected: (_) {}),
-    );
+    await pumpApp(tester, SegmentChips(labels: labels, selectedIndex: 2, onSelected: (_) {}));
     final selectedText = tester.widget<Text>(find.text('Исполнители'));
     expect(selectedText.style!.color, AppColors.textOnLight);
     final other = tester.widget<Text>(find.text('Все'));
@@ -53,15 +45,8 @@ void main() {
   });
 
   testWidgets('chips are at least 36 high', (tester) async {
-    await pumpApp(
-      tester,
-      SegmentChips(labels: labels, selectedIndex: 0, onSelected: (_) {}),
-    );
-    final size = tester.getSize(
-      find
-          .ancestor(of: find.text('Все'), matching: find.byType(Material))
-          .first,
-    );
+    await pumpApp(tester, SegmentChips(labels: labels, selectedIndex: 0, onSelected: (_) {}));
+    final size = tester.getSize(find.ancestor(of: find.text('Все'), matching: find.byType(Material)).first);
     expect(size.height, greaterThanOrEqualTo(AppSizes.segmentChipHeight));
   });
 }

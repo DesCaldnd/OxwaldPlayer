@@ -24,13 +24,8 @@ void main() {
     );
     expect(find.text('Пепел над городом'), findsOneWidget);
     expect(find.text('Северный Свет · Новое для вас'), findsOneWidget);
-    expect(
-      tester.getSize(find.byType(MiniPlayer)).height,
-      AppSizes.miniPlayerHeight,
-    );
-    final bar = tester.widget<FractionallySizedBox>(
-      find.byKey(const ValueKey('miniPlayerProgress')),
-    );
+    expect(tester.getSize(find.byType(MiniPlayer)).height, AppSizes.miniPlayerHeight);
+    final bar = tester.widget<FractionallySizedBox>(find.byKey(const ValueKey('miniPlayerProgress')));
     expect(bar.widthFactor, 0.4);
     expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
   });
@@ -41,12 +36,7 @@ void main() {
       tester,
       Align(
         alignment: Alignment.bottomCenter,
-        child: MiniPlayer(
-          viewModel: _vm,
-          onTap: () => taps++,
-          onPlayPause: () => plays++,
-          onNext: () => nexts++,
-        ),
+        child: MiniPlayer(viewModel: _vm, onTap: () => taps++, onPlayPause: () => plays++, onNext: () => nexts++),
       ),
     );
     await tester.tap(find.text('Пепел над городом'));
@@ -70,23 +60,14 @@ void main() {
     await tester.drag(find.text('Пепел над городом'), const Offset(0, 80));
     await tester.pumpAndSettle();
     expect(expands, 1);
-    await tester.fling(
-      find.text('Пепел над городом'),
-      const Offset(0, -30),
-      1000,
-    );
+    await tester.fling(find.text('Пепел над городом'), const Offset(0, -30), 1000);
     await tester.pumpAndSettle();
     expect(expands, 2);
   });
 
   testWidgets('paused state and hidden next track', (tester) async {
     final handle = tester.ensureSemantics();
-    const vm = MiniPlayerViewModel(
-      title: 'T',
-      nextTitle: 'Secret',
-      hideNextTrack: true,
-      progress: 3,
-    );
+    const vm = MiniPlayerViewModel(title: 'T', nextTitle: 'Secret', hideNextTrack: true, progress: 3);
     await pumpApp(
       tester,
       const Align(
@@ -99,9 +80,7 @@ void main() {
     expect(findIconButton('Следующий'), findsOneWidget);
     expect(find.textContaining('Secret'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Secret')), findsNothing);
-    final bar = tester.widget<FractionallySizedBox>(
-      find.byKey(const ValueKey('miniPlayerProgress')),
-    );
+    final bar = tester.widget<FractionallySizedBox>(find.byKey(const ValueKey('miniPlayerProgress')));
     expect(bar.widthFactor, 1.0);
     handle.dispose();
   });

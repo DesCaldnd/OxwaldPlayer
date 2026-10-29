@@ -21,15 +21,10 @@ void main() {
     expect(fg('Новое для вас'), AppColors.newBadgeText);
     expect(fg('тёмное · эпичное'), AppColors.accentOnTint);
     expect(fg('LRCLIB'), AppColors.textGlassChip);
-    expect(
-      tester.getSize(find.byType(AppBadge).first).height,
-      greaterThanOrEqualTo(AppSizes.badgeHeight),
-    );
+    expect(tester.getSize(find.byType(AppBadge).first).height, greaterThanOrEqualTo(AppSizes.badgeHeight));
   });
 
-  testWidgets('AppPill variants, icon, tap and selected semantics', (
-    tester,
-  ) async {
+  testWidgets('AppPill variants, icon, tap and selected semantics', (tester) async {
     final handle = tester.ensureSemantics();
     var taps = 0;
     await pumpApp(
@@ -39,11 +34,7 @@ void main() {
           AppPill(label: 'Рандом', onTap: () => taps++),
           const AppPill(label: 'Inv', variant: AppPillVariant.inverted),
           const AppPill(label: 'Бас', variant: AppPillVariant.accent),
-          const AppPill(
-            label: 'Волна',
-            variant: AppPillVariant.tint,
-            icon: Icons.auto_awesome,
-          ),
+          const AppPill(label: 'Волна', variant: AppPillVariant.tint, icon: Icons.auto_awesome),
           const AppPill(label: 'Q', neutralColor: AppColors.queueChip),
         ],
       ),
@@ -56,14 +47,8 @@ void main() {
     expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
     await tester.tap(find.text('Рандом'));
     expect(taps, 1);
-    expect(
-      tester.getSemantics(find.text('Бас')),
-      isSemantics(isSelected: true),
-    );
-    expect(
-      tester.getSemantics(find.text('Рандом')),
-      isSemantics(isSelected: false, isButton: true),
-    );
+    expect(tester.getSemantics(find.text('Бас')), isSemantics(isSelected: true));
+    expect(tester.getSemantics(find.text('Рандом')), isSemantics(isSelected: false, isButton: true));
     handle.dispose();
   });
 }

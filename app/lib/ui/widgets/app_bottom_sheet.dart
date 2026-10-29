@@ -11,12 +11,7 @@ class AppBottomSheet extends StatelessWidget {
     this.title,
     this.titleCentered = false,
     this.gap = AppSpacing.s16,
-    this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.gutter,
-      AppSpacing.s10,
-      AppSpacing.gutter,
-      AppSpacing.s28,
-    ),
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s10, AppSpacing.gutter, AppSpacing.s28),
   });
 
   final Widget child;
@@ -51,12 +46,8 @@ class AppBottomSheet extends StatelessWidget {
                   header: true,
                   child: Text(
                     title!,
-                    textAlign: titleCentered
-                        ? TextAlign.center
-                        : TextAlign.start,
-                    style: AppTypography.sheetTitle.copyWith(
-                      color: t.textPrimary,
-                    ),
+                    textAlign: titleCentered ? TextAlign.center : TextAlign.start,
+                    style: AppTypography.sheetTitle.copyWith(color: t.textPrimary),
                   ),
                 ),
                 SizedBox(height: gap),
@@ -79,10 +70,7 @@ class SheetGrabber extends StatelessWidget {
     return Container(
       width: AppSizes.grabberWidth,
       height: AppSizes.grabberHeight,
-      decoration: BoxDecoration(
-        color: context.tokens.grabber,
-        borderRadius: AppRadii.all(AppRadii.r2),
-      ),
+      decoration: BoxDecoration(color: context.tokens.grabber, borderRadius: AppRadii.all(AppRadii.r2)),
     );
   }
 }

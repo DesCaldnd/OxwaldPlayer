@@ -43,13 +43,7 @@ TrackEmbedding fakeEmbedding(int seed, {String modelVer = 'ver-1', double voice 
   final probs = Float32List(MoodVector.rawLength)..fillRange(0, MoodVector.rawLength, 0.1);
   probs[8] = voice;
   probs[4] = party;
-  return TrackEmbedding(
-    backbone: backbone,
-    headProbs: probs,
-    valence: 6.5,
-    arousal: 3.5,
-    modelVer: modelVer,
-  );
+  return TrackEmbedding(backbone: backbone, headProbs: probs, valence: 6.5, arousal: 3.5, modelVer: modelVer);
 }
 
 typedef EmbedHook = Future<EmbedResult> Function(String path, int durationMs, int call);

@@ -6,10 +6,7 @@ import '../ui/widgets/mini_player.dart';
 ///
 /// Placeholder until the player package is wired in: play/pause only flips
 /// the flag and [NowPlayingNotifier.skipNext] is a no-op.
-final nowPlayingProvider =
-    NotifierProvider<NowPlayingNotifier, MiniPlayerViewModel?>(
-      NowPlayingNotifier.new,
-    );
+final nowPlayingProvider = NotifierProvider<NowPlayingNotifier, MiniPlayerViewModel?>(NowPlayingNotifier.new);
 
 /// Holds the current [MiniPlayerViewModel].
 class NowPlayingNotifier extends Notifier<MiniPlayerViewModel?> {

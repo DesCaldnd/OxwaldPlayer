@@ -106,7 +106,7 @@ void main() {
       for (final l in ['По времени', 'По трекам', '30', 'мин', '5 мин', '15 мин', '30 мин', '45 мин', '1 ч', '1,5 ч']) {
         expect(find.text(l), findsWidgets, reason: l);
       }
-      expect(find.text('Конец трека'), findsOneWidget);
+      expect(find.text('Конец трека / главы'), findsOneWidget);
       expect(find.text('180 мин'), findsOneWidget);
       expect(find.text('3 трека'), findsOneWidget);
       expect(find.text('Плавно затихать (30 с)'), findsOneWidget);
@@ -185,9 +185,9 @@ void main() {
       expect(find.text('трека'), findsOneWidget);
       await tester.tap(find.text('По времени'));
       await tester.pump();
-      await tester.tap(find.text('Конец трека'));
+      await tester.tap(find.text('Конец трека / главы'));
       await tester.pump();
-      expect(find.text('Конец трека'), findsNWidgets(2));
+      expect(find.text('Конец трека / главы'), findsNWidgets(2));
       await tester.tap(find.text('Запустить'));
       await tester.pumpAndSettle();
       expect(playback.sleepTimer.state.mode, const SleepAtEndOfTrack());

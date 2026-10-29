@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../l10n/l10n.dart';
 import '../../ui/theme/app_theme.dart';
-import 'transfer_strings.dart';
 
 /// Camera preview that reports the first QR code text it sees (repeats are filtered by the controller).
 class QrScannerView extends StatelessWidget {
@@ -25,7 +25,7 @@ class QrScannerView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s20),
           child: Text(
-            TransferStrings.cameraDenied,
+            context.l10n.transferCameraDenied,
             textAlign: TextAlign.center,
             style: AppTypography.meta.copyWith(color: t.textSecondary),
           ),

@@ -185,12 +185,7 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
     danger: AppColors.lightDanger,
     folder: AppColors.lightFolder,
     miniPlayerGradient: [Color(0xFFE6E1FA), Color(0xFFDCE6F2)],
-    moodAccents: [
-      AppColors.lightAccent,
-      AppColors.lightAmber,
-      AppColors.lightTeal,
-      AppColors.lightLike,
-    ],
+    moodAccents: [AppColors.lightAccent, AppColors.lightAmber, AppColors.lightTeal, AppColors.lightLike],
   );
 
   /// Scaffold background of library tabs, editors, settings.
@@ -489,9 +484,7 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
   OxwaldTokens lerp(covariant OxwaldTokens? other, double t) {
     if (other == null) return this;
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
-    List<Color> l(List<Color> a, List<Color> b) => [
-      for (var i = 0; i < a.length && i < b.length; i++) c(a[i], b[i]),
-    ];
+    List<Color> l(List<Color> a, List<Color> b) => [for (var i = 0; i < a.length && i < b.length; i++) c(a[i], b[i])];
     return OxwaldTokens(
       bg: c(bg, other.bg),
       bgPlayer: c(bgPlayer, other.bgPlayer),
@@ -557,6 +550,5 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
 /// Shortcut: `context.tokens.accent`.
 extension OxwaldTokensContext on BuildContext {
   /// Custom design tokens of the current theme (dark tokens as fallback).
-  OxwaldTokens get tokens =>
-      Theme.of(this).extension<OxwaldTokens>() ?? OxwaldTokens.dark;
+  OxwaldTokens get tokens => Theme.of(this).extension<OxwaldTokens>() ?? OxwaldTokens.dark;
 }

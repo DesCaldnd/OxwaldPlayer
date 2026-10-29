@@ -11,7 +11,13 @@ import 'package:oxwald_ml/oxwald_ml.dart';
 
 import 'analysis_fakes.dart';
 
-const ctx = ListeningContext(dayPart: DayPart.evening, hour: 21, dayType: DayType.workday, season: Season.autumn, dayOfYear: 290);
+const ctx = ListeningContext(
+  dayPart: DayPart.evening,
+  hour: 21,
+  dayType: DayType.workday,
+  season: Season.autumn,
+  dayOfYear: 290,
+);
 
 PlayEvent event(
   String id,
@@ -45,16 +51,13 @@ void main() {
     });
 
     test('buildFmSamples encodes the context, skips events without context / label / track vector', () {
-      final samples = buildFmSamples(
-        [
-          event('1', 1),
-          event('2', 2, reason: EndReason.next, playedMs: 3000),
-          event('3', 3, context: null),
-          event('4', 4, reason: EndReason.stopped, playedMs: 1000),
-          event('5', 5),
-        ],
-        (id) => id == 5 ? null : List<double>.filled(32, id.toDouble()),
-      );
+      final samples = buildFmSamples([
+        event('1', 1),
+        event('2', 2, reason: EndReason.next, playedMs: 3000),
+        event('3', 3, context: null),
+        event('4', 4, reason: EndReason.stopped, playedMs: 1000),
+        event('5', 5),
+      ], (id) => id == 5 ? null : List<double>.filled(32, id.toDouble()));
       expect(samples.map((s) => (s.trackId, s.label)), [(1, 1.0), (2, 0.0)]);
       expect(samples.first.context, ContextFeatures.encode(ctx));
       expect(samples.first.context.length, ContextFeatures.length);
@@ -109,7 +112,10 @@ void main() {
       final embeddings = [for (var i = 0; i < tracks; i++) fakeEmbedding(i, modelVer: ver)];
       projector = StyleProjector.fitFromBackbones([for (final e in embeddings) e.backbone], iterations: 5);
       if (withPca) {
-        await store.savePca(projector.toBytes(), PcaMeta(modelVer: ver, fittedOnCount: tracks, fittedAt: 1, backfilled: true));
+        await store.savePca(
+          projector.toBytes(),
+          PcaMeta(modelVer: ver, fittedOnCount: tracks, fittedAt: 1, backfilled: true),
+        );
       }
       for (var i = 0; i < tracks; i++) {
         final b = (withStyle ? embeddings[i].withStyle(projector) : embeddings[i]).toBlobs();
@@ -176,7 +182,9 @@ void main() {
       await addEvents(ids, 150);
       // events without a stored context / label are ignored
       await db.playEventsDao.insert(event('nocontext', ids[0], context: null, startedAt: 5000));
-      await db.playEventsDao.insert(event('paused', ids[0], reason: EndReason.stopped, playedMs: 2000, startedAt: 5001));
+      await db.playEventsDao.insert(
+        event('paused', ids[0], reason: EndReason.stopped, playedMs: 2000, startedAt: 5001),
+      );
 
       final job = FmRetrainJob(db: db, preferNative: false, config: const FmRetrainConfig(minSamples: 100));
       final r = await job.run();
@@ -202,10 +210,17 @@ void main() {
       // learned something: liked (even) tracks score higher than skipped (odd) ones in the same context
       final enc = FmTrackEncoder(projector);
       final c = ContextFeatures.encode(ctx);
-      double score(int id) => model.ctxScore(enc.fromStyle(Float16.decode(Float16.encode(projector.project(fakeEmbedding(id - 1).backbone)))), c, trackId: id);
+      double score(int id) => model.ctxScore(
+        enc.fromStyle(Float16.decode(Float16.encode(projector.project(fakeEmbedding(id - 1).backbone)))),
+        c,
+        trackId: id,
+      );
       final liked = [for (final id in ids.where((i) => i.isEven)) score(id)];
       final skipped = [for (final id in ids.where((i) => i.isOdd)) score(id)];
-      expect(liked.reduce((a, b) => a + b) / liked.length, greaterThan(skipped.reduce((a, b) => a + b) / skipped.length));
+      expect(
+        liked.reduce((a, b) => a + b) / liked.length,
+        greaterThan(skipped.reduce((a, b) => a + b) / skipped.length),
+      );
     });
 
     test('events of tracks analysed with another model version, or without embeddings, are ignored', () async {

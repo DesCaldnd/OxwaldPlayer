@@ -20,15 +20,8 @@ void main() {
             children: [
               TabRootHeader(
                 title: 'Плейлисты',
-                subtitle:
-                    'Что скачать — по вашей библиотеке. Обновлено сегодня.',
-                actions: [
-                  AppIconButton(
-                    icon: Icons.add,
-                    semanticLabel: 'Новый плейлист',
-                    onPressed: () {},
-                  ),
-                ],
+                subtitle: 'Что скачать — по вашей библиотеке. Обновлено сегодня.',
+                actions: [AppIconButton(icon: Icons.add, semanticLabel: 'Новый плейлист', onPressed: () {})],
               ),
               SegmentChips(
                 labels: const ['Все', 'Папки', 'Исполнители', 'Альбомы'],
@@ -37,11 +30,7 @@ void main() {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
-                child: SectionHeader(
-                  title: 'Добавлено вами · 2',
-                  note: 'учтено в волне',
-                  noteAccent: true,
-                ),
+                child: SectionHeader(title: 'Добавлено вами · 2', note: 'учтено в волне', noteAccent: true),
               ),
               const TrackTile(
                 title: 'Очень длинное название трека для проверки',
@@ -100,9 +89,7 @@ void main() {
               ),
               const AppBottomSheet(
                 title: 'Скорость воспроизведения',
-                child: Text(
-                  'Для музыки — общая скорость. У каждой книги — своя.',
-                ),
+                child: Text('Для музыки — общая скорость. У каждой книги — своя.'),
               ),
               AppBottomNav(
                 items: const [
@@ -121,15 +108,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Rows grow instead of clipping.
-      expect(
-        tester.getSize(find.byType(TrackTile).first).height,
-        greaterThan(60),
-      );
+      expect(tester.getSize(find.byType(TrackTile).first).height, greaterThan(60));
     });
 
-    testWidgets('app shell with mini player does not overflow at ${scale}x', (
-      tester,
-    ) async {
+    testWidgets('app shell with mini player does not overflow at ${scale}x', (tester) async {
       tester.view.physicalSize = const Size(360, 740);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -137,20 +119,12 @@ void main() {
       addTearDown(container.dispose);
       container
           .read(nowPlayingProvider.notifier)
-          .show(
-            const MiniPlayerViewModel(
-              title: 'Пепел над городом',
-              subtitle: 'Северный Свет · Новое для вас',
-            ),
-          );
+          .show(const MiniPlayerViewModel(title: 'Пепел над городом', subtitle: 'Северный Свет · Новое для вас'));
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
           child: MediaQuery(
-            data: MediaQueryData(
-              size: const Size(360, 740),
-              textScaler: TextScaler.linear(scale),
-            ),
+            data: MediaQueryData(size: const Size(360, 740), textScaler: TextScaler.linear(scale)),
             child: const OxwaldApp(),
           ),
         ),

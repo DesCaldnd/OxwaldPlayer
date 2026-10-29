@@ -12,10 +12,7 @@ void main() {
     expect(find.text('СЕЙЧАС ИГРАЕТ'), findsOneWidget);
     final text = tester.widget<Text>(find.text('СЕЙЧАС ИГРАЕТ'));
     expect(text.style!.color, AppColors.textTertiary);
-    expect(
-      tester.getSemantics(find.text('СЕЙЧАС ИГРАЕТ')),
-      matchesSemantics(label: 'СЕЙЧАС ИГРАЕТ', isHeader: true),
-    );
+    expect(tester.getSemantics(find.text('СЕЙЧАС ИГРАЕТ')), matchesSemantics(label: 'СЕЙЧАС ИГРАЕТ', isHeader: true));
     handle.dispose();
   });
 
@@ -29,13 +26,7 @@ void main() {
         ],
       ),
     );
-    expect(
-      tester.widget<Text>(find.text('учтено в волне')).style!.color,
-      AppColors.accentLight,
-    );
-    expect(
-      tester.widget<Text>(find.text('новое ≈ 25%')).style!.color,
-      AppColors.textSecondary,
-    );
+    expect(tester.widget<Text>(find.text('учтено в волне')).style!.color, AppColors.accentLight);
+    expect(tester.widget<Text>(find.text('новое ≈ 25%')).style!.color, AppColors.textSecondary);
   });
 }

@@ -146,11 +146,7 @@ class FlutterOrtBackend implements OrtBackend {
   }) async {
     final session = await _factory(
       assetKey,
-      OrtSessionOptions(
-        intraOpNumThreads: intraOpThreads,
-        interOpNumThreads: 1,
-        providers: pluginProviders(providers),
-      ),
+      OrtSessionOptions(intraOpNumThreads: intraOpThreads, interOpNumThreads: 1, providers: pluginProviders(providers)),
     );
     return _FlutterOrtSession(session);
   }

@@ -4,7 +4,11 @@ import 'paths.dart';
 
 /// Constraints of one background job (pure data, mapped to WorkManager by [WorkmanagerPort]).
 class JobConstraints {
-  const JobConstraints({this.requiresCharging = false, this.requiresDeviceIdle = false, this.requiresBatteryNotLow = false});
+  const JobConstraints({
+    this.requiresCharging = false,
+    this.requiresDeviceIdle = false,
+    this.requiresBatteryNotLow = false,
+  });
 
   final bool requiresCharging, requiresDeviceIdle, requiresBatteryNotLow;
 
@@ -19,7 +23,8 @@ class JobConstraints {
   int get hashCode => Object.hash(requiresCharging, requiresDeviceIdle, requiresBatteryNotLow);
 
   @override
-  String toString() => 'JobConstraints(charging: $requiresCharging, idle: $requiresDeviceIdle, battery: $requiresBatteryNotLow)';
+  String toString() =>
+      'JobConstraints(charging: $requiresCharging, idle: $requiresDeviceIdle, battery: $requiresBatteryNotLow)';
 }
 
 /// A periodic job: what, how often and under which constraints.
@@ -61,7 +66,13 @@ const JobConstraints runNowConstraints = JobConstraints();
 
 /// Text of the foreground notification of the «run now» job.
 class ForegroundNotice {
-  const ForegroundNotice({required this.id, required this.channelId, required this.channelName, required this.title, required this.text});
+  const ForegroundNotice({
+    required this.id,
+    required this.channelId,
+    required this.channelName,
+    required this.title,
+    required this.text,
+  });
 
   final int id;
   final String channelId, channelName, title, text;
@@ -82,7 +93,13 @@ abstract interface class WorkSchedulerPort {
   Future<void> registerPeriodic(String uniqueName, String taskName, PeriodicPlan plan);
 
   /// One-off, optionally a foreground service with [notice]. [replace] restarts a job with the same name.
-  Future<void> registerOneOff(String uniqueName, String taskName, {JobConstraints constraints, ForegroundNotice? notice, bool replace});
+  Future<void> registerOneOff(
+    String uniqueName,
+    String taskName, {
+    JobConstraints constraints,
+    ForegroundNotice? notice,
+    bool replace,
+  });
 
   Future<void> cancel(String uniqueName);
 
@@ -187,7 +204,11 @@ class AnalysisScheduler {
   /// (Re)registers the periodic analysis job for the current «только на зарядке» value and the daily FM retrain.
   /// Call at start-up and whenever `AppSettings.analysisOnlyCharging` changes.
   Future<void> apply({required bool onlyCharging}) async {
-    await _port.registerPeriodic(AnalysisTasks.periodicUnique, AnalysisTasks.periodic, planPeriodicAnalysis(onlyCharging: onlyCharging));
+    await _port.registerPeriodic(
+      AnalysisTasks.periodicUnique,
+      AnalysisTasks.periodic,
+      planPeriodicAnalysis(onlyCharging: onlyCharging),
+    );
     await _port.registerPeriodic(AnalysisTasks.fmRetrainUnique, AnalysisTasks.fmRetrain, planFmRetrain());
   }
 

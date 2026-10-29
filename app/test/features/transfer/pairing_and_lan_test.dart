@@ -165,21 +165,8 @@ void main() {
   });
 
   group('strings', () {
-    test('Russian plurals', () {
-      expect(countEvents(1), '1 событие');
-      expect(countEvents(3), '3 события');
-      expect(countEvents(11), '11 событий');
-      expect(countEvents(21), '21 событие');
-      expect(countEvents(18420), '18\u00a0420 событий');
-      expect(countBooks(7), '7 книг');
-      expect(countBooks(2), '2 книги');
-      expect(countTracks(4830), '4\u00a0830 треков');
-      expect(countTracks(22), '22 трека');
-    });
-
     test('formatting helpers', () {
       expect(percent(0.456), '46%');
-      expect(bytesOf(1500, 3000), '1,5 КБ из 3 КБ');
       expect(folderName('/storage/emulated/0/Music/'), 'Music');
       expect(folderName('/'), '/');
       expect(countNumber(1234), '1\u00a0234');

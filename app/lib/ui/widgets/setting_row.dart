@@ -44,9 +44,7 @@ class SettingRow extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: caption == null
-                ? AppSizes.settingRow
-                : AppSizes.settingRowWithCaption,
+            minHeight: caption == null ? AppSizes.settingRow : AppSizes.settingRowWithCaption,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
@@ -57,20 +55,10 @@ class SettingRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        title,
-                        style: AppTypography.rowLabel.copyWith(
-                          color: t.textPrimary,
-                        ),
-                      ),
+                      Text(title, style: AppTypography.rowLabel.copyWith(color: t.textPrimary)),
                       if (caption != null) ...[
                         const SizedBox(height: AppSpacing.s2),
-                        Text(
-                          caption!,
-                          style: AppTypography.caption.copyWith(
-                            color: t.textSecondary,
-                          ),
-                        ),
+                        Text(caption!, style: AppTypography.caption.copyWith(color: t.textSecondary)),
                       ],
                     ],
                   ),
@@ -82,24 +70,15 @@ class SettingRow extends StatelessWidget {
                     child: Text(
                       value!,
                       textAlign: TextAlign.end,
-                      style: AppTypography.meta.copyWith(
-                        color: valueAccent ? t.accentLight : t.textSecondary,
-                      ),
+                      style: AppTypography.meta.copyWith(color: valueAccent ? t.accentLight : t.textSecondary),
                     ),
                   ),
                 ],
-                if (trailing != null) ...[
-                  const SizedBox(width: AppSpacing.s8),
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: AppSpacing.s8), trailing!],
                 if (showChevron) ...[
                   const SizedBox(width: AppSpacing.s4),
                   ExcludeSemantics(
-                    child: Icon(
-                      Icons.chevron_right,
-                      size: AppSizes.iconXS,
-                      color: t.textSecondary,
-                    ),
+                    child: Icon(Icons.chevron_right, size: AppSizes.iconXS, color: t.textSecondary),
                   ),
                 ],
               ],
@@ -172,15 +151,9 @@ class SettingGroup extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.s6),
           ),
         DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.surface1,
-            borderRadius: AppRadii.all(AppRadii.r16),
-          ),
+          decoration: BoxDecoration(color: t.surface1, borderRadius: AppRadii.all(AppRadii.r16)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s14,
-              vertical: AppSpacing.s4,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s14, vertical: AppSpacing.s4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

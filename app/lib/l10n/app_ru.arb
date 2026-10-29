@@ -936,7 +936,7 @@
   "@timerByTracks": {},
   "timerMinutesUnit": "мин",
   "@timerMinutesUnit": {},
-  "timerEndOfTrack": "Конец трека",
+  "timerEndOfTrack": "Конец трека / главы",
   "@timerEndOfTrack": {},
   "timerStopAfterTracks": "По трекам: остановить после",
   "@timerStopAfterTracks": {},
@@ -1842,7 +1842,7 @@
       }
     }
   },
-  "discoverSimilarTo": "Похоже на {artists}",
+  "discoverSimilarTo": "Похоже на: {artists}",
   "@discoverSimilarTo": {
     "placeholders": {
       "artists": {
@@ -2324,5 +2324,83 @@
   "tagEditorLoadError": "Не удалось загрузить треки",
   "@tagEditorLoadError": {},
   "tagEditorCoverLabel": "Обложка",
-  "@tagEditorCoverLabel": {}
+  "@tagEditorCoverLabel": {},
+  "transferFolders": "Папки с аудио",
+  "@transferFolders": {},
+  "transferShowQr": "Показать QR-код",
+  "@transferShowQr": {},
+  "transferPreparing": "Готовим данные…",
+  "@transferPreparing": {},
+  "transferWaiting": "Ждём новый телефон…",
+  "@transferWaiting": {},
+  "transferCancel": "Отмена",
+  "@transferCancel": {},
+  "transferSending": "Идёт передача",
+  "@transferSending": {},
+  "transferVerifying": "Проверяем данные…",
+  "@transferVerifying": {},
+  "transferImporting": "Переносим данные…",
+  "@transferImporting": {},
+  "transferSentDone": "Готово. Данные переданы на новый телефон.",
+  "@transferSentDone": {},
+  "transferSaved": "Файл сохранён",
+  "@transferSaved": {},
+  "transferShare": "Поделиться",
+  "@transferShare": {},
+  "transferRetry": "Повторить",
+  "@transferRetry": {},
+  "transferScanHint": "Наведите камеру на QR-код на старом телефоне",
+  "@transferScanHint": {},
+  "transferPickFile": "Выбрать файл (.oxbak)",
+  "@transferPickFile": {},
+  "transferReceiveFootnote": "Откройте «Отправить» на старом телефоне и отсканируйте код. Или выберите готовый файл .oxbak.",
+  "@transferReceiveFootnote": {},
+  "transferNotFound": "Не найдены",
+  "@transferNotFound": {},
+  "transferDone": "Готово",
+  "@transferDone": {},
+  "transferCameraDenied": "Нет доступа к камере. Разрешите её в настройках или выберите файл.",
+  "@transferCameraDenied": {},
+  "transferAudioRestored": "Скопировано аудиофайлов: {count}",
+  "@transferAudioRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferAndMore": "и ещё {count}",
+  "@transferAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailableTitle": "Доступна версия {version} — скачать",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Скачать",
+  "@updateDownload": {},
+  "updateSnackAvailable": "Доступна версия {version}",
+  "@updateSnackAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSnackUpToDate": "Установлена последняя версия",
+  "@updateSnackUpToDate": {},
+  "updateSnackFailed": "Не удалось проверить обновления",
+  "@updateSnackFailed": {},
+  "meStats": "Статистика",
+  "@meStats": {},
+  "meEqualizer": "Эквалайзер",
+  "@meEqualizer": {}
 }

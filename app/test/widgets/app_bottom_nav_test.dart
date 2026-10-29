@@ -6,22 +6,14 @@ import 'package:oxwald_app/ui/widgets/widgets.dart';
 import '../helpers.dart';
 
 const _items = [
-  AppNavItem(
-    icon: Icons.music_note_outlined,
-    activeIcon: Icons.music_note,
-    label: 'Музыка',
-  ),
+  AppNavItem(icon: Icons.music_note_outlined, activeIcon: Icons.music_note, label: 'Музыка'),
   AppNavItem(icon: Icons.menu_book_outlined, label: 'Книги'),
   AppNavItem(icon: Icons.queue_music, label: 'Плейлисты'),
   AppNavItem(icon: Icons.explore_outlined, label: 'Обзор'),
   AppNavItem(icon: Icons.bar_chart, label: 'Я'),
 ];
 
-Widget _nav({
-  int index = 0,
-  ValueChanged<int>? onSelected,
-  bool border = true,
-}) => Align(
+Widget _nav({int index = 0, ValueChanged<int>? onSelected, bool border = true}) => Align(
   alignment: Alignment.bottomCenter,
   child: AppBottomNav(
     items: _items,
@@ -35,10 +27,7 @@ Widget _nav({
 void main() {
   testWidgets('renders 5 items at 72px with active styling', (tester) async {
     await pumpApp(tester, _nav());
-    expect(
-      tester.getSize(find.byType(AppBottomNav)).height,
-      AppSizes.bottomNavHeight,
-    );
+    expect(tester.getSize(find.byType(AppBottomNav)).height, AppSizes.bottomNavHeight);
     for (final i in _items) {
       expect(find.text(i.label), findsOneWidget);
     }
@@ -61,10 +50,7 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Обзор')),
       isSemantics(isSelected: true, isButton: true, hasTapAction: true),
     );
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Я')),
-      isSemantics(isSelected: false),
-    );
+    expect(tester.getSemantics(find.bySemanticsLabel('Я')), isSemantics(isSelected: false));
     handle.dispose();
   });
 
@@ -72,12 +58,7 @@ void main() {
     BoxDecoration deco() =>
         tester
                 .widget<DecoratedBox>(
-                  find
-                      .descendant(
-                        of: find.byType(AppBottomNav),
-                        matching: find.byType(DecoratedBox),
-                      )
-                      .first,
+                  find.descendant(of: find.byType(AppBottomNav), matching: find.byType(DecoratedBox)).first,
                 )
                 .decoration
             as BoxDecoration;

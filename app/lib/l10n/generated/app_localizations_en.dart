@@ -1165,7 +1165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timerMinutesUnit => 'min';
 
   @override
-  String get timerEndOfTrack => 'End of track';
+  String get timerEndOfTrack => 'End of track / chapter';
 
   @override
   String get timerStopAfterTracks => 'By tracks: stop after';
@@ -2126,7 +2126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String discoverSimilarTo(String artists) {
-    return 'Similar to $artists';
+    return 'Similar to: $artists';
   }
 
   @override
@@ -2776,4 +2776,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagEditorCoverLabel => 'Cover';
+
+  @override
+  String get transferFolders => 'Audio folders';
+
+  @override
+  String get transferShowQr => 'Show QR code';
+
+  @override
+  String get transferPreparing => 'Preparing data…';
+
+  @override
+  String get transferWaiting => 'Waiting for the new phone…';
+
+  @override
+  String get transferCancel => 'Cancel';
+
+  @override
+  String get transferSending => 'Transferring';
+
+  @override
+  String get transferVerifying => 'Verifying data…';
+
+  @override
+  String get transferImporting => 'Importing data…';
+
+  @override
+  String get transferSentDone =>
+      'Done. The data has been sent to the new phone.';
+
+  @override
+  String get transferSaved => 'File saved';
+
+  @override
+  String get transferShare => 'Share';
+
+  @override
+  String get transferRetry => 'Retry';
+
+  @override
+  String get transferScanHint =>
+      'Point the camera at the QR code on the old phone';
+
+  @override
+  String get transferPickFile => 'Choose a file (.oxbak)';
+
+  @override
+  String get transferReceiveFootnote =>
+      'Open “Send” on the old phone and scan the code. Or choose a ready .oxbak file.';
+
+  @override
+  String get transferNotFound => 'Not found';
+
+  @override
+  String get transferDone => 'Done';
+
+  @override
+  String get transferCameraDenied =>
+      'No camera access. Allow it in settings or choose a file.';
+
+  @override
+  String transferAudioRestored(int count) {
+    return 'Audio files copied: $count';
+  }
+
+  @override
+  String transferAndMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Version $version is available — download';
+  }
+
+  @override
+  String get updateDownload => 'Download';
+
+  @override
+  String updateSnackAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateSnackUpToDate => 'You have the latest version';
+
+  @override
+  String get updateSnackFailed => 'Could not check for updates';
+
+  @override
+  String get meStats => 'Statistics';
+
+  @override
+  String get meEqualizer => 'Equalizer';
 }

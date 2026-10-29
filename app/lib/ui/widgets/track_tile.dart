@@ -92,24 +92,15 @@ class TrackTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l10n = context.l10n;
-    final titleColor = isPlaying
-        ? (highlighted ? t.accentLight : t.accent)
-        : t.textPrimary;
-    final titleStyle =
-        (highlighted ? AppTypography.listTitleStrong : AppTypography.listTitle)
-            .copyWith(color: titleColor);
+    final titleColor = isPlaying ? (highlighted ? t.accentLight : t.accent) : t.textPrimary;
+    final titleStyle = (highlighted ? AppTypography.listTitleStrong : AppTypography.listTitle).copyWith(
+      color: titleColor,
+    );
 
     final row = Row(
       children: [
-        if (selectionMode) ...[
-          AppCheckbox(value: selected),
-          const SizedBox(width: AppSpacing.rowGap),
-        ],
-        CoverArt(
-          seed: coverSeed ?? title,
-          colors: coverColors,
-          image: coverImage,
-        ),
+        if (selectionMode) ...[AppCheckbox(value: selected), const SizedBox(width: AppSpacing.rowGap)],
+        CoverArt(seed: coverSeed ?? title, colors: coverColors, image: coverImage),
         const SizedBox(width: AppSpacing.rowGap),
         Expanded(
           child: Padding(
@@ -118,12 +109,7 @@ class TrackTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titleStyle,
-                ),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                 if (subtitle != null) ...[
                   const SizedBox(height: AppSpacing.s2),
                   Text(
@@ -142,13 +128,9 @@ class TrackTile extends StatelessWidget {
     );
 
     Widget content = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: compact ? AppSizes.trackRowCompact : AppSizes.trackRow,
-      ),
+      constraints: BoxConstraints(minHeight: compact ? AppSizes.trackRowCompact : AppSizes.trackRow),
       child: Padding(
-        padding: highlighted
-            ? const EdgeInsets.symmetric(horizontal: AppSpacing.s10)
-            : padding,
+        padding: highlighted ? const EdgeInsets.symmetric(horizontal: AppSpacing.s10) : padding,
         child: row,
       ),
     );
@@ -157,10 +139,7 @@ class TrackTile extends StatelessWidget {
       content = Padding(
         padding: padding,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: t.accentCard,
-            borderRadius: AppRadii.all(AppRadii.r12),
-          ),
+          decoration: BoxDecoration(color: t.accentCard, borderRadius: AppRadii.all(AppRadii.r12)),
           child: content,
         ),
       );
@@ -176,11 +155,7 @@ class TrackTile extends StatelessWidget {
     );
   }
 
-  List<Widget> _trailing(
-    BuildContext context,
-    AppLocalizations l10n,
-    OxwaldTokens t,
-  ) {
+  List<Widget> _trailing(BuildContext context, AppLocalizations l10n, OxwaldTokens t) {
     switch (trailing) {
       case TrackTileTrailing.menu:
         return [
@@ -199,11 +174,7 @@ class TrackTile extends StatelessWidget {
           child: SizedBox(
             width: AppSizes.dragHandleWidth,
             height: AppSizes.hitTarget,
-            child: Icon(
-              Icons.drag_handle,
-              size: AppSizes.iconM,
-              color: t.textQuaternary,
-            ),
+            child: Icon(Icons.drag_handle, size: AppSizes.iconM, color: t.textQuaternary),
           ),
         );
         return [dragHandleWrapper?.call(handle) ?? handle];

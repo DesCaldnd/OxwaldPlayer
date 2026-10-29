@@ -12,13 +12,7 @@ abstract final class AppTypography {
   /// Display family: tab-root titles, brand wordmark, big numeric readouts.
   static const String unbounded = 'Unbounded';
 
-  static TextStyle _style(
-    String family,
-    double size,
-    int weight, {
-    double? letterSpacing,
-    double? height,
-  }) {
+  static TextStyle _style(String family, double size, int weight, {double? letterSpacing, double? height}) {
     return TextStyle(
       fontFamily: family,
       fontSize: size,
@@ -30,23 +24,13 @@ abstract final class AppTypography {
   }
 
   /// Unbounded 26/600, ls −0.5 — Музыка, Книги, Плейлисты, Обзор, Я.
-  static final TextStyle tabTitle = _style(
-    unbounded,
-    26,
-    600,
-    letterSpacing: -0.5,
-  );
+  static final TextStyle tabTitle = _style(unbounded, 26, 600, letterSpacing: -0.5);
 
   /// Unbounded 22/600 — OxwaldPlayer wordmark.
   static final TextStyle brand = _style(unbounded, 22, 600);
 
   /// Unbounded 44/600, ls −1 — speed «1,25×», timer «30».
-  static final TextStyle numericXL = _style(
-    unbounded,
-    44,
-    600,
-    letterSpacing: -1,
-  );
+  static final TextStyle numericXL = _style(unbounded, 44, 600, letterSpacing: -1);
 
   /// Onest 26/700 lh 1.2 — onboarding h1.
   static final TextStyle displayTitle = _style(onest, 26, 700, height: 1.2);

@@ -28,22 +28,16 @@ class TrackQuery {
   final String? artist;
   final String? album;
 
-  TrackQuery copyWith({
-    TrackSort? sort,
-    bool? descending,
-    TrackFilterKind? filter,
-    String? search,
-  }) =>
-      TrackQuery(
-        kind: kind,
-        sort: sort ?? this.sort,
-        descending: descending ?? this.descending,
-        filter: filter ?? this.filter,
-        search: search ?? this.search,
-        folderId: folderId,
-        artist: artist,
-        album: album,
-      );
+  TrackQuery copyWith({TrackSort? sort, bool? descending, TrackFilterKind? filter, String? search}) => TrackQuery(
+    kind: kind,
+    sort: sort ?? this.sort,
+    descending: descending ?? this.descending,
+    filter: filter ?? this.filter,
+    search: search ?? this.search,
+    folderId: folderId,
+    artist: artist,
+    album: album,
+  );
 }
 
 /// A track with the per-track numbers lists need.

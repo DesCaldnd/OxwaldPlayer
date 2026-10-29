@@ -136,7 +136,9 @@ class FmRetrainJob {
     List<double>? vectorOf(int id) => cache.putIfAbsent(id, () {
       final row = byTrack[id];
       if (row == null || row.modelVer != ver) return null;
-      final style = row.style.isNotEmpty ? Float16.decode(row.style) : encoder.projector.project(Float16.decode(row.backbone));
+      final style = row.style.isNotEmpty
+          ? Float16.decode(row.style)
+          : encoder.projector.project(Float16.decode(row.backbone));
       return encoder.fromStyle(style);
     });
 
@@ -176,7 +178,9 @@ class FmRetrainJob {
   }
 
   Future<String?> _newestModelVer() async {
-    final r = await db.customSelect('SELECT model_ver FROM embedding ORDER BY analyzed_at DESC LIMIT 1').getSingleOrNull();
+    final r = await db
+        .customSelect('SELECT model_ver FROM embedding ORDER BY analyzed_at DESC LIMIT 1')
+        .getSingleOrNull();
     return r?.read<String>('model_ver');
   }
 }

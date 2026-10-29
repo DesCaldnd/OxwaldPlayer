@@ -16,11 +16,7 @@ enum AppBadgeVariant {
 
 /// 22h r6 badge, 11.5/600.
 class AppBadge extends StatelessWidget {
-  const AppBadge({
-    super.key,
-    required this.label,
-    this.variant = AppBadgeVariant.newItem,
-  });
+  const AppBadge({super.key, required this.label, this.variant = AppBadgeVariant.newItem});
 
   final String label;
   final AppBadgeVariant variant;
@@ -35,14 +31,8 @@ class AppBadge extends StatelessWidget {
     };
     return Container(
       constraints: const BoxConstraints(minHeight: AppSizes.badgeHeight),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s8,
-        vertical: AppSpacing.s2,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadii.all(AppRadii.r6),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8, vertical: AppSpacing.s2),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadii.all(AppRadii.r6)),
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
@@ -121,10 +111,7 @@ class AppPill extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.s14,
-                vertical: AppSpacing.s4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s14, vertical: AppSpacing.s4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

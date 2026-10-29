@@ -277,7 +277,7 @@
   "timerByTime": "By time",
   "timerByTracks": "By tracks",
   "timerMinutesUnit": "min",
-  "timerEndOfTrack": "End of track",
+  "timerEndOfTrack": "End of track / chapter",
   "timerStopAfterTracks": "By tracks: stop after",
   "timerLess": "Less",
   "timerMore": "More",
@@ -526,7 +526,7 @@
   "discoverLegalSection": "LEGAL TO DOWNLOAD",
   "discoverAlbumMeta": "{artist} · album · {tracks}",
   "discoverTrackMeta": "{artist} · track",
-  "discoverSimilarTo": "Similar to {artists}",
+  "discoverSimilarTo": "Similar to: {artists}",
   "discoverDownload": "Download",
   "discoverDownloadAlbum": "Download album",
   "discoverFindYourself": "FIND IT YOURSELF",
@@ -706,5 +706,83 @@
   "tagEditorPickTrackTitle": "Copy cover from track",
   "tagEditorTrackNoCover": "This track has no cover",
   "tagEditorLoadError": "Could not load the tracks",
-  "tagEditorCoverLabel": "Cover"
+  "tagEditorCoverLabel": "Cover",
+  "transferFolders": "Audio folders",
+  "@transferFolders": {},
+  "transferShowQr": "Show QR code",
+  "@transferShowQr": {},
+  "transferPreparing": "Preparing data…",
+  "@transferPreparing": {},
+  "transferWaiting": "Waiting for the new phone…",
+  "@transferWaiting": {},
+  "transferCancel": "Cancel",
+  "@transferCancel": {},
+  "transferSending": "Transferring",
+  "@transferSending": {},
+  "transferVerifying": "Verifying data…",
+  "@transferVerifying": {},
+  "transferImporting": "Importing data…",
+  "@transferImporting": {},
+  "transferSentDone": "Done. The data has been sent to the new phone.",
+  "@transferSentDone": {},
+  "transferSaved": "File saved",
+  "@transferSaved": {},
+  "transferShare": "Share",
+  "@transferShare": {},
+  "transferRetry": "Retry",
+  "@transferRetry": {},
+  "transferScanHint": "Point the camera at the QR code on the old phone",
+  "@transferScanHint": {},
+  "transferPickFile": "Choose a file (.oxbak)",
+  "@transferPickFile": {},
+  "transferReceiveFootnote": "Open “Send” on the old phone and scan the code. Or choose a ready .oxbak file.",
+  "@transferReceiveFootnote": {},
+  "transferNotFound": "Not found",
+  "@transferNotFound": {},
+  "transferDone": "Done",
+  "@transferDone": {},
+  "transferCameraDenied": "No camera access. Allow it in settings or choose a file.",
+  "@transferCameraDenied": {},
+  "transferAudioRestored": "Audio files copied: {count}",
+  "@transferAudioRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferAndMore": "and {count} more",
+  "@transferAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailableTitle": "Version {version} is available — download",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Download",
+  "@updateDownload": {},
+  "updateSnackAvailable": "Version {version} is available",
+  "@updateSnackAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSnackUpToDate": "You have the latest version",
+  "@updateSnackUpToDate": {},
+  "updateSnackFailed": "Could not check for updates",
+  "@updateSnackFailed": {},
+  "meStats": "Statistics",
+  "@meStats": {},
+  "meEqualizer": "Equalizer",
+  "@meEqualizer": {}
 }

@@ -67,6 +67,7 @@ class _ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -83,7 +84,7 @@ class _ErrorCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.s12),
-        TransferButton(label: TransferStrings.retry, onPressed: onRetry),
+        TransferButton(label: l.transferRetry, onPressed: onRetry),
       ],
     );
   }
@@ -118,7 +119,7 @@ class _SendTab extends StatelessWidget {
               ),
               TransferOptionRow(
                 label: l.transferListeningStats,
-                note: o == null ? null : countEvents(o.events),
+                note: o == null ? null : l.commonEvents(o.events),
                 checked: true,
               ),
               TransferOptionRow(label: l.transferLikes, note: o == null ? null : groupN(o.ratings), checked: true),
@@ -129,12 +130,12 @@ class _SendTab extends StatelessWidget {
               ),
               TransferOptionRow(
                 label: l.transferBookProgress,
-                note: o == null ? null : countBooks(o.books),
+                note: o == null ? null : l.commonBooks(o.books),
                 checked: true,
               ),
               TransferOptionRow(
                 label: l.transferMoodModel,
-                note: o == null ? null : countTracks(o.analyzedTracks),
+                note: o == null ? null : l.commonTracks(o.analyzedTracks),
                 checked: true,
               ),
               Divider(height: AppSpacing.s20, color: t.divider),
@@ -147,7 +148,7 @@ class _SendTab extends StatelessWidget {
               if (s.includeAudio && o != null && o.folders.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.s8, left: 34),
-                  child: Text(TransferStrings.folders, style: AppTypography.small.copyWith(color: t.textTertiary)),
+                  child: Text(l.transferFolders, style: AppTypography.small.copyWith(color: t.textTertiary)),
                 ),
                 for (final f in o.folders)
                   TransferOptionRow(
@@ -177,7 +178,7 @@ class _SendTab extends StatelessWidget {
       case TransferStage.idle:
         return [
           TransferButton(
-            label: TransferStrings.showQr,
+            label: l.transferShowQr,
             icon: Icons.qr_code_2,
             primary: true,
             onPressed: controller.startSend,
@@ -186,22 +187,22 @@ class _SendTab extends StatelessWidget {
           TransferButton(label: l.transferSaveFile, icon: Icons.download_outlined, onPressed: controller.saveFile),
         ];
       case TransferStage.preparing:
-        return [ProgressCard(title: TransferStrings.preparing, value: s.progress, detail: s.progress?.let(percent))];
+        return [ProgressCard(title: l.transferPreparing, value: s.progress, detail: s.progress?.let(percent))];
       case TransferStage.waiting:
         return [
           QrCard(payload: s.qrPayload ?? '', title: l.transferQrSubtitle, body: l.transferQrBody),
           const SizedBox(height: AppSpacing.s12),
-          Text(TransferStrings.waiting, style: AppTypography.meta.copyWith(color: t.textSecondary)),
+          Text(l.transferWaiting, style: AppTypography.meta.copyWith(color: t.textSecondary)),
           const SizedBox(height: AppSpacing.s12),
-          TransferButton(label: TransferStrings.cancel, onPressed: controller.cancelSend),
+          TransferButton(label: l.transferCancel, onPressed: controller.cancelSend),
         ];
       case TransferStage.transferring:
       case TransferStage.verifying:
       case TransferStage.importing:
         return [
-          ProgressCard(title: TransferStrings.sending, value: s.progress, detail: s.progress?.let(percent)),
+          ProgressCard(title: l.transferSending, value: s.progress, detail: s.progress?.let(percent)),
           const SizedBox(height: AppSpacing.s12),
-          TransferButton(label: TransferStrings.cancel, onPressed: controller.cancelSend),
+          TransferButton(label: l.transferCancel, onPressed: controller.cancelSend),
         ];
       case TransferStage.done:
         return [
@@ -211,13 +212,13 @@ class _SendTab extends StatelessWidget {
                 Icon(Icons.check_circle_outline, color: t.accent, size: 22),
                 const SizedBox(width: AppSpacing.s12),
                 Expanded(
-                  child: Text(TransferStrings.sentDone, style: AppTypography.body.copyWith(color: t.textPrimary)),
+                  child: Text(l.transferSentDone, style: AppTypography.body.copyWith(color: t.textPrimary)),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.s12),
-          TransferButton(label: TransferStrings.done, onPressed: controller.reset),
+          TransferButton(label: l.transferDone, onPressed: controller.reset),
         ];
       case TransferStage.saved:
         return [
@@ -225,7 +226,7 @@ class _SendTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(TransferStrings.saved, style: AppTypography.cardTitle.copyWith(color: t.textPrimary)),
+                Text(l.transferSaved, style: AppTypography.cardTitle.copyWith(color: t.textPrimary)),
                 const SizedBox(height: AppSpacing.s6),
                 SelectableText(s.savedPath ?? '', style: AppTypography.small.copyWith(color: t.textSecondary)),
               ],
@@ -233,13 +234,13 @@ class _SendTab extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s12),
           TransferButton(
-            label: TransferStrings.share,
+            label: l.transferShare,
             icon: Icons.share_outlined,
             primary: true,
             onPressed: controller.shareSaved,
           ),
           const SizedBox(height: AppSpacing.s12),
-          TransferButton(label: TransferStrings.done, onPressed: controller.reset),
+          TransferButton(label: l.transferDone, onPressed: controller.reset),
         ];
       case TransferStage.error:
         return [_ErrorCard(message: s.error ?? '', onRetry: controller.reset)];
@@ -262,6 +263,7 @@ class _ReceiveTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l = context.l10n;
     final s = state;
     switch (s.stage) {
       case TransferStage.idle:
@@ -279,18 +281,18 @@ class _ReceiveTab extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.s12),
             Text(
-              TransferStrings.scanHint,
+              l.transferScanHint,
               textAlign: TextAlign.center,
               style: AppTypography.meta.copyWith(color: t.textSecondary),
             ),
             const SizedBox(height: AppSpacing.s16),
             TransferButton(
-              label: TransferStrings.pickFile,
+              label: l.transferPickFile,
               icon: Icons.folder_open_outlined,
               onPressed: controller.pickAndImport,
             ),
             const SizedBox(height: AppSpacing.s14),
-            Text(TransferStrings.receiveFootnote, style: AppTypography.caption.copyWith(color: t.textTertiary)),
+            Text(l.transferReceiveFootnote, style: AppTypography.caption.copyWith(color: t.textTertiary)),
           ],
         );
       case TransferStage.preparing:
@@ -298,9 +300,9 @@ class _ReceiveTab extends StatelessWidget {
       case TransferStage.verifying:
       case TransferStage.importing:
         final title = switch (s.stage) {
-          TransferStage.verifying => TransferStrings.verifying,
-          TransferStage.importing => TransferStrings.importing,
-          _ => TransferStrings.sending,
+          TransferStage.verifying => l.transferVerifying,
+          TransferStage.importing => l.transferImporting,
+          _ => l.transferSending,
         };
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -308,7 +310,7 @@ class _ReceiveTab extends StatelessWidget {
             ProgressCard(title: title, value: s.progress, detail: s.progress?.let(percent)),
             if (s.stage == TransferStage.transferring) ...[
               const SizedBox(height: AppSpacing.s12),
-              TransferButton(label: TransferStrings.cancel, onPressed: controller.cancelReceive),
+              TransferButton(label: l.transferCancel, onPressed: controller.cancelReceive),
             ],
           ],
         );
@@ -332,6 +334,7 @@ class _ResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final l = context.l10n;
     final r = result;
     if (r == null) return const SizedBox.shrink();
     final shown = r.unmatched.take(unmatchedShown).toList();
@@ -354,7 +357,7 @@ class _ResultView extends StatelessWidget {
               if (r.audioRestored > 0) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Скопировано аудиофайлов: ${r.audioRestored}',
+                  l.transferAudioRestored(r.audioRestored),
                   style: AppTypography.meta.copyWith(color: t.textSecondary),
                 ),
               ],
@@ -365,7 +368,7 @@ class _ResultView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.s16, bottom: AppSpacing.s8),
             child: Text(
-              '${TransferStrings.notFound.toUpperCase()} · ${r.unmatched.length}',
+              '${l.transferNotFound.toUpperCase()} · ${r.unmatched.length}',
               style: AppTypography.overline.copyWith(color: t.textTertiary),
             ),
           ),
@@ -388,7 +391,7 @@ class _ResultView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
                     child: Text(
-                      'и ещё ${r.unmatched.length - shown.length}',
+                      l.transferAndMore(r.unmatched.length - shown.length),
                       style: AppTypography.meta.copyWith(color: t.textTertiary),
                     ),
                   ),
@@ -397,7 +400,7 @@ class _ResultView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
-        TransferButton(label: TransferStrings.done, primary: true, onPressed: onDone),
+        TransferButton(label: l.transferDone, primary: true, onPressed: onDone),
       ],
     );
   }

@@ -17,16 +17,19 @@ void main() {
   late List<String> logs;
   late int reindexCalls;
 
-  AnalysisRunner makeRunner({AnalysisConfig config = const AnalysisConfig(), ProjectorFitter? fitter, int Function()? micros}) =>
-      AnalysisRunner(
-        db: db,
-        analyzer: analyzer,
-        config: config,
-        fitter: fitter ?? ((b, m, i) async => StyleProjector.fitFromBackbones(b, maxSamples: m, iterations: i).toBytes()),
-        reindex: () async => reindexCalls++,
-        log: logs.add,
-        microsClock: micros,
-      );
+  AnalysisRunner makeRunner({
+    AnalysisConfig config = const AnalysisConfig(),
+    ProjectorFitter? fitter,
+    int Function()? micros,
+  }) => AnalysisRunner(
+    db: db,
+    analyzer: analyzer,
+    config: config,
+    fitter: fitter ?? ((b, m, i) async => StyleProjector.fitFromBackbones(b, maxSamples: m, iterations: i).toBytes()),
+    reindex: () async => reindexCalls++,
+    log: logs.add,
+    microsClock: micros,
+  );
 
   setUp(() {
     db = openMemoryDb();
@@ -324,50 +327,53 @@ void main() {
       expect(await AnalysisStore(db).loadPca('ver-1'), isNull);
     });
 
-    test('is fitted once enough tracks are analysed: stored in settings, styles backfilled, later tracks get styles', () async {
-      await addTracks(db, 8);
-      final fits = <int>[];
-      Future<Uint8List> fitter(List<Float32List> b, int m, int i) async {
-        fits.add(b.length);
-        expect(m, 8);
-        return StyleProjector.fitFromBackbones(b, maxSamples: m, iterations: i).toBytes();
-      }
-
-      final stats = await makeRunner(config: small, fitter: fitter).run();
-      expect(stats.projectorFitted, isTrue);
-      expect(fits, [8]);
-
-      final stored = (await AnalysisStore(db).loadPca('ver-1'))!;
-      expect(stored.meta.fittedOnCount, 8);
-      expect(stored.meta.backfilled, isTrue);
-      final projector = StyleProjector.fromBytes(stored.bytes);
-      expect(projector.inputDims, 1280);
-
-      for (final row in await db.embeddingsDao.all(modelVer: 'ver-1')) {
-        expect(row.style, isNotEmpty);
-        final style = Float16.decode(row.style);
-        expect(style.length, projector.outputDims);
-        final expected = projector.project(Float16.decode(row.backbone));
-        for (var i = 0; i < expected.length; i++) {
-          expect(style[i], closeTo(expected[i], 0.05 + expected[i].abs() * 0.01));
+    test(
+      'is fitted once enough tracks are analysed: stored in settings, styles backfilled, later tracks get styles',
+      () async {
+        await addTracks(db, 8);
+        final fits = <int>[];
+        Future<Uint8List> fitter(List<Float32List> b, int m, int i) async {
+          fits.add(b.length);
+          expect(m, 8);
+          return StyleProjector.fitFromBackbones(b, maxSamples: m, iterations: i).toBytes();
         }
-      }
 
-      // 1 new track: stored with a style right away, no refit (9 < 8 * 1.2)
-      await db.tracksDao.upsertAll([musicTrack('/new.mp3')]);
-      final again = await makeRunner(config: small, fitter: fitter).run();
-      expect(again.projectorFitted, isFalse);
-      expect(fits, [8]);
-      final newRow = (await db.embeddingsDao.all(modelVer: 'ver-1')).firstWhere((r) => r.trackId == 9);
-      expect(newRow.style, isNotEmpty);
+        final stats = await makeRunner(config: small, fitter: fitter).run();
+        expect(stats.projectorFitted, isTrue);
+        expect(fits, [8]);
 
-      // two more -> 11 >= 9.6 -> refit
-      await db.tracksDao.upsertAll([musicTrack('/n2.mp3'), musicTrack('/n3.mp3')]);
-      final refit = await makeRunner(config: small, fitter: fitter).run();
-      expect(refit.projectorFitted, isTrue);
-      expect(fits, [8, 8]);
-      expect((await AnalysisStore(db).loadPca('ver-1'))!.meta.fittedOnCount, 11);
-    });
+        final stored = (await AnalysisStore(db).loadPca('ver-1'))!;
+        expect(stored.meta.fittedOnCount, 8);
+        expect(stored.meta.backfilled, isTrue);
+        final projector = StyleProjector.fromBytes(stored.bytes);
+        expect(projector.inputDims, 1280);
+
+        for (final row in await db.embeddingsDao.all(modelVer: 'ver-1')) {
+          expect(row.style, isNotEmpty);
+          final style = Float16.decode(row.style);
+          expect(style.length, projector.outputDims);
+          final expected = projector.project(Float16.decode(row.backbone));
+          for (var i = 0; i < expected.length; i++) {
+            expect(style[i], closeTo(expected[i], 0.05 + expected[i].abs() * 0.01));
+          }
+        }
+
+        // 1 new track: stored with a style right away, no refit (9 < 8 * 1.2)
+        await db.tracksDao.upsertAll([musicTrack('/new.mp3')]);
+        final again = await makeRunner(config: small, fitter: fitter).run();
+        expect(again.projectorFitted, isFalse);
+        expect(fits, [8]);
+        final newRow = (await db.embeddingsDao.all(modelVer: 'ver-1')).firstWhere((r) => r.trackId == 9);
+        expect(newRow.style, isNotEmpty);
+
+        // two more -> 11 >= 9.6 -> refit
+        await db.tracksDao.upsertAll([musicTrack('/n2.mp3'), musicTrack('/n3.mp3')]);
+        final refit = await makeRunner(config: small, fitter: fitter).run();
+        expect(refit.projectorFitted, isTrue);
+        expect(fits, [8, 8]);
+        expect((await AnalysisStore(db).loadPca('ver-1'))!.meta.fittedOnCount, 11);
+      },
+    );
 
     test('evenly spaced subsample of at most maxSamples backbones', () async {
       await addTracks(db, 20);
@@ -411,9 +417,7 @@ void main() {
     });
 
     test('the default fitter runs in an isolate', () async {
-      final samples = [
-        for (var s = 0; s < 6; s++) fakeEmbedding(s).backbone,
-      ];
+      final samples = [for (var s = 0; s < 6; s++) fakeEmbedding(s).backbone];
       final bytes = await fitProjectorInIsolate(samples, 1000, 3);
       expect(StyleProjector.fromBytes(bytes).inputDims, 1280);
     });

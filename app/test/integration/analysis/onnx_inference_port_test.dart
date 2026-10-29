@@ -12,7 +12,9 @@ ModelSpec spec(String id, String file) => ModelSpec(
   version: '1',
   sha256: 'x',
   input: const TensorSpec('in', [null, 4]),
-  outputs: const [TensorSpec('out', [null, 2])],
+  outputs: const [
+    TensorSpec('out', [null, 2]),
+  ],
   kind: OutputKind.regression,
 );
 
@@ -26,7 +28,10 @@ class FakeSession implements OrtSessionHandle {
 
   @override
   Future<Map<String, Tensor>> run(Map<String, Tensor> inputs, List<String> outputNames) async =>
-      onRun?.call(inputs, outputNames) ?? {for (final n in outputNames) n: Tensor(Float32List(2), [1, 2])};
+      onRun?.call(inputs, outputNames) ??
+      {
+        for (final n in outputNames) n: Tensor(Float32List(2), [1, 2]),
+      };
 
   @override
   Future<void> close() async {
@@ -49,7 +54,8 @@ class FakeBackend implements OrtBackend {
   }) async {
     await Future<void>.delayed(delay);
     if (failAlways != null) throw failAlways!;
-    if (failFor.any((f) => f.length == providers.length && f.first == providers.first)) throw StateError('xnnpack unsupported');
+    if (failFor.any((f) => f.length == providers.length && f.first == providers.first))
+      throw StateError('xnnpack unsupported');
     final s = FakeSession(assetKey, providers);
     created.add(s);
     return s;
@@ -143,9 +149,18 @@ void main() {
       await port.load(m);
       backend.created.single.onRun = (inputs, names) {
         expect(inputs.keys, ['in']);
-        return {'out': Tensor(Float32List.fromList([1, 2]), [1, 2]), 'extra': Tensor(Float32List(1), [1, 1])};
+        return {
+          'out': Tensor(Float32List.fromList([1, 2]), [1, 2]),
+          'extra': Tensor(Float32List(1), [1, 1]),
+        };
       };
-      final res = await port.run('m', {'in': Tensor(Float32List(4), [1, 4])}, outputs: ['out']);
+      final res = await port.run(
+        'm',
+        {
+          'in': Tensor(Float32List(4), [1, 4]),
+        },
+        outputs: ['out'],
+      );
       expect(res.keys, ['out']);
       expect(res['out']!.data, [1, 2]);
     });
@@ -201,12 +216,20 @@ void main() {
       factory: (key, options) async {
         seenKey = key;
         seenOptions = options;
-        return OrtSession.fromMap({'sessionId': 's1', 'inputNames': ['in'], 'outputNames': ['out']});
+        return OrtSession.fromMap({
+          'sessionId': 's1',
+          'inputNames': ['in'],
+          'outputNames': ['out'],
+        });
       },
     );
 
     test('creates sessions with the thread and provider options', () async {
-      await backend().createSession('assets/models/x.onnx', providers: const [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu], intraOpThreads: 2);
+      await backend().createSession(
+        'assets/models/x.onnx',
+        providers: const [OrtExecutionProvider.xnnpack, OrtExecutionProvider.cpu],
+        intraOpThreads: 2,
+      );
       expect(seenKey, 'assets/models/x.onnx');
       expect(seenOptions!.toMap(), {
         'intraOpNumThreads': 2,
@@ -216,13 +239,30 @@ void main() {
     });
 
     test('run feeds float32 tensors, reads the requested outputs and releases every native value', () async {
-      final session = await backend().createSession('k', providers: const [OrtExecutionProvider.cpu], intraOpThreads: 1);
+      final session = await backend().createSession(
+        'k',
+        providers: const [OrtExecutionProvider.cpu],
+        intraOpThreads: 1,
+      );
       platform.outputs = {
-        'out': ['o1', 'float32', [1, 2]],
-        'activations': ['o2', 'float32', [1, 3]],
+        'out': [
+          'o1',
+          'float32',
+          [1, 2],
+        ],
+        'activations': [
+          'o2',
+          'float32',
+          [1, 3],
+        ],
       };
       platform.data['o1'] = [0.25, 0.75];
-      final res = await session.run({'in': Tensor(Float32List.fromList([1, 2, 3, 4]), [1, 4])}, ['out', 'missing']);
+      final res = await session.run(
+        {
+          'in': Tensor(Float32List.fromList([1, 2, 3, 4]), [1, 4]),
+        },
+        ['out', 'missing'],
+      );
       expect(res.keys, ['out']);
       expect(res['out']!.shape, [1, 2]);
       expect(res['out']!.data, [0.25, 0.75]);
@@ -232,9 +272,21 @@ void main() {
     });
 
     test('inputs are released when inference fails; close closes the session', () async {
-      final session = await backend().createSession('k', providers: const [OrtExecutionProvider.cpu], intraOpThreads: 1);
+      final session = await backend().createSession(
+        'k',
+        providers: const [OrtExecutionProvider.cpu],
+        intraOpThreads: 1,
+      );
       platform.failRun = StateError('ort error');
-      await expectLater(session.run({'in': Tensor(Float32List(4), [1, 4])}, ['out']), throwsStateError);
+      await expectLater(
+        session.run(
+          {
+            'in': Tensor(Float32List(4), [1, 4]),
+          },
+          ['out'],
+        ),
+        throwsStateError,
+      );
       expect(platform.released, ['in0']);
       await session.close();
       expect(platform.released.last, 'session:s1');

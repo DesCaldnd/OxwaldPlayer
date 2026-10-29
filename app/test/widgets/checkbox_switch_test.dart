@@ -10,14 +10,7 @@ void main() {
     testWidgets('toggles and exposes checked state', (tester) async {
       final handle = tester.ensureSemantics();
       bool? value;
-      await pumpApp(
-        tester,
-        AppCheckbox(
-          value: true,
-          onChanged: (v) => value = v,
-          semanticLabel: 'x',
-        ),
-      );
+      await pumpApp(tester, AppCheckbox(value: true, onChanged: (v) => value = v, semanticLabel: 'x'));
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(
         tester.getSemantics(find.byType(AppCheckbox)),
@@ -31,10 +24,7 @@ void main() {
     testWidgets('unchecked small display-only variant', (tester) async {
       await pumpApp(tester, const AppCheckbox(value: false, small: true));
       expect(find.byIcon(Icons.check_rounded), findsNothing);
-      expect(
-        tester.getSize(find.byType(AnimatedContainer)),
-        const Size(22, 22),
-      );
+      expect(tester.getSize(find.byType(AnimatedContainer)), const Size(22, 22));
     });
   });
 
@@ -42,17 +32,8 @@ void main() {
     testWidgets('toggles; colours follow state', (tester) async {
       final handle = tester.ensureSemantics();
       bool? value;
-      await pumpApp(
-        tester,
-        AppSwitch(
-          value: true,
-          onChanged: (v) => value = v,
-          semanticLabel: 'Gapless',
-        ),
-      );
-      final track = tester.widget<AnimatedContainer>(
-        find.byType(AnimatedContainer).first,
-      );
+      await pumpApp(tester, AppSwitch(value: true, onChanged: (v) => value = v, semanticLabel: 'Gapless'));
+      final track = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer).first);
       expect((track.decoration! as BoxDecoration).color, AppColors.accent);
       expect(
         tester.getSemantics(find.byType(AppSwitch)),

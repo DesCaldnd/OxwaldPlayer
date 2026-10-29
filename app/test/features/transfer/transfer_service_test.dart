@@ -60,8 +60,7 @@ void main() {
     device: 'Test',
   );
 
-  List<FileSystemEntity> leftovers(String side) =>
-      Directory('${tmp.path}/$side').listSync().whereType<File>().toList();
+  List<FileSystemEntity> leftovers(String side) => Directory('${tmp.path}/$side').listSync().whereType<File>().toList();
 
   test('overview counts what will be transferred and lists scan roots', () async {
     await seedLibrary(src);

@@ -14,53 +14,28 @@ export 'oxwald_tokens.dart';
 /// When [useDynamicColor] is true and a [dynamicScheme] (Material You, e.g.
 /// from the `dynamic_color` plugin) is supplied, its primary colours replace
 /// the purple accent family. Surfaces stay the design's neutral greys.
-ThemeData buildDarkTheme({
-  ColorScheme? dynamicScheme,
-  bool useDynamicColor = false,
-}) {
-  return _buildTheme(
-    Brightness.dark,
-    _applyDynamic(OxwaldTokens.dark, dynamicScheme, useDynamicColor),
-  );
+ThemeData buildDarkTheme({ColorScheme? dynamicScheme, bool useDynamicColor = false}) {
+  return _buildTheme(Brightness.dark, _applyDynamic(OxwaldTokens.dark, dynamicScheme, useDynamicColor));
 }
 
 /// Light theme derived from the dark tokens (see [OxwaldTokens.light]).
-ThemeData buildLightTheme({
-  ColorScheme? dynamicScheme,
-  bool useDynamicColor = false,
-}) {
-  return _buildTheme(
-    Brightness.light,
-    _applyDynamic(OxwaldTokens.light, dynamicScheme, useDynamicColor),
-  );
+ThemeData buildLightTheme({ColorScheme? dynamicScheme, bool useDynamicColor = false}) {
+  return _buildTheme(Brightness.light, _applyDynamic(OxwaldTokens.light, dynamicScheme, useDynamicColor));
 }
 
 /// Replaces the accent family of [base] with colours of [scheme] when
 /// dynamic colour is enabled and available.
-OxwaldTokens _applyDynamic(
-  OxwaldTokens base,
-  ColorScheme? scheme,
-  bool useDynamicColor,
-) {
+OxwaldTokens _applyDynamic(OxwaldTokens base, ColorScheme? scheme, bool useDynamicColor) {
   if (!useDynamicColor || scheme == null) return base;
   final primary = scheme.primary;
   return base.copyWith(
     accent: primary,
-    accentLight: Color.alphaBlend(
-      scheme.onPrimary.withValues(alpha: 0.25),
-      primary,
-    ),
+    accentLight: Color.alphaBlend(scheme.onPrimary.withValues(alpha: 0.25), primary),
     accentTint: scheme.primaryContainer,
     accentOnTint: scheme.onPrimaryContainer,
     accentBadgeBg: primary.withValues(alpha: 0.18),
-    accentCard: Color.alphaBlend(
-      primary.withValues(alpha: 0.12),
-      base.surface1,
-    ),
-    accentCardInner: Color.alphaBlend(
-      primary.withValues(alpha: 0.22),
-      base.surface1,
-    ),
+    accentCard: Color.alphaBlend(primary.withValues(alpha: 0.12), base.surface1),
+    accentCardInner: Color.alphaBlend(primary.withValues(alpha: 0.22), base.surface1),
     accentMuted: Color.alphaBlend(base.bg.withValues(alpha: 0.4), primary),
     moodAccents: [primary, ...base.moodAccents.skip(1)],
   );
@@ -144,12 +119,8 @@ ThemeData _buildTheme(Brightness brightness, OxwaldTokens t) {
       showDragHandle: false,
     ),
     switchTheme: SwitchThemeData(
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? t.accent : t.grabber,
-      ),
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? t.bg : t.textTertiary,
-      ),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.accent : t.grabber),
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.bg : t.textTertiary),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     sliderTheme: SliderThemeData(
@@ -158,10 +129,7 @@ ThemeData _buildTheme(Brightness brightness, OxwaldTokens t) {
       thumbColor: t.textPrimary,
       trackHeight: 6,
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: t.accent,
-      linearTrackColor: t.track,
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: t.accent, linearTrackColor: t.track),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: t.surface1,
@@ -180,10 +148,7 @@ ThemeData _buildTheme(Brightness brightness, OxwaldTokens t) {
       ),
     ),
     tooltipTheme: TooltipThemeData(
-      decoration: BoxDecoration(
-        color: t.surface2,
-        borderRadius: AppRadii.all(AppRadii.r8),
-      ),
+      decoration: BoxDecoration(color: t.surface2, borderRadius: AppRadii.all(AppRadii.r8)),
       textStyle: AppTypography.meta.copyWith(color: t.textPrimary),
     ),
   );

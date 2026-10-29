@@ -22,7 +22,11 @@ void main() {
   test('registers the jobs for the current setting and follows changes of «только на зарядке»', () async {
     final a = await AnalysisIntegration.start(db: db, settings: settings, port: port, modelVer: () async => 'v');
     addTearDown(a.dispose);
-    expect(port.periodic[AnalysisTasks.periodicUnique]!.$2.constraints.requiresCharging, isTrue, reason: 'default is true');
+    expect(
+      port.periodic[AnalysisTasks.periodicUnique]!.$2.constraints.requiresCharging,
+      isTrue,
+      reason: 'default is true',
+    );
     expect(port.periodic[AnalysisTasks.fmRetrainUnique], isNotNull);
 
     await settings.set(AppSettings.analysisOnlyCharging, false);
@@ -33,7 +37,13 @@ void main() {
 
   test('a plugin failure is reported but does not break start-up', () async {
     final errors = <Object>[];
-    final a = await AnalysisIntegration.start(db: db, settings: settings, port: _Failing(), modelVer: () async => 'v', onError: errors.add);
+    final a = await AnalysisIntegration.start(
+      db: db,
+      settings: settings,
+      port: _Failing(),
+      modelVer: () async => 'v',
+      onError: errors.add,
+    );
     addTearDown(a.dispose);
     expect(errors, hasLength(1));
   });

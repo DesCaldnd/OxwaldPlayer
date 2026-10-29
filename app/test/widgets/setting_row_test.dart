@@ -6,9 +6,7 @@ import 'package:oxwald_app/ui/widgets/widgets.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('SettingRow renders value, chevron, caption and taps', (
-    tester,
-  ) async {
+  testWidgets('SettingRow renders value, chevron, caption and taps', (tester) async {
     var taps = 0;
     await pumpApp(
       tester,
@@ -27,47 +25,29 @@ void main() {
         ],
       ),
     );
-    expect(
-      tester.widget<Text>(find.text('Играть, кроме звонков')).style!.color,
-      AppColors.accentLight,
-    );
-    expect(
-      tester.widget<Text>(find.text('3 с')).style!.color,
-      AppColors.textSecondary,
-    );
+    expect(tester.widget<Text>(find.text('Играть, кроме звонков')).style!.color, AppColors.accentLight);
+    expect(tester.widget<Text>(find.text('3 с')).style!.color, AppColors.textSecondary);
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(find.text('T'), findsOneWidget);
     await tester.tap(find.text('Когда другое приложение берёт звук'));
     expect(taps, 1);
-    expect(
-      tester.getSize(find.byType(SettingRow).at(1)).height,
-      greaterThanOrEqualTo(AppSizes.settingRow),
-    );
+    expect(tester.getSize(find.byType(SettingRow).at(1)).height, greaterThanOrEqualTo(AppSizes.settingRow));
   });
 
-  testWidgets('SwitchRow toggles from row tap and merges semantics', (
-    tester,
-  ) async {
+  testWidgets('SwitchRow toggles from row tap and merges semantics', (tester) async {
     final handle = tester.ensureSemantics();
     var value = false;
     await pumpApp(
       tester,
       StatefulBuilder(
-        builder: (context, setState) => SwitchRow(
-          title: 'Gapless',
-          caption: 'c',
-          value: value,
-          onChanged: (v) => setState(() => value = v),
-        ),
+        builder: (context, setState) =>
+            SwitchRow(title: 'Gapless', caption: 'c', value: value, onChanged: (v) => setState(() => value = v)),
       ),
     );
     await tester.tap(find.text('Gapless'));
     await tester.pumpAndSettle();
     expect(value, isTrue);
-    expect(
-      tester.getSemantics(find.byType(SwitchRow)),
-      isSemantics(isToggled: true, hasToggledState: true),
-    );
+    expect(tester.getSemantics(find.byType(SwitchRow)), isSemantics(isToggled: true, hasToggledState: true));
     await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
     expect(value, isFalse);
@@ -75,10 +55,7 @@ void main() {
   });
 
   testWidgets('disabled SwitchRow ignores taps', (tester) async {
-    await pumpApp(
-      tester,
-      const SwitchRow(title: 'Off', value: false, onChanged: null),
-    );
+    await pumpApp(tester, const SwitchRow(title: 'Off', value: false, onChanged: null));
     await tester.tap(find.text('Off'));
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isFalse);
   });
@@ -100,10 +77,7 @@ void main() {
   });
 
   testWidgets('SettingGroup without title', (tester) async {
-    await pumpApp(
-      tester,
-      const SettingGroup(children: [SettingRow(title: 'A')]),
-    );
+    await pumpApp(tester, const SettingGroup(children: [SettingRow(title: 'A')]));
     expect(find.byType(SectionHeader), findsNothing);
   });
 }

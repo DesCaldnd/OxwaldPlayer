@@ -65,30 +65,15 @@ class MiniPlayerViewModel {
       other.hideNextTrack == hideNextTrack;
 
   @override
-  int get hashCode => Object.hash(
-    title,
-    subtitle,
-    isPlaying,
-    progress,
-    coverSeed,
-    coverImage,
-    nextTitle,
-    hideNextTrack,
-  );
+  int get hashCode =>
+      Object.hash(title, subtitle, isPlaying, progress, coverSeed, coverImage, nextTitle, hideNextTrack);
 }
 
 /// Mini player above the bottom nav: 64h, margin 0 8, r14 gradient, 48 art,
 /// title 14/600 + subtitle 12, play/pause 44 and next 40×44, 2px progress.
 /// Tap → [onTap]; swipe up → [onExpand].
 class MiniPlayer extends StatefulWidget {
-  const MiniPlayer({
-    super.key,
-    required this.viewModel,
-    this.onTap,
-    this.onPlayPause,
-    this.onNext,
-    this.onExpand,
-  });
+  const MiniPlayer({super.key, required this.viewModel, this.onTap, this.onPlayPause, this.onNext, this.onExpand});
 
   final MiniPlayerViewModel viewModel;
   final VoidCallback? onTap;
@@ -109,8 +94,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
 
   void _onDragEnd(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0;
-    if (_drag <= -MiniPlayer.expandDistance ||
-        velocity <= -MiniPlayer.expandVelocity) {
+    if (_drag <= -MiniPlayer.expandDistance || velocity <= -MiniPlayer.expandVelocity) {
       widget.onExpand?.call();
     }
     _drag = 0;
@@ -152,14 +136,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                     child: InkWell(
                       onTap: widget.onTap,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: AppSizes.miniPlayerHeight,
-                        ),
+                        constraints: const BoxConstraints(minHeight: AppSizes.miniPlayerHeight),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.s8,
-                            vertical: AppSpacing.s8,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8, vertical: AppSpacing.s8),
                           child: Row(
                             children: [
                               CoverArt(
@@ -179,9 +158,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                       vm.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.miniTitle.copyWith(
-                                        color: t.textPrimary,
-                                      ),
+                                      style: AppTypography.miniTitle.copyWith(color: t.textPrimary),
                                     ),
                                     if (vm.subtitle != null) ...[
                                       const SizedBox(height: AppSpacing.s2),
@@ -189,21 +166,15 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                         vm.subtitle!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.small.copyWith(
-                                          color: t.textOnGradient,
-                                        ),
+                                        style: AppTypography.small.copyWith(color: t.textOnGradient),
                                       ),
                                     ],
                                   ],
                                 ),
                               ),
                               AppIconButton(
-                                icon: vm.isPlaying
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                semanticLabel: vm.isPlaying
-                                    ? l10n.commonPause
-                                    : l10n.commonPlay,
+                                icon: vm.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                semanticLabel: vm.isPlaying ? l10n.commonPause : l10n.commonPlay,
                                 onPressed: widget.onPlayPause,
                               ),
                               AppIconButton(
@@ -230,10 +201,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                       child: FractionallySizedBox(
                         key: const ValueKey('miniPlayerProgress'),
                         widthFactor: progress,
-                        child: SizedBox(
-                          height: 2,
-                          child: ColoredBox(color: t.textPrimary),
-                        ),
+                        child: SizedBox(height: 2, child: ColoredBox(color: t.textPrimary)),
                       ),
                     ),
                   ),
