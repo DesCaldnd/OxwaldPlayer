@@ -199,3 +199,11 @@ TEST(patches_effnet_musicnn) {
   CHECK_EQ(oxw_patches(nullptr, frames, 128, 62, out.data(), need), OXW_E_INVALID_ARG);
   CHECK_EQ(oxw_patches(nullptr, 10, 128, 62, nullptr, 0), 0);
 }
+
+TEST(mel_silence_is_finite_zero) {
+  const std::vector<float> x(16000 * 4, 0.0f);
+  const int64_t need = oxw_mel(x.data(), static_cast<int64_t>(x.size()), nullptr, 0);
+  std::vector<float> out(static_cast<std::size_t>(need));
+  CHECK_EQ(oxw_mel(x.data(), static_cast<int64_t>(x.size()), out.data(), need), need);
+  for (float v : out) CHECK_EQ(v, 0.0f);
+}

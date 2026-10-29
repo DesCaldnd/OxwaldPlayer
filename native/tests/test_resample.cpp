@@ -110,3 +110,42 @@ TEST(resample_invalid_and_capacity) {
   for (float v : out) CHECK_EQ(v, -3.0f);
   CHECK_EQ(oxw_resample_to_16k_mono(nullptr, 0, 1, 44100, nullptr, 0), 0);
 }
+
+TEST(resample_high_rates_and_channels_are_finite_and_accurate) {
+  // Hi-res FLAC rates and layouts (mono / stereo / 5.1) must give finite, accurate output (device NaN report).
+  for (int rate : {22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000}) {
+    for (int ch : {1, 2, 6}) {
+      const auto mono = sine(rate, 1000, 0.5, 0.8);
+      std::vector<float> x(mono.size() * ch);
+      for (std::size_t i = 0; i < mono.size(); ++i) {
+        for (int c = 0; c < ch; ++c) x[i * ch + c] = mono[i];
+      }
+      const auto y = resample(x, ch, rate);
+      CHECK_EQ(static_cast<int64_t>(y.size()), oxw_resample_num_out(static_cast<int64_t>(mono.size()), rate));
+      bool finite = true;
+      for (float v : y) finite = finite && std::isfinite(v);
+      CHECK(finite);
+      CHECK(sine_error(y, 1000, 0.8) < 2e-3);
+    }
+  }
+}
+
+TEST(resample_silence_and_clipped_input_stay_finite) {
+  for (int rate : {44100, 96000, 192000}) {
+    const auto z = resample(std::vector<float>(static_cast<std::size_t>(rate), 0.0f), 1, rate);
+    for (float v : z) CHECK_EQ(v, 0.0f);
+    const auto c = resample(std::vector<float>(static_cast<std::size_t>(rate), 1.0f), 1, rate);
+    for (float v : c) CHECK(std::isfinite(v) && std::fabs(v) < 1.2f);
+  }
+}
+
+TEST(resample_sanitizes_non_finite_input) {
+  // NaN / Inf samples must not poison the neighbourhood: they are treated as silence, others clamp to [-1, 1].
+  std::vector<float> x = sine(48000, 440, 0.5, 0.5);
+  x[1000] = NAN;
+  x[2000] = INFINITY;
+  x[3000] = -INFINITY;
+  x[4000] = 50.0f;
+  const auto y = resample(x, 1, 48000);
+  for (float v : y) CHECK(std::isfinite(v) && std::fabs(v) < 1.5f);
+}
