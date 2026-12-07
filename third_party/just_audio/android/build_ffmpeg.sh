@@ -67,7 +67,7 @@ checkout() {
   local url=$1 revision=$2 destination=$3
   local -a paths=("${@:4}")
   git init -q "$destination"
-  git -C "$destination" fetch --quiet --depth=1 "$url" "$revision"
+  "$script_dir/../../../tool/fetch_pinned_git.sh" "$destination" "$url" "$revision"
   if [ ${#paths[@]} -ne 0 ]; then
     git -C "$destination" sparse-checkout set "${paths[@]}"
   fi
