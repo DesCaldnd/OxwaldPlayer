@@ -20,7 +20,7 @@ dependency_overrides:
   oxwald_proto:
     git:
       url: https://github.com/DesCaldnd/OxwaldApi.git
-      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      ref: f5c17f6ab2cfd05e2967e31ee62490f995a3bb47
       path: dart/oxwald_proto
   # Vendored just_audio with the FFmpeg extension renderer; see third_party/just_audio/PATCH.md.
   just_audio:
