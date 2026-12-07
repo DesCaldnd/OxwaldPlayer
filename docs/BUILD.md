@@ -53,7 +53,7 @@ keyPassword=...
 ## CI и релиз через GitHub Actions
 
 `CI` и `Release` запускаются вручную владельцем из защищённой `main`.
-В репозитории зарегистрируйте Linux-раннер с меткой `oxwaldplayer`.
+Оба workflow используют выделенный ARC runner scale set `oxwaldplayer-public-k3s`.
 Ему нужны Android SDK с Build Tools, CMake и NDK из раздела сборки, GitHub CLI,
 `jq`, OpenSSL и Python 3.11+. Workflow закрепляет Flutter 3.50.1.
 
