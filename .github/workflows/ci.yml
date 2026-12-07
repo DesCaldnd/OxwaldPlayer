@@ -25,9 +25,8 @@ jobs:
           persist-credentials: false
       - name: Prepare Linux runtime libraries
         run: tool/prepare_ci_linux.sh
-      - uses: subosito/flutter-action@e938fdf56512cc96ef2f93601a5a40bde3801046 # v2.19.0
-        with:
-          flutter-version: '3.50.1'
+      - name: Set up pinned Flutter for Linux
+        run: tool/setup_ci_flutter.sh
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze --no-pub
       - run: tool/coverage.sh
