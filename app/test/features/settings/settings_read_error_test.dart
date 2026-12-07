@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets('account controls stay visible when the activity preference cannot be loaded', (tester) async {
-    final settings = _ReadFailureSettings(AppSettings.shareActivityCard.key);
+    final settings = _ReadFailureSettings(AppSettings.shareActivityCard.key, throwSynchronously: true);
     final account = PlayerAccount();
     addTearDown(account.dispose);
     final harness = SettingsHarness(settings: settings);
@@ -61,15 +61,18 @@ void main() {
 }
 
 class _ReadFailureSettings extends AppSettings {
-  _ReadFailureSettings(this._readKey) : super(memorySettings().db);
+  _ReadFailureSettings(this._readKey, {this.throwSynchronously = false}) : super(memorySettings().db);
 
   final String _readKey;
+  final bool throwSynchronously;
   bool fail = true;
 
   @override
   Stream<T> watch<T>(Setting<T> setting) {
     if (fail && setting.key == _readKey) {
-      return Stream<T>.error(StateError('settings read failed'));
+      final error = StateError('settings read failed');
+      if (throwSynchronously) throw error;
+      return Stream<T>.error(error);
     }
     return super.watch(setting);
   }

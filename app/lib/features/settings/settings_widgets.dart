@@ -27,8 +27,12 @@ class _SettingBuilderState<T> extends ConsumerState<SettingBuilder<T>> {
   late final AppSettings _settings = ref.read(appSettingsProvider);
   late Stream<T> _stream = _watch(widget.setting);
 
-  Stream<T> _watch(Setting<T> setting) async* {
-    yield* _settings.watch(setting);
+  Stream<T> _watch(Setting<T> setting) {
+    try {
+      return _settings.watch(setting);
+    } catch (error, stackTrace) {
+      return Stream<T>.error(error, stackTrace);
+    }
   }
 
   @override
