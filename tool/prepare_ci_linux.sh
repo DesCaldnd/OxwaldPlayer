@@ -11,8 +11,12 @@ esac
 
 runtime=$(mktemp -d "${RUNNER_TEMP:?}/oxwaldplayer-linux.XXXXXXXX")
 mkdir -p "$runtime"/{lists,archives}/partial "$runtime/root"
+components=main
+if [ "${1:-flutter}" = release ]; then
+  components='main universe'
+fi
 for suite in "$VERSION_CODENAME" "$VERSION_CODENAME-updates" "$VERSION_CODENAME-security"; do
-  printf 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu %s main\n' "$suite"
+  printf 'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu %s %s\n' "$suite" "$components"
 done > "$runtime/sources.list"
 cat > "$runtime/apt.conf" <<'APT'
 #clear APT::Update::Post-Invoke;
@@ -32,7 +36,7 @@ options=(
 packages=(libfontconfig1 libglu1-mesa unzip xz-utils)
 case "${1:-flutter}" in
   flutter) ;;
-  release) packages+=(make) ;;
+  release) packages+=(make gcc nasm pkg-config patch) ;;
   *) printf 'Expected toolchain mode flutter or release.\n' >&2; exit 1 ;;
 esac
 apt-get "${options[@]}" update -qq

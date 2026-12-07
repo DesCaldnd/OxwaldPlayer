@@ -42,12 +42,14 @@ OxwaldPlayer. Ниже указаны отдельные условия для �
 - **JAudiotagger 3.0.1** объявлен под LGPL-2.1-or-later. При распространении
   APK/AAB релизный workflow прикладывает проверенные исходники, POM,
   лицензию и инструкцию по замене JAR. [Пересборка](docs/JAUDIOTAGGER-REBUILD.md) · [POM и ссылки на исходники](https://central.sonatype.com/artifact/net.jthink/jaudiotagger/3.0.1)
-- **media_kit** и его Dart-обёртки используют MIT. Android-плагин отдельно
-  загружает нативную сборку v1.1.8 с libmpv 0.35.1 в режиме LGPL и
-  FFmpeg 6.0 с `--disable-gpl --disable-nonfree --enable-version3`.
-  FFmpeg статически включён в `libmpv.so`; при распространении нужны
-  уведомления и соответствующие исходники нативных компонентов.
-  [Версии зависимостей](https://github.com/media-kit/libmpv-android-audio-build/blob/v1.1.8/buildscripts/include/depinfo.sh) · [Сборка libmpv](https://github.com/media-kit/libmpv-android-audio-build/blob/v1.1.8/buildscripts/scripts/mpv.sh) · [Сборка FFmpeg](https://github.com/media-kit/libmpv-android-audio-build/blob/v1.1.8/buildscripts/scripts/ffmpeg.sh)
+- **media_kit** и его Dart-обёртки используют MIT. Android-плагин собирает
+  libmpv 0.35.1, FFmpeg 6.0 и JNI-помощник из закреплённых исходников.
+  FFmpeg собран без GPL и nonfree, со статической линковкой внутри
+  `libmpv.so` и с флагом `--enable-version3` (LGPL 3 или более поздняя).
+  Тексты лицензий включены в `assets/licenses/media-kit-android/`.
+  Соответствующие исходники, исходный рецепт и инструкции по замене
+  публикуются в `media-kit-libmpv-sources.tar.gz`.
+  [Сборка и замена](third_party/media_kit_libs_android_audio/android/LIBMPV.md) · [Рецепт media-kit v1.1.8](https://github.com/media-kit/libmpv-android-audio-build/tree/v1.1.8)
 - Остальные версии Dart-пакетов закреплены в `pubspec.lock`. Их собственные
   лицензионные тексты доступны на экране «Лицензии» через Flutter. Лицензии
   AAR, JAR, .so и моделей проверяются отдельно при выпуске бинарных файлов.

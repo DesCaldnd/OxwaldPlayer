@@ -1,0 +1,88 @@
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.OutputDirectory
+
+group 'com.alexmercerind.media_kit_libs_android_audio'
+version '1.0'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+def libmpvNdkVersion = '28.2.13676358'
+def libmpvCmakeVersion = '3.22.1'
+
+android {
+    namespace 'com.alexmercerind.media_kit_libs_android_audio'
+    compileSdkVersion 36
+    ndkVersion libmpvNdkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        minSdkVersion 16
+    }
+}
+
+abstract class BuildOxwaldMediaKit extends Exec {
+    @OutputDirectory abstract DirectoryProperty getJniOutput()
+    @OutputDirectory abstract DirectoryProperty getAssetsOutput()
+    @OutputDirectory abstract DirectoryProperty getSourceArchiveOutput()
+}
+
+def platforms = providers.gradleProperty('target-platform').orElse('android-arm,android-arm64,android-x64')
+def supportedAbis = [
+    'android-arm': 'armeabi-v7a',
+    'android-arm64': 'arm64-v8a',
+    'android-x64': 'x86_64',
+    'android-x86': 'x86',
+]
+def abis = platforms.map { targets ->
+    targets.split(',').collect { target ->
+        if (!supportedAbis.containsKey(target)) {
+            throw new GradleException("Unknown Flutter Android target: " + target)
+        }
+        supportedAbis[target]
+    }.unique()
+}
+def script = layout.projectDirectory.file('build_libmpv.sh')
+def output = layout.buildDirectory.dir('generated/media-kit-libmpv')
+def localSources = providers.environmentVariable('OXWALD_MPV_SOURCE_DIR')
+def sdk = androidComponents.sdkComponents
+def buildOxwaldMediaKit = tasks.register('buildOxwaldMediaKit', BuildOxwaldMediaKit) {
+    inputs.files(script, layout.projectDirectory.file('LIBMPV.md'))
+    inputs.property('ndkVersion', libmpvNdkVersion)
+    inputs.property('cmakeVersion', libmpvCmakeVersion)
+    inputs.property('abis', abis)
+    inputs.dir(localSources.map { file(it) }).optional()
+    jniOutput.set(output.map { it.dir('jniLibs') })
+    assetsOutput.set(output.map { it.dir('assets') })
+    sourceArchiveOutput.set(output.map { it.dir('sources') })
+    doFirst {
+        def cmake = sdk.sdkDirectory.get().file("cmake/${libmpvCmakeVersion}/bin/cmake")
+        commandLine(['bash', script.asFile.absolutePath, sdk.ndkDirectory.get().asFile.absolutePath,
+            cmake.asFile.absolutePath, output.get().asFile.absolutePath] + abis.get())
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().all(), { variant ->
+    variant.sources.jniLibs.addGeneratedSourceDirectory(buildOxwaldMediaKit, { task -> task.jniOutput })
+    variant.sources.assets.addGeneratedSourceDirectory(buildOxwaldMediaKit, { task -> task.assetsOutput })
+})
