@@ -7,7 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:oxwald_app/integration/ecosystem/pass_account.dart';
 import 'package:oxwald_app/integration/ecosystem/pass_auth.dart';
-import 'package:oxwald_auth/oxwald_auth.dart' show AuthPrincipal, DeviceKeyManager, InMemorySecureStorage;
+import 'package:oxwald_app/integration/ecosystem/pass_credentials.dart';
+import 'package:oxwald_auth/oxwald_auth.dart'
+    show AndroidSsoBridge, AndroidSsoRequest, AndroidSsoResult, AuthPrincipal, DeviceKeyManager, InMemorySecureStorage;
 import 'package:oxwald_proto/oxwald_proto.dart';
 
 void main() {
@@ -98,6 +100,85 @@ void main() {
     expect(account.isAuthenticated, isFalse);
   });
 
+  test('a trusted broker that returns no result falls back to device approval', () async {
+    final storage = InMemorySecureStorage();
+    final auth = _PassLogin(issuer, storage, 'approved-account');
+    final broker = _UncompletedBroker();
+    final account = PlayerAccount(auth: auth, storage: storage, bridge: broker);
+    addTearDown(account.dispose);
+    await account.restore();
+    String? displayedCode;
+    account.addListener(() => displayedCode = account.grant?.userCode ?? displayedCode);
+
+    await account.signIn();
+
+    expect(broker.request?.clientId, 'oxwald.player');
+    expect(displayedCode, '9999');
+    expect(account.isAuthenticated, isTrue);
+    expect(account.error, isNull);
+  });
+
+  group('native passkey login', () {
+    late _PassLogin auth;
+    late _PasskeyPrompt prompt;
+    late PlayerAccount account;
+
+    setUp(() async {
+      final storage = InMemorySecureStorage();
+      auth = _PassLogin(issuer, storage, 'approved-account');
+      prompt = _PasskeyPrompt(issuer.host);
+      account = PlayerAccount(auth: auth, storage: storage, credentials: prompt);
+      addTearDown(account.dispose);
+      await account.restore();
+    });
+
+    test('a scoped credential can omit the account handle', () async {
+      auth.allowedCredentials = [
+        {'type': 'public-key', 'id': 'AQ=='},
+      ];
+      prompt.rawId = 'AQ';
+
+      await account.signInWithPasskey(identifier: ' person@example.test ');
+
+      expect(auth.passkeyIdentifier, 'person@example.test');
+      expect(auth.submittedAssertion?['rawId'], 'AQ');
+      expect(account.isAuthenticated, isTrue);
+      expect(account.error, isNull);
+    });
+
+    test('a scoped challenge rejects a credential it did not offer', () async {
+      auth.allowedCredentials = [
+        {'type': 'public-key', 'id': 'AQ'},
+      ];
+      prompt.rawId = 'Ag';
+
+      await account.signInWithPasskey(identifier: 'person@example.test');
+
+      expect(auth.submittedAssertion, isNull);
+      expect(account.isAuthenticated, isFalse);
+      expect(account.error, contains('не подходит'));
+    });
+
+    test('a discoverable credential can select an account without a login or allowlist', () async {
+      prompt.userHandle = base64UrlEncode(List<int>.filled(16, 1)).replaceAll('=', '');
+
+      await account.signInWithPasskey(identifier: ' ');
+
+      expect(auth.passkeyIdentifier, isNull);
+      expect(auth.submittedAssertion?['response'], {'userHandle': prompt.userHandle});
+      expect(account.isAuthenticated, isTrue);
+      expect(account.error, isNull);
+    });
+
+    test('a discoverable credential must return an account handle', () async {
+      await account.signInWithPasskey(identifier: '');
+
+      expect(auth.submittedAssertion, isNull);
+      expect(account.isAuthenticated, isFalse);
+      expect(account.error, contains('идентификатор аккаунта'));
+    });
+  });
+
   test('another account cannot access or upload the current device library', () async {
     final storage = InMemorySecureStorage();
     await storage.write('player.pass.session.$issuer.library_owner', 'library-owner');
@@ -143,6 +224,9 @@ class _PassLogin extends PlayerPassAuth {
   final String user;
   bool bound = false;
   String? revoked;
+  List<Map<String, String>>? allowedCredentials;
+  String? passkeyIdentifier;
+  Map<String, dynamic>? submittedAssertion;
 
   @override
   Future<PlayerDeviceGrant> authorizeDevice() async => PlayerDeviceGrant(
@@ -161,6 +245,26 @@ class _PassLogin extends PlayerPassAuth {
     String? totp,
   }) async {
     expect(grant.code, 'grant');
+  }
+
+  @override
+  Future<PlayerPasskeyChallenge> beginDevicePasskey(PlayerDeviceGrant grant, {String? identifier}) async {
+    expect(grant.code, 'grant');
+    passkeyIdentifier = identifier;
+    return PlayerPasskeyChallenge('passkey-session', {
+      if (allowedCredentials != null) 'allowCredentials': allowedCredentials,
+    });
+  }
+
+  @override
+  Future<void> approveDeviceWithPasskey(
+    PlayerDeviceGrant grant,
+    PlayerPasskeyChallenge challenge,
+    Map<String, dynamic> assertion,
+  ) async {
+    expect(grant.code, 'grant');
+    expect(challenge.sessionId, 'passkey-session');
+    submittedAssertion = assertion;
   }
 
   @override
@@ -213,4 +317,38 @@ class _PassLogin extends PlayerPassAuth {
 
   @override
   Future<void> revoke(String refreshToken) async => revoked = refreshToken;
+}
+
+class _UncompletedBroker implements AndroidSsoBridge {
+  AndroidSsoRequest? request;
+
+  @override
+  Future<bool> isPackageInstalled(String packageName) async => packageName == 'ru.oxwald.pass';
+
+  @override
+  Future<String?> getPackageSigningCertSha256(String packageName) async =>
+      '66a3c263bc295c3194204e1917f9c8c25b22580fa791e97932d190f248cee87e';
+
+  @override
+  Future<AndroidSsoResult?> launchSsoIntent(AndroidSsoRequest request) async {
+    this.request = request;
+    return null;
+  }
+}
+
+class _PasskeyPrompt extends PlayerCredentials {
+  _PasskeyPrompt(String host) : super(relyingPartyId: host);
+
+  String rawId = 'AQ';
+  String? userHandle;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<Map<String, dynamic>> assertion(Map<String, dynamic> publicKey, {required bool immediatelyAvailable}) async =>
+      {
+        'rawId': rawId,
+        'response': {if (userHandle != null) 'userHandle': userHandle},
+      };
 }

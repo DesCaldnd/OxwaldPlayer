@@ -1,10 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grpc/grpc.dart';
+import 'package:oxwald_app/integration/ecosystem/pass_account.dart';
+import 'package:oxwald_app/integration/ecosystem/pass_auth.dart';
 import 'package:oxwald_app/integration/ecosystem/player_sync.dart';
 import 'package:oxwald_app/integration/ecosystem/sync_data.dart';
+import 'package:oxwald_auth/oxwald_auth.dart' show InMemorySecureStorage;
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_vault/oxwald_vault.dart';
@@ -160,4 +166,101 @@ void main() {
     expect(await right.statsDao.rating(target), Rating.like);
     expect((await right.booksDao.bookById(targetBook))?.positionMs, 89000);
   });
+
+  group('Vault sync controller', () {
+    late _SyncAccount account;
+    late _StallingSyncEngine engine;
+    late PlayerSyncController controller;
+
+    setUp(() async {
+      final storage = InMemorySecureStorage();
+      final issuer = Uri.parse('https://pass.example.test/pass');
+      account = _SyncAccount(issuer, storage);
+      final accountKey = sha256.convert(utf8.encode('$issuer|${account.userId}'));
+      await storage.write('player.vault.v1.$accountKey', base64UrlEncode(List<int>.filled(32, 1)).replaceAll('=', ''));
+      engine = _StallingSyncEngine(PlayerSyncStore(left));
+      controller = PlayerSyncController(
+        account: account,
+        engine: engine,
+        storage: storage,
+        vaultFactory: (_, _, _) => vault,
+        operationTimeout: const Duration(seconds: 5),
+      );
+      addTearDown(account.dispose);
+      addTearDown(controller.dispose);
+    });
+
+    testWidgets('reconnects for the same account while a previous sync is stalled', (tester) async {
+      final first = controller.synchronize();
+      await tester.pump();
+      expect(engine.calls, 1);
+      expect(controller.state, PlayerSyncState.running);
+
+      account.setOnline(false);
+      expect(controller.state, PlayerSyncState.idle);
+      account.setOnline(true);
+      await tester.pump();
+      expect(engine.calls, 2);
+      expect(controller.state, PlayerSyncState.synced);
+
+      engine.firstResult.complete(true);
+      await first;
+      expect(controller.state, PlayerSyncState.synced);
+    });
+
+    testWidgets('times out a stalled sync and allows a new attempt', (tester) async {
+      final first = controller.synchronize();
+      await tester.pump();
+      expect(engine.calls, 1);
+      expect(controller.state, PlayerSyncState.running);
+
+      await tester.pump(const Duration(seconds: 5));
+      await first;
+      expect(controller.state, PlayerSyncState.failed);
+      await controller.synchronize(force: true);
+      expect(engine.calls, 2);
+      expect(controller.state, PlayerSyncState.synced);
+
+      engine.firstResult.complete(true);
+      await tester.pump();
+      expect(controller.state, PlayerSyncState.synced);
+    });
+  });
+}
+
+class _SyncAccount extends PlayerAccount {
+  _SyncAccount(Uri issuer, InMemorySecureStorage storage)
+    : super(
+        auth: PlayerPassAuth(issuer: issuer, storage: storage, channel: ClientChannel(issuer.host)),
+        storage: storage,
+      );
+
+  bool _online = true;
+
+  @override
+  String get userId => 'approved-account';
+
+  @override
+  bool get isOnline => _online;
+
+  @override
+  Future<CallOptions> authenticatedOptions() async => CallOptions();
+
+  void setOnline(bool online) {
+    _online = online;
+    notifyListeners();
+  }
+}
+
+class _StallingSyncEngine extends PlayerSyncEngine {
+  _StallingSyncEngine(super.store);
+
+  final firstResult = Completer<bool>();
+  int calls = 0;
+
+  @override
+  Future<bool> synchronize(PlayerSyncVault vault, {bool Function()? active}) async {
+    calls++;
+    return calls == 1 ? firstResult.future : false;
+  }
 }
