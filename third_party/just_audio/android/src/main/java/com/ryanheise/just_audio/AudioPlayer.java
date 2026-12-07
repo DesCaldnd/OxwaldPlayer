@@ -805,7 +805,7 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
                             .build();
                     }
                 }
-                    // OXWALD PATCH: prefer FFmpeg extension renderer (see ../PATCH.md).
+                    // OXWALD PATCH: allow FFmpeg fallback renderer (see ../PATCH.md).
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                     .createRenderers(eventHandler, videoListener, audioListener, textOutput, metadataOutput);
                 Renderer[] allRenderers = Arrays.copyOf(defaultRenderers, defaultRenderers.length + 1);

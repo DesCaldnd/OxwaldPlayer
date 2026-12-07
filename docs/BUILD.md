@@ -15,12 +15,16 @@
    Исходные файлы также лежат в `app/build/app/outputs/flutter-apk/`.
 5. AAB: `cd app && flutter build appbundle --release` -> `app/build/app/outputs/bundle/release/`.
 
-## Вендорный just_audio (FFmpeg)
+## Вендорный just_audio и FFmpeg
 
-`third_party/just_audio` — копия just_audio 0.10.6 с патчем: ExoPlayer получает extension-рендерер
-(`org.jellyfin.media3:media3-ffmpeg-decoder`, +~1.4 МБ на ABI) и Media3 1.5.0. Подключён через
-`dependency_overrides` в корневом `pubspec.yaml`; детали, обновление и ограничения (нет демультиплексоров
-APE/WV/WMA/TTA/AIFF/DSD) — в `third_party/just_audio/PATCH.md`.
+`third_party/just_audio` — копия just_audio 0.10.6 с Media3 1.5.0 и
+FFmpeg-рендерером. Gradle загружает закреплённые исходники из GitHub и
+собирает динамические библиотеки FFmpeg через NDK. Для первой сборки нужны
+доступ к GitHub, Git, Bash и GNU Make. По умолчанию
+FFmpeg собирается в четыре потока. Параметр `OXWALD_FFMPEG_JOBS` меняет
+число потоков сборки. Точный набор декодеров и исходники описаны в
+[патче](../third_party/just_audio/PATCH.md) и
+[уведомлениях](../THIRD_PARTY_NOTICES.md).
 
 ## Подпись
 
