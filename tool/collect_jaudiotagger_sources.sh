@@ -23,7 +23,8 @@ mkdir "$work/contents"
 
 fetch() {
   local url=$1 checksum=$2 name=$3
-  curl --fail --silent --show-error --location --retry 3 "$url" -o "$work/contents/$name"
+  curl --fail --silent --show-error --location --connect-timeout 15 --max-time 60 \
+    --retry 3 --retry-max-time 120 "$url" -o "$work/contents/$name"
   verify "$checksum" "$work/contents/$name"
 }
 
@@ -31,8 +32,13 @@ fetch "$base/jaudiotagger-3.0.1-sources.jar" \
   'd9c79a145944e6bc37579403843c9da84cd81459e42c9877351802ee284f5858' jaudiotagger-3.0.1-sources.jar
 fetch "$base/jaudiotagger-3.0.1.pom" \
   'f2978526656d884f7b91b518c567bcad330eb3541fd9372ebaeb771bed2e5188' pom.xml
-fetch 'https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt' \
-  '20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95' COPYING.LGPL-2.1.txt
+license_digest='20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95'
+installed_license='/usr/share/common-licenses/LGPL-2.1'
+if [ -r "$installed_license" ] && verify "$license_digest" "$installed_license"; then
+  cp "$installed_license" "$work/contents/COPYING.LGPL-2.1.txt"
+else
+  fetch 'https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt' "$license_digest" COPYING.LGPL-2.1.txt
+fi
 cp "$root/docs/JAUDIOTAGGER-REBUILD.md" "$work/contents/README.md"
 
 tar --format=gnu --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$work/contents" -cf - . |

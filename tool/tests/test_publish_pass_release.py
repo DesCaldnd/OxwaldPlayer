@@ -56,6 +56,20 @@ class ReleaseTest(unittest.TestCase):
             payload.write_text(raw.hex(), encoding="ascii")
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
 
+    def test_signing_key_must_match_embedded_public_key(self):
+        key = subprocess.check_output(["openssl", "genpkey", "-algorithm", "ED25519"])
+        public_der = subprocess.check_output(["openssl", "pkey", "-pubout", "-outform", "DER"], input=key)
+        public = public_der[-32:]
+        expected = base64.b64encode(public).decode("ascii")
+        release.check_signing_key(key.decode("ascii"), expected)
+
+        mismatch = base64.b64encode(bytes([public[0] ^ 1]) + public[1:]).decode("ascii")
+        with self.assertRaisesRegex(ValueError, "does not match the embedded Ed25519 public key"):
+            release.check_signing_key(key.decode("ascii"), mismatch)
+        with self.assertRaisesRegex(ValueError, "Invalid Ed25519 release signing PEM") as error:
+            release.check_signing_key("private key contents must not be logged", expected)
+        self.assertNotIn("key contents", str(error.exception))
+
     def test_no_oidc_token_sent_to_non_github_url(self):
         with patch.dict(release.os.environ, {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.com/token"}):
             with patch.object(release, "request_json") as request:

@@ -15,9 +15,35 @@ ARGS=(--release --build-number="$BUILD_NUMBER")
   ARGS+=(--dart-define="OXWALD_PLAYER_APK_CERT_SHA256=$APK_CERT_SHA256")
 flutter build apk "${ARGS[@]}"
 flutter build apk "${ARGS[@]}" --split-per-abi
-APKSIGNER="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner"
-mkdir -p "$ROOT/dist"
-for apk in build/app/outputs/flutter-apk/app-*release.apk; do
+BUILD_TOOLS="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+APKSIGNER="$BUILD_TOOLS/apksigner"
+AAPT="$BUILD_TOOLS/aapt"
+apk_dir=build/app/outputs/flutter-apk
+shopt -s nullglob
+apks=("$apk_dir/app-release.apk" "$apk_dir"/app-*-release.apk)
+if [ "${#apks[@]}" -lt 2 ]; then
+  echo "Expected universal and split Android APKs in $apk_dir" >&2
+  exit 1
+fi
+
+apk_identity() {
+  "$AAPT" dump badging "$1" | sed -nE "s/^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'.*$/\1\t\2\t\3/p"
+}
+
+universal_identity="$(apk_identity "${apks[0]}")"
+expected_prefix="com.oxwald.player"$'\t'"$BUILD_NUMBER"$'\t'
+if [[ "$universal_identity" != "$expected_prefix"* ]] ||
+    [[ -n "${BUILD_NAME:-}" && "$universal_identity" != "$expected_prefix$BUILD_NAME" ]]; then
+  echo "Unexpected package or version in ${apks[0]}: $universal_identity" >&2
+  exit 1
+fi
+
+for apk in "${apks[@]}"; do
+  identity="$(apk_identity "$apk")"
+  if [[ "$identity" != "$universal_identity" ]]; then
+    echo "Package or version mismatch in $apk: $identity (expected $universal_identity)" >&2
+    exit 1
+  fi
   certs="$("$APKSIGNER" verify --print-certs "$apk")"
   if [ -n "${APK_CERT_SHA256:-}" ]; then
     actual="$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p' <<< "$certs")"
@@ -26,6 +52,7 @@ for apk in build/app/outputs/flutter-apk/app-*release.apk; do
     [[ "$certs" == *CN=OxwaldPlayer* ]] || { echo "Unexpected Android signer: $apk" >&2; exit 1; }
   fi
   "$ROOT/tool/check_apk_jni.sh" "$apk"
-  cp "$apk" "$ROOT/dist/"
 done
+mkdir -p "$ROOT/dist"
+cp "${apks[@]}" "$ROOT/dist/"
 ls -la "$ROOT/dist"
