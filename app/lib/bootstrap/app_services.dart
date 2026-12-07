@@ -234,7 +234,7 @@ class AppServices {
   /// The launch scan (null when the storage permission is missing); completes after the reindex.
   Future<ScanResult?> launchScan = Future.value();
 
-  bool _disposed = false;
+  Future<void>? _disposal;
 
   /// Upper bound per teardown step, so one stuck subscription cannot block the rest.
   static const _disposeTimeout = Duration(seconds: 3);
@@ -448,14 +448,14 @@ class AppServices {
 
   /// Writes pending queue/book progress (app going to the background).
   Future<void> flush() async {
-    if (_disposed) return;
+    if (_disposal != null) return;
     await _guard('flush', playback.flush);
   }
 
-  /// Releases everything (app detached).
-  Future<void> dispose() async {
-    if (_disposed) return;
-    _disposed = true;
+  /// Releases the services when the application root is disposed.
+  Future<void> dispose() => _disposal ??= _dispose();
+
+  Future<void> _dispose() async {
     if (reco case final r?) await _guard('recommendations', r.dispose, timeout: _disposeTimeout);
     if (_analysisDispose case final d?) await _guard('analysis', d, timeout: _disposeTimeout);
     await _guard('book playback', bookPlayback.dispose, timeout: _disposeTimeout);

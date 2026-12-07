@@ -331,6 +331,15 @@ void main() {
     await settle(tester);
     expect(find.byType(BookPlayerScreen), findsNothing);
 
+    router.go(BookPlayerScreen.location(2));
+    await settle(tester);
+    expect(router.canPop(), isFalse);
+    expect(find.byKey(const ValueKey('bookTitle')), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Свернуть'));
+    await settle(tester);
+    expect(router.state.uri.path, AppTab.books.path);
+    expect(find.byType(BooksScreen), findsOneWidget);
+
     router.go(BookPlayerScreen.location(99));
     await settle(tester);
     expect(find.text('Книга не найдена'), findsOneWidget);

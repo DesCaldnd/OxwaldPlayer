@@ -46,9 +46,11 @@ void main() {
     return value as T;
   }
 
-  Future<AppServices> services(WidgetTester tester) => drive(
+  Future<AppServices> services(WidgetTester tester, {RecordingEngine? engine}) => drive(
     tester,
-    AppServices.start(testFactories(platform: platform, engine: RecordingEngine(), fs: MemoryFileSystem(), db: db)),
+    AppServices.start(
+      testFactories(platform: platform, engine: engine ?? RecordingEngine(), fs: MemoryFileSystem(), db: db),
+    ),
   );
 
   Future<void> settle(WidgetTester tester) async {
@@ -89,8 +91,9 @@ void main() {
     await run(tester, s.dispose);
   });
 
-  testWidgets('first launch opens onboarding; lifecycle pause flushes, detach disposes', (tester) async {
-    final s = await services(tester);
+  testWidgets('first launch opens onboarding; services survive host detach until root is removed', (tester) async {
+    final engine = RecordingEngine();
+    final s = await services(tester, engine: engine);
     expect(s.needsOnboarding, isTrue);
     await tester.pumpWidget(OxwaldRoot(services: s));
     await settle(tester);
@@ -102,11 +105,24 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await settle(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.detached);
-    await settle(tester);
-    await tester.pumpWidget(const SizedBox());
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    expect(engine.disposed, isFalse);
+
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await run(tester, s.dispose); // already disposed: no-op
-    await tester.pump(const Duration(seconds: 30));
+    await settle(tester);
+    await run(tester, () => s.settings.set(AppSettings.locale, 'en'));
+    await settle(tester);
+    expect(tester.widget<OxwaldApp>(find.byType(OxwaldApp)).locale, const Locale('en'));
+    expect(engine.disposed, isFalse);
+
+    await tester.pumpWidget(const SizedBox());
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    expect(engine.disposed, isTrue);
+    await run(tester, s.dispose);
   });
 
   testWidgets('theme mode, Material You and locale follow the settings live', (tester) async {

@@ -172,7 +172,6 @@ class _OxwaldRootState extends State<OxwaldRoot> {
         _sync?.setForeground(false);
         unawaited(widget.services.flush().then((_) => _sync?.synchronize()));
       },
-      onDetach: () => unawaited(widget.services.dispose()),
     );
   }
 
@@ -279,6 +278,8 @@ class _OxwaldRootState extends State<OxwaldRoot> {
     _account?.removeListener(_authenticationChanged);
     _account?.dispose();
     _container.dispose();
+    // An Android activity can detach while the cached Flutter engine still owns this root.
+    unawaited(widget.services.dispose());
     super.dispose();
   }
 
