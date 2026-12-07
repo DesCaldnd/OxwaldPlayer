@@ -182,6 +182,7 @@ jobs:
           cp dist/app-release.apk "$RELEASE_DIR/OxwaldPlayer-android.apk"
           cp dist/app-*-release.apk "$bundle" "$RELEASE_DIR"
           cp app/build/just_audio/generated/media3-ffmpeg/sources/ffmpeg-media3-sources.tar.gz "$RELEASE_DIR"
+          tool/collect_jaudiotagger_sources.sh "$RELEASE_DIR/jaudiotagger-3.0.1-sources.tar.gz"
 
       - name: Verify the canonical Android artifact
         run: |
@@ -211,7 +212,8 @@ jobs:
           [[ "$tag_sha" == "$GITHUB_SHA" ]]
           gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
             --title "OxwaldPlayer $RELEASE_TAG" "${flags[@]}" "$RELEASE_DIR"/*.apk "$RELEASE_DIR"/*.aab \
-            "$RELEASE_DIR/ffmpeg-media3-sources.tar.gz" THIRD_PARTY_NOTICES.md
+            "$RELEASE_DIR/ffmpeg-media3-sources.tar.gz" "$RELEASE_DIR/jaudiotagger-3.0.1-sources.tar.gz" \
+            THIRD_PARTY_NOTICES.md
 
       - name: Register the immutable Android artifact with OxwaldPass
         if: inputs.prerelease == false

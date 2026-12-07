@@ -40,8 +40,8 @@ OxwaldPlayer. Ниже указаны отдельные условия для �
   Релизный workflow публикует соответствующие исходники и скрипт сборки
   в `ffmpeg-media3-sources.tar.gz` рядом с бинарными файлами. [Исходники Media3](https://github.com/androidx/media/tree/df887a942222914836081f868067960eb0149547/libraries/decoder_ffmpeg) · [Исходники FFmpeg](https://github.com/FFmpeg/FFmpeg/tree/b98349b2055a93b2a22381bc1a4c09c229f2b3cb) · [Условия FFmpeg](https://ffmpeg.org/legal.html)
 - **JAudiotagger 3.0.1** объявлен под LGPL-2.1-or-later. При распространении
-  Android-сборки учитывайте условия замены библиотеки и исходный код
-  соответствующей версии. [POM и ссылки на исходники](https://central.sonatype.com/artifact/net.jthink/jaudiotagger/3.0.1)
+  APK/AAB релизный workflow прикладывает проверенные исходники, POM,
+  лицензию и инструкцию по замене JAR. [Пересборка](docs/JAUDIOTAGGER-REBUILD.md) · [POM и ссылки на исходники](https://central.sonatype.com/artifact/net.jthink/jaudiotagger/3.0.1)
 - **media_kit** и его Dart-обёртки используют MIT. Android-плагин отдельно
   загружает нативную сборку v1.1.8 с libmpv 0.35.1 в режиме LGPL и
   FFmpeg 6.0 с `--disable-gpl --disable-nonfree --enable-version3`.

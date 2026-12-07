@@ -80,6 +80,13 @@ kotlin {
 
 dependencies {
     // Tag reading (MP3/FLAC/Ogg/MP4/WMA/WAV/AIFF/DSF); other formats fall back to MediaMetadataRetriever.
-    implementation("net.jthink:jaudiotagger:3.0.1")
+    val localJaudiotaggerJar = providers.gradleProperty("oxwaldJaudiotaggerJar").orNull
+    if (localJaudiotaggerJar == null) {
+        implementation("net.jthink:jaudiotagger:3.0.1")
+    } else {
+        val jar = file(localJaudiotaggerJar)
+        require(jar.isFile) { "oxwaldJaudiotaggerJar must point to a JAR file: $jar" }
+        implementation(files(jar))
+    }
     testImplementation("junit:junit:4.13.2")
 }
