@@ -1,9 +1,11 @@
 import java.util.Properties
 import java.io.FileInputStream
 
+val unsignedRelease = providers.gradleProperty("oxwaldUnsignedRelease").map(String::toBooleanStrict).orElse(false)
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
-    if (f.exists()) load(FileInputStream(f))
+    require(!unsignedRelease.get() || !f.exists()) { "Unsigned release builds must not use key.properties" }
+    if (f.exists()) FileInputStream(f).use(::load)
 }
 
 plugins {
@@ -71,8 +73,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystoreProperties.isNotEmpty())
-                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            signingConfig = when {
+                unsignedRelease.get() -> null
+                keystoreProperties.isNotEmpty() -> signingConfigs.getByName("release")
+                else -> signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
