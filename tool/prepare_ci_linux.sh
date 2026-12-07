@@ -29,8 +29,14 @@ options=(
   -o "Dir::Etc::sourcelist=$runtime/sources.list"
   -o Dir::Etc::sourceparts=-
 )
+packages=(libfontconfig1 libglu1-mesa unzip xz-utils)
+case "${1:-flutter}" in
+  flutter) ;;
+  release) packages+=(make) ;;
+  *) printf 'Expected toolchain mode flutter or release.\n' >&2; exit 1 ;;
+esac
 apt-get "${options[@]}" update -qq
-apt-get "${options[@]}" install --download-only --yes --no-install-recommends libfontconfig1 libglu1-mesa unzip xz-utils
+apt-get "${options[@]}" install --download-only --yes --no-install-recommends "${packages[@]}"
 shopt -s nullglob
 for archive in "$runtime/archives/"*.deb; do
   dpkg-deb --extract "$archive" "$runtime/root"
