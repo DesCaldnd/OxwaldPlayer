@@ -368,6 +368,7 @@ void main() {
     expect(find.byType(LicensePage), findsOneWidget);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
+    expect(find.text('AndroidX Media3 FFmpeg audio renderer'), findsWidgets);
     expect(find.text('Essentia'), findsWidgets);
     expect(find.text('Onest'), findsWidgets);
     expect(find.text('Unbounded'), findsWidgets);

@@ -27,9 +27,10 @@ const List<LicenseEntry> oxwaldLicenseEntries = [
     'This Font Software is licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org',
   ),
   LicenseEntryWithLineBreaks(
-    ['Jellyfin Media3 FFmpeg decoder'],
-    'Version 1.5.0+1, GNU General Public License v3.0: https://www.gnu.org/licenses/gpl-3.0.html\n\n'
-    'Source and release: https://github.com/jellyfin/jellyfin-androidx-media/releases/tag/v1.5.0%2B1',
+    ['AndroidX Media3 FFmpeg audio renderer'],
+    'AndroidX Media3 renderer and JNI © The Android Open Source Project, Apache License 2.0.\n\n'
+    'The renderer uses FFmpeg shared libraries under the GNU Lesser General Public License v2.1 or later. '
+    'Corresponding sources and build instructions: ffmpeg-media3-sources.tar.gz in the app release assets.',
   ),
   LicenseEntryWithLineBreaks(
     ['JAudiotagger'],

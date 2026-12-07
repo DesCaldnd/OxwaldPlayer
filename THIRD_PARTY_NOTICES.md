@@ -30,10 +30,15 @@ OxwaldPlayer. Ниже указаны отдельные условия для �
   версиях нет лицензии на общий код. Право на распространение кода этих
   зависимостей должно быть оформлено в самих проектах или предоставлено
   отдельно правообладателями. [OxwaldDesign](https://github.com/DesCaldnd/OxwaldDesign) · [OxwaldApi](https://github.com/DesCaldnd/OxwaldApi)
-- **Jellyfin Media3 FFmpeg decoder 1.5.0+1** объявлен под GPL-3.0 в POM Maven
-  Central. Сборка включает AAR и нативный декодер. Распространение APK/AAB с
-  ним требует проверки условий для всей поставляемой комбинации, включая
-  полный соответствующий исходный код и уведомления. [POM](https://central.sonatype.com/artifact/org.jellyfin.media3/media3-ffmpeg-decoder/1.5.0%2B1) · [Исходники релиза](https://github.com/jellyfin/jellyfin-androidx-media/releases/tag/v1.5.0%2B1)
+- **AndroidX Media3 FFmpeg audio renderer** использует Apache-2.0. Gradle
+  собирает оригинальный рендерер и JNI из закреплённого коммита AndroidX и
+  связывает их с отдельными `libavcodec.so`, `libavutil.so` и
+  `libswresample.so`. Эти библиотеки FFmpeg собраны под LGPL-2.1-or-later
+  без GPL, nonfree и version3. Тексты лицензий и ссылки на точные исходники
+  включены в `assets/licenses/media3-ffmpeg/`. Флаги и способ пересборки
+  зафиксированы в [скрипте](third_party/just_audio/android/build_ffmpeg.sh).
+  Релизный workflow публикует соответствующие исходники и скрипт сборки
+  в `ffmpeg-media3-sources.tar.gz` рядом с бинарными файлами. [Исходники Media3](https://github.com/androidx/media/tree/df887a942222914836081f868067960eb0149547/libraries/decoder_ffmpeg) · [Исходники FFmpeg](https://github.com/FFmpeg/FFmpeg/tree/b98349b2055a93b2a22381bc1a4c09c229f2b3cb) · [Условия FFmpeg](https://ffmpeg.org/legal.html)
 - **JAudiotagger 3.0.1** объявлен под LGPL-2.1-or-later. При распространении
   Android-сборки учитывайте условия замены библиотеки и исходный код
   соответствующей версии. [POM и ссылки на исходники](https://central.sonatype.com/artifact/net.jthink/jaudiotagger/3.0.1)
