@@ -4,20 +4,25 @@
 set -euo pipefail
 APK="$1"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-unzip -q "$APK" 'classes*.dex' 'lib/*' 'assets/licenses/media3-ffmpeg/*' -d "$TMP"
+unzip -q "$APK" 'classes*.dex' 'lib/*' 'assets/licenses/media3-ffmpeg/*' 'assets/licenses/media-kit-android/*' -d "$TMP"
 status=0
 for abi_dir in "$TMP"/lib/*; do
   [ -f "$abi_dir/libflutter.so" ] || continue
-  for lib in libffmpegJNI.so libavcodec.so libavutil.so libswresample.so; do
+  for lib in libffmpegJNI.so libavcodec.so libavutil.so libswresample.so libmpv.so libmediakitandroidhelper.so; do
     if [ ! -f "$abi_dir/$lib" ]; then
       echo "MISSING $(basename "$abi_dir")/$lib" >&2
       status=1
     fi
   done
 done
-for notice in FFmpeg-LGPL-2.1.txt Media3-LICENSE.txt SOURCES.txt; do
-  if [ ! -s "$TMP/assets/licenses/media3-ffmpeg/$notice" ]; then
-    echo "MISSING media3-ffmpeg notice: $notice" >&2
+notices=(
+  media3-ffmpeg/{FFmpeg-LGPL-2.1.txt,Media3-LICENSE.txt,SOURCES.txt}
+  media-kit-android/{FFmpeg-LGPL-3.txt,mpv-LGPL.txt,Mbed-TLS-LICENSE.txt,libxml2-Copyright.txt}
+  media-kit-android/{MediaKit-Android-Helper-LICENSE.txt,PROVENANCE.txt,LIBMPV.md}
+)
+for notice in "${notices[@]}"; do
+  if [ ! -s "$TMP/assets/licenses/$notice" ]; then
+    echo "MISSING native library notice: $notice" >&2
     status=1
   fi
 done

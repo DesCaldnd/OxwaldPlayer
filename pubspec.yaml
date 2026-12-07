@@ -25,6 +25,9 @@ dependency_overrides:
   # Vendored just_audio with the FFmpeg extension renderer; see third_party/just_audio/PATCH.md.
   just_audio:
     path: third_party/just_audio
+  # Build the Android media-kit libraries from pinned source while retaining its plugin interface.
+  media_kit_libs_android_audio:
+    path: third_party/media_kit_libs_android_audio
 
 dev_dependencies:
   lints: ^6.0.0
