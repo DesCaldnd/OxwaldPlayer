@@ -3,12 +3,13 @@ import 'package:flutter/foundation.dart';
 /// Licenses of bundled third-party assets that are not Dart packages (shown by `showLicensePage`).
 const List<LicenseEntry> oxwaldLicenseEntries = [
   LicenseEntryWithLineBreaks(
-    ['Essentia', 'Essentia TensorFlow models'],
-    'Essentia audio analysis library and pre-trained models © Music Technology Group, Universitat Pompeu Fabra.\n\n'
+    ['Essentia', 'Essentia models'],
+    'Essentia models © Music Technology Group, Universitat Pompeu Fabra. '
+    'Original model catalog: https://essentia.upf.edu/models.html\n\n'
     'Models are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International '
     '(CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/\n\n'
-    'You may share and adapt them for non-commercial purposes, giving appropriate credit and distributing '
-    'derivatives under the same license.',
+    'OxwaldPlayer converts the model weights to FP16 and casts them to FP32 for inference. '
+    'These converted weights retain the same license.',
   ),
   LicenseEntryWithLineBreaks(
     ['Onest'],
@@ -19,6 +20,26 @@ const List<LicenseEntry> oxwaldLicenseEntries = [
     ['Unbounded'],
     'Unbounded font © The Unbounded Project Authors.\n\n'
     'This Font Software is licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org',
+  ),
+  LicenseEntryWithLineBreaks(
+    ['JetBrains Mono'],
+    'JetBrains Mono © JetBrains s.r.o.\n\n'
+    'This Font Software is licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org',
+  ),
+  LicenseEntryWithLineBreaks(
+    ['Jellyfin Media3 FFmpeg decoder'],
+    'Version 1.5.0+1, GNU General Public License v3.0: https://www.gnu.org/licenses/gpl-3.0.html\n\n'
+    'Source and release: https://github.com/jellyfin/jellyfin-androidx-media/releases/tag/v1.5.0%2B1',
+  ),
+  LicenseEntryWithLineBreaks(
+    ['JAudiotagger'],
+    'Version 3.0.1, GNU Lesser General Public License v2.1 or later: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html\n\n'
+    'Source: https://bitbucket.org/ijabz/jaudiotagger',
+  ),
+  LicenseEntryWithLineBreaks(
+    ['libmpv and FFmpeg'],
+    'The Android audio build v1.1.8 uses LGPL libmpv 0.35.1 and FFmpeg 6.0 configured with LGPL v3.\n\n'
+    'Build scripts and dependency versions: https://github.com/media-kit/libmpv-android-audio-build/tree/v1.1.8',
   ),
 ];
 

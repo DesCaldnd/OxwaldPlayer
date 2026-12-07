@@ -320,7 +320,7 @@ class PlainLyricsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       key: const ValueKey('lyricsPlain'),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s16, AppSpacing.gutter, AppSpacing.s24),
+      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s16, AppSpacing.gutter, context.contentBottomPadding),
       child: SizedBox(
         width: double.infinity,
         child: Text(text, style: AppTypography.body.copyWith(color: context.tokens.textPrimary, height: 1.5)),

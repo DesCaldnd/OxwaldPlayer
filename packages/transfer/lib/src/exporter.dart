@@ -140,7 +140,7 @@ class BackupExporter {
         },
         deviceHints: {
           for (final e in all.entries)
-            if (isDeviceSetting(e.key)) e.key: e.value,
+            if (isDeviceSetting(e.key) && !isInternalDeviceSetting(e.key)) e.key: e.value,
         },
       ),
       embeddings: includeEmbeddings

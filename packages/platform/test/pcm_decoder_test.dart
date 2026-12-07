@@ -46,6 +46,20 @@ void main() {
     expect(PcmDecoderPlatform.maxDurationMs, 12000);
   });
 
+  test('the decoded format (encoding, repaired samples) is parsed for the analysis log', () async {
+    reply = (_) => {
+      'pcm': _le([0.5, 0.25]),
+      'sampleRate': 96000,
+      'channels': 1,
+      'encoding': 'PCM_24BIT_PACKED',
+      'nonFinite': 3,
+    };
+    final pcm = await PcmDecoderPlatform().decode('/m/a.flac', startMs: 0, durationMs: 1000);
+    expect(pcm.encoding, 'PCM_24BIT_PACKED');
+    expect(pcm.nonFinite, 3);
+    expect(pcm.format, '96000 Hz, 1 ch, PCM_24BIT_PACKED, 3 non-finite samples');
+  });
+
   test('floatsOf: aligned view, unaligned copy, Float32List, junk', () {
     final aligned = _le([1, 2, 3]);
     final view = PcmDecoderPlatform.floatsOf(aligned);
@@ -101,15 +115,20 @@ void main() {
 
   test('decodeWindows sends all windows and options, parses each result in order', () async {
     reply = (_) => [
-      {'pcm': _le([0.5]), 'sampleRate': 16000, 'channels': 1},
-      {'pcm': _le([0.25, 0.75]), 'sampleRate': 16000, 'channels': 1},
+      {
+        'pcm': _le([0.5]),
+        'sampleRate': 16000,
+        'channels': 1,
+      },
+      {
+        'pcm': _le([0.25, 0.75]),
+        'sampleRate': 16000,
+        'channels': 1,
+      },
     ];
     final out = await PcmDecoderPlatform().decodeWindows(
       '/m/a.mp3',
-      const [
-        PcmWindowRequest(startMs: 1000, durationMs: 10000),
-        PcmWindowRequest(startMs: 5000, durationMs: 10000),
-      ],
+      const [PcmWindowRequest(startMs: 1000, durationMs: 10000), PcmWindowRequest(startMs: 5000, durationMs: 10000)],
       mono: true,
       targetSampleRate: 16000,
     );
@@ -134,7 +153,11 @@ void main() {
   test('decodeWindows defaults and error paths', () async {
     final decoder = PcmDecoderPlatform();
     reply = (_) => [
-      {'pcm': _le([1]), 'sampleRate': 44100, 'channels': 2},
+      {
+        'pcm': _le([1]),
+        'sampleRate': 44100,
+        'channels': 2,
+      },
     ];
     await decoder.decodeWindows('/a', const [PcmWindowRequest(startMs: 0, durationMs: 1)]);
     expect((calls.single.arguments as Map)['mono'], false);

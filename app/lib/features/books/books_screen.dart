@@ -64,7 +64,7 @@ class _BooksScreenState extends ConsumerState<BooksScreen> {
       backgroundColor: t.bg,
       body: ListView(
         key: const PageStorageKey<String>('tab-books'),
-        padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+        padding: EdgeInsets.only(bottom: context.contentBottomPadding),
         children: [
           TabRootHeader(
             title: l10n.booksTitle,

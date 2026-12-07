@@ -18,7 +18,7 @@ import '../../fakes/fakes.dart';
 import 'queue_harness.dart';
 
 void main() {
-  group('buildUpcomingRows / reorderTarget', () {
+  group('buildQueueRows / reorderTarget', () {
     late QueueController q;
     setUp(() {
       q = QueueController()
@@ -28,34 +28,102 @@ void main() {
         ..appendRecommendations(queueTracks([20]));
     });
 
-    test('headers precede non-empty sections with active indices', () {
-      final rows = buildUpcomingRows(q.sections, q.state.currentIndex);
+    test('headers precede non-empty sections with now playing and active indices', () {
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
       final kinds = [
-        for (final r in rows) r is QueueHeaderRow ? 'h:${r.section.name}:${r.count}' : (r as QueueItemRow).activeIndex,
+        for (final r in rows)
+          switch (r) {
+            QueueHeaderRow() => 'h:${r.section.name}:${r.count}',
+            QueueNowPlayingRow() => 'np:${r.activeIndex}',
+            QueueItemRow() => r.activeIndex,
+          },
       ];
-      expect(kinds, ['h:addedByYou:2', 1, 2, 'h:nextFrom:3', 3, 4, 5, 'h:recommendations:1', 6]);
+      expect(kinds, ['np:0', 'h:addedByYou:2', 1, 2, 'h:nextFrom:3', 3, 4, 5, 'h:recommendations:1', 6]);
     });
 
-    test('maps list moves to active indices', () {
-      final rows = buildUpcomingRows(q.sections, q.state.currentIndex);
-      // Track 10 (row 1) → final row 6, after track 4.
-      final uid10 = (rows[1] as QueueItemRow).item.uid;
-      expect(reorderTarget(rows, 0, 1, 6), (uid: uid10, toIndex: 5));
-      // Track 4 (row 6) → top of the list (row 0, before the header).
-      final t = reorderTarget(rows, 0, 6, 0)!;
+    test('includes chronological history rows before now playing', () {
+      q = QueueController()..setQueue(queueTracks([1, 2, 3, 4, 5, 6]));
+      q.jumpTo(q.state.items[3].uid); // current = Track 4 (index 3)
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
+      final kinds = [
+        for (final r in rows)
+          switch (r) {
+            QueueHeaderRow() => 'h:${r.section.name}:${r.count}',
+            QueueNowPlayingRow() => 'np:${r.item.trackId}@${r.activeIndex}',
+            QueueItemRow() => '${r.section.name}:${r.item.trackId}@${r.activeIndex}',
+          },
+      ];
+      expect(kinds, [
+        'h:history:3',
+        'history:1@0',
+        'history:2@1',
+        'history:3@2',
+        'np:4@3',
+        'h:nextFrom:2',
+        'nextFrom:5@4',
+        'nextFrom:6@5',
+      ]);
+    });
+
+    test('maps upcoming moves to active indices', () {
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
+      // rows: [np:0, h:added, 10@1, 11@2, h:next, 2@3, 3@4, 4@5, h:rec, 20@6]
+      // Track 10 (row 2) → final row 7, after track 4.
+      final uid10 = (rows[2] as QueueItemRow).item.uid;
+      expect(reorderTarget(rows, 2, 7), (uid: uid10, toIndex: 5));
+      // Track 4 (row 7) → row 1 (right after now playing, before header).
+      final t = reorderTarget(rows, 7, 1)!;
       expect(t.toIndex, 1);
       q.move(t.uid, t.toIndex);
       expect([for (final i in q.state.upcoming) i.trackId], [4, 10, 11, 2, 3, 20]);
     });
 
-    test('no-ops: header drag, same place, out of range', () {
-      final rows = buildUpcomingRows(q.sections, q.state.currentIndex);
-      expect(reorderTarget(rows, 0, 0, 3), isNull);
-      expect(reorderTarget(rows, 0, 2, 2), isNull);
-      expect(reorderTarget(rows, 0, 9, 1), isNull);
-      expect(reorderTarget(rows, 0, -1, 1), isNull);
+    test('dragging history item down past now playing moves it into upcoming', () {
+      q = QueueController()..setQueue(queueTracks([1, 2, 3, 4, 5, 6]));
+      q.jumpTo(q.state.items[3].uid); // history: [1, 2, 3], current: 4, upcoming: [5, 6]
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
+      // rows: [0: h:history, 1: T1, 2: T2, 3: T3, 4: np(T4), 5: h:nextFrom, 6: T5, 7: T6]
+
+      // Drag Track 2 (row 2) to row 4 (immediately after Now Playing).
+      final t = reorderTarget(rows, 2, 4)!;
+      expect(t.toIndex, 3);
+      q.move(t.uid, t.toIndex);
+      expect(q.state.current!.trackId, 4);
+      expect([for (final i in q.sections.history) i.trackId], [1, 3]);
+      expect([for (final i in q.state.upcoming) i.trackId], [2, 5, 6]);
+
+      // Drag Track 1 (row 1) to after Track 5.
+      final rows2 = buildQueueRows(q.sections, q.state.currentIndex);
+      // rows2: [0: h:history, 1: T1, 2: T3, 3: np(T4), 4: h:nextFrom, 5: T2, 6: T5, 7: T6]
+      final t2 = reorderTarget(rows2, 1, 6)!;
+      q.move(t2.uid, t2.toIndex);
+      expect(q.state.current!.trackId, 4);
+      expect([for (final i in q.sections.history) i.trackId], [3]);
+      expect([for (final i in q.state.upcoming) i.trackId], [2, 5, 1, 6]);
+    });
+
+    test('dragging upcoming item up past now playing moves it into history', () {
+      q = QueueController()..setQueue(queueTracks([1, 2, 3, 4, 5, 6]));
+      q.jumpTo(q.state.items[3].uid); // history: [1, 2, 3], current: 4, upcoming: [5, 6]
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
+      // Drag Track 5 (row 6) to row 2 (between Track 1 and Track 2).
+      final t = reorderTarget(rows, 6, 2)!;
+      expect(t.toIndex, 1);
+      q.move(t.uid, t.toIndex);
+      expect(q.state.current!.trackId, 4);
+      expect([for (final i in q.sections.history) i.trackId], [1, 5, 2, 3]);
+      expect([for (final i in q.state.upcoming) i.trackId], [6]);
+    });
+
+    test('no-ops: header drag, now playing drag, same place, out of range', () {
+      final rows = buildQueueRows(q.sections, q.state.currentIndex);
+      expect(reorderTarget(rows, 0, 3), isNull); // now playing
+      expect(reorderTarget(rows, 1, 3), isNull); // addedByYou header
+      expect(reorderTarget(rows, 3, 3), isNull); // same place
+      expect(reorderTarget(rows, 12, 1), isNull); // out of range
+      expect(reorderTarget(rows, -1, 1), isNull); // negative
       // Past the next header lands on the same active position.
-      expect(reorderTarget(rows, 0, 2, 3), isNull);
+      expect(reorderTarget(rows, 3, 4), isNull);
     });
   });
 

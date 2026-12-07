@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/transfer.dart';
 import 'package:oxwald_app/features/transfer/data/transfer_service.dart';
 import 'package:oxwald_app/features/transfer/logic/pairing_payload.dart';
+import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
+import 'package:oxwald_infra/oxwald_infra.dart';
+import 'package:oxwald_transfer/oxwald_transfer.dart';
 
 import 'transfer_support.dart';
 
@@ -40,6 +43,7 @@ void main() {
     List<String>? exportDirs,
     List<String> roots = const [],
     Duration idle = const Duration(minutes: 5),
+    Future<void> Function()? beforeExport,
     Future<void> Function()? afterRestore,
   }) => DbTransferService(
     db: db,
@@ -49,6 +53,7 @@ void main() {
     pickFile: () async => picked,
     share: (p) async => shared.add(p),
     audioRestoreRoot: '${tmp.path}/restored',
+    beforeExport: beforeExport,
     afterAudioRestore: afterRestore ?? () async => rescans.add('rescan'),
     addresses: () async => ips,
     identityFactory: (_) async => sharedIdentity(),
@@ -232,6 +237,100 @@ void main() {
   });
 
   group('channel B: files', () {
+    Future<Book> scanBook(OxwaldDatabase db, String root) async {
+      await db.tracksDao.upsertAll([
+        for (var chapter = 1; chapter <= 2; chapter++)
+          Track(
+            id: 0,
+            path: '$root/Books/War and Peace/0$chapter.mp3',
+            size: 10,
+            mtime: 1,
+            durationMs: 1800000,
+            title: 'Chapter $chapter',
+            artist: 'Tolstoy',
+            album: 'War and Peace',
+            headHash: 'chapter-$chapter',
+            addedAt: 1,
+          ),
+      ]);
+      await LibraryIndexer(db).reindex();
+      return (await db.booksDao.allBooks()).single;
+    }
+
+    test('restores older listening progress into a freshly indexed audiobook', () async {
+      await seedLibrary(src);
+      await seedLibrary(dst, state: false);
+      final sourceBook = await scanBook(src, '/old');
+      const position = 1880000;
+      final olderDate = dst.clock.nowMs() - const Duration(days: 3).inMilliseconds;
+      await src.booksDao.updateBook(
+        sourceBook.copyWith(
+          status: BookStatus.listening,
+          positionMs: position,
+          chapterIdx: 1,
+          speed: 1.25,
+          updatedAt: olderDate,
+        ),
+      );
+      final path = await service(src).exportFile(const TransferOptions());
+
+      final freshBook = await scanBook(dst, '/new');
+      await service(dst, side: 'recv').importFile(path);
+
+      final restored = (await dst.booksDao.allBooks()).single;
+      expect(restored.id, freshBook.id);
+      expect(restored.status, BookStatus.listening);
+      expect(restored.positionMs, position);
+      expect(restored.chapterIdx, 1);
+      expect(restored.speed, 1.25);
+      expect(restored.updatedAt, olderDate);
+      expect(await dst.playEventsDao.eventsBetween(0, 1 << 62), hasLength(6));
+
+      await dst.booksDao.savePosition(restored.id, positionMs: 0, chapterIdx: 0, status: BookStatus.notStarted);
+      await service(dst, side: 'recv').importFile(path);
+      final reset = (await dst.booksDao.allBooks()).single;
+      expect(reset.positionMs, 0);
+      expect(reset.status, BookStatus.notStarted);
+    });
+
+    test('saves current listening position and restores it when the audiobook is indexed later', () async {
+      await seedLibrary(src);
+      await seedLibrary(dst, state: false);
+      final sourceBook = await scanBook(src, '/old');
+      const position = 1880000;
+      final sender = service(
+        src,
+        beforeExport: () => src.booksDao.savePosition(sourceBook.id, positionMs: position, chapterIdx: 1),
+      );
+      final path = await sender.exportFile(const TransferOptions());
+
+      final receiver = service(dst, side: 'recv');
+      final result = await receiver.importFile(path);
+      expect(result.summary, contains('Прогресс книг будет восстановлен'));
+      expect(await dst.booksDao.allBooks(), isEmpty);
+      expect(await dst.playEventsDao.eventsBetween(0, 1 << 62), hasLength(6));
+
+      await dst.settingsDao.setBool('device.integrations.torrent_delivery', true);
+      await dst.settingsDao.setInt('device.sync.rating.1', 42);
+      final unrelatedArchive = await receiver.exportFile(const TransferOptions());
+      final file = FileSource(File(unrelatedArchive));
+      addTearDown(file.close);
+      final backup = await (await BackupReader.open(file)).readData();
+      expect(backup.settings.deviceHints.keys.where(isInternalDeviceSetting), isEmpty);
+
+      await BackupImporter(dst).restorePendingBooks();
+      expect(await dst.booksDao.allBooks(), isEmpty);
+      final freshBook = await scanBook(dst, '/new');
+      await BackupImporter(dst).restorePendingBooks();
+
+      final restored = (await dst.booksDao.allBooks()).single;
+      expect(restored.id, freshBook.id);
+      expect(restored.positionMs, position);
+      expect(restored.chapterIdx, 1);
+      expect(restored.status, BookStatus.listening);
+      expect(await dst.settingsDao.getString(pendingBookRestoresKey), isNull);
+    });
+
     test('export writes an .oxbak, import reads it', () async {
       await seedLibrary(src);
       await seedLibrary(dst, state: false);

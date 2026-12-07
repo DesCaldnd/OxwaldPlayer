@@ -15,6 +15,7 @@ import '../player/player_format.dart';
 import '../player/player_providers.dart';
 import '../player/sheets/player_sheets.dart';
 import '../player/widgets/control_dock.dart';
+import '../player/widgets/fit_screen_body.dart';
 import 'book_player_widgets.dart';
 import 'book_sheets.dart';
 import 'books_format.dart';
@@ -118,21 +119,17 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
     return Scaffold(
       backgroundColor: t.bgBook,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.gutter,
-                  AppSpacing.s8,
-                  AppSpacing.gutter,
-                  AppSpacing.bottomSafe,
-                ),
-                child: view != null ? _body(context, view) : _empty(context, loading: !item.hasValue && !item.hasError),
-              ),
-            ),
-          ],
+        child: FitScreenBody(
+          onClose: _close,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.gutter,
+            AppSpacing.s8,
+            AppSpacing.gutter,
+            AppSpacing.bottomSafe,
+          ),
+          builder: (context, fit) => view != null
+              ? _body(context, view, fit: fit)
+              : _empty(context, loading: !item.hasValue && !item.hasError),
         ),
       ),
     );
@@ -162,11 +159,19 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
     );
   }
 
-  Widget _body(BuildContext context, BookView v) {
+  Widget _body(BuildContext context, BookView v, {required bool fit}) {
     final t = context.tokens;
     final l10n = context.l10n;
     final size = MediaQuery.sizeOf(context);
-    final cover = max(96.0, min(240.0, min(size.width - 2 * AppSpacing.gutter, size.height * 0.3)));
+    final coverSize = max(96.0, min(240.0, min(size.width - 2 * AppSpacing.gutter, size.height * 0.3)));
+    Widget cover(double side) => TrackCover(
+      size: side,
+      radius: AppRadii.r18,
+      seed: 'book-${v.bookId}',
+      coverRef: v.book.cover,
+      audioPath: v.item.coverAudioPath ?? '',
+      resolution: CoverSize.full,
+    );
     final p = v.progress;
     final total = v.totalMs;
     final chapter = v.chapter;
@@ -199,16 +204,15 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.s16),
-        Center(
-          child: TrackCover(
-            size: cover,
-            radius: AppRadii.r18,
-            seed: 'book-${v.bookId}',
-            coverRef: v.book.cover,
-            audioPath: v.item.coverAudioPath ?? '',
-            resolution: CoverSize.full,
-          ),
-        ),
+        if (fit)
+          // The cover takes whatever height is left, so the page never needs to scroll.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Center(child: cover(max(0.0, min(240.0, min(box.maxWidth, box.maxHeight))))),
+            ),
+          )
+        else
+          Center(child: cover(coverSize)),
         const SizedBox(height: AppSpacing.s20),
         Text(
           v.book.title,
@@ -349,7 +353,7 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
           onPreviousChapter: v.positionMs > 0 ? _previousChapter : null,
           onNextChapter: v.chapterIdx < v.chapterCount - 1 ? () => _jumpToChapter(v.chapterIdx + 1) : null,
         ),
-        const Spacer(),
+        if (!fit) const Spacer(),
         const SizedBox(height: AppSpacing.s18),
         ControlDock(
           background: t.bookCard,

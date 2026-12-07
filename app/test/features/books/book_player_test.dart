@@ -10,6 +10,7 @@ import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_player/oxwald_player.dart' show SleepAtEndOfTrack;
 
 import '../../fakes/fakes.dart';
+import '../../helpers.dart';
 import 'books_harness.dart';
 
 const chapterMs = 18 * minute; // 12 h / 40
@@ -398,4 +399,16 @@ void main() {
     expect(find.text('AUDIOBOOK'), findsOneWidget);
     expect(textOf(tester, 'bookRemaining'), contains('7 h 12 min'));
   });
+
+  for (final size in phoneSizes) {
+    testWidgets('fits ${size.width.toInt()}×${size.height.toInt()} without scrolling', (tester) async {
+      final h = BooksHarness(
+        repo: chroniclesRepo(),
+        books: FakeBookPlayback(initial: live()),
+      );
+      await pumpBooks(tester, h, const BookPlayerScreen(bookId: 1), size: size);
+      expectNothingScrolls(tester);
+      expect(tester.getRect(find.text('закладка')).bottom, lessThanOrEqualTo(size.height));
+    });
+  }
 }

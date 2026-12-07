@@ -259,7 +259,7 @@ extension FolderListingQueries on FoldersDao {
       _watchCoalesced(attachedDatabase, [folders, tracks], () => withDirectTrackCounts(kind: kind));
 }
 
-Stream<T> _watchCoalesced<T>(GeneratedDatabase db, List<TableInfo> tables, Future<T> Function() query) {
+Stream<T> _watchCoalesced<T>(GeneratedDatabase db, List<TableInfo<Table, dynamic>> tables, Future<T> Function() query) {
   StreamSubscription<void>? sub;
   late final StreamController<T> out;
   var running = false;

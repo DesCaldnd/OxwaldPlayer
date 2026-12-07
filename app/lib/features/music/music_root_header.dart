@@ -11,7 +11,7 @@ import 'music_sheets.dart';
 
 /// Compact header of the music tab root (replaces the big «Музыка» title + summary card):
 ///
-/// * row 1: grouping chips (Все / Папки / Исполнители / Альбомы) + the search button;
+/// * row 1: grouping chips (Рекомендованное / Все / Папки / Исполнители / Альбомы) + the search button;
 /// * row 2 («Все» only): thin «600 треков · 40 ч» line + sort / «Перемешать» / «Волна» icon buttons;
 /// * while files wait for analysis: tiny text + a 3 px progress line; a tap opens the analysis settings.
 ///
@@ -52,7 +52,13 @@ class MusicRootHeader extends ConsumerWidget {
               Expanded(
                 child: SegmentChips(
                   semanticLabel: l10n.musicGrouping,
-                  labels: [l10n.musicGroupAll, l10n.musicGroupFolders, l10n.musicGroupArtists, l10n.musicGroupAlbums],
+                  labels: [
+                    l10n.musicGroupRecommended,
+                    l10n.musicGroupAll,
+                    l10n.musicGroupFolders,
+                    l10n.musicGroupArtists,
+                    l10n.musicGroupAlbums,
+                  ],
                   selectedIndex: grouping.index,
                   onSelected: (i) => ref.read(musicGroupingProvider.notifier).select(MusicGrouping.values[i]),
                   padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s4, AppSpacing.s4, 0),

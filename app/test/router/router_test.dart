@@ -6,6 +6,7 @@ import 'package:oxwald_app/router/app_router.dart';
 import 'package:oxwald_app/state/now_playing.dart';
 import 'package:oxwald_app/features/player/player_screen.dart';
 import 'package:oxwald_app/ui/widgets/widgets.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
 import 'package:oxwald_app/features/player/background/mood_providers.dart';
 
@@ -31,8 +32,9 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   Map<AppTab, WidgetBuilder> tabBuilders = const {},
   Locale locale = const Locale('ru'),
+  Size size = const Size(390, 844),
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
@@ -78,6 +80,19 @@ void main() {
     expect(find.text('Discover'), findsOneWidget);
   });
 
+  testWidgets('expanded navigation changes branches through the shared shell', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(1200, 900),
+      tabBuilders: {AppTab.music: (_) => const Text('music-body'), AppTab.books: (_) => const Text('books-body')},
+    );
+    expect(tester.widget<OxwaldScaffold>(find.byType(OxwaldScaffold)).selectedIndex, AppTab.music.index);
+    await tester.tap(find.text('Книги'));
+    await tester.pumpAndSettle();
+    expect(find.text('books-body'), findsOneWidget);
+    expect(tester.widget<OxwaldScaffold>(find.byType(OxwaldScaffold)).selectedIndex, AppTab.books.index);
+  });
+
   testWidgets('switching tabs keeps per-tab state', (tester) async {
     await _pump(
       tester,
@@ -115,7 +130,8 @@ void main() {
         .show(const MiniPlayerViewModel(title: 'Пепел над городом', isPlaying: true));
     await tester.pumpAndSettle();
     expect(find.byType(MiniPlayer), findsOneWidget);
-    expect(tester.widget<AppBottomNav>(find.byType(AppBottomNav)).showTopBorder, isFalse);
+    final shell = tester.widget<OxwaldScaffold>(find.byType(OxwaldScaffold));
+    expect(find.descendant(of: find.byWidget(shell.bottomOverlay!), matching: find.byType(MiniPlayer)), findsOneWidget);
 
     await tester.tap(findIconButton('Пауза'));
     await tester.pump();

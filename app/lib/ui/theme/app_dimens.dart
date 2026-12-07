@@ -1,21 +1,22 @@
 import 'package:flutter/painting.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
 /// Spacing scale from DESIGN.md §1.4.
 abstract final class AppSpacing {
   static const double s2 = 2;
-  static const double s4 = 4;
+  static const double s4 = OxwaldSpacing.s4;
   static const double s6 = 6;
-  static const double s8 = 8;
+  static const double s8 = OxwaldSpacing.s8;
   static const double s10 = 10;
-  static const double s12 = 12;
+  static const double s12 = OxwaldSpacing.s12;
   static const double s14 = 14;
-  static const double s16 = 16;
+  static const double s16 = OxwaldSpacing.s16;
   static const double s18 = 18;
-  static const double s20 = 20;
+  static const double s20 = OxwaldSpacing.s20;
   static const double s22 = 22;
-  static const double s24 = 24;
+  static const double s24 = OxwaldSpacing.s24;
   static const double s28 = 28;
-  static const double s32 = 32;
+  static const double s32 = OxwaldSpacing.s32;
 
   /// Page horizontal gutter.
   static const double gutter = 20;
@@ -47,24 +48,24 @@ abstract final class AppRadii {
   static const double r2 = 2;
   static const double r3 = 3;
   static const double r4 = 4;
-  static const double r6 = 6;
+  static const double r6 = OxwaldRadius.xs;
   static const double r7 = 7;
-  static const double r8 = 8;
+  static const double r8 = OxwaldRadius.sm;
   static const double r9 = 9;
   static const double r10 = 10;
-  static const double r12 = 12;
-  static const double r14 = 14;
-  static const double r16 = 16;
-  static const double r18 = 18;
+  static const double r12 = OxwaldRadius.md;
+  static const double r14 = OxwaldRadius.tile;
+  static const double r16 = OxwaldRadius.button;
+  static const double r18 = OxwaldRadius.card;
   static const double r20 = 20;
-  static const double r22 = 22;
+  static const double r22 = OxwaldRadius.dialog;
   static const double r24 = 24;
 
   /// Bottom-sheet top corners.
   static const BorderRadius sheet = BorderRadius.vertical(top: Radius.circular(r24));
 
   /// Fully rounded pill for any height.
-  static const BorderRadius pill = BorderRadius.all(Radius.circular(999));
+  static const BorderRadius pill = OxwaldRadius.pillBorder;
 
   /// Convenience: circular [BorderRadius] of [r].
   static BorderRadius all(double r) => BorderRadius.all(Radius.circular(r));
@@ -78,7 +79,6 @@ abstract final class AppSizes {
   static const double cover = 44;
   static const double miniPlayerHeight = 64;
   static const double miniPlayerArt = 48;
-  static const double bottomNavHeight = 72;
   static const double hitTarget = 44;
   static const double overflowButtonWidth = 36;
   static const double dragHandleWidth = 40;

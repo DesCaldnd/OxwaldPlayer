@@ -78,9 +78,7 @@ class PcmDecoderPlatform implements PcmDecoderPort {
     if (raw == null || raw.length != windows.length) {
       throw PcmDecodeException(path, 'decode_failed', 'no result');
     }
-    return [
-      for (final r in raw) _parse(path, r is Map ? r.cast<Object?, Object?>() : null),
-    ];
+    return [for (final r in raw) _parse(path, r is Map ? r.cast<Object?, Object?>() : null)];
   }
 
   static DecodedPcm _parse(String path, Map<Object?, Object?>? raw) {
@@ -90,7 +88,14 @@ class PcmDecoderPlatform implements PcmDecoderPort {
     if (sampleRate is! int || channels is! int) {
       throw PcmDecodeException(path, 'decode_failed', 'malformed result');
     }
-    return DecodedPcm(floatsOf(raw['pcm']), sampleRate: sampleRate, channels: channels);
+    final encoding = raw['encoding'], nonFinite = raw['nonFinite'];
+    return DecodedPcm(
+      floatsOf(raw['pcm']),
+      sampleRate: sampleRate,
+      channels: channels,
+      encoding: encoding is String ? encoding : null,
+      nonFinite: nonFinite is int ? nonFinite : 0,
+    );
   }
 
   /// Little-endian float32 bytes (or a [Float32List]) → [Float32List]; a view when aligned, else one copy.

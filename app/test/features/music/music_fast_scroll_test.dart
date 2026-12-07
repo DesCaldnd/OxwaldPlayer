@@ -155,7 +155,7 @@ void main() {
     final tapped = <String>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(extensions: const [OxwaldTokens.dark]),
+        theme: ThemeData(extensions: [OxwaldTokens.dark]),
         locale: const Locale('ru'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

@@ -136,6 +136,7 @@ class PlaybackService implements PlaybackFacade {
 
   final _subs = <StreamSubscription<Object?>>[];
   final _snapshots = StreamController<PlaybackSnapshot>.broadcast();
+  final _recordedPlays = StreamController<PlayEvent>.broadcast();
   final _errors = StreamController<PlaybackError>.broadcast();
   final _tracks = <int, Track>{};
   final _bookIds = <int, int?>{};
@@ -159,6 +160,7 @@ class PlaybackService implements PlaybackFacade {
   double _sleepVolume = 1.0;
   bool _pausedByFocus = false;
   bool _resumeWhenMore = false;
+  bool _accountPlaybackAllowed = true;
   bool _preloadValid = false;
   int? _preloadedUid;
   bool _syncScheduled = false;
@@ -175,6 +177,9 @@ class PlaybackService implements PlaybackFacade {
 
   @override
   Stream<PlaybackSnapshot> get snapshots => _snapshots.stream;
+
+  /// Playback events recorded on this device. Vault imports are excluded.
+  Stream<PlayEvent> get recordedPlays => _recordedPlays.stream;
 
   @override
   PlaybackSnapshot get snapshot => _snapshot;
@@ -215,18 +220,20 @@ class PlaybackService implements PlaybackFacade {
     _playSource = source;
     final wasBook = _book != null;
     _book = null;
-    _queue.setQueue(list, startIndex: start.clamp(0, list.isEmpty ? 0 : list.length - 1), sourceLabel: label);
+    // Back from a book: the music modes come back (the old music queue itself is dropped).
+    final music = wasBook ? (await _takeMusicSnapshot())?.state : null;
+    final wave = (music?.source ?? _queue.state.source) == QueueSourceMode.recommendations;
+    start = start.clamp(0, list.isEmpty ? 0 : list.length - 1);
+    // «Волна» plays the chosen track and then only recommendations: the rest of the list is not queued.
+    final queued = wave && list.isNotEmpty ? [list[start]] : list;
+    _queue.setQueue(queued, startIndex: wave ? 0 : start, sourceLabel: label);
     final cur = _queue.state.current;
     _queue.setSeeds([?cur?.trackId]);
-    if (wasBook) {
-      // Back from a book: the music modes come back (the old music queue itself is dropped).
-      final music = (await _takeMusicSnapshot())?.state;
-      if (music != null) {
-        _queue
-          ..setOrder(music.order)
-          ..setRepeat(music.repeat)
-          ..setSourceMode(music.source);
-      }
+    if (music != null) {
+      _queue
+        ..setOrder(music.order)
+        ..setRepeat(music.repeat)
+        ..setSourceMode(music.source);
     }
     await _persistSession();
     await _loadCurrentOrSkip(play: true);
@@ -332,6 +339,7 @@ class PlaybackService implements PlaybackFacade {
 
   @override
   Future<void> playPause() => _serial(() async {
+    if (!_accountPlaybackAllowed) return;
     if (_playing) {
       _pausedByFocus = false;
       await _pause();
@@ -347,6 +355,18 @@ class PlaybackService implements PlaybackFacade {
     } else {
       await _startPlayback();
     }
+  });
+
+  /// Applies an explicit command from the local OxwaldAudio service.
+  Future<bool> setExternalPlayback(bool playing) => _serial(() async {
+    if (!_accountPlaybackAllowed) return false;
+    if (_current == null) return !playing;
+    if (playing && !_playing) await _startPlayback();
+    if (!playing && _playing) {
+      _pausedByFocus = false;
+      await _pause();
+    }
+    return _playing == playing;
   });
 
   @override
@@ -399,6 +419,14 @@ class PlaybackService implements PlaybackFacade {
   @override
   Future<void> setSourceMode(QueueSourceMode mode) => _serial(() async {
     if (_book != null) return; // books always play in order, without recommendations
+    if (mode == QueueSourceMode.recommendations && _queue.state.source != mode) {
+      // Wave on: the current track keeps playing, the rest of the original list is dropped (manual items stay) and
+      // the wave continues from the current track.
+      _queue.removeAll([
+        for (final i in _queue.state.upcoming)
+          if (i.origin == QueueOrigin.source) i.uid,
+      ]);
+    }
     _queue.setSourceMode(mode);
     await _settleQueue();
   });
@@ -447,6 +475,19 @@ class PlaybackService implements PlaybackFacade {
     await _bookAutosave.saveNow();
   }
 
+  /// Blocks local controls and the media notification while no account is active.
+  void setAccountPlaybackAllowed(bool allowed) {
+    if (allowed == _accountPlaybackAllowed) return;
+    _accountPlaybackAllowed = allowed;
+    if (!allowed) {
+      _spawn(() async {
+        _resumeWhenMore = false;
+        _pausedByFocus = false;
+        await _pause();
+      });
+    }
+  }
+
   /// Closes the current play ([EndReason.stopped]), saves the queue and releases resources.
   /// The engine itself is owned by the caller.
   Future<void> dispose() async {
@@ -466,6 +507,7 @@ class PlaybackService implements PlaybackFacade {
     await _speedCtl.dispose();
     await _queue.dispose();
     await _snapshots.close();
+    await _recordedPlays.close();
     await _errors.close();
   }
 
@@ -587,6 +629,7 @@ class PlaybackService implements PlaybackFacade {
   }
 
   Future<void> _startPlayback({bool requestFocus = true}) async {
+    if (!_accountPlaybackAllowed) return;
     if (!_engineLoaded) {
       if (_queue.state.current != null) await _loadCurrentOrSkip(play: true, positionMs: _positionMs);
       return;
@@ -1208,6 +1251,7 @@ class PlaybackService implements PlaybackFacade {
   }
 
   void _notifyPlayRecorded(PlayEvent e, int? uid) {
+    if (!_recordedPlays.isClosed) _recordedPlays.add(e);
     try {
       onPlayRecorded?.call(e, uid);
     } catch (err) {

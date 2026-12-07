@@ -1,12 +1,16 @@
-// Colour tokens: keep in sync with docs/design/DESIGN.md §1.1.
 import 'package:flutter/painting.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
-/// Raw colour tokens from DESIGN.md (dark, the default) plus a derived light
-/// palette (`light*`). Widgets should read colours through [OxwaldTokens]
-/// (`context.tokens`) so that light mode and Material You work.
+/// Shared Oxwald palette and colors specific to Player screens.
+/// Use `context.tokens` for the current brightness and Material You accent.
 abstract final class AppColors {
+  static const _dark = OxwaldColors.dark;
+  static const _light = OxwaldColors.light;
+  static const _playerDark = OxwaldAccents.player;
+  static final _playerLight = _playerDark.forBrightness(_light.brightness);
+
   /// Scaffold background of library tabs, editors, settings.
-  static const Color bg = Color(0xFF0E0E12);
+  static final Color bg = _dark.bg;
 
   /// Music player background.
   static const Color bgPlayer = Color(0xFF0D0B1A);
@@ -21,25 +25,25 @@ abstract final class AppColors {
   static const Color bgBook = Color(0xFF15110E);
 
   /// Modal barrier behind bottom sheets (≈0.62).
-  static const Color scrim = Color(0x9E050508);
+  static final Color scrim = _dark.scrim;
 
   /// Standard card / input fill.
-  static const Color surface1 = Color(0xFF17171D);
+  static final Color surface1 = _dark.surface1;
 
   /// Info / outlined card.
-  static const Color surfaceInset = Color(0xFF15151B);
+  static final Color surfaceInset = _dark.surfaceInset;
 
   /// Border of surfaceInset cards.
-  static const Color surfaceInsetBorder = Color(0xFF24242C);
+  static final Color surfaceInsetBorder = _dark.divider;
 
   /// Neutral chip, secondary button, icon tile.
-  static const Color surface2 = Color(0xFF1C1C23);
+  static final Color surface2 = _dark.surface2;
 
   /// Bottom-sheet body.
-  static const Color sheet = Color(0xFF1A1A21);
+  static final Color sheet = _dark.sheet;
 
   /// Tiles / preset buttons inside sheets.
-  static const Color sheetTile = Color(0xFF24242D);
+  static final Color sheetTile = _dark.sheetTile;
 
   /// Inner card inside a sheet.
   static const Color sheetCard = Color(0xFF202028);
@@ -78,40 +82,40 @@ abstract final class AppColors {
   static const Color glassDock = Color(0x12FFFFFF);
 
   /// Row separators, card borders.
-  static const Color divider = Color(0xFF24242C);
+  static final Color divider = _dark.divider;
 
   /// Top border of the bottom navigation.
-  static const Color navBorder = Color(0xFF1C1C23);
+  static final Color navBorder = _dark.divider;
 
   /// Thin progress-bar tracks.
-  static const Color track = Color(0xFF26262F);
+  static final Color track = _dark.track;
 
   /// Slider tracks, idle input border.
-  static const Color sliderTrack = Color(0xFF2C2C36);
+  static final Color sliderTrack = _dark.track;
 
   /// Unchecked checkbox border, dashed tile border.
-  static const Color outline = Color(0xFF5A5A68);
+  static final Color outline = _dark.outline;
 
   /// Sheet drag handle; switch-off track.
-  static const Color grabber = Color(0xFF3A3A45);
+  static final Color grabber = _dark.grabber;
 
   /// Primary text & icons.
-  static const Color textPrimary = Color(0xFFF2F1F5);
+  static final Color textPrimary = _dark.textPrimary;
 
   /// Text on inverted / accent fills.
-  static const Color textOnLight = Color(0xFF0E0E12);
+  static final Color textOnLight = _playerDark.onAccent;
 
   /// Bright secondary text.
-  static const Color textSecondaryStrong = Color(0xFFD6D4DE);
+  static final Color textSecondaryStrong = _dark.textSecondary;
 
   /// Subtitles, meta, captions.
-  static const Color textSecondary = Color(0xFFA9A7B4);
+  static final Color textSecondary = _dark.textTertiary;
 
   /// Overlines, hints, inactive nav.
-  static const Color textTertiary = Color(0xFF8E8C99);
+  static final Color textTertiary = _dark.textMuted;
 
   /// Drag-handle icon.
-  static const Color textQuaternary = Color(0xFF6E6C7A);
+  static final Color textQuaternary = _dark.textDisabled;
 
   /// Subtitle on gradient/tinted cards.
   static const Color textOnGradient = Color(0xFFC9C6D6);
@@ -123,25 +127,25 @@ abstract final class AppColors {
   static const Color textGlassChip = Color(0xFFE4E1F0);
 
   /// Primary accent.
-  static const Color accent = Color(0xFFA79BFF);
+  static final Color accent = _playerDark.accent;
 
   /// Highlighted accent text.
-  static const Color accentLight = Color(0xFFC6BEFF);
+  static final Color accentLight = _playerDark.accentLight;
 
   /// Text/icon on accentTint.
-  static const Color accentOnTint = Color(0xFFD6D0FF);
+  static final Color accentOnTint = _playerDark.accentLight;
 
   /// Tinted accent button / chip background.
-  static const Color accentTint = Color(0xFF2A2448);
+  static final Color accentTint = _playerDark.accentTint;
 
   /// Mood badge background (accent @ 0.18).
-  static const Color accentBadgeBg = Color(0x2EA79BFF);
+  static final Color accentBadgeBg = accent.withValues(alpha: 0.18);
 
   /// Bars in per-track monthly chart.
   static const Color accentMuted = Color(0xFF6E6A8F);
 
   /// Audiobooks accent, "new" share.
-  static const Color amber = Color(0xFFFFB86B);
+  static final Color amber = _dark.warn;
 
   /// «Новое для вас» badge background.
   static const Color newBadgeBg = Color(0x2EFFB86B);
@@ -159,30 +163,30 @@ abstract final class AppColors {
   static const Color teal = Color(0xFF5BC0BE);
 
   /// Granted check circle.
-  static const Color success = Color(0xFF2F8F6F);
+  static final Color success = _dark.ok;
 
   /// Liked heart.
   static const Color like = Color(0xFFFF8FA3);
 
   /// Destructive text.
-  static const Color danger = Color(0xFFFF9AAA);
+  static final Color danger = _dark.dangerInk;
 
   /// Folder icon colour.
   static const Color folder = Color(0xFFE2B86B);
 
   // Derived light palette.
-  static const Color lightBg = Color(0xFFF7F6FA);
+  static final Color lightBg = _light.bg;
   static const Color lightBgPlayer = Color(0xFFF1EFFA);
   static const Color lightBgQueue = Color(0xFFF4F2F9);
   static const Color lightBgLyrics = Color(0xFFEFEBFB);
   static const Color lightBgBook = Color(0xFFF8F3EE);
-  static const Color lightScrim = Color(0x66050508);
-  static const Color lightSurface1 = Color(0xFFFFFFFF);
-  static const Color lightSurfaceInset = Color(0xFFF0EFF5);
-  static const Color lightSurfaceInsetBorder = Color(0xFFE0DFE7);
-  static const Color lightSurface2 = Color(0xFFEBEAF1);
-  static const Color lightSheet = Color(0xFFFFFFFF);
-  static const Color lightSheetTile = Color(0xFFEFEEF4);
+  static final Color lightScrim = _light.scrim;
+  static final Color lightSurface1 = _light.surface1;
+  static final Color lightSurfaceInset = _light.surfaceInset;
+  static final Color lightSurfaceInsetBorder = _light.divider;
+  static final Color lightSurface2 = _light.surface2;
+  static final Color lightSheet = _light.sheet;
+  static final Color lightSheetTile = _light.sheetTile;
   static const Color lightSheetCard = Color(0xFFF4F3F8);
   static const Color lightQueueChip = Color(0xFFECE9F4);
   static const Color lightQueueCard = Color(0xFFF1EEF8);
@@ -195,36 +199,36 @@ abstract final class AppColors {
   static const Color lightSwipeDelete = Color(0xFFF6D3DA);
   static const Color lightGlass = Color(0x14000000);
   static const Color lightGlassDock = Color(0x0D000000);
-  static const Color lightDivider = Color(0xFFE2E1E8);
-  static const Color lightNavBorder = Color(0xFFE6E5EC);
-  static const Color lightTrack = Color(0xFFE3E2EA);
-  static const Color lightSliderTrack = Color(0xFFDAD9E2);
-  static const Color lightOutline = Color(0xFF9A98A6);
-  static const Color lightGrabber = Color(0xFFC9C8D2);
-  static const Color lightTextPrimary = Color(0xFF16151C);
-  static const Color lightTextOnLight = Color(0xFFFFFFFF);
-  static const Color lightTextSecondaryStrong = Color(0xFF3A3946);
-  static const Color lightTextSecondary = Color(0xFF5F5D6B);
-  static const Color lightTextTertiary = Color(0xFF6F6D7B);
-  static const Color lightTextQuaternary = Color(0xFF8D8B98);
+  static final Color lightDivider = _light.divider;
+  static final Color lightNavBorder = _light.divider;
+  static final Color lightTrack = _light.track;
+  static final Color lightSliderTrack = _light.track;
+  static final Color lightOutline = _light.outline;
+  static final Color lightGrabber = _light.grabber;
+  static final Color lightTextPrimary = _light.textPrimary;
+  static final Color lightTextOnLight = _playerLight.onAccent;
+  static final Color lightTextSecondaryStrong = _light.textSecondary;
+  static final Color lightTextSecondary = _light.textTertiary;
+  static final Color lightTextTertiary = _light.textMuted;
+  static final Color lightTextQuaternary = _light.textDisabled;
   static const Color lightTextOnGradient = Color(0xFF4A4760);
   static const Color lightTextPlayerSecondary = Color(0xFF4E4A66);
   static const Color lightTextGlassChip = Color(0xFF2E2B3D);
-  static const Color lightAccent = Color(0xFF6352D6);
-  static const Color lightAccentLight = Color(0xFF5444C2);
-  static const Color lightAccentOnTint = Color(0xFF3A2F9A);
-  static const Color lightAccentTint = Color(0xFFE6E2FF);
-  static const Color lightAccentBadgeBg = Color(0x2E6352D6);
+  static final Color lightAccent = _playerLight.accent;
+  static final Color lightAccentLight = _playerLight.accentLight;
+  static final Color lightAccentOnTint = _playerLight.accentLight;
+  static final Color lightAccentTint = _playerLight.accentTint;
+  static final Color lightAccentBadgeBg = lightAccent.withValues(alpha: 0.18);
   static const Color lightAccentMuted = Color(0xFF9C98BD);
-  static const Color lightAmber = Color(0xFFB8670F);
+  static final Color lightAmber = _light.warn;
   static const Color lightNewBadgeBg = Color(0x2EB8670F);
   static const Color lightNewBadgeText = Color(0xFF8A4A08);
   static const Color lightBookTextSecondary = Color(0xFF6A5E52);
   static const Color lightBookOverline = Color(0xFF8A6232);
   static const Color lightTeal = Color(0xFF1F7F7D);
-  static const Color lightSuccess = Color(0xFF2F8F6F);
+  static final Color lightSuccess = _light.ok;
   static const Color lightLike = Color(0xFFD13F62);
-  static const Color lightDanger = Color(0xFFC2364A);
+  static final Color lightDanger = _light.dangerInk;
   static const Color lightFolder = Color(0xFFB8862A);
 
   /// Mini-player background gradient (100°).
@@ -237,10 +241,10 @@ abstract final class AppColors {
   static const List<Color> ambientAlternatives = [Color(0xFFE07A3F), Color(0xFF2F9C8E), Color(0xFFC2364A)];
 
   /// Mood-map dots / mood accents: accent, amber, teal, like.
-  static const List<Color> moodAccents = [accent, amber, teal, like];
+  static final List<Color> moodAccents = List.unmodifiable([accent, amber, teal, like]);
 
   /// Scan progress gradient (90°).
-  static const List<Color> scanGradient = [accent, amber];
+  static final List<Color> scanGradient = List.unmodifiable([accent, amber]);
 
   /// Placeholder cover gradient pairs (135°), picked by hash.
   static const List<List<Color>> coverGradients = [

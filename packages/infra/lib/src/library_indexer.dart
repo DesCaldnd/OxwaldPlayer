@@ -108,7 +108,9 @@ class LibraryIndexer {
               folderId: folderId,
               cover: first.coverRef,
               totalMs: d.totalMs,
-              updatedAt: db.clock.nowMs(),
+              // Discovery does not change listening state. A later explicit
+              // reset still gets a real timestamp from BooksDao.savePosition.
+              updatedAt: 0,
             ),
           );
           await books.setChapters(id, newChapters);

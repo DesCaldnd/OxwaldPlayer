@@ -267,7 +267,10 @@ Future<Map<String, Object?>> snapshot(OxwaldDatabase db) async {
             '${(await db.booksDao.chapters(b.id)).map((c) => '${c.idx}:${path[c.trackId]}').join(',')}|'
             '${(await db.booksDao.bookmarksOf(b.id)).map((m) => '${m.positionMs}:${m.note}:${m.createdAt}').join(',')}',
     ],
-    'settings': await db.settingsDao.all(),
+    'settings': {
+      for (final entry in (await db.settingsDao.all()).entries)
+        if (!isInternalDeviceSetting(entry.key)) entry.key: entry.value,
+    },
     'embeddings': [
       for (final e in await db.embeddingsDao.all())
         '${path[e.trackId]}|${e.backbone.join(',')}|${e.mood.join(',')}|${e.style.join(',')}|${e.valence}|'

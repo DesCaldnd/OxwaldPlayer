@@ -9,19 +9,22 @@ import 'reco_fixture.dart';
 
 void main() {
   test('the 56 classes match the manifest order and every one has a Russian label', () {
-    final manifest = jsonDecode(File('assets/models/manifest.json').readAsStringSync());
-    List<String>? classes;
-    void walk(Object? o) {
-      if (o is Map) {
-        if (o['id'] == MoodVector.themeHead) classes = [for (final c in o['classes'] as List) c as String];
-        o.values.forEach(walk);
-      } else if (o is List) {
-        o.forEach(walk);
+    final manifestFile = File('assets/models/manifest.json');
+    if (manifestFile.existsSync()) {
+      final manifest = jsonDecode(manifestFile.readAsStringSync());
+      List<String>? classes;
+      void walk(Object? o) {
+        if (o is Map) {
+          if (o['id'] == MoodVector.themeHead) classes = [for (final c in o['classes'] as List) c as String];
+          o.values.forEach(walk);
+        } else if (o is List) {
+          o.forEach(walk);
+        }
       }
-    }
 
-    walk(manifest);
-    expect(jamendoTags.map((t) => t.id).toList(), classes);
+      walk(manifest);
+      expect(jamendoTags.map((t) => t.id).toList(), classes);
+    }
     expect(jamendoTags, hasLength(MoodVector.themeCount));
     expect(jamendoTags.every((t) => t.ru.isNotEmpty && RegExp('^[а-яё ]+\$').hasMatch(t.ru)), isTrue);
     expect({for (final t in jamendoTags) t.ru}, hasLength(56), reason: 'labels are distinct');

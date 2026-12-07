@@ -16,6 +16,12 @@ workspace:
   - packages/reco
   - app
 dependency_overrides:
+  # The upstream Dart SDK packages resolve their generated Protobuf package as a sibling.
+  oxwald_proto:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldApi.git
+      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      path: dart/oxwald_proto
   # Vendored just_audio with the FFmpeg extension renderer; see third_party/just_audio/PATCH.md.
   just_audio:
     path: third_party/just_audio

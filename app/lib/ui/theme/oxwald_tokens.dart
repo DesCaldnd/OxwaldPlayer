@@ -67,7 +67,7 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
   });
 
   /// Tokens of the dark (default) theme.
-  static const OxwaldTokens dark = OxwaldTokens(
+  static final OxwaldTokens dark = OxwaldTokens(
     bg: AppColors.bg,
     bgPlayer: AppColors.bgPlayer,
     bgQueue: AppColors.bgQueue,
@@ -128,7 +128,7 @@ class OxwaldTokens extends ThemeExtension<OxwaldTokens> {
   );
 
   /// Tokens of the derived light theme.
-  static const OxwaldTokens light = OxwaldTokens(
+  static final OxwaldTokens light = OxwaldTokens(
     bg: AppColors.lightBg,
     bgPlayer: AppColors.lightBgPlayer,
     bgQueue: AppColors.lightBgQueue,

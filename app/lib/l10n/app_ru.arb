@@ -1,6 +1,30 @@
 {
   "@@locale": "ru",
   "appName": "OxwaldPlayer",
+  "accountTitle": "Аккаунт OxwaldPass",
+  "accountActivityCard": "Продолжить в OxwaldPass",
+  "accountActivityCardHint": "Показывать название и прогресс текущей аудиокниги или трека в OxwaldPass.",
+  "accountRequired": "Войдите, чтобы пользоваться OxwaldPlayer и синхронизировать данные прослушивания.",
+  "accountSignIn": "Войти через OxwaldPass",
+  "accountLogin": "Почта или имя пользователя",
+  "accountPassword": "Пароль",
+  "accountTotp": "Код двухфакторной защиты",
+  "accountSignInPassword": "Войти с паролем",
+  "accountSignInPasskey": "Войти с ключом доступа",
+  "accountOpenApproval": "Открыть страницу входа",
+  "accountSignInFailed": "Не удалось войти в OxwaldPass. Проверьте данные или попробуйте ещё раз.",
+  "accountSignOut": "Выйти из аккаунта",
+  "accountOffline": "Нет сети",
+  "accountSyncTitle": "Синхронизация прослушивания",
+  "accountSyncNow": "Синхронизировать",
+  "accountSyncReady": "Статистика, оценки и прогресс аудиокниг синхронизированы.",
+  "accountSyncFailed": "Синхронизация не удалась. Повторите при подключении к сети.",
+  "accountSyncKeyRequired": "Введите ключ восстановления, чтобы перенести данные на это устройство.",
+  "accountSyncRecoveryKey": "Ключ восстановления",
+  "accountSyncKeyHint": "Сохраните этот ключ. Он открывает зашифрованные данные прослушивания на другом устройстве.",
+  "accountSyncEnable": "Включить зашифрованную синхронизацию",
+  "accountSyncRestore": "Восстановить по ключу",
+  "accountSyncWaitingForFiles": "Часть данных появится после сканирования соответствующих аудиофайлов.",
   "@appName": {
     "description": "Brand wordmark"
   },
@@ -253,6 +277,8 @@
   "@musicGrouping": {
     "description": "Semantic label of segment chips"
   },
+  "musicGroupRecommended": "Рекомендованное",
+  "@musicGroupRecommended": {},
   "musicGroupAll": "Все",
   "@musicGroupAll": {},
   "musicGroupFolders": "Папки",
@@ -261,6 +287,58 @@
   "@musicGroupArtists": {},
   "musicGroupAlbums": "Альбомы",
   "@musicGroupAlbums": {},
+  "musicRecGreetingMorning": "Доброе утро",
+  "@musicRecGreetingMorning": {},
+  "musicRecGreetingDay": "Добрый день",
+  "@musicRecGreetingDay": {},
+  "musicRecGreetingEvening": "Добрый вечер",
+  "@musicRecGreetingEvening": {},
+  "musicRecGreetingNight": "Доброй ночи",
+  "@musicRecGreetingNight": {},
+  "musicRecContextForMood": "Под настроение",
+  "@musicRecContextForMood": {},
+  "musicRecHeroSubtitle": "С чего начнём?",
+  "@musicRecHeroSubtitle": {},
+  "musicRecMoodForYou": "Для вас",
+  "@musicRecMoodForYou": {},
+  "musicRecQuickPicksTitle": "Быстрый старт",
+  "@musicRecQuickPicksTitle": {},
+  "musicRecQuickPicksSubtitle": "Выберите трек — подберём продолжение",
+  "@musicRecQuickPicksSubtitle": {},
+  "musicRecPlayAll": "Слушать всё",
+  "@musicRecPlayAll": {},
+  "musicRecMixesTitle": "Миксы под обстановку",
+  "@musicRecMixesTitle": {},
+  "musicRecMixMomentTitle": "Микс под момент",
+  "@musicRecMixMomentTitle": {},
+  "musicRecMixMomentSubtitle": "Под текущее время и вкус",
+  "@musicRecMixMomentSubtitle": {},
+  "musicRecMixLongNotHeardTitle": "Давно не слушали",
+  "@musicRecMixLongNotHeardTitle": {},
+  "musicRecMixLongNotHeardSubtitle": "Знакомые, но редкие треки",
+  "@musicRecMixLongNotHeardSubtitle": {},
+  "musicRecMixFreshTitle": "Свежее в библиотеке",
+  "@musicRecMixFreshTitle": {},
+  "musicRecMixFreshSubtitle": "Недавно добавленные",
+  "@musicRecMixFreshSubtitle": {},
+  "musicRecMixMoodTitle": "Волна: {mood}",
+  "@musicRecMixMoodTitle": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRecMixMoodSubtitle": "Подборка по настроению",
+  "@musicRecMixMoodSubtitle": {},
+  "musicRecMixPlayLabel": "Включить «{title}»",
+  "@musicRecMixPlayLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "musicSummary": "{tracks} · {hours} ч",
   "@musicSummary": {
     "description": "tracks = commonTracks(n)",
@@ -788,6 +866,8 @@
   "@queueRepeatOff": {},
   "queueNowPlaying": "СЕЙЧАС ИГРАЕТ",
   "@queueNowPlaying": {},
+  "queueHistory": "Прослушано",
+  "@queueHistory": {},
   "queueAddedByYou": "ДОБАВЛЕНО ВАМИ · {count}",
   "@queueAddedByYou": {
     "placeholders": {

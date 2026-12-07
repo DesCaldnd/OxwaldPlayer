@@ -80,6 +80,8 @@ class AppSettings {
   static final minDurationSec = _i('library.min_duration_sec', 30);
   static final useMediaStore = _b('library.use_media_store', true);
 
+  static final shareActivityCard = _b('ecosystem.share_activity_card', false);
+
   // ---------------------------------------------------------------- playback
   /// keepPlaying = "continue except calls".
   static final focusLossBehavior = _e('playback.focus_loss', FocusLossBehavior.keepPlaying, FocusLossBehavior.values);

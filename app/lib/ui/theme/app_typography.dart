@@ -1,4 +1,5 @@
 import 'package:flutter/painting.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
 /// Text roles from DESIGN.md §1.2. Styles carry no colour: colour comes from
 /// the theme (`TextTheme`) or is applied with `copyWith(color: …)`.
@@ -7,7 +8,7 @@ import 'package:flutter/painting.dart';
 /// [FontVariation] in addition to [FontWeight].
 abstract final class AppTypography {
   /// Default family for everything.
-  static const String onest = 'Onest';
+  static const String onest = OxwaldTypography.fontFamily;
 
   /// Display family: tab-root titles, brand wordmark, big numeric readouts.
   static const String unbounded = 'Unbounded';
@@ -15,6 +16,7 @@ abstract final class AppTypography {
   static TextStyle _style(String family, double size, int weight, {double? letterSpacing, double? height}) {
     return TextStyle(
       fontFamily: family,
+      package: family == onest ? OxwaldTypography.fontPackage : null,
       fontSize: size,
       fontWeight: FontWeight.values[(weight ~/ 100) - 1],
       fontVariations: [FontVariation.weight(weight.toDouble())],

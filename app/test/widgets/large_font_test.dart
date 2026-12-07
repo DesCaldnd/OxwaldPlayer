@@ -91,17 +91,6 @@ void main() {
                 title: 'Скорость воспроизведения',
                 child: Text('Для музыки — общая скорость. У каждой книги — своя.'),
               ),
-              AppBottomNav(
-                items: const [
-                  AppNavItem(icon: Icons.music_note, label: 'Музыка'),
-                  AppNavItem(icon: Icons.menu_book, label: 'Книги'),
-                  AppNavItem(icon: Icons.queue_music, label: 'Плейлисты'),
-                  AppNavItem(icon: Icons.explore, label: 'Обзор'),
-                  AppNavItem(icon: Icons.bar_chart, label: 'Я'),
-                ],
-                currentIndex: 0,
-                onSelected: (_) {},
-              ),
             ],
           ),
         ),

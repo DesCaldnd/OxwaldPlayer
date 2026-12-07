@@ -13,6 +13,7 @@ import 'package:oxwald_app/integration/analysis/analysis_store.dart';
 import 'package:oxwald_app/integration/analysis/paths.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_ml/oxwald_ml.dart';
+import 'package:oxwald_platform/oxwald_platform.dart' show PcmDecodeException;
 
 import 'analysis_fakes.dart';
 import 'analysis_scheduler_test.dart' show FakePort;
@@ -167,6 +168,50 @@ void main() {
       final next = await runner().run();
       expect(next.processed, 40);
       expect(next.skippedBroken, 0);
+    });
+
+    test('non-finite model output of one album is a data problem: the run goes on', () async {
+      await addTracks(db, 20, prefix: '/m/Disturbed/');
+      analyzer.hook = (path, d, call) async => call <= 12
+          ? EmbedFailure(
+              'non-finite model output (arousal_valence_deam.arousal: 3 of 3 values)',
+              const [],
+              error: const NonFiniteOutputException('arousal_valence_deam.arousal', 3, 3),
+              decodedFormats: const ['96000 Hz, 2 ch, PCM_24BIT_PACKED'],
+            )
+          : EmbedSuccess(fakeEmbedding(path.hashCode, modelVer: analyzer.modelVer), const [], const []);
+      final stats = await runner().run();
+      expect(stats.error, isNull);
+      expect(analyzer.calls, hasLength(20));
+      expect(stats.failed, 12);
+      expect(stats.processed, 8);
+      final fails = (await journal.entries()).where((e) => e.kind == 'track_fail');
+      expect(fails.first.message, contains('96000 Hz, 2 ch, PCM_24BIT_PACKED'));
+      expect(fails.first.message, contains('non-finite model output'));
+    });
+
+    test('six per-file decode errors in one folder are not systemic, across three folders they are', () async {
+      EmbedResult decodeFail(String path) => EmbedFailure('no fragment could be decoded', [
+        FragmentFailure(const AudioFragment(0, 10), PcmDecodeException(path, 'decode_failed', 'x')),
+      ]);
+      await addTracks(db, 10, prefix: '/m/album/');
+      analyzer.hook = (p, d, c) async => decodeFail(p);
+      final stats = await runner().run();
+      expect(stats.error, isNull, reason: 'one folder only: a bad album, not a dead decoder');
+      expect(analyzer.calls, hasLength(10));
+    });
+
+    test('six decode errors spread over three folders are systemic', () async {
+      EmbedResult decodeFail(String path) => EmbedFailure('no fragment could be decoded', [
+        FragmentFailure(const AudioFragment(0, 10), PcmDecodeException(path, 'decode_failed', 'x')),
+      ]);
+      analyzer.hook = (p, d, c) async => decodeFail(p);
+      for (final dir in ['a', 'b', 'c']) {
+        await addTracks(db, 3, prefix: '/m/$dir/');
+      }
+      final stats = await runner(config: const AnalysisConfig(abortAfterConsecutiveFailures: 6)).run();
+      expect(stats.error, startsWith('systemic'));
+      expect(analyzer.calls, hasLength(7), reason: 'streak of 6 spans 2 folders; the 7th reaches the third');
     });
 
     test('failures after a success are file problems: the run goes on and the counters stay', () async {

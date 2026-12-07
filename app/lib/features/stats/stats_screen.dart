@@ -109,7 +109,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       backgroundColor: t.bg,
       body: ListView(
         key: const PageStorageKey<String>('stats'),
-        padding: const EdgeInsets.only(bottom: AppSpacing.s28),
+        padding: EdgeInsets.only(bottom: context.contentBottomOf(AppSpacing.s28)),
         children: [
           if (pushed)
             StatsAppBar(title: l10n.statsScreenTitle, backLabel: l10n.commonBack)

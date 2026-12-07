@@ -34,7 +34,7 @@ keytool -genkeypair -v -keystore ~/keys/oxwald-release.jks -alias oxwald \
 `app/android/key.properties` (в `.gitignore`, не коммитить):
 
 ```
-storeFile=/home/me/keys/oxwald-release.jks
+storeFile=/absolute/path/to/oxwald-release.jks
 storePassword=...
 keyAlias=oxwald
 keyPassword=...
@@ -50,25 +50,99 @@ keyPassword=...
 - Статический анализ: `flutter analyze` (из корня workspace).
 - Цель: >= 90% строк в пакетах, >= 80% в `app`.
 
-## Ручной релиз через GitHub Actions
+## CI и релиз через GitHub Actions
 
-Workflow `.github/workflows/release.yml` запускается **только вручную** (экономия минут Actions):
-GitHub -> Actions -> Release -> Run workflow, поле `tag` вида `v1.3.0` (это versionName;
-versionCode = номер запуска `github.run_number`). Workflow скачивает модели, собирает подписанные
-APK (universal + split) и AAB, проверяет подпись и публикует GitHub Release.
+`CI` и `Release` запускаются вручную владельцем из защищённой `main`.
+В репозитории зарегистрируйте Linux-раннер с меткой `oxwaldplayer`.
+Ему нужны Android SDK с Build Tools, CMake и NDK из раздела сборки, GitHub CLI,
+`jq`, OpenSSL и Python 3.11+. Workflow закрепляет Flutter 3.50.1.
 
-Секреты репозитория (Settings -> Secrets and variables -> Actions):
+Для `Release` задайте `tag` в формате `vX.Y.Z` и `build`, который больше
+versionCode предыдущего выпуска. Проверьте условия распространения
+[сторонних компонентов](../THIRD_PARTY_NOTICES.md) для выпускаемых файлов.
+Релиз собирает подписанные универсальный и split APK, AAB и проверяет
+сертификат установленного приложения. Параметр `prerelease` оставляет
+выпуск только на GitHub. Стабильный выпуск регистрируется в OxwaldPass.
+После сбоя регистрации повторный запуск с тем же тегом, build number и
+коммитом использует уже опубликованный неизменённый APK.
 
-| Секрет | Содержимое |
+Создайте окружение GitHub Actions `pass-release` с разрешённой веткой
+`main`. В нём задайте:
+
+| Секрет или переменная | Содержимое |
 | --- | --- |
 | `KEYSTORE_BASE64` | `base64 -w0 oxwald-release.jks` |
 | `KEYSTORE_PASSWORD` | пароль хранилища |
-| `KEY_ALIAS` | алиас ключа (`oxwald`) |
+| `KEY_ALIAS` | алиас ключа |
 | `KEY_PASSWORD` | пароль ключа |
+| `PLAYER_ANDROID_CERT_SHA256` | переменная с SHA-256 сертификата Android, 64 строчных hex-символа |
+| `PLAYER_RELEASE_ED25519_PUBLIC_KEY` | переменная с публичной частью ключа релизов, 32 байта в standard base64 |
+| `PLAYER_RELEASE_ED25519_PEM` | приватный ключ Ed25519 для подписи SHA-256 APK |
 
-## Проверка обновлений
+`PLAYER_ANDROID_CERT_SHA256` относится к сертификату APK, а ключ Ed25519
+регистрируется в OxwaldPass отдельно. Смена Android-сертификата без
+поддерживаемой ротации подписи требует переустановки приложения.
 
-Приложение раз в 24 ч обращается к `https://api.github.com/repos/DesCaldnd/OxwaldPlayer/releases/latest`
-(единственное сетевое обращение; отключается в настройках). Пока репозиторий приватный, запрос без токена
-вернёт 404 — это трактуется как «нет информации». Для публичного зеркала JSON релиза задайте
-`--dart-define=UPDATE_FEED_URL=https://.../latest.json` (формат как у GitHub Releases API).
+### Настройка публикации в OxwaldPass
+
+В `GITHUB_RELEASE_PUBLISHERS_JSON` добавьте запись для Player:
+
+```json
+{
+  "oxwald.player": {
+    "repository": "DesCaldnd/OxwaldPlayer",
+    "repository_id": "1437825825",
+    "owner_id": "77827817",
+    "branch": "main",
+    "environment": "pass-release",
+    "workflow": ".github/workflows/release.yml",
+    "runner": "self-hosted",
+    "assets": {
+      "ANDROID": "OxwaldPlayer-android.apk"
+    }
+  }
+}
+```
+
+В `APP_RELEASE_TRUST_JSON` добавьте запись `oxwald.player` → `ANDROID`
+с `ed25519_public_key` (32 байта в standard base64) и точным шаблоном
+`https://github.com/DesCaldnd/OxwaldPlayer/releases/download/v{version}/OxwaldPlayer-android.apk`.
+OIDC-аудитория workflow — `https://oxwald.ru/pass/releases/oxwald.player`.
+GitHub сообщает SHA коммита и digest APK, после чего OxwaldPass проверяет
+подпись Ed25519 над 32 сырыми байтами SHA-256 и сохраняет запись выпуска.
+[Протокол публикации OxwaldPass](https://github.com/DesCaldnd/OxwaldPass/blob/main/docs/APP-RELEASES.md)
+
+### Вход и перенос данных через OxwaldPass
+
+Зарегистрируйте публичный OAuth-клиент `oxwald.player` уровня `ECOSYSTEM` по
+[манифесту](../ecosystem/app-manifest.json). Для Android укажите
+`com.oxwald.player` и адрес возврата `oxwald-sso://android`. Области доступа
+клиента включают `openid`, `profile`, `email`, `devices:read`,
+`devices:write`, `vault:read`, `vault:write` и `pulse:write`. В
+`NATIVE_DEVICE_LOGIN_APPS_JSON` настройте этот клиент и зарегистрируйте пару
+имени пакета и сертификата релизного APK в Digital Asset Links для входа
+с ключом доступа. Приложение использует `https://oxwald.ru/pass` по умолчанию
+и принимает другой HTTPS-адрес через `OXWALD_PASS_ISSUER` при сборке.
+
+Вход восстанавливает сеанс и запускает синхронизацию зашифрованных данных
+прослушивания. Повторные попытки выполняются при восстановлении сетевого
+сеанса, после сканирования медиатеки, при возврате в приложение, каждые
+15 минут в активном приложении и при уходе в фон после записи прогресса.
+События прослушивания объединяются по UUID, а конфликтующие оценки и
+позиции книг — по времени изменения с фиксированным правилом для равных
+меток. После сканирования файлы сопоставляются по отпечатку и метаданным,
+поэтому абсолютные пути могут отличаться. Данные для отсутствующих файлов
+остаются в Vault до следующей синхронизации.
+
+Учетные данные OxwaldPass открывают доступ к зашифрованному хранилищу,
+а для расшифровки используется отдельный случайный ключ. При первом
+заполнении Vault Player сохраняет его в защищённом хранилище устройства.
+Ключ можно открыть во вкладке «Я» → «Аккаунт OxwaldPass» и сохранить для
+переустановки или нового устройства. Введите его один раз после входа на
+новом устройстве. После этого синхронизация запускается автоматически.
+SDK умеет шифровать ключ для другого устройства через X25519. Для такой
+передачи нужно авторизованное устройство, у которого уже есть ключ и которое
+может подтвердить передачу. Если старое приложение удалено и других
+устройств с ключом нет, для расшифровки остаётся сохранённый ключ
+восстановления. Вход в плеер и локальное воспроизведение доступны, пока
+облачные данные ожидают ключ.

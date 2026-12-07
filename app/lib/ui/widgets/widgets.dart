@@ -1,7 +1,6 @@
 /// Reusable design-system widgets.
 library;
 
-export 'app_bottom_nav.dart';
 export 'app_bottom_sheet.dart';
 export 'app_checkbox.dart';
 export 'app_icon_button.dart';

@@ -13,6 +13,24 @@ import 'matching.dart';
 import 'ports.dart';
 import 'reader.dart';
 
+class _PendingBookRestore {
+  const _PendingBookRestore(this.book, this.tracks);
+
+  factory _PendingBookRestore.fromJson(Map<String, Object?> json) =>
+      _PendingBookRestore(BackupBook.fromJson((json['book']! as Map).cast<String, Object?>()), [
+        for (final track in json['tracks']! as List<Object?>)
+          CatalogTrack.fromJson((track! as Map).cast<String, Object?>()),
+      ]);
+
+  final BackupBook book;
+  final List<CatalogTrack> tracks;
+
+  Map<String, Object?> toJson() => {
+    'book': book.toJson(),
+    'tracks': [for (final track in tracks) track.toJson()],
+  };
+}
+
 /// What to do when the local and the imported rating of a track disagree
 /// (like vs dislike). Ratings carry no timestamp, so "newer wins" cannot be
 /// decided; instead the union is kept: an unrated side takes the other side's
@@ -141,6 +159,7 @@ class BackupImporter {
       final ev = await _events(data.events, idMap);
       final pl = await _playlists(data.playlists, idMap);
       final bk = await _books(data.books, idMap, targetById);
+      await _deferBooks(bk.skipped, data.tracks);
       final queue = await _queue(data.queue, idMap, options);
       final settings = await _settings(data.settings, options);
       final emb = await _embeddings(data.embeddings, idMap);
@@ -159,7 +178,7 @@ class BackupImporter {
         playlistItemsAdded: pl.items,
         booksCreated: bk.created,
         booksUpdated: bk.updated,
-        booksSkipped: bk.skipped,
+        booksSkipped: bk.skipped.length,
         bookmarksAdded: bk.bookmarks,
         settingsApplied: settings,
         queueRestored: queue,
@@ -321,14 +340,15 @@ class BackupImporter {
   static String _bookKey(String title, String author) =>
       '${normalizeForSearch(title)}\u0001${normalizeForSearch(author)}';
 
-  Future<({int created, int updated, int skipped, int bookmarks})> _books(
+  Future<({int created, int updated, List<BackupBook> skipped, int bookmarks})> _books(
     List<BackupBook> src,
     Map<int, int> idMap,
     Map<int, Track> targetById,
   ) async {
     final dao = db.booksDao;
     final existing = {for (final b in await dao.allBooks()) _bookKey(b.title, b.author): b};
-    var created = 0, updated = 0, skipped = 0, marks = 0;
+    var created = 0, updated = 0, marks = 0;
+    final skipped = <BackupBook>[];
     for (final b in src) {
       var target = existing[_bookKey(b.title, b.author)];
       final chapters = [
@@ -345,7 +365,7 @@ class BackupImporter {
       final complete = !b.chapters.any((c) => c.trackId != null && idMap[c.trackId] == null);
       if (target == null) {
         if (!complete || chapters.isEmpty) {
-          skipped++;
+          skipped.add(b);
           continue;
         }
         final first = chapters.map((c) => c.trackId).whereType<int>().firstOrNull;
@@ -406,6 +426,49 @@ class BackupImporter {
     return (created: created, updated: updated, skipped: skipped, bookmarks: marks);
   }
 
+  /// Applies progress imported before the audiobook's files were indexed.
+  /// Still-unmatched entries remain available for the next scan.
+  Future<void> restorePendingBooks() => db.transaction(() async {
+    final pending = await _pendingBooks();
+    if (pending.isEmpty) return;
+    final targets = await loadAllTracks(db);
+    final matcher = TrackMatcher(targets, paths: paths);
+    final targetById = {for (final track in targets) track.id: track};
+    final remaining = <_PendingBookRestore>[];
+    for (final entry in pending) {
+      final match = matcher.match(entry.tracks);
+      final report = await _books([entry.book], match.idMap, targetById);
+      if (report.skipped.isNotEmpty) remaining.add(entry);
+    }
+    if (remaining.length != pending.length) await _savePendingBooks(remaining);
+  });
+
+  Future<List<_PendingBookRestore>> _pendingBooks() async {
+    final encoded = await db.settingsDao.getString(pendingBookRestoresKey);
+    if (encoded == null) return [];
+    return [
+      for (final entry in jsonDecode(encoded) as List<Object?>)
+        _PendingBookRestore.fromJson((entry! as Map).cast<String, Object?>()),
+    ];
+  }
+
+  Future<void> _savePendingBooks(List<_PendingBookRestore> pending) => pending.isEmpty
+      ? db.settingsDao.remove(pendingBookRestoresKey)
+      : db.settingsDao.setString(pendingBookRestoresKey, jsonEncode([for (final entry in pending) entry.toJson()]));
+
+  Future<void> _deferBooks(List<BackupBook> books, List<CatalogTrack> tracks) async {
+    if (books.isEmpty) return;
+    final pending = await _pendingBooks();
+    final seen = {for (final entry in pending) jsonEncode(entry.toJson())};
+    final sourceById = {for (final track in tracks) track.id: track};
+    for (final book in books) {
+      final ids = {for (final chapter in book.chapters) ?chapter.trackId};
+      final entry = _PendingBookRestore(book, [for (final id in ids) ?sourceById[id]]);
+      if (seen.add(jsonEncode(entry.toJson()))) pending.add(entry);
+    }
+    await _savePendingBooks(pending);
+  }
+
   // ------------------------------------------------------------------- queue
 
   Future<bool> _queue(BackupQueue? q, Map<int, int> idMap, ImportOptions o) async {
@@ -433,6 +496,7 @@ class BackupImporter {
     var n = 0;
     Future<void> apply(Map<String, String> m) async {
       for (final e in m.entries) {
+        if (isInternalDeviceSetting(e.key)) continue;
         if (!o.overwriteSettings && await db.settingsDao.getString(e.key) != null) continue;
         await db.settingsDao.setString(e.key, e.value);
         n++;

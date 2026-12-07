@@ -26,7 +26,7 @@ class EqualizerScreen extends ConsumerWidget {
       backgroundColor: t.bg,
       body: SingleChildScrollView(
         key: const PageStorageKey<String>('equalizer'),
-        padding: const EdgeInsets.only(bottom: AppSpacing.s28),
+        padding: EdgeInsets.only(bottom: context.contentBottomOf(AppSpacing.s28)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

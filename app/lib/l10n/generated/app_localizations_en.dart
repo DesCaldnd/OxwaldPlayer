@@ -12,6 +12,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'OxwaldPlayer';
 
   @override
+  String get accountTitle => 'OxwaldPass account';
+
+  @override
+  String get accountActivityCard => 'Continue on OxwaldPass';
+
+  @override
+  String get accountActivityCardHint =>
+      'Show your current audiobook or track in OxwaldPass. Includes its title and playback progress.';
+
+  @override
+  String get accountRequired =>
+      'Sign in to use OxwaldPlayer and sync your listening data.';
+
+  @override
+  String get accountSignIn => 'Sign in with OxwaldPass';
+
+  @override
+  String get accountLogin => 'Email or username';
+
+  @override
+  String get accountPassword => 'Password';
+
+  @override
+  String get accountTotp => 'Two-factor code';
+
+  @override
+  String get accountSignInPassword => 'Sign in with password';
+
+  @override
+  String get accountSignInPasskey => 'Use a passkey';
+
+  @override
+  String get accountOpenApproval => 'Open sign-in page';
+
+  @override
+  String get accountSignInFailed =>
+      'Could not sign in to OxwaldPass. Check your credentials or try again.';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountOffline => 'Offline';
+
+  @override
+  String get accountSyncTitle => 'Listening data sync';
+
+  @override
+  String get accountSyncNow => 'Sync now';
+
+  @override
+  String get accountSyncReady =>
+      'Statistics, ratings and audiobook progress are synchronized.';
+
+  @override
+  String get accountSyncFailed => 'Could not sync. Try again when online.';
+
+  @override
+  String get accountSyncKeyRequired =>
+      'Use your recovery key to restore listening data on this device.';
+
+  @override
+  String get accountSyncRecoveryKey => 'Recovery key';
+
+  @override
+  String get accountSyncKeyHint =>
+      'Keep this key. It unlocks your encrypted listening data on another device.';
+
+  @override
+  String get accountSyncEnable => 'Enable encrypted sync';
+
+  @override
+  String get accountSyncRestore => 'Restore with key';
+
+  @override
+  String get accountSyncWaitingForFiles =>
+      'Some synced data will appear after the matching media files are scanned.';
+
+  @override
   String get commonBack => 'Back';
 
   @override
@@ -301,6 +380,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicGrouping => 'Grouping';
 
   @override
+  String get musicGroupRecommended => 'Recommended';
+
+  @override
   String get musicGroupAll => 'All';
 
   @override
@@ -311,6 +393,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicGroupAlbums => 'Albums';
+
+  @override
+  String get musicRecGreetingMorning => 'Good morning';
+
+  @override
+  String get musicRecGreetingDay => 'Good afternoon';
+
+  @override
+  String get musicRecGreetingEvening => 'Good evening';
+
+  @override
+  String get musicRecGreetingNight => 'Good night';
+
+  @override
+  String get musicRecContextForMood => 'For your mood';
+
+  @override
+  String get musicRecHeroSubtitle => 'What should we start with?';
+
+  @override
+  String get musicRecMoodForYou => 'For you';
+
+  @override
+  String get musicRecQuickPicksTitle => 'Quick picks';
+
+  @override
+  String get musicRecQuickPicksSubtitle => 'Pick a track to start a radio';
+
+  @override
+  String get musicRecPlayAll => 'Play all';
+
+  @override
+  String get musicRecMixesTitle => 'Mixes for the moment';
+
+  @override
+  String get musicRecMixMomentTitle => 'Mix for the moment';
+
+  @override
+  String get musicRecMixMomentSubtitle => 'Matched to now & your taste';
+
+  @override
+  String get musicRecMixLongNotHeardTitle => 'Forgotten favorites';
+
+  @override
+  String get musicRecMixLongNotHeardSubtitle => 'Familiar tracks to revisit';
+
+  @override
+  String get musicRecMixFreshTitle => 'Fresh in library';
+
+  @override
+  String get musicRecMixFreshSubtitle => 'Recently added';
+
+  @override
+  String musicRecMixMoodTitle(String mood) {
+    return '$mood wave';
+  }
+
+  @override
+  String get musicRecMixMoodSubtitle => 'Curated by mood';
+
+  @override
+  String musicRecMixPlayLabel(String title) {
+    return 'Play “$title”';
+  }
 
   @override
   String musicSummary(String tracks, int hours) {
@@ -990,6 +1136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueNowPlaying => 'NOW PLAYING';
+
+  @override
+  String get queueHistory => 'Played';
 
   @override
   String queueAddedByYou(int count) {

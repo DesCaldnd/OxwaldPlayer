@@ -26,6 +26,7 @@ class DbTransferService implements TransferService {
     required this.pickFile,
     required this.share,
     required this.audioRestoreRoot,
+    this.beforeExport,
     this.afterAudioRestore,
     this.appVersion = '0.0.0',
     this.device = 'Android',
@@ -52,6 +53,7 @@ class DbTransferService implements TransferService {
 
   /// Where audio files of an imported archive are restored.
   final String audioRestoreRoot;
+  final Future<void> Function()? beforeExport;
   final Future<void> Function()? afterAudioRestore;
   final String appVersion;
   final String device;
@@ -100,6 +102,7 @@ class DbTransferService implements TransferService {
     onProgress?.call(TransferProgress(TransferPhase.preparing, totalBytes: total));
     final sink = FileSink(file);
     try {
+      await beforeExport?.call();
       await _exporter.export(
         sink,
         options: _exportOptions(o),
@@ -302,7 +305,9 @@ class DbTransferService implements TransferService {
       return TransferResult(
         matched: report.matched,
         total: report.total,
-        summary: report.summaryRu,
+        summary: report.booksSkipped == 0
+            ? report.summaryRu
+            : '${report.summaryRu}. Прогресс книг будет восстановлен, когда их файлы появятся в медиатеке.',
         unmatched: [for (final t in report.unmatched) t.artist.isEmpty ? t.title : '${t.artist} — ${t.title}'],
         audioRestored: report.audioRestored,
       );

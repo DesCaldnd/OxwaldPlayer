@@ -68,7 +68,19 @@ class PcmDecoder(
     fun decodeWindowsBlocking(path: String, windows: List<PcmWindow>, options: PcmOptions): List<PcmChunk> =
         decodeAll(path, windows).map { it.process(options) }
 
-    private fun decodeAll(path: String, windows: List<PcmWindow>): List<PcmAccumulator> {
+    /**
+     * Decodes with the float-output hint; when the output turns out not to be float (the hint was ignored but the
+     * stale output format still claimed float) the file is decoded again without the hint, as 16-bit.
+     */
+    private fun decodeAll(path: String, windows: List<PcmWindow>): List<PcmAccumulator> =
+        try {
+            decodeAll(path, windows, floatHint = true)
+        } catch (e: PcmFormatMismatch) {
+            Log.w(TAG, "$path: ${e.message}; retrying without the float hint")
+            decodeAll(path, windows, floatHint = false)
+        }
+
+    private fun decodeAll(path: String, windows: List<PcmWindow>, floatHint: Boolean): List<PcmAccumulator> {
         if (windows.isEmpty()) return emptyList()
         if (!File(path).isFile) throw PcmDecodeException("not_found", "Not a file: $path")
         val t0 = System.nanoTime()
@@ -86,7 +98,7 @@ class PcmDecoder(
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
             val mime = format.getString(MediaFormat.KEY_MIME)!!
-            if (Build.VERSION.SDK_INT >= 24) {
+            if (floatHint && Build.VERSION.SDK_INT >= 24) {
                 // A hint: decoders that support float output skip the 16-bit round trip; others ignore it.
                 format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
             }
@@ -96,12 +108,13 @@ class PcmDecoder(
                 throw PcmDecodeException("unsupported", "No decoder for $mime: ${e.message}")
             }
             codec.start()
+            // Before the first INFO_OUTPUT_FORMAT_CHANGED `outputFormat` may merely echo the configured input format
+            // (including our float hint), so it is not trusted: the encoding is re-read from the codec when the first
+            // data buffer arrives (see [run]) and, failing that, 16-bit (MediaCodec's default) is assumed.
             val state = StreamState(
                 sampleRate = format.intOr(MediaFormat.KEY_SAMPLE_RATE, 0),
                 channels = format.intOr(MediaFormat.KEY_CHANNEL_COUNT, 0),
-                encoding = runCatching { codec.outputFormat }.getOrNull()?.let { f ->
-                    PcmEncoding.fromAndroid(f.intOrNull(MediaFormat.KEY_PCM_ENCODING))
-                } ?: PcmEncoding.PCM_16BIT,
+                encoding = PcmEncoding.PCM_16BIT,
             )
             val tOpen = System.nanoTime()
             val out = ArrayList<PcmAccumulator>(windows.size)
@@ -109,8 +122,13 @@ class PcmDecoder(
                 val tw = System.nanoTime()
                 if (i > 0) codec.flush()
                 val seekInfo = seek(extractor, w)
-                out += run(extractor, codec, state, w, System.nanoTime() + windowTimeoutMs * 1_000_000)
-                Log.d(TAG, "window $i start=${w.startUs / 1000}ms $seekInfo decode=${(System.nanoTime() - tw) / 1_000_000}ms")
+                val acc = run(extractor, codec, state, w, System.nanoTime() + windowTimeoutMs * 1_000_000)
+                out += acc
+                val fmt = "${acc.sampleRate} Hz, ${acc.channels} ch, ${acc.encoding ?: state.encoding}"
+                if (acc.stats.suspicious) {
+                    Log.w(TAG, "$path window $i ($fmt): non-finite samples replaced by 0 (${acc.stats})")
+                }
+                Log.d(TAG, "window $i start=${w.startUs / 1000}ms $fmt $seekInfo decode=${(System.nanoTime() - tw) / 1_000_000}ms")
             }
             Log.d(TAG, "open=${(tOpen - t0) / 1_000_000}ms total=${(System.nanoTime() - t0) / 1_000_000}ms ($mime)")
             return out
@@ -146,7 +164,12 @@ class PcmDecoder(
     }
 
     /** Stream properties learned so far; kept across windows because `flush()` does not repeat format changes. */
-    private class StreamState(var sampleRate: Int, var channels: Int, var encoding: PcmEncoding)
+    private class StreamState(
+        var sampleRate: Int,
+        var channels: Int,
+        var encoding: PcmEncoding,
+        var formatSeen: Boolean = false,
+    )
 
     private fun run(
         extractor: MediaExtractor,
@@ -191,6 +214,7 @@ class PcmDecoder(
                     st.sampleRate = f.intOr(MediaFormat.KEY_SAMPLE_RATE, st.sampleRate)
                     st.channels = f.intOr(MediaFormat.KEY_CHANNEL_COUNT, st.channels)
                     st.encoding = PcmEncoding.fromAndroid(f.intOrNull(MediaFormat.KEY_PCM_ENCODING))
+                    st.formatSeen = true
                     acc?.let { a ->
                         if (a.frames > 0 && (a.sampleRate != st.sampleRate || a.channels != st.channels)) {
                             throw PcmDecodeException("decode_failed", "Output format changed mid-stream")
@@ -204,6 +228,15 @@ class PcmDecoder(
                 lastProgress = System.nanoTime()
                 val eos = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                 if (info.size > 0) {
+                    if (!st.formatSeen) {
+                        // No format-change event: the format of a buffer that has been delivered is authoritative.
+                        runCatching { codec.outputFormat }.getOrNull()?.let { f ->
+                            st.sampleRate = f.intOr(MediaFormat.KEY_SAMPLE_RATE, st.sampleRate)
+                            st.channels = f.intOr(MediaFormat.KEY_CHANNEL_COUNT, st.channels)
+                            st.encoding = PcmEncoding.fromAndroid(f.intOrNull(MediaFormat.KEY_PCM_ENCODING))
+                        }
+                        st.formatSeen = true
+                    }
                     if (st.sampleRate <= 0 || st.channels <= 0) {
                         throw PcmDecodeException("decode_failed", "Unknown sample rate / channel count")
                     }

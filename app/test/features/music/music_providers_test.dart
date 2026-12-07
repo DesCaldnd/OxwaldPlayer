@@ -80,11 +80,53 @@ void main() {
     expect(playback.lastOf('playTracks')!.args['startIndex'], expected);
     // Already in normal source: no extra setSourceMode.
     expect(playback.methods, ['setOrder', 'playTracks']);
+  });
 
-    // Wave with nothing to seed while already playing: only switches mode.
-    playback.emit(const PlaybackSnapshot(playing: true));
-    await actions.wave(const []);
-    expect(playback.methods.last, 'setSourceMode');
+  group('wave seed', () {
+    late FakePlaybackFacade playback;
+    late FakeLibraryRepository repo;
+    late MusicActions actions;
+
+    setUp(() {
+      playback = FakePlaybackFacade();
+      repo = FakeLibraryRepository();
+      final container = ProviderContainer(
+        overrides: [...fakeOverrides(repo, playback), musicRandomProvider.overrideWithValue(Random(3))],
+      );
+      addTearDown(container.dispose);
+      actions = container.read(musicActionsProvider);
+    });
+
+    test('the current track is the seed: wave switches on, playback resumes if paused', () async {
+      playback.emit(PlaybackSnapshot(current: fakeTrack(7)));
+      await actions.wave([1, 2, 3]);
+      expect(playback.methods, ['setSourceMode', 'playPause']);
+      playback.calls.clear();
+      playback.emit(PlaybackSnapshot(current: fakeTrack(7), playing: true));
+      await actions.wave([1, 2, 3]);
+      expect(playback.methods, ['setSourceMode']);
+    });
+
+    test('a book is not a seed: the last played track starts the wave', () async {
+      repo.lastPlayed = 42;
+      playback.emit(PlaybackSnapshot(current: fakeTrack(7, kind: TrackKind.book), playing: true));
+      await actions.wave([1, 2, 3]);
+      expect(playback.methods, ['setSourceMode', 'playTracks']);
+      expect(playback.lastOf('playTracks')!.args['trackIds'], [42]);
+      expect(playback.lastOf('playTracks')!.args['source'], PlaySource.recommendations);
+    });
+
+    test('nothing played yet: a random track of the list', () async {
+      await actions.wave([10, 20, 30]);
+      expect(playback.lastOf('playTracks')!.args['trackIds'], [
+        [10, 20, 30][Random(3).nextInt(3)],
+      ]);
+    });
+
+    test('no seed at all: only the mode is switched and a paused player resumes', () async {
+      await actions.wave(const []);
+      expect(playback.methods, ['setSourceMode', 'playPause']);
+    });
   });
 
   test('format helpers', () async {

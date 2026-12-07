@@ -111,7 +111,7 @@ class PlaylistsScreen extends ConsumerWidget {
       backgroundColor: t.bg,
       body: ListView(
         key: const PageStorageKey<String>('tab-playlists'),
-        padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+        padding: EdgeInsets.only(bottom: context.contentBottomPadding),
         children: [
           TabRootHeader(
             title: l10n.playlistsTitle,

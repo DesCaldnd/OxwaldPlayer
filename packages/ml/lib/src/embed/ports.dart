@@ -47,12 +47,23 @@ abstract interface class InferencePort {
 
 /// Decoded PCM of a piece of a track.
 final class DecodedPcm {
-  DecodedPcm(this.samples, {required this.sampleRate, required this.channels});
+  DecodedPcm(this.samples, {required this.sampleRate, required this.channels, this.encoding, this.nonFinite = 0});
 
   /// Interleaved float samples in [-1, 1], `[frames × channels]`.
   final Float32List samples;
   final int sampleRate;
   final int channels;
+
+  /// Encoding the decoder delivered (`PCM_16BIT`, `PCM_24BIT_PACKED`, `PCM_FLOAT`…) when known, for the log.
+  final String? encoding;
+
+  /// Samples the native side had to replace by 0 because they were NaN / Inf.
+  final int nonFinite;
+
+  /// «96000 Hz, 2 ch, PCM_24BIT_PACKED» (the decoded format, for the analysis log).
+  String get format =>
+      '$sampleRate Hz, $channels ch, ${encoding ?? 'encoding ?'}'
+      '${nonFinite > 0 ? ', $nonFinite non-finite samples' : ''}';
 
   int get frames => channels <= 0 ? 0 : samples.length ~/ channels;
 }

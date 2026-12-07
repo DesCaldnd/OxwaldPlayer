@@ -99,7 +99,7 @@ class DiscoverScreen extends ConsumerWidget {
     return Scaffold(
       body: ListView(
         key: const PageStorageKey<String>('tab-discover'),
-        padding: EdgeInsets.zero,
+        padding: EdgeInsets.only(bottom: context.contentSystemBottom),
         children: [
           TabRootHeader(
             title: l10n.discoverTitle,

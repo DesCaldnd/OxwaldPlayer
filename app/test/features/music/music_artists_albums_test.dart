@@ -351,6 +351,8 @@ void main() {
       await pumpGrouping(tester, h, MusicGrouping.albums);
       expect(find.bySemanticsLabel('Ржавчина · Железный Сад · 2023'), findsOneWidget);
       expect(find.bySemanticsLabel('Вид: сетка или список'), findsOneWidget);
+      await tester.ensureVisible(find.text('Исполнители'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Исполнители'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Железный Сад · 1 альбом · 3 трека'), findsOneWidget);

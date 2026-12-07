@@ -365,4 +365,85 @@ void main() {
     expect(padByRepetition(x, 3), same(x));
     expect(padByRepetition(Float32List(0), 5), isEmpty);
   });
+
+  Map<String, Tensor> poisoned(String model, Map<String, Tensor> inputs, String target, {int at = 0}) {
+    final out = syntheticOutputs(manifest, model, inputs);
+    if (model == target) {
+      for (final t in out.values) {
+        t.data[at] = double.nan;
+      }
+    }
+    return out;
+  }
+
+  for (final model in ['effnet', 'musicnn', 'mood_sad', 'mtg_jamendo_moodtheme', 'arousal_valence_deam']) {
+    test('NaN from $model -> EmbedFailure naming the tensor, never a success', () async {
+      final dec = FakeDecoder((p, s, d) async => sinePcm(d));
+      final inf = FakeInference(manifest, fn: (m, i, o) => poisoned(m, i, model));
+      final r = await embedder(dec, inf).embed('/music/a.flac', 180000);
+      expect(r, isA<EmbedFailure>());
+      final f = r as EmbedFailure;
+      expect(f.reason, startsWith('non-finite model output ($model.'));
+      expect(f.isDataError, isTrue);
+      expect(f.decodedFormats, isNotEmpty);
+      expect(f.toString(), contains('16000 Hz, 1 ch'));
+    });
+  }
+
+  test('Inf from a head is rejected as well', () async {
+    final dec = FakeDecoder((p, s, d) async => sinePcm(d));
+    final inf = FakeInference(
+      manifest,
+      fn: (m, i, o) {
+        final out = syntheticOutputs(manifest, m, i);
+        if (m == 'arousal_valence_deam') out.values.first.data[1] = double.infinity;
+        return out;
+      },
+    );
+    final r = await embedder(dec, inf).embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedFailure>());
+    expect((r as EmbedFailure).isDataError, isTrue);
+  });
+
+  test('silent input gives a finite embedding', () async {
+    final dec = FakeDecoder((p, s, d) async => DecodedPcm(Float32List(d * 16), sampleRate: 16000, channels: 1));
+    final r = await embedder(dec, FakeInference(manifest)).embed('/music/silence.flac', 180000);
+    expect(r, isA<EmbedSuccess>());
+    final t = (r as EmbedSuccess).embedding;
+    expect(t.valence.isFinite && t.arousal.isFinite, isTrue);
+    expect(t.mood.every((v) => v.isFinite), isTrue);
+  });
+
+  test('NaN / Inf samples from the decoder are neutralised before the models see them', () async {
+    final dec = FakeDecoder((p, s, d) async {
+      final pcm = sinePcm(d);
+      pcm.samples[100] = double.nan;
+      pcm.samples[200] = double.infinity;
+      return pcm;
+    });
+    final inf = FakeInference(manifest);
+    final r = await embedder(dec, inf).embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedSuccess>());
+    for (final t in inf.inputsOf('effnet')) {
+      expect(t.data.every((v) => v.isFinite), isTrue);
+    }
+  });
+
+  test('sanitizeSamples repairs and counts', () {
+    final x = Float32List.fromList([double.nan, 2, -2, 0.5, double.negativeInfinity]);
+    expect(sanitizeSamples(x), 2);
+    expect(x, [0, 2, -2, 0.5, 0]);
+  });
+
+  test('decoded format is part of a failure report', () async {
+    final dec = FakeDecoder(
+      (p, s, d) async => DecodedPcm(Float32List(0), sampleRate: 96000, channels: 6, encoding: 'PCM_24BIT_PACKED'),
+    );
+    final r = await embedder(dec, FakeInference(manifest)).embed('/music/a.flac', 180000);
+    expect(r, isA<EmbedFailure>());
+    expect(
+      DecodedPcm(Float32List(0), sampleRate: 96000, channels: 6, encoding: 'PCM_24BIT_PACKED').format,
+      '96000 Hz, 6 ch, PCM_24BIT_PACKED',
+    );
+  });
 }

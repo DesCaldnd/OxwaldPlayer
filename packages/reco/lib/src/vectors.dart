@@ -24,6 +24,18 @@ class TrackVectors {
   final double valence;
   final double arousal;
 
+  /// False when any component is NaN / Inf (such vectors must never reach similarity or rankings).
+  bool get isFinite {
+    if (!valence.isFinite || !arousal.isFinite) return false;
+    for (final x in mood) {
+      if (!x.isFinite) return false;
+    }
+    for (final x in style) {
+      if (!x.isFinite) return false;
+    }
+    return true;
+  }
+
   /// Total dimensionality (mood + style).
   int get dims => mood.length + style.length;
 }

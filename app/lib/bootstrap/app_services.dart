@@ -20,17 +20,21 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/lyrics.dart';
 import '../domain/providers.dart';
+import '../features/music/music_recommended_providers.dart';
 import '../features/onboarding/onboarding_ports.dart' as onboarding;
 import '../features/playlists/playlists_ports.dart';
 import '../features/queue/queue_providers.dart';
 import '../features/settings/settings_ports.dart';
 import '../features/tag_editor/data/db_tag_editor_repository.dart';
 import '../features/tag_editor/data/platform_tag_writer.dart';
+import '../features/tag_editor/tag_editor_ports.dart';
+import '../features/transfer/data/transfer_wiring.dart' show beforeTransferExportProvider;
 import '../features/updates/update_providers.dart';
 import '../integration/analysis/analysis_integration.dart';
 import '../integration/audio_engine.dart';
 import '../integration/books/db_books_repository.dart';
 import '../integration/books/service_book_playback.dart';
+import '../integration/discover/platform_discover_downloader.dart';
 import '../integration/engine/just_audio_engine.dart';
 import '../integration/engine/media_kit_engine.dart';
 import '../integration/engine/routing_audio_engine.dart';
@@ -45,6 +49,7 @@ import '../integration/playlists/db_playlists_repository.dart';
 import '../integration/playlists/file_picker_playlist_picker.dart';
 import '../integration/reco/reco_integration.dart';
 import '../integration/reco/reco_overrides.dart';
+import '../integration/tag_editor/file_picker_tag_image_picker.dart';
 import '../integration/ui_callbacks/ui_callbacks_providers.dart';
 import 'context_wiring.dart';
 import 'feature_wiring.dart';
@@ -380,6 +385,7 @@ class AppServices {
         CoverImageResolver((audio) => coverImages.resolve(audio, CoverSize.thumb)).call,
       ),
     tagEditorRepositoryProvider.overrideWithValue(tagEditor),
+    tagImagePickerProvider.overrideWithValue(const FilePickerTagImagePicker()),
     equalizerEngineProvider.overrideWithValue(platform.equalizer),
     equalizerStoreProvider.overrideWithValue(SettingsEqualizerStore(db)),
     equalizerDevicesProvider.overrideWithValue(platform.output.devices),
@@ -391,10 +397,14 @@ class AppServices {
     appVersionProvider.overrideWithValue(version),
     deviceAbisProvider.overrideWithValue(deviceAbis()),
     urlOpenerProvider.overrideWithValue(factories.openUrl),
+    discoverDownloaderProvider.overrideWithValue(
+      PlatformDiscoverDownloader(platform.mediaFiles ?? MediaFilesPlatform()),
+    ),
     discoverAfterDownloadProvider.overrideWithValue(afterDownload),
     appSettingsProvider.overrideWithValue(settings),
     libraryRepositoryProvider.overrideWithValue(library),
     playbackProvider.overrideWithValue(playback),
+    beforeTransferExportProvider.overrideWithValue(playback.flush),
     booksRepositoryProvider.overrideWithValue(books),
     bookPlaybackProvider.overrideWithValue(bookPlayback),
     statsRepositoryProvider.overrideWithValue(stats),
@@ -403,6 +413,7 @@ class AppServices {
     analysisControllerProvider.overrideWithValue(_analysisController ?? analysis),
     folderPickerProvider.overrideWithValue(factories.folderPicker),
     onboarding.permissionsPortProvider.overrideWithValue(platform.permissions),
+    recommendedContextProvider.overrideWith((ref) => context.service.snapshot()),
   ];
 
   /// Audio session ids of the engine (current first) for the equalizer.

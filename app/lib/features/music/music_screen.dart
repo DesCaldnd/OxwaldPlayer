@@ -18,6 +18,7 @@ import 'music_grouping_providers.dart';
 import 'music_grouping_widgets.dart';
 import 'music_header.dart';
 import 'music_providers.dart';
+import 'music_recommended_providers.dart';
 import 'music_root_header.dart';
 import 'music_selection.dart';
 import 'music_sheets.dart';
@@ -86,6 +87,8 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
       MusicArtistRoute(:final artist) => ref.read(musicArtistTracksProvider(artist)).value?.ids,
       MusicAlbumRoute(:final album, :final artist) => ref.read(musicAlbumTracksProvider((album, artist))).value?.ids,
       null when _showsAll => ref.read(musicTracksProvider).value?.ids,
+      null when ref.read(musicGroupingProvider) == MusicGrouping.recommended =>
+        ref.read(recommendedFeedProvider).value?.quickPickIds,
       null => switch (ref.read(musicFolderPathProvider).lastOrNull) {
         final folder? when ref.read(musicGroupingProvider) == MusicGrouping.folders =>
           ref.read(musicFolderTracksProvider(folder.id)).value?.ids,
@@ -506,7 +509,7 @@ class _AllTracksListState extends ConsumerState<_AllTracksList> {
       slivers = [
         MusicHeaderSliver(key: _headerKey),
         SliverPadding(
-          padding: const EdgeInsets.only(top: _listPadTop, bottom: AppSpacing.s16),
+          padding: EdgeInsets.only(top: _listPadTop, bottom: context.contentBottomOf(AppSpacing.s16)),
           sliver: SliverFixedExtentList.builder(
             itemExtent: _extent,
             itemCount: list.items.length,

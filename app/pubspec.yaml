@@ -1,7 +1,7 @@
 name: oxwald_app
 description: "OxwaldPlayer — offline music and audiobook player."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 resolution: workspace
 environment:
@@ -16,6 +16,10 @@ dependencies:
   oxwald_stats: any
   oxwald_transfer: any
   oxwald_context: any
+  oxwald_design:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldDesign.git
+      ref: d7f787b7ac55889a5b7c959cb7e1b1cb976a31fc
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -47,6 +51,32 @@ dependencies:
   sqlite3: ^3.8.0
   media_kit: ^1.2.6
   media_kit_libs_audio: ^1.0.7
+  crypto: ^3.0.7
+  cryptography: ^2.7.0
+  fixnum: ^1.1.1
+  flutter_secure_storage: ^10.0.0
+  grpc: ^5.1.0
+  http: ^1.2.2
+  oxwald_auth:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldApi.git
+      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      path: dart/oxwald_auth
+  oxwald_proto:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldApi.git
+      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      path: dart/oxwald_proto
+  oxwald_pulse:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldApi.git
+      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      path: dart/oxwald_pulse
+  oxwald_vault:
+    git:
+      url: https://github.com/DesCaldnd/OxwaldApi.git
+      ref: 9f0d624c1b393b5170945bc9183015a0c3999077
+      path: dart/oxwald_vault
 
 dev_dependencies:
   flutter_test:

@@ -77,7 +77,7 @@ class MusicAlbumsView extends ConsumerWidget {
               );
             },
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
+        SliverToBoxAdapter(child: SizedBox(height: context.contentBottomOf(AppSpacing.s16))),
       ],
     );
   }
@@ -180,7 +180,7 @@ class MusicAlbumPage extends ConsumerWidget {
             );
           },
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
+        SliverToBoxAdapter(child: SizedBox(height: context.contentBottomOf(AppSpacing.s16))),
       ],
     );
   }

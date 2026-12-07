@@ -114,7 +114,7 @@ class MusicFoldersView extends ConsumerWidget {
           ],
         ],
       ],
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s16)),
+      SliverToBoxAdapter(child: SizedBox(height: context.contentBottomOf(AppSpacing.s16))),
     ];
 
     return CustomScrollView(key: PageStorageKey(('music-folders', tree, current?.id)), slivers: slivers);

@@ -46,7 +46,8 @@ import java.util.concurrent.Executors
  *    channels}; errors: bad_args | not_found | unsupported | timeout | decode_failed.
  *  - MethodChannel `oxwald/media_files`: writeTags({edits: [{path, fields, cover?, removeCover?}]}) and
  *    deleteFiles({paths}) → [{path, ok, code?, error?}] (one consent dialog per call on API 30+; errors: no_activity |
- *    busy | consent_failed | bad_args); resolveUris({paths}) → {path: contentUri}.
+ *    busy | consent_failed | bad_args); resolveUris({paths}) → {path: contentUri};
+ *    saveDownloadedAudio({sourcePath, relativeDir, fileName, mimeType?}) → saved path or content URI.
  *  - MethodChannel `oxwald/equalizer`: isAvailable() → bool, attach({sessionId}), detach(), deviceBandFrequencies() →
  *    [Hz], apply({frequenciesHz, gainsDb, preampDb}), setEnabled({enabled}) (§5.4).
  */
@@ -243,6 +244,16 @@ class OxwaldPlatformPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
             "resolveUris" -> {
                 val paths = call.argument<List<Any?>>("paths").orEmpty().filterIsInstance<String>()
                 ops.resolveUris(paths, reply)
+            }
+            "saveDownloadedAudio" -> {
+                val sourcePath = call.argument<String>("sourcePath")
+                    ?: return result.error("bad_args", "sourcePath is required", null)
+                val relativeDir = call.argument<String>("relativeDir")
+                    ?: return result.error("bad_args", "relativeDir is required", null)
+                val fileName = call.argument<String>("fileName")
+                    ?: return result.error("bad_args", "fileName is required", null)
+                val mimeType = call.argument<String>("mimeType")
+                ops.saveDownloadedAudio(sourcePath, relativeDir, fileName, mimeType, reply)
             }
             else -> result.notImplemented()
         }

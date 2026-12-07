@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_infra/oxwald_infra.dart' show AppSettings;
 
@@ -130,7 +131,8 @@ class DiscoverController extends Notifier<DiscoverState> {
           .read(discoverRepositoryProvider)
           .download(item, onProgress: (p) => _setDownload(item.id, DiscoverDownload(DownloadPhase.running, p)));
       _setDownload(item.id, const DiscoverDownload(DownloadPhase.done, 1));
-    } on Object {
+    } on Object catch (e, st) {
+      debugPrint('Discover download failed for ${item.id}: $e\n$st');
       _setDownload(item.id, const DiscoverDownload(DownloadPhase.failed));
     }
   }

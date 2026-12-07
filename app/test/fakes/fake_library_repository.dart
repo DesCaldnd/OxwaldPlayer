@@ -262,6 +262,12 @@ class FakeLibraryRepository implements LibraryRepository {
     );
   });
 
+  /// Result of [lastPlayedTrackId].
+  int? lastPlayed;
+
+  @override
+  Future<int?> lastPlayedTrackId() async => lastPlayed;
+
   @override
   Future<List<Track>> tracksByIds(List<int> ids) async {
     final byId = {for (final i in _items) i.track.id: i.track};

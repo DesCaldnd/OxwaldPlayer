@@ -8,7 +8,7 @@ import '../../domain/providers.dart';
 import 'alphabet.dart';
 
 /// Grouping chips of the music tab (§3.3).
-enum MusicGrouping { all, folders, artists, albums }
+enum MusicGrouping { recommended, all, folders, artists, albums }
 
 /// No automatic retries: a failing repository (e.g. not wired yet) shows an
 /// error state instead of polling.
@@ -19,7 +19,7 @@ final musicGroupingProvider = NotifierProvider<MusicGroupingNotifier, MusicGroup
 
 class MusicGroupingNotifier extends Notifier<MusicGrouping> {
   @override
-  MusicGrouping build() => MusicGrouping.all;
+  MusicGrouping build() => MusicGrouping.recommended;
 
   void select(MusicGrouping grouping) => state = grouping;
 }
@@ -212,16 +212,38 @@ class MusicActions {
     await playback.playTracks(ids, startIndex: start, source: PlaySource.shuffle);
   }
 
-  /// Recommendations mode seeded by the list — «Волна».
+  /// «Волна» from the music header: the seed is the current music track (it keeps playing), else the most recently
+  /// played one (counted plays), else a random track of [ids]; the seed plays now, then only the wave follows.
   Future<void> wave(List<int> ids) async {
     final playback = _playback;
-    await playback.setSourceMode(QueueSourceMode.recommendations);
-    if (ids.isEmpty) {
+    final current = playback.snapshot.current;
+    if (current != null && current.kind == TrackKind.music) {
+      await playback.setSourceMode(QueueSourceMode.recommendations);
       if (!playback.snapshot.playing) await playback.playPause();
       return;
     }
-    final start = _ref.read(musicRandomProvider).nextInt(ids.length);
-    await playback.playTracks(ids, startIndex: start, source: PlaySource.recommendations);
+    final seed =
+        await _repo.lastPlayedTrackId() ??
+        (ids.isEmpty ? null : ids[_ref.read(musicRandomProvider).nextInt(ids.length)]);
+    await playback.setSourceMode(QueueSourceMode.recommendations);
+    if (seed == null) {
+      if (!playback.snapshot.playing) await playback.playPause();
+      return;
+    }
+    await playback.playTracks([seed], source: PlaySource.recommendations);
+  }
+
+  /// Starts playing [trackId] and activates the wave so the recommender continues playback.
+  Future<void> playWithWave(int trackId, {String? label}) async {
+    final playback = _playback;
+    await playback.setSourceMode(QueueSourceMode.recommendations);
+    await playback.playTracks([trackId], source: PlaySource.recommendations, label: label);
+  }
+
+  /// Plays a curated recommendation list / mix starting at [startIndex].
+  Future<void> playMix(List<int> ids, {int startIndex = 0, String? label}) async {
+    if (ids.isEmpty) return;
+    await _playback.playTracks(ids, startIndex: startIndex, source: PlaySource.recommendations, label: label);
   }
 
   Future<void> playNext(List<int> ids) => _playback.playNext(ids);

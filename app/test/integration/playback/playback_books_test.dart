@@ -137,6 +137,9 @@ void main() {
       q = h.service.queue.state;
       expect((q.order, q.repeat, q.source), (QueueOrder.shuffle, RepeatMode.all, QueueSourceMode.recommendations));
       expect(h.currentTrackId, music[1]);
+      expect(q.items.map((i) => i.trackId), [
+        music[1],
+      ], reason: 'wave: only the chosen track, not the rest of the list');
       expect(await h.db.settingsDao.getString(PlaybackService.musicKey), isNull);
     });
 

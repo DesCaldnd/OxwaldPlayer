@@ -28,7 +28,7 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
       info: info,
       title: (widget.titleBuilder ?? context.l10n.updateAvailableTitle)(info.version),
       actionLabel: widget.actionLabel ?? context.l10n.updateDownload,
-      onDownload: () => ref.read(urlOpenerProvider)(info.apkUrl),
+      onDownload: () => ref.read(installUpdateProvider)(info.apkUrl),
       onDismiss: () => setState(() => _dismissed = true),
     );
   }
