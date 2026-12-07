@@ -2,7 +2,7 @@
 # Build the Apache-licensed Media3 wrapper against replaceable LGPL FFmpeg shared libraries.
 set -euo pipefail
 
-script="$(cd "$(dirname "$0")" && pwd)/build_ffmpeg.sh"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
 ndk=$1
 output=$2
 shift 2
@@ -24,6 +24,7 @@ fi
 bin=${toolchain[0]}
 
 mkdir -p "$(dirname "$output")"
+output="$(cd "$(dirname "$output")" && pwd)/$(basename "$output")"
 work=$(mktemp -d "$(dirname "$output")/ffmpeg-build.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
@@ -37,34 +38,50 @@ checkout() {
   fi
   git -C "$destination" checkout --quiet --detach "$revision"
 }
-checkout https://github.com/androidx/media.git "$media_revision" "$work/media" libraries/decoder_ffmpeg
-checkout https://github.com/FFmpeg/FFmpeg.git "$ffmpeg_revision" "$work/ffmpeg"
-
-wrapper="$work/media/libraries/decoder_ffmpeg/src/main"
+# The release archive carries the exact trees in these sibling directories.
+archive_root="$(dirname "$script_dir")"
+if [ -x "$archive_root/ffmpeg/configure" ] && [ -f "$archive_root/androidx-media3/jni/ffmpeg_jni.cc" ]; then
+  ffmpeg="$archive_root/ffmpeg"
+  wrapper="$archive_root/androidx-media3"
+  media_license="$wrapper/LICENSE"
+  from_archive=true
+else
+  checkout https://github.com/androidx/media.git "$media_revision" "$work/media" libraries/decoder_ffmpeg
+  checkout https://github.com/FFmpeg/FFmpeg.git "$ffmpeg_revision" "$work/ffmpeg"
+  ffmpeg="$work/ffmpeg"
+  wrapper="$work/media/libraries/decoder_ffmpeg/src/main"
+  media_license="$work/media/LICENSE"
+  from_archive=false
+fi
 bundle="$work/bundle"
 mkdir -p "$bundle/java" "$bundle/jniLibs" "$bundle/assets/licenses/media3-ffmpeg" "$bundle/sources"
 cp -R "$wrapper/java/androidx" "$bundle/java/"
-rm "$bundle/java/androidx/media3/decoder/ffmpeg/ExperimentalFfmpegVideoRenderer.java"
-cp "$work/media/LICENSE" "$bundle/assets/licenses/media3-ffmpeg/Media3-LICENSE.txt"
-cp "$work/ffmpeg/COPYING.LGPLv2.1" "$bundle/assets/licenses/media3-ffmpeg/FFmpeg-LGPL-2.1.txt"
+rm -f -- "$bundle/java/androidx/media3/decoder/ffmpeg/ExperimentalFfmpegVideoRenderer.java"
+cp "$media_license" "$bundle/assets/licenses/media3-ffmpeg/Media3-LICENSE.txt"
+cp "$ffmpeg/COPYING.LGPLv2.1" "$bundle/assets/licenses/media3-ffmpeg/FFmpeg-LGPL-2.1.txt"
 cat > "$bundle/assets/licenses/media3-ffmpeg/SOURCES.txt" <<SOURCES
 Media3 FFmpeg audio renderer: https://github.com/androidx/media/tree/$media_revision/libraries/decoder_ffmpeg
 FFmpeg corresponding source: https://github.com/FFmpeg/FFmpeg/archive/$ffmpeg_revision.tar.gz
 FFmpeg is dynamically linked and its libraries can be replaced when rebuilding/repackaging the APK.
 Published APK/AAB releases accompany ffmpeg-media3-sources.tar.gz, which includes the build and configure commands.
+Extract the archive and run from its root:
+  bash build/build_ffmpeg.sh /path/to/ndk/28.2.13676358 /path/to/output [abi...]
+The script uses the extracted sources without a network connection. Find the rebuilt Android libraries under output/jniLibs.
 SOURCES
 
-source_archive_args=(
-  --prefix=build/ --add-file="$script" --add-file="$bundle/assets/licenses/media3-ffmpeg/SOURCES.txt"
-  --prefix=androidx-media3/ --add-file="$work/media/LICENSE"
-  --prefix=androidx-media3/jni/ --add-file="$wrapper/jni/ffmpeg_jni.cc"
-  --prefix=androidx-media3/java/androidx/media3/decoder/ffmpeg/
-)
-for java_file in "$bundle/java/androidx/media3/decoder/ffmpeg/"*.java; do
-  source_archive_args+=("--add-file=$java_file")
-done
-git -C "$work/ffmpeg" archive --format=tar "${source_archive_args[@]}" --prefix=ffmpeg/ "$ffmpeg_revision" |
-  gzip -n > "$bundle/sources/ffmpeg-media3-sources.tar.gz"
+if [ "$from_archive" = false ]; then
+  source_archive_args=(
+    --prefix=build/ --add-file="$script_dir/build_ffmpeg.sh" --add-file="$bundle/assets/licenses/media3-ffmpeg/SOURCES.txt"
+    --prefix=androidx-media3/ --add-file="$media_license"
+    --prefix=androidx-media3/jni/ --add-file="$wrapper/jni/ffmpeg_jni.cc"
+    --prefix=androidx-media3/java/androidx/media3/decoder/ffmpeg/
+  )
+  for java_file in "$bundle/java/androidx/media3/decoder/ffmpeg/"*.java; do
+    source_archive_args+=("--add-file=$java_file")
+  done
+  git -C "$ffmpeg" archive --format=tar "${source_archive_args[@]}" --prefix=ffmpeg/ "$ffmpeg_revision" |
+    gzip -n > "$bundle/sources/ffmpeg-media3-sources.tar.gz"
+fi
 
 decoders=(flac alac pcm_mulaw pcm_alaw mp3 aac ac3 eac3 dca mlp truehd)
 decoder_options=()
@@ -83,7 +100,7 @@ for abi in "${abis[@]}"; do
   mkdir -p "$work/compile/$abi" "$dest"
   (
     cd "$work/compile/$abi"
-    "$work/ffmpeg/configure" \
+    "$ffmpeg/configure" \
       --prefix="$prefix" --target-os=android --enable-cross-compile --arch="$arch" --cpu="$cpu" \
       --cc="$bin/$target$api-clang" --cxx="$bin/$target$api-clang++" --host-cc=false \
       --nm="$bin/llvm-nm" --ar="$bin/llvm-ar" --ranlib="$bin/llvm-ranlib" --strip="$bin/llvm-strip" \

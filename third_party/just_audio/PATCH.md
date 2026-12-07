@@ -17,7 +17,7 @@ Wired in through `dependency_overrides` in the workspace root `pubspec.yaml`.
 
 ## Decoder and output behavior
 
-The FFmpeg build retains the previous Media3 extension's enabled decoders: FLAC, ALAC, PCM μ-law and A-law, MP3,
+The FFmpeg build retains the 11 decoders registered by the previous Jellyfin 1.5.0+1 libraries: FLAC, ALAC, PCM μ-law and A-law, MP3,
 AAC, AC-3, E-AC-3, DTS, MLP and TrueHD. Media3 still needs a container extractor. Formats such as APE, WavPack, WMA,
 TTA, AIFF, DSD and Musepack remain on the existing media_kit path. Media3's FFmpeg output goes through the same PCM
 sink as before. DRM-protected M4P remains outside the playable set.
@@ -28,3 +28,7 @@ Re-copy `android/` and `lib/` from upstream just_audio and re-apply the patches.
 and pinned Media3 renderer commit together. Verify renderer loading, the enabled codec set and APK contents when
 updating the FFmpeg revision. The Android libraries are separate so they can be rebuilt and replaced without linking
 the entire application again.
+
+The release asset `ffmpeg-media3-sources.tar.gz` contains both exact source trees and the build script. After extraction,
+run `bash build/build_ffmpeg.sh /path/to/ndk/28.2.13676358 /path/to/output` from its root. The script reads the local
+sources without Git or network access and puts the replacement libraries in `output/jniLibs`.
