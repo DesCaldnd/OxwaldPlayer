@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Licenses of bundled third-party assets that are not Dart packages (shown by `showLicensePage`).
 const List<LicenseEntry> oxwaldLicenseEntries = [
   LicenseEntryWithLineBreaks(
-    ['Essentia models'],
+    ['Essentia', 'Essentia models'],
     'Essentia models © Music Technology Group, Universitat Pompeu Fabra. '
     'Original model catalog: https://essentia.upf.edu/models.html\n\n'
     'Models are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International '
