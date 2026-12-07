@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -11,12 +12,17 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 REPOSITORY = "DesCaldnd/OxwaldPlayer"
-PASS_RELEASE = "https://oxwald.ru/pass/releases/oxwald.player"
+PASS_HOST = "oxwald.ru"
+PASS_RELEASE = f"https://{PASS_HOST}/pass/releases/oxwald.player"
+PASS_PUBLIC_DNS = f"https://dns.google/resolve?name={PASS_HOST}&type=A"
+PASS_RETRY_DELAYS = (0, 2, 5, 10)
+JWT = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}")
 APK = "OxwaldPlayer-android.apk"
 ED25519_PUBLIC_KEY_DER_PREFIX = bytes.fromhex("302a300506032b6570032100")
 STABLE_TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -27,13 +33,10 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def request_json(url, token, *, label, body=None):
-    data = None if body is None else json.dumps(body).encode("utf-8")
+def request_json(url, token, *, label):
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-    if data is not None:
-        headers["Content-Type"] = "application/json"
     try:
-        with build_opener(NoRedirect()).open(Request(url, data, headers), timeout=30) as reply:
+        with build_opener(NoRedirect()).open(Request(url, headers=headers), timeout=30) as reply:
             result = reply.read()
             return json.loads(result) if result else None
     except HTTPError as error:
@@ -44,15 +47,97 @@ def request_json(url, token, *, label, body=None):
 
 def oidc_token():
     url = urlsplit(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"])
-    if url.scheme != "https" or not (url.hostname or "").endswith(".actions.githubusercontent.com"):
+    if (
+        url.scheme != "https" or not (url.hostname or "").endswith(".actions.githubusercontent.com")
+        or url.netloc != url.hostname or url.fragment
+    ):
         raise ValueError("Invalid GitHub Actions token request URL")
-    audience = urlencode([*parse_qsl(url.query, keep_blank_values=True), ("audience", PASS_RELEASE)])
+    fields = parse_qsl(url.query, keep_blank_values=True)
+    if any(key == "audience" for key, _ in fields):
+        raise ValueError("GitHub Actions token request URL already has an audience")
+    audience = urlencode([*fields, ("audience", PASS_RELEASE)])
     result = request_json(
         urlunsplit(url._replace(query=audience)),
         os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],
         label="GitHub Actions OIDC",
     )
-    return result["value"]
+    token = result["value"]
+    if not isinstance(token, str) or not JWT.fullmatch(token):
+        raise ValueError("Invalid GitHub Actions OIDC token")
+    return token
+
+
+def verified_public_ipv4(value):
+    if not isinstance(value, (str, ipaddress.IPv4Address)):
+        raise ValueError("Invalid public IPv4 address for OxwaldPass")
+    address = ipaddress.IPv4Address(value)
+    if not address.is_global or address.is_multicast or address.is_reserved:
+        raise ValueError("OxwaldPass DNS did not yield a public IPv4 address")
+    return address
+
+
+def public_pass_ipv4():
+    with build_opener(NoRedirect()).open(PASS_PUBLIC_DNS, timeout=12) as reply:
+        data = reply.read(32_769)
+    if len(data) > 32_768:
+        raise ValueError("Oversized public DNS answer for OxwaldPass")
+    result = json.loads(data)
+    if result["Status"] != 0:
+        raise URLError("Public DNS for OxwaldPass is temporarily unavailable")
+    addresses = [
+        verified_public_ipv4(record["data"]) for record in result.get("Answer", [])
+        if record["type"] == 1 and record["name"].lower() == PASS_HOST + "."
+    ]
+    if not addresses:
+        raise ValueError("OxwaldPass DNS did not yield a public IPv4 address")
+    return addresses[0]
+
+
+def pass_status(endpoint, address, token, body):
+    if endpoint not in (PASS_RELEASE, f"{PASS_RELEASE}/verify"):
+        raise ValueError("Unexpected OxwaldPass release endpoint")
+    address = verified_public_ipv4(address)
+    if not isinstance(token, str) or not JWT.fullmatch(token):
+        raise ValueError("Invalid GitHub Actions OIDC token")
+    # ARC can resolve a private address. Override only this TLS connection while
+    # retaining the original HTTPS host and certificate verification.
+    result = subprocess.run(
+        [
+            "curl", "--disable", "--silent", "--show-error", "--noproxy", "*", "--proto", "=https",
+            "--connect-timeout", "8", "--max-time", "35", "--resolve", f"{PASS_HOST}:443:{address}",
+            "--header", "@-", "--header", "Content-Type: application/json", "--data-raw", body,
+            "--output", os.devnull, "--write-out", "%{http_code}", endpoint,
+        ],
+        input=f"Authorization: Bearer {token}\n", capture_output=True, text=True, timeout=40,
+    )
+    if result.returncode in (5, 6, 7, 28, 52, 55, 56):
+        raise URLError("OxwaldPass HTTPS is temporarily unavailable")
+    if result.returncode or not re.fullmatch(r"[1-5][0-9]{2}", result.stdout):
+        raise RuntimeError("OxwaldPass HTTPS verification failed")
+    return int(result.stdout)
+
+
+def register_with_pass(payload, *, probe=False):
+    endpoint = f"{PASS_RELEASE}/verify" if probe else PASS_RELEASE
+    expected = 204 if probe else 200
+    body = json.dumps(payload, separators=(",", ":"))
+    for delay in PASS_RETRY_DELAYS:
+        if delay:
+            time.sleep(delay)
+        try:
+            status = pass_status(endpoint, public_pass_ipv4(), oidc_token(), body)
+        except HTTPError as error:
+            error.close()
+            if error.code not in (429, 503):
+                raise RuntimeError(f"OxwaldPass public DNS returned HTTP {error.code}") from None
+        except (URLError, TimeoutError, subprocess.TimeoutExpired):
+            continue
+        else:
+            if status == expected:
+                return
+            if status not in (429, 503):
+                raise RuntimeError(f"OxwaldPass release request returned HTTP {status}")
+    raise RuntimeError("OxwaldPass release HTTPS unavailable after retries")
 
 
 def source_sha():
@@ -135,11 +220,8 @@ def publish(sha, apk, private_pem):
     digest = apk_digest(apk)
     download_url = verify_asset(tag, sha, digest)
     signature = sign_digest(digest, private_pem)
-    request_json(
-        PASS_RELEASE,
-        oidc_token(),
-        label="OxwaldPass Android publication",
-        body={
+    register_with_pass(
+        {
             "sourceSha": sha,
             "version": tag[1:],
             "buildNumber": build,
@@ -169,12 +251,7 @@ def main():
                 return 0
         sha = source_sha()
         if args.command == "verify":
-            request_json(
-                f"{PASS_RELEASE}/verify",
-                oidc_token(),
-                label="OxwaldPass OIDC verification",
-                body={"sourceSha": sha},
-            )
+            register_with_pass({"sourceSha": sha}, probe=True)
             print("OxwaldPass verified the release workflow")
         else:
             publish(sha, args.apk, private_pem)
