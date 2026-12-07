@@ -29,7 +29,7 @@ jobs:
     if: >-
       github.repository_id == '1437825825' && github.ref == 'refs/heads/main' &&
       github.actor_id == '77827817' && github.triggering_actor == 'DesCaldnd'
-    runs-on: [self-hosted, Linux, oxwaldplayer]
+    runs-on: oxwaldplayer-public-k3s
     environment: pass-release
     timeout-minutes: 90
     permissions:
