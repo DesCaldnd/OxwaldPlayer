@@ -84,11 +84,7 @@ export_source() {
   local repo=$1 revision=$2 dest=$3 checkout_dir
   checkout_dir=$(mktemp -d "$work/git.XXXXXXXX")
   git init -q "$checkout_dir"
-  git -C "$checkout_dir" fetch --quiet --depth=1 "https://github.com/$repo.git" "$revision"
-  if [ "$(git -C "$checkout_dir" rev-parse FETCH_HEAD)" != "$revision" ]; then
-    echo "Unexpected source revision for $repo" >&2
-    exit 1
-  fi
+  "$(dirname "$script")/../../../tool/fetch_pinned_git.sh" "$checkout_dir" "https://github.com/$repo.git" "$revision"
   mkdir -p "$dest"
   git -C "$checkout_dir" archive "$revision" | tar -xf - -C "$dest"
   rm -rf -- "$checkout_dir"

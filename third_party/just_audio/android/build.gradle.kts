@@ -91,7 +91,7 @@ val buildMedia3Ffmpeg by tasks.registering(BuildMedia3Ffmpeg::class) {
             }
         }.distinct()
     }
-    inputs.file(script)
+    inputs.files(script, layout.projectDirectory.file("../../../tool/fetch_pinned_git.sh"))
     inputs.property("ndkVersion", ffmpegNdkVersion)
     inputs.property("abis", abis)
     javaOutput.set(ffmpegOutput.map { it.dir("java") })
