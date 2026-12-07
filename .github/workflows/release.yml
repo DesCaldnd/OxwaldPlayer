@@ -1,148 +1,196 @@
 name: Release
 
 on:
+  push:
+    branches: [main]
+    paths: [app/pubspec.yaml]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Stable vX.Y.Z tag (greater than v0.2.0 for OxwaldPass publication)
-        required: true
+      operation:
+        description: Publish the declared stable version, a GitHub preview, or verify OxwaldPass identity
+        type: choice
+        options: [release, prerelease, probe]
+        default: release
+      expected_revision:
+        description: Optional full SHA to confirm the revision of the main workflow run
         type: string
-      build:
-        description: Android build number (at least 4111 for OxwaldPass publication)
-        required: true
-        type: number
-      prerelease:
-        description: Publish to GitHub as a prerelease only
-        required: false
-        default: false
-        type: boolean
+        default: ''
 
 permissions: {}
 
-concurrency:
-  group: oxwaldplayer-android-release
-  cancel-in-progress: false
-
 jobs:
-  release:
-    name: Publish signed Android release
+  preflight:
+    name: Resolve approved release source
     if: >-
       github.repository_id == '1437825825' && github.ref == 'refs/heads/main' &&
       github.actor_id == '77827817' && github.triggering_actor == 'DesCaldnd'
     runs-on: oxwaldplayer-public-k3s
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      operation: ${{ steps.plan.outputs.operation }}
+      tag: ${{ steps.plan.outputs.tag }}
+      build: ${{ steps.plan.outputs.build }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install verified GitHub CLI
+        if: inputs.operation != 'probe'
+        run: tool/setup_release_gh.sh
+      - name: Decide whether to build or resume
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_OPERATION: ${{ inputs.operation || 'release' }}
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: python3 -B -m tool.plan_player_release --operation "$RELEASE_OPERATION" --expected-revision "$EXPECTED_REVISION"
+
+  ci:
+    name: Verify the exact Android release source
+    needs: preflight
+    if: contains(fromJSON('["package", "existing"]'), needs.preflight.outputs.mode)
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Publish signed Android release
+    needs: [preflight, ci]
+    if: >-
+      !cancelled() && needs.preflight.result == 'success' &&
+      github.repository_id == '1437825825' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '77827817' && github.triggering_actor == 'DesCaldnd' &&
+      (needs.preflight.outputs.mode == 'probe' || needs.ci.result == 'success')
+    runs-on: oxwaldplayer-public-k3s
     environment: pass-release
     timeout-minutes: 90
+    concurrency:
+      group: oxwaldplayer-android-release
+      cancel-in-progress: false
     permissions:
       contents: write
+      pull-requests: read
       id-token: write
     env:
-      RELEASE_TAG: ${{ inputs.tag }}
-      BUILD_NUMBER: ${{ inputs.build }}
-      PRERELEASE: ${{ inputs.prerelease }}
+      RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+      BUILD_NUMBER: ${{ needs.preflight.outputs.build }}
+      RELEASE_OPERATION: ${{ needs.preflight.outputs.operation }}
+      RELEASE_MODE: ${{ needs.preflight.outputs.mode }}
+      PRERELEASE: ${{ needs.preflight.outputs.operation == 'prerelease' }}
       APK_CERT_SHA256: ${{ vars.PLAYER_ANDROID_CERT_SHA256 }}
       OXWALD_PLAYER_RELEASE_ED25519: ${{ vars.PLAYER_RELEASE_ED25519_PUBLIC_KEY }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Prepare Linux release tools
-        run: |
-          set -euo pipefail
-          tool/prepare_ci_linux.sh release
-          cli=gh_2.106.1_linux_amd64
-          tools="$(mktemp -d "$RUNNER_TEMP/oxwaldplayer-gh.XXXXXX")"
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/cli/cli/releases/download/v2.106.1/$cli.tar.gz" -o "$tools/$cli.tar.gz"
-          printf '%s  %s\n' '1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d' \
-            "$tools/$cli.tar.gz" | sha256sum --check --status
-          tar -xzf "$tools/$cli.tar.gz" -C "$tools" --strip-components=2 "$cli/bin/gh"
-          rm -- "$tools/$cli.tar.gz"
-          printf '%s\n' "$tools" >> "$GITHUB_PATH"
+      - name: Install verified GitHub CLI
+        if: env.RELEASE_MODE != 'probe'
+        run: tool/setup_release_gh.sh
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
-      - name: Validate release inputs and select the source
+      - name: Recheck the approved revision after CI and before signing
+        if: env.RELEASE_MODE != 'probe'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$BUILD_NUMBER" -le 2100000000 ]]
-          if [[ "$PRERELEASE" == false ]]; then
-            case "$RELEASE_TAG" in
-              v0.[01].*|v0.2.0) echo 'Player updates require a newer version than v0.2.0' >&2; exit 1 ;;
-            esac
-            [[ "$BUILD_NUMBER" -ge 4111 ]] || { echo 'Player updates require build 4111 or higher' >&2; exit 1; }
-          fi
+          plan="$(mktemp "$RUNNER_TEMP/oxwaldplayer-plan.XXXXXX")"
+          trap 'rm -f -- "$plan"' EXIT
+          GITHUB_OUTPUT="$plan" python3 -B -m tool.plan_player_release --operation "$RELEASE_OPERATION"
+          mode="$(sed -n 's/^mode=//p' "$plan")"
+          [[ "$mode" == skip || ( "$mode" == package || "$mode" == existing ) ]]
+          grep -Fx "tag=$RELEASE_TAG" "$plan" >/dev/null
+          grep -Fx "build=$BUILD_NUMBER" "$plan" >/dev/null
+          printf 'RELEASE_MODE=%s\n' "$mode" >> "$GITHUB_ENV"
+
+      - name: Validate signing inputs and release workspace
+        if: env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing'
+        run: |
+          set -euo pipefail
           [[ "$APK_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          [[ "$OXWALD_PLAYER_RELEASE_ED25519" =~ ^[A-Za-z0-9+/]{43}=$ ]]
-          [[ "$(printf '%s' "$OXWALD_PLAYER_RELEASE_ED25519" | base64 -d | wc -c)" -eq 32 ]]
-          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           printf 'BUILD_NAME=%s\n' "${RELEASE_TAG#v}" >> "$GITHUB_ENV"
           printf 'RELEASE_DIR=%s\n' "$(mktemp -d "$RUNNER_TEMP/oxwaldplayer-release.XXXXXX")" >> "$GITHUB_ENV"
 
       - name: Verify the release signing key and OxwaldPass identity
-        if: inputs.prerelease == false
+        if: env.RELEASE_MODE != 'skip' && env.PRERELEASE == 'false'
         env:
           PLAYER_RELEASE_ED25519_PEM: ${{ secrets.PLAYER_RELEASE_ED25519_PEM }}
         run: |
+          set -euo pipefail
           python3 -B tool/publish_pass_release.py verify-key
           unset PLAYER_RELEASE_ED25519_PEM
           python3 -B tool/publish_pass_release.py verify
 
       - name: Check for an existing GitHub release
         id: existing
+        if: env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" --json isDraft,isPrerelease > "$RELEASE_DIR/release.json" 2> "$RELEASE_DIR/release-error"; then
-            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" == "$GITHUB_SHA" ]]
-            jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' "$RELEASE_DIR/release.json" >/dev/null
-            gh release download "$RELEASE_TAG" --pattern OxwaldPlayer-android.apk --dir "$RELEASE_DIR"
-            echo 'found=true' >> "$GITHUB_OUTPUT"
+          if gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease] | @tsv' \
+            > "$RELEASE_DIR/release-state" 2> "$RELEASE_DIR/release-error"; then
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)" == "$GITHUB_SHA" ]]
+            read -r is_draft is_prerelease < "$RELEASE_DIR/release-state"
+            [[ "$is_prerelease" == "$PRERELEASE" ]]
+            if [[ "$is_draft" == true ]]; then
+              [[ "$RELEASE_MODE" == package ]]
+              echo 'draft=true' >> "$GITHUB_OUTPUT"
+            else
+              [[ "$RELEASE_MODE" == existing ]]
+              gh release download "$RELEASE_TAG" --pattern OxwaldPlayer-android.apk --dir "$RELEASE_DIR"
+            fi
           elif grep -Fqx 'release not found' "$RELEASE_DIR/release-error"; then
-            echo 'found=false' >> "$GITHUB_OUTPUT"
+            [[ "$RELEASE_MODE" == package ]]
           else
             cat "$RELEASE_DIR/release-error" >&2
             exit 1
           fi
 
+      - name: Prepare Linux release tools
+        if: env.RELEASE_MODE == 'package'
+        run: tool/prepare_ci_linux.sh release
+
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        if: env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing'
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v3
+        if: env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing'
         with:
           packages: platform-tools build-tools;36.0.0
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android build packages
-        if: steps.existing.outputs.found == 'false'
+        if: env.RELEASE_MODE == 'package'
         run: sdkmanager --install 'platforms;android-35' 'platforms;android-36' 'ndk;28.2.13676358' 'cmake;3.22.1'
 
       - name: Prepare Flutter and Android artifacts
-        if: steps.existing.outputs.found == 'false'
+        if: env.RELEASE_MODE == 'package'
         run: tool/setup_ci_flutter.sh release
 
       - name: Restore and verify pinned Essentia models
-        if: steps.existing.outputs.found == 'false'
+        if: env.RELEASE_MODE == 'package'
         run: python3 -B tool/ml/restore_release_models.py
 
-      - name: Resolve dependencies and verify source
-        if: steps.existing.outputs.found == 'false'
-        run: |
-          set -euo pipefail
-          flutter pub get --enforce-lockfile
-          flutter analyze --no-pub
-          tool/coverage.sh
-          python3 -B -m unittest discover -s tool/tests -p 'test_*.py'
+      - name: Resolve locked dependencies
+        if: env.RELEASE_MODE == 'package'
+        run: flutter pub get --enforce-lockfile
 
       - name: Build signed APKs and app bundle
-        if: steps.existing.outputs.found == 'false'
+        if: env.RELEASE_MODE == 'package'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -195,6 +243,7 @@ jobs:
           tool/collect_jaudiotagger_sources.sh "$RELEASE_DIR/jaudiotagger-3.0.1-sources.tar.gz"
 
       - name: Verify the canonical Android artifact
+        if: env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing'
         run: |
           set -euo pipefail
           build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
@@ -207,26 +256,50 @@ jobs:
           [[ "$badging" == "$expected"* ]]
 
       - name: Publish GitHub release
-        if: steps.existing.outputs.found == 'false'
+        if: env.RELEASE_MODE == 'package'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
           flags=()
           [[ "$PRERELEASE" != true ]] || flags+=(--prerelease)
-          if ! tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"; then
+          if ! tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)"; then
             gh api "repos/$GITHUB_REPOSITORY/git/refs" \
               --field "ref=refs/tags/$RELEASE_TAG" --field "sha=$GITHUB_SHA" >/dev/null
-            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)"
           fi
           [[ "$tag_sha" == "$GITHUB_SHA" ]]
-          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
-            --title "OxwaldPlayer $RELEASE_TAG" "${flags[@]}" "$RELEASE_DIR"/*.apk "$RELEASE_DIR"/*.aab \
-            "$RELEASE_DIR/ffmpeg-media3-sources.tar.gz" "$RELEASE_DIR/jaudiotagger-3.0.1-sources.tar.gz" \
-            "$RELEASE_DIR/media-kit-libmpv-sources.tar.gz" THIRD_PARTY_NOTICES.md
+          if [[ "${{ steps.existing.outputs.draft }}" != true ]]; then
+            gh release create "$RELEASE_TAG" --draft --verify-tag --generate-notes \
+              --title "OxwaldPlayer $RELEASE_TAG" "${flags[@]}"
+          fi
+          assets=("$RELEASE_DIR"/*.apk "$RELEASE_DIR"/*.aab
+            "$RELEASE_DIR/ffmpeg-media3-sources.tar.gz" "$RELEASE_DIR/jaudiotagger-3.0.1-sources.tar.gz"
+            "$RELEASE_DIR/media-kit-libmpv-sources.tar.gz" THIRD_PARTY_NOTICES.md)
+          for asset in "${assets[@]}"; do
+            printf '%s\n' "${asset##*/}"
+          done | sort > "$RELEASE_DIR/expected-assets"
+          verify_draft() {
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)" == "$GITHUB_SHA" ]]
+            gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease] | @tsv' > "$RELEASE_DIR/release-state"
+            read -r is_draft is_prerelease < "$RELEASE_DIR/release-state"
+            [[ "$is_draft" == true && "$is_prerelease" == "$PRERELEASE" ]]
+            gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | sort > "$RELEASE_DIR/uploaded-assets"
+          }
+          verify_draft
+          while IFS= read -r name; do
+            grep -Fx -- "$name" "$RELEASE_DIR/expected-assets" >/dev/null
+          done < "$RELEASE_DIR/uploaded-assets"
+          # Rebuilds can differ by timestamps. Replace only the known assets of this exact draft.
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          verify_draft
+          cmp "$RELEASE_DIR/expected-assets" "$RELEASE_DIR/uploaded-assets"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          gh release edit "$RELEASE_TAG" --draft=false
 
       - name: Register the immutable Android artifact with OxwaldPass
-        if: inputs.prerelease == false
+        if: env.PRERELEASE == 'false' && (env.RELEASE_MODE == 'package' || env.RELEASE_MODE == 'existing')
         env:
           GH_TOKEN: ${{ github.token }}
           PLAYER_RELEASE_ED25519_PEM: ${{ secrets.PLAYER_RELEASE_ED25519_PEM }}
