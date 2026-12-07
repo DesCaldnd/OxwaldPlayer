@@ -25,6 +25,41 @@ bin=${toolchain[0]}
 
 mkdir -p "$(dirname "$output")"
 output="$(cd "$(dirname "$output")" && pwd)/$(basename "$output")"
+output_marker=.oxwald-media3-ffmpeg
+marker_value=oxwald-media3-ffmpeg-v1
+
+can_replace_output() (
+  case "$(basename "$output")" in .|..) return 1;; esac
+  [ ! -L "$output" ] || return 1
+  [ -e "$output" ] || return 0
+  [ -d "$output" ] || return 1
+  local marker="$output/$output_marker"
+  if [ -f "$marker" ] && [ ! -L "$marker" ]; then
+    [ "$(cat "$marker")" = "$marker_value" ]
+    return
+  fi
+  # Gradle may have already created the declared output directories.
+  shopt -s dotglob nullglob
+  for entry in "$output/"*; do
+    case "$(basename "$entry")" in
+      java|jniLibs|assets|sources)
+        [ -d "$entry" ] && [ ! -L "$entry" ] &&
+          [ -z "$(find "$entry" -mindepth 1 -print -quit)" ] || return 1
+        ;;
+      *) return 1;;
+    esac
+  done
+  return 0
+)
+
+require_replaceable_output() {
+  if ! can_replace_output; then
+    printf 'Refusing to replace non-generated FFmpeg output: %s\n' "$output" >&2
+    exit 1
+  fi
+}
+
+require_replaceable_output
 work=$(mktemp -d "$(dirname "$output")/ffmpeg-build.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
@@ -119,5 +154,7 @@ for abi in "${abis[@]}"; do
   "$bin/llvm-strip" --strip-unneeded "$dest/libffmpegJNI.so"
 done
 
+printf '%s\n' "$marker_value" > "$bundle/$output_marker"
+require_replaceable_output
 rm -rf -- "$output"
 mv "$bundle" "$output"
