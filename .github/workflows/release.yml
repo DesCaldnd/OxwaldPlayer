@@ -179,7 +179,7 @@ jobs:
 
       - name: Install Android build packages
         if: env.RELEASE_MODE == 'package'
-        run: sdkmanager --install 'platforms;android-35' 'platforms;android-36' 'ndk;28.2.13676358' 'cmake;3.22.1'
+        run: tool/install_android_build_packages.sh
 
       - name: Prepare Flutter and Android artifacts
         if: env.RELEASE_MODE == 'package'
