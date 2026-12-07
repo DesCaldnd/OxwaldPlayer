@@ -17,7 +17,7 @@ OxwaldPlayer. Ниже указаны отдельные условия для �
   [Исходные модели](https://essentia.upf.edu/models.html) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 - **Onest, Unbounded и JetBrains Mono** используют SIL Open Font License 1.1.
   Полные тексты лицензий поставляются с проектами, содержащими шрифты.
-  [Onest](app/assets/fonts/OFL-Onest.txt) · [Unbounded](app/assets/fonts/OFL-Unbounded.txt) · [Шрифты OxwaldDesign](https://github.com/DesCaldnd/OxwaldDesign/tree/d7f787b7ac55889a5b7c959cb7e1b1cb976a31fc/assets/fonts)
+  [Onest](app/assets/fonts/OFL-Onest.txt) · [Unbounded](app/assets/fonts/OFL-Unbounded.txt) · [Шрифты OxwaldDesign](https://github.com/DesCaldnd/OxwaldDesign/tree/aecff052fa926ab638da7af662ba579fc01f8b9f/assets/fonts)
 - **Тестовые аудиофайлы платформенного пакета** сгенерированы через FFmpeg.
   В пакет Android-приложения тестовые ресурсы не входят.
   [Описание тестов](packages/platform/README.md#tests)
@@ -27,10 +27,10 @@ OxwaldPlayer. Ниже указаны отдельные условия для �
 - **Вендорный just_audio 0.10.6** сохраняет лицензию MIT и авторские
   уведомления. Изменения для поддержки FFmpeg описаны рядом с исходниками.
   [Лицензия](third_party/just_audio/LICENSE) · [Патч](third_party/just_audio/PATCH.md)
-- **OxwaldDesign и OxwaldApi** подключаются по закреплённым коммитам. В этих
-  версиях нет лицензии на общий код. Право на распространение кода этих
-  зависимостей должно быть оформлено в самих проектах или предоставлено
-  отдельно правообладателями. [OxwaldDesign](https://github.com/DesCaldnd/OxwaldDesign) · [OxwaldApi](https://github.com/DesCaldnd/OxwaldApi)
+- **OxwaldDesign и OxwaldApi** подключаются по закреплённым коммитам,
+  содержащим лицензию Apache-2.0 для их кода. Полный текст совпадает с
+  [текстом лицензии Apache-2.0 в Player](LICENSE).
+  [Лицензия OxwaldDesign](https://github.com/DesCaldnd/OxwaldDesign/blob/aecff052fa926ab638da7af662ba579fc01f8b9f/LICENSE) · [Лицензия OxwaldApi](https://github.com/DesCaldnd/OxwaldApi/blob/f5c17f6ab2cfd05e2967e31ee62490f995a3bb47/LICENSE)
 - **AndroidX Media3 FFmpeg audio renderer** использует Apache-2.0. Gradle
   собирает оригинальный рендерер и JNI из закреплённого коммита AndroidX и
   связывает их с отдельными `libavcodec.so`, `libavutil.so` и
