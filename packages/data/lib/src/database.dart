@@ -43,13 +43,45 @@ class OxwaldDatabase extends _$OxwaldDatabase {
   final Clock clock;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await _migrateUnversionedColumns(m);
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Scanner and ReplayGain fields were shipped in several layouts under the
+  /// same SQLite user_version. Add only fields absent from this installation.
+  Future<void> _migrateUnversionedColumns(Migrator m) => transaction(() async {
+    // Take the SQLite write lock before reading the schema so a concurrently
+    // opening analysis worker cannot leave us with a stale snapshot.
+    await customStatement('UPDATE settings SET value = value WHERE 0');
+    final folderColumns = await _columnNames('folder');
+    if (!folderColumns.contains(folders.mtime.name)) {
+      await m.addColumn(folders, folders.mtime);
+    }
+
+    final trackColumns = await _columnNames('track');
+    final addedColumns = [
+      tracks.missingSince,
+      tracks.rgTrackGain,
+      tracks.rgAlbumGain,
+      tracks.rgTrackPeak,
+      tracks.rgAlbumPeak,
+    ];
+    for (final column in addedColumns) {
+      if (!trackColumns.contains(column.name)) await m.addColumn(tracks, column);
+    }
+    await customStatement('CREATE INDEX IF NOT EXISTS track_missing_idx ON track (missing_since)');
+  });
+
+  Future<Set<String>> _columnNames(String table) async => {
+    for (final column in await customSelect('PRAGMA table_info($table)').get()) column.read<String>('name'),
+  };
 }
