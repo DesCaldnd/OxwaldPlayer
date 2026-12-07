@@ -150,7 +150,7 @@ StoragePermissionStatus perms({
 
 /// Everything a settings / onboarding test needs.
 class SettingsHarness {
-  SettingsHarness() : settings = memorySettings();
+  SettingsHarness({AppSettings? settings}) : settings = settings ?? memorySettings();
 
   final AppSettings settings;
   final picker = FakeFolderPicker();

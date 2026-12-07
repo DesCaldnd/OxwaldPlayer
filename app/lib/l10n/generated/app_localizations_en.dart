@@ -2628,6 +2628,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsScanFailed => 'Scan failed';
 
   @override
+  String get settingsReadFailed => 'Could not load this setting';
+
+  @override
+  String get settingsReadRetry => 'Retry';
+
+  @override
   String get settingsFocusPause => 'Pause';
 
   @override
