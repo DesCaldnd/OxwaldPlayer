@@ -94,9 +94,13 @@ jobs:
         if: env.RELEASE_MODE != 'probe'
         run: tool/setup_release_gh.sh
 
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: '3.12'
+          python-version: '3.11' # libmpv builds with pinned Waf 2.0.24, which imports distutils.
+
+      - name: Verify the native build Python runtime
+        if: env.RELEASE_MODE == 'package'
+        run: python3 -c 'from distutils.version import StrictVersion'
 
       - name: Recheck the approved revision after CI and before signing
         if: env.RELEASE_MODE != 'probe'
