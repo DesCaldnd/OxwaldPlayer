@@ -4096,6 +4096,18 @@ abstract class AppLocalizations {
   /// **'Не удалось просканировать'**
   String get settingsScanFailed;
 
+  /// No description provided for @settingsReadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить настройку'**
+  String get settingsReadFailed;
+
+  /// No description provided for @settingsReadRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get settingsReadRetry;
+
   /// No description provided for @settingsFocusPause.
   ///
   /// In ru, this message translates to:

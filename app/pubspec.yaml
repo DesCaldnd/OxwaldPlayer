@@ -1,7 +1,7 @@
 name: oxwald_app
 description: "OxwaldPlayer — offline music and audiobook player."
 publish_to: 'none'
-version: 0.3.1+4112
+version: 0.3.2+4113
 
 resolution: workspace
 environment:

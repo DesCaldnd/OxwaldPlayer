@@ -9,6 +9,7 @@ import 'package:oxwald_player/oxwald_player.dart';
 import '../../domain/lyrics.dart' show LyricsLookupStatus;
 import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
+import '../../router/app_routes.dart';
 import '../lyrics/lyrics_providers.dart';
 import '../lyrics/lyrics_screen.dart';
 import '../../ui/theme/app_theme.dart';
@@ -56,10 +57,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   PlaybackFacade get _facade => ref.read(playbackProvider);
 
-  void _close() {
+  Future<void> _close() async {
     if (_closing) return;
     _closing = true;
-    Navigator.of(context).maybePop();
+    if (!await Navigator.of(context).maybePop() && mounted) {
+      GoRouter.maybeOf(context)?.go(AppTab.music.path);
+      _closing = false;
+    }
   }
 
   void _openQueue() {

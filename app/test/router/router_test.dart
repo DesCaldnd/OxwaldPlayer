@@ -164,6 +164,19 @@ void main() {
     expect(find.text('Ничего не играет'), findsOneWidget);
   });
 
+  testWidgets('a directly opened player can collapse to the Music tab', (tester) async {
+    final container = await _pump(tester);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.player);
+    await tester.pumpAndSettle();
+    expect(router.canPop(), isFalse);
+
+    await tester.tap(findIconButton('Свернуть'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppTab.music.path);
+    expect(find.byType(PlayerScreen), findsNothing);
+  });
+
   test('now playing notifier ignores toggle without track', () {
     final c = ProviderContainer();
     addTearDown(c.dispose);

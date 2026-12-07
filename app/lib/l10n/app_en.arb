@@ -665,6 +665,8 @@
   "settingsScanPhaseFinishing": "Saving…",
   "settingsRescanResult": "New: {added}, removed: {removed}",
   "settingsScanFailed": "Scan failed",
+  "settingsReadFailed": "Could not load this setting",
+  "settingsReadRetry": "Retry",
   "settingsFocusPause": "Pause",
   "settingsFocusDuck": "Lower volume",
   "settingsFocusCallsNote": "Music always pauses during calls",

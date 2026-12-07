@@ -2685,6 +2685,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsScanFailed => 'Не удалось просканировать';
 
   @override
+  String get settingsReadFailed => 'Не удалось загрузить настройку';
+
+  @override
+  String get settingsReadRetry => 'Повторить';
+
+  @override
   String get settingsFocusPause => 'Пауза';
 
   @override

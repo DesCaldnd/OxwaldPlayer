@@ -25,15 +25,48 @@ class SettingBuilder<T> extends ConsumerStatefulWidget {
 
 class _SettingBuilderState<T> extends ConsumerState<SettingBuilder<T>> {
   late final AppSettings _settings = ref.read(appSettingsProvider);
-  late final Stream<T> _stream = _settings.watch(widget.setting);
+  late Stream<T> _stream = _watch(widget.setting);
+
+  Stream<T> _watch(Setting<T> setting) {
+    try {
+      return _settings.watch(setting);
+    } catch (error, stackTrace) {
+      return Stream<T>.error(error, stackTrace);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingBuilder<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.setting != widget.setting) {
+      _stream = _watch(widget.setting);
+    }
+  }
 
   void _set(T value) => unawaited(_settings.set(widget.setting, value));
 
   @override
   Widget build(BuildContext context) => StreamBuilder<T>(
+    key: ObjectKey(widget.setting),
     stream: _stream,
     initialData: widget.setting.defaultValue,
-    builder: (context, snap) => widget.builder(context, snap.data as T, _set),
+    builder: (context, snap) {
+      if (snap.hasError) {
+        final l10n = context.l10n;
+        return Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.s8,
+          children: [
+            Text(l10n.settingsReadFailed),
+            TextButton(
+              onPressed: () => setState(() => _stream = _watch(widget.setting)),
+              child: Text(l10n.settingsReadRetry),
+            ),
+          ],
+        );
+      }
+      return widget.builder(context, snap.data ?? widget.setting.defaultValue, _set);
+    },
   );
 }
 

@@ -9,8 +9,8 @@ void main() {
   setUp(() => db = openTestDb());
   tearDown(() => db.close());
 
-  test('schema version 1 and all spec tables exist', () async {
-    expect(db.schemaVersion, 1);
+  test('schema version 2 and all spec tables exist', () async {
+    expect(db.schemaVersion, 2);
     final rows = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table'").get();
     final names = rows.map((r) => r.read<String>('name')).toSet();
     expect(

@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_library/oxwald_library.dart' show BookProgress;
 import 'package:oxwald_player/oxwald_player.dart' show SleepAtEndOfTrack, SleepTimerState;
 
 import '../../domain/providers.dart';
 import '../../l10n/l10n.dart';
+import '../../router/app_routes.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_icon_button.dart';
 import '../../ui/widgets/track_cover.dart';
@@ -46,7 +48,11 @@ class _BookPlayerScreenState extends ConsumerState<BookPlayerScreen> {
   PlaybackFacade get _facade => ref.read(playbackProvider);
   BookView? get _view => ref.read(bookViewProvider(widget.bookId));
 
-  void _close() => Navigator.of(context).maybePop();
+  Future<void> _close() async {
+    if (!await Navigator.of(context).maybePop() && mounted) {
+      GoRouter.maybeOf(context)?.go(AppTab.books.path);
+    }
+  }
 
   /// Seeks the loaded book, or starts this book at [absMs].
   Future<void> _seek(int absMs) async {

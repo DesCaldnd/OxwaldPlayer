@@ -206,7 +206,8 @@ class PlayerAccount extends ChangeNotifier {
         action: _passBrokerAction,
       ),
     );
-    if (!_current(operation) || result == null) return true;
+    if (!_current(operation)) return true;
+    if (result == null) return false;
     if (result.redirectUri != _passBrokerRedirect) {
       throw const PassAuthFailure('invalid_redirect');
     }
@@ -222,16 +223,15 @@ class PlayerAccount extends ChangeNotifier {
       throw const PlayerCredentialException(PlayerCredentialIssue.unavailable);
     }
     final login = identifier.trim();
-    if (login.isEmpty || login.length > 320) {
-      throw const PassAuthFailure('invalid_credentials');
-    }
+    if (login.length > 320) throw const PassAuthFailure('invalid_credentials');
+    final scoped = login.isNotEmpty;
     _showPasskeyStage(PlayerPasskeyStage.requesting);
     final grant = await _auth.authorizeDevice();
     if (!_current(operation)) return;
-    final challenge = await _auth.beginDevicePasskey(grant, identifier: login);
+    final challenge = await _auth.beginDevicePasskey(grant, identifier: scoped ? login : null);
     if (!_current(operation)) return;
     final offered = challenge.publicKey['allowCredentials'];
-    if (offered is! List || offered.isEmpty) {
+    if (scoped && (offered is! List || offered.isEmpty)) {
       throw const PassAuthFailure('unscoped_passkey_challenge');
     }
     _showPasskeyStage(PlayerPasskeyStage.choosing);
@@ -244,11 +244,13 @@ class PlayerAccount extends ChangeNotifier {
     }
     if (!_current(operation)) return;
     final selected = _canonicalCredentialId(assertion['rawId']);
-    if (selected == null ||
-        !offered.any(
+    final matchesOffered =
+        offered is List &&
+        offered.any(
           (option) =>
               option is Map && option['type'] == 'public-key' && _canonicalCredentialId(option['id']) == selected,
-        )) {
+        );
+    if (selected == null || (scoped && !matchesOffered)) {
       throw const PlayerCredentialException(PlayerCredentialIssue.credentialMismatch);
     }
     final response = assertion['response'];
@@ -257,7 +259,7 @@ class PlayerAccount extends ChangeNotifier {
     }
     final userHandle = response['userHandle'];
     final handleMissing = userHandle == null || userHandle == '';
-    if (!handleMissing && (userHandle is! String || !_deviceUserHandle.hasMatch(userHandle))) {
+    if (handleMissing ? !scoped : userHandle is! String || !_deviceUserHandle.hasMatch(userHandle)) {
       throw const PlayerCredentialException(PlayerCredentialIssue.invalidUserHandle);
     }
     _showPasskeyStage(PlayerPasskeyStage.confirming);

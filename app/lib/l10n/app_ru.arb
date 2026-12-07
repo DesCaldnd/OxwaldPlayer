@@ -2216,6 +2216,8 @@
   },
   "settingsScanFailed": "Не удалось просканировать",
   "@settingsScanFailed": {},
+  "settingsReadFailed": "Не удалось загрузить настройку",
+  "settingsReadRetry": "Повторить",
   "settingsFocusPause": "Пауза",
   "@settingsFocusPause": {},
   "settingsFocusDuck": "Приглушить",

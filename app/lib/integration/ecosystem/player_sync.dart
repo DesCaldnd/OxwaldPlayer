@@ -12,6 +12,7 @@ import 'player_identity.dart';
 import 'sync_data.dart';
 
 typedef PlayerSyncBlob = ({Map<String, dynamic> data, int version});
+typedef PlayerSyncVaultFactory = PlayerSyncVault Function(String recoveryKey, ClientChannel channel, CallOptions options);
 
 abstract interface class PlayerSyncVault {
   Future<bool> exists();
@@ -89,18 +90,27 @@ class PlayerSyncController extends ChangeNotifier {
     required this.account,
     required this.engine,
     SecureStorage storage = const PlayerSecureStorage(),
-  }) : _storage = storage {
+    PlayerSyncVaultFactory vaultFactory = _SdkSyncVault.new,
+    Duration operationTimeout = const Duration(seconds: 45),
+  }) : _storage = storage,
+       _vaultFactory = vaultFactory,
+       _operationTimeout = operationTimeout,
+       _identity = account.userId,
+       _online = account.isOnline {
     account.addListener(_authenticationChanged);
   }
 
   final PlayerAccount account;
   final PlayerSyncEngine engine;
   final SecureStorage _storage;
+  final PlayerSyncVaultFactory _vaultFactory;
+  final Duration _operationTimeout;
   Future<void>? _pending;
   Timer? _timer;
   String? _identity;
   String? _recoveryKey;
-  bool _online = false;
+  bool _online;
+  int _operation = 0;
   bool _disposed = false;
   PlayerSyncState _state = PlayerSyncState.idle;
 
@@ -117,26 +127,37 @@ class PlayerSyncController extends ChangeNotifier {
 
   void _authenticationChanged() {
     final identity = account.userId;
-    if (_identity != identity) {
-      _identity = identity;
-      _recoveryKey = null;
-      _set(PlayerSyncState.idle);
-    }
     final online = account.isOnline;
-    final connected = online && !_online;
+    final changedIdentity = _identity != identity;
+    final disconnected = _online && !online;
+    final connected = online && (!_online || changedIdentity);
+    _identity = identity;
     _online = online;
+    if (changedIdentity || disconnected) {
+      _operation++;
+      _pending = null;
+      if (changedIdentity) _recoveryKey = null;
+      if (changedIdentity || _state == PlayerSyncState.running) _set(PlayerSyncState.idle);
+    }
     if (connected) unawaited(synchronize());
   }
 
   Future<void> synchronize({String? key, bool force = false}) async {
-    final pending = _pending;
-    if (pending != null) {
+    var pending = _pending;
+    while (pending != null) {
       if (key == null && !force) return pending;
       await pending;
+      pending = _pending;
     }
     final userId = account.userId;
     if (userId == null || !account.isOnline || _disposed) return;
-    final operation = _run(userId, key: key);
+    final generation = ++_operation;
+    bool active() => !_disposed && _operation == generation && account.userId == userId && account.isOnline;
+    final operation = _run(userId, key: key, active: active).timeout(_operationTimeout, onTimeout: () {
+      if (!active()) return;
+      _operation++;
+      _failed('deadline', TimeoutException('Sync deadline exceeded'));
+    });
     _pending = operation;
     try {
       await operation;
@@ -145,20 +166,22 @@ class PlayerSyncController extends ChangeNotifier {
     }
   }
 
-  Future<void> _run(String userId, {String? key}) async {
-    bool active() => !_disposed && account.userId == userId && account.isOnline;
+  Future<void> _run(String userId, {String? key, required bool Function() active}) async {
     _set(PlayerSyncState.running);
     final keyName = 'player.vault.v1.${sha256.convert(utf8.encode('${account.issuer}|$userId'))}';
+    var stage = 'session';
     try {
       final options = await account.authenticatedOptions();
       if (!active()) return;
+      stage = 'recovery key';
       final saved = await _storage.read(keyName);
+      if (!active()) return;
       final supplied = key?.trim();
       var secret = supplied ?? saved;
       if (secret == null) {
         final candidate = await VaultKeyManager().generateMasterKey().extractBytes();
         final newKey = base64UrlEncode(candidate).replaceAll('=', '');
-        final emptyVault = _SdkSyncVault(newKey, account.channel, options);
+        final emptyVault = _vaultFactory(newKey, account.channel, options);
         if (await emptyVault.exists()) {
           if (active()) _set(PlayerSyncState.keyRequired);
           return;
@@ -168,24 +191,38 @@ class PlayerSyncController extends ChangeNotifier {
         await _storage.write(keyName, newKey);
         secret = newKey;
       }
-      final vault = _SdkSyncVault(secret, account.channel, options);
+      if (!active()) return;
+      final vault = _vaultFactory(secret, account.channel, options);
       if (supplied != null) {
         if (await vault.read() == null) throw const FormatException('No existing encrypted Player data');
         if (!active()) return;
         await _storage.write(keyName, supplied);
       }
       if (!active()) return;
+      stage = 'data';
       final waiting = await engine.synchronize(vault, active: active);
       if (!active()) return;
       _recoveryKey = secret;
       _set(waiting ? PlayerSyncState.waitingForFiles : PlayerSyncState.synced);
     } on VaultDecryptionException {
       if (active()) _set(PlayerSyncState.keyRequired);
-    } on FormatException {
-      if (active()) _set(key == null ? PlayerSyncState.failed : PlayerSyncState.keyRequired);
-    } on Exception {
-      if (active()) _set(PlayerSyncState.failed);
+    } on FormatException catch (error) {
+      if (!active()) return;
+      if (key == null) {
+        _failed(stage, error);
+      } else {
+        _set(PlayerSyncState.keyRequired);
+      }
+    } catch (error) {
+      if (active()) _failed(stage, error);
     }
+  }
+
+  void _failed(String stage, Object error) {
+    // The error text or payload may contain private media or account details.
+    final code = error is GrpcError ? ' gRPC ${error.code}' : '';
+    debugPrint('OxwaldPlayer Vault: $stage failed (${error.runtimeType}$code)');
+    _set(PlayerSyncState.failed);
   }
 
   void _set(PlayerSyncState state) {
