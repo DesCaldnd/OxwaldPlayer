@@ -5,6 +5,12 @@ coverage/
 .flutter-plugins-dependencies
 *.iml
 .idea/
+.agents/
+.aws/
+.codex/
+.env
+.env.*
+!.env.example
 **/key.properties
 *.jks
 *.keystore

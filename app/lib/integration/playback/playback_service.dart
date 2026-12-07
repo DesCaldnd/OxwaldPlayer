@@ -136,6 +136,7 @@ class PlaybackService implements PlaybackFacade {
 
   final _subs = <StreamSubscription<Object?>>[];
   final _snapshots = StreamController<PlaybackSnapshot>.broadcast();
+  final _recordedPlays = StreamController<PlayEvent>.broadcast();
   final _errors = StreamController<PlaybackError>.broadcast();
   final _tracks = <int, Track>{};
   final _bookIds = <int, int?>{};
@@ -159,6 +160,7 @@ class PlaybackService implements PlaybackFacade {
   double _sleepVolume = 1.0;
   bool _pausedByFocus = false;
   bool _resumeWhenMore = false;
+  bool _accountPlaybackAllowed = true;
   bool _preloadValid = false;
   int? _preloadedUid;
   bool _syncScheduled = false;
@@ -175,6 +177,9 @@ class PlaybackService implements PlaybackFacade {
 
   @override
   Stream<PlaybackSnapshot> get snapshots => _snapshots.stream;
+
+  /// Playback events recorded on this device. Vault imports are excluded.
+  Stream<PlayEvent> get recordedPlays => _recordedPlays.stream;
 
   @override
   PlaybackSnapshot get snapshot => _snapshot;
@@ -334,6 +339,7 @@ class PlaybackService implements PlaybackFacade {
 
   @override
   Future<void> playPause() => _serial(() async {
+    if (!_accountPlaybackAllowed) return;
     if (_playing) {
       _pausedByFocus = false;
       await _pause();
@@ -349,6 +355,18 @@ class PlaybackService implements PlaybackFacade {
     } else {
       await _startPlayback();
     }
+  });
+
+  /// Applies an explicit command from the local OxwaldAudio service.
+  Future<bool> setExternalPlayback(bool playing) => _serial(() async {
+    if (!_accountPlaybackAllowed) return false;
+    if (_current == null) return !playing;
+    if (playing && !_playing) await _startPlayback();
+    if (!playing && _playing) {
+      _pausedByFocus = false;
+      await _pause();
+    }
+    return _playing == playing;
   });
 
   @override
@@ -457,6 +475,19 @@ class PlaybackService implements PlaybackFacade {
     await _bookAutosave.saveNow();
   }
 
+  /// Blocks local controls and the media notification while no account is active.
+  void setAccountPlaybackAllowed(bool allowed) {
+    if (allowed == _accountPlaybackAllowed) return;
+    _accountPlaybackAllowed = allowed;
+    if (!allowed) {
+      _spawn(() async {
+        _resumeWhenMore = false;
+        _pausedByFocus = false;
+        await _pause();
+      });
+    }
+  }
+
   /// Closes the current play ([EndReason.stopped]), saves the queue and releases resources.
   /// The engine itself is owned by the caller.
   Future<void> dispose() async {
@@ -476,6 +507,7 @@ class PlaybackService implements PlaybackFacade {
     await _speedCtl.dispose();
     await _queue.dispose();
     await _snapshots.close();
+    await _recordedPlays.close();
     await _errors.close();
   }
 
@@ -597,6 +629,7 @@ class PlaybackService implements PlaybackFacade {
   }
 
   Future<void> _startPlayback({bool requestFocus = true}) async {
+    if (!_accountPlaybackAllowed) return;
     if (!_engineLoaded) {
       if (_queue.state.current != null) await _loadCurrentOrSkip(play: true, positionMs: _positionMs);
       return;
@@ -1218,6 +1251,7 @@ class PlaybackService implements PlaybackFacade {
   }
 
   void _notifyPlayRecorded(PlayEvent e, int? uid) {
+    if (!_recordedPlays.isClosed) _recordedPlays.add(e);
     try {
       onPlayRecorded?.call(e, uid);
     } catch (err) {

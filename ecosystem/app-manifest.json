@@ -1,0 +1,40 @@
+{
+  "appId": "oxwald.player",
+  "tier": "APP_TIER_ECOSYSTEM",
+  "name": "OxwaldPlayer",
+  "description": "Музыка и аудиокниги из локальной медиатеки",
+  "accentHex": "#A79BFF",
+  "iconUrl": "https://raw.githubusercontent.com/DesCaldnd/OxwaldPlayer/main/docs/design/icon/preview.png",
+  "platforms": ["DEVICE_PLATFORM_ANDROID"],
+  "androidPackage": "com.oxwald.player",
+  "uriScheme": "oxwald-player",
+  "fileHandlers": [
+    {
+      "extensions": [".mp3", ".flac", ".m4b", ".opus"],
+      "mimeTypes": ["audio/mpeg", "audio/flac", "audio/mp4", "audio/opus"],
+      "actionId": "player.play_uri",
+      "label": "Открыть в OxwaldPlayer"
+    }
+  ],
+  "supportedActions": [
+    {
+      "actionId": "player.import_audio_dir",
+      "title": "Импортировать аудиокнигу",
+      "description": "Импортирует доставленную папку в медиатеку аудиокниг.",
+      "payloadSchemaJson": "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048}}}"
+    },
+    {
+      "actionId": "player.play_uri",
+      "title": "Воспроизвести аудио",
+      "description": "Открывает локальный аудиофайл в Player после подтверждения.",
+      "payloadSchemaJson": "{\"type\":\"object\",\"required\":[\"uri\"],\"properties\":{\"uri\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":2048}}}"
+    }
+  ],
+  "pulseViewSpec": {
+    "primaryMetrics": [
+      { "metricKey": "player.listen_sec", "title": "Время прослушивания", "unit": "с", "chartType": "line" },
+      { "metricKey": "player.tracks_played", "title": "Прослушано треков", "unit": "треков", "chartType": "bar" },
+      { "metricKey": "player.top_artist", "title": "Исполнители", "unit": "", "chartType": "bar" }
+    ]
+  }
+}

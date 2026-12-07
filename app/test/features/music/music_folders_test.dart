@@ -62,7 +62,11 @@ void main() {
     await pumpTree(tester, h);
     await tester.tap(find.text('Music'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Альбомы'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Альбомы'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Папки'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Папки'));
     await tester.pumpAndSettle();

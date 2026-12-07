@@ -104,6 +104,150 @@ abstract class AppLocalizations {
   /// **'OxwaldPlayer'**
   String get appName;
 
+  /// No description provided for @accountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт OxwaldPass'**
+  String get accountTitle;
+
+  /// No description provided for @accountActivityCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить в OxwaldPass'**
+  String get accountActivityCard;
+
+  /// No description provided for @accountActivityCardHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать название и прогресс текущей аудиокниги или трека в OxwaldPass.'**
+  String get accountActivityCardHint;
+
+  /// No description provided for @accountRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы пользоваться OxwaldPlayer и синхронизировать данные прослушивания.'**
+  String get accountRequired;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти через OxwaldPass'**
+  String get accountSignIn;
+
+  /// No description provided for @accountLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта или имя пользователя'**
+  String get accountLogin;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get accountPassword;
+
+  /// No description provided for @accountTotp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код двухфакторной защиты'**
+  String get accountTotp;
+
+  /// No description provided for @accountSignInPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти с паролем'**
+  String get accountSignInPassword;
+
+  /// No description provided for @accountSignInPasskey.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти с ключом доступа'**
+  String get accountSignInPasskey;
+
+  /// No description provided for @accountOpenApproval.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть страницу входа'**
+  String get accountOpenApproval;
+
+  /// No description provided for @accountSignInFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось войти в OxwaldPass. Проверьте данные или попробуйте ещё раз.'**
+  String get accountSignInFailed;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта'**
+  String get accountSignOut;
+
+  /// No description provided for @accountOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет сети'**
+  String get accountOffline;
+
+  /// No description provided for @accountSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация прослушивания'**
+  String get accountSyncTitle;
+
+  /// No description provided for @accountSyncNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизировать'**
+  String get accountSyncNow;
+
+  /// No description provided for @accountSyncReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика, оценки и прогресс аудиокниг синхронизированы.'**
+  String get accountSyncReady;
+
+  /// No description provided for @accountSyncFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация не удалась. Повторите при подключении к сети.'**
+  String get accountSyncFailed;
+
+  /// No description provided for @accountSyncKeyRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ключ восстановления, чтобы перенести данные на это устройство.'**
+  String get accountSyncKeyRequired;
+
+  /// No description provided for @accountSyncRecoveryKey.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключ восстановления'**
+  String get accountSyncRecoveryKey;
+
+  /// No description provided for @accountSyncKeyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните этот ключ. Он открывает зашифрованные данные прослушивания на другом устройстве.'**
+  String get accountSyncKeyHint;
+
+  /// No description provided for @accountSyncEnable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить зашифрованную синхронизацию'**
+  String get accountSyncEnable;
+
+  /// No description provided for @accountSyncRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить по ключу'**
+  String get accountSyncRestore;
+
+  /// No description provided for @accountSyncWaitingForFiles.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть данных появится после сканирования соответствующих аудиофайлов.'**
+  String get accountSyncWaitingForFiles;
+
   /// No description provided for @commonBack.
   ///
   /// In ru, this message translates to:
@@ -392,6 +536,12 @@ abstract class AppLocalizations {
   /// **'Группировка'**
   String get musicGrouping;
 
+  /// No description provided for @musicGroupRecommended.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендованное'**
+  String get musicGroupRecommended;
+
   /// No description provided for @musicGroupAll.
   ///
   /// In ru, this message translates to:
@@ -415,6 +565,126 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Альбомы'**
   String get musicGroupAlbums;
+
+  /// No description provided for @musicRecGreetingMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброе утро'**
+  String get musicRecGreetingMorning;
+
+  /// No description provided for @musicRecGreetingDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый день'**
+  String get musicRecGreetingDay;
+
+  /// No description provided for @musicRecGreetingEvening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый вечер'**
+  String get musicRecGreetingEvening;
+
+  /// No description provided for @musicRecGreetingNight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доброй ночи'**
+  String get musicRecGreetingNight;
+
+  /// No description provided for @musicRecContextForMood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Под настроение'**
+  String get musicRecContextForMood;
+
+  /// No description provided for @musicRecHeroSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'С чего начнём?'**
+  String get musicRecHeroSubtitle;
+
+  /// No description provided for @musicRecMoodForYou.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для вас'**
+  String get musicRecMoodForYou;
+
+  /// No description provided for @musicRecQuickPicksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый старт'**
+  String get musicRecQuickPicksTitle;
+
+  /// No description provided for @musicRecQuickPicksSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите трек — подберём продолжение'**
+  String get musicRecQuickPicksSubtitle;
+
+  /// No description provided for @musicRecPlayAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слушать всё'**
+  String get musicRecPlayAll;
+
+  /// No description provided for @musicRecMixesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Миксы под обстановку'**
+  String get musicRecMixesTitle;
+
+  /// No description provided for @musicRecMixMomentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Микс под момент'**
+  String get musicRecMixMomentTitle;
+
+  /// No description provided for @musicRecMixMomentSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Под текущее время и вкус'**
+  String get musicRecMixMomentSubtitle;
+
+  /// No description provided for @musicRecMixLongNotHeardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Давно не слушали'**
+  String get musicRecMixLongNotHeardTitle;
+
+  /// No description provided for @musicRecMixLongNotHeardSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Знакомые, но редкие треки'**
+  String get musicRecMixLongNotHeardSubtitle;
+
+  /// No description provided for @musicRecMixFreshTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свежее в библиотеке'**
+  String get musicRecMixFreshTitle;
+
+  /// No description provided for @musicRecMixFreshSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавно добавленные'**
+  String get musicRecMixFreshSubtitle;
+
+  /// No description provided for @musicRecMixMoodTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Волна: {mood}'**
+  String musicRecMixMoodTitle(String mood);
+
+  /// No description provided for @musicRecMixMoodSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подборка по настроению'**
+  String get musicRecMixMoodSubtitle;
+
+  /// No description provided for @musicRecMixPlayLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включить «{title}»'**
+  String musicRecMixPlayLabel(String title);
 
   /// tracks = commonTracks(n)
   ///

@@ -112,8 +112,8 @@ void main() {
       await tester.pump();
       expect(playback.lastOf('jumpTo')!.args['queueUid'], uid);
       expect(q.state.current!.trackId, 3);
-      expect(find.text('Track 1'), findsNothing, reason: 'history is not shown');
-      expect(find.text('Track 2'), findsNothing);
+      expect([for (final i in q.sections.history) i.trackId], [1, 2]);
+      expect(find.text(l10n.queueHistory.toUpperCase()), findsOneWidget);
     });
 
     testWidgets('drag handle reorders upcoming items', (tester) async {
@@ -376,23 +376,31 @@ void main() {
       expect(find.text(l10n.queueHistory.toUpperCase()), findsNothing);
     });
 
-    testWidgets('played items sit above «Сейчас играет»; it opens at the top; tap jumps', (tester) async {
+    testWidgets('played items sit above «Сейчас играет» in chronological order; it opens at the top; tap jumps', (
+      tester,
+    ) async {
       sourceQueue(count: 30);
       final third = q.state.items[3].uid;
       q.jumpTo(third);
       await pump(tester, library: 40);
 
       // «Сейчас играет» is at the top of the viewport, history is scrolled out above.
+      final viewportTop = tester.getTopLeft(find.byKey(const ValueKey('queueScroll'))).dy;
       expect(find.text('СЕЙЧАС ИГРАЕТ'), findsOneWidget);
-      expect(find.text(l10n.queueHistory.toUpperCase()), findsNothing);
-      expect(find.text('Track 1'), findsNothing);
+      expect(topOf(tester, 'СЕЙЧАС ИГРАЕТ'), lessThanOrEqualTo(viewportTop + 24));
+      if (find.text('Track 1').evaluate().isNotEmpty) {
+        expect(tester.getBottomLeft(find.text('Track 1')).dy, lessThanOrEqualTo(viewportTop));
+      }
 
       await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
       await tester.pump();
       expect(find.text(l10n.queueHistory.toUpperCase()), findsOneWidget);
       expect(find.text('Track 1'), findsOneWidget);
-      expect(topOf(tester, l10n.queueHistory.toUpperCase()), lessThan(topOf(tester, 'СЕЙЧАС ИГРАЕТ')));
-      expect(topOf(tester, 'Track 3'), lessThan(topOf(tester, 'Track 4')));
+      expect(topOf(tester, l10n.queueHistory.toUpperCase()), lessThan(topOf(tester, 'Track 1')));
+      expect(topOf(tester, 'Track 1'), lessThan(topOf(tester, 'Track 2')));
+      expect(topOf(tester, 'Track 2'), lessThan(topOf(tester, 'Track 3')));
+      expect(topOf(tester, 'Track 3'), lessThan(topOf(tester, 'СЕЙЧАС ИГРАЕТ')));
+      expect(topOf(tester, 'СЕЙЧАС ИГРАЕТ'), lessThan(topOf(tester, 'Track 4')));
       expect(tester.widget<Opacity>(find.byKey(ValueKey('history-${q.state.items[0].uid}'))).opacity, lessThan(1));
 
       await tester.tap(find.text('Track 2'));
@@ -400,17 +408,77 @@ void main() {
       expect(playback.lastOf('jumpTo')!.args['queueUid'], q.state.items[1].uid);
     });
 
-    testWidgets('shown in hidden mode too', (tester) async {
+    testWidgets('history items have drag handles and can be dragged down into upcoming', (tester) async {
+      sourceQueue(count: 10);
+      q.jumpTo(q.state.items[3].uid); // history: [1, 2, 3], current: 4, upcoming: [5..10]
+      await pump(tester, library: 20);
+      await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      final handle = find.descendant(of: rowOf('Track 2'), matching: find.byIcon(Icons.drag_indicator));
+      expect(handle, findsOneWidget);
+      expect(find.descendant(of: rowOf('Track 2'), matching: findIconButton(l10n.commonTrackActions)), findsOneWidget);
+
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await tester.pump();
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(const Offset(0, 14));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(q.state.current!.trackId, 4);
+      expect(upcomingIds(q), contains(2));
+      expect([for (final i in q.sections.history) i.trackId], isNot(contains(2)));
+    });
+
+    testWidgets('history items support swipe right to play next and menu actions', (tester) async {
+      sourceQueue(count: 10);
+      q.jumpTo(q.state.items[3].uid); // history: [1, 2, 3], current: 4, upcoming: [5..10]
+      await pump(tester, library: 20);
+      await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
+      await tester.pumpAndSettle();
+
+      // Swipe right on Track 1 → Play Next.
+      await tester.drag(rowOf('Track 1'), const Offset(600, 0));
+      await tester.pumpAndSettle();
+      expect(q.state.current!.trackId, 4);
+      expect(upcomingIds(q).first, 1);
+      expect(q.sections.addedByYou.map((i) => i.trackId), [1]);
+
+      // Menu → Play Next on Track 2.
+      await tester.tap(find.descendant(of: rowOf('Track 2'), matching: findIconButton(l10n.commonTrackActions)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.queuePlayNext));
+      await tester.pumpAndSettle();
+      expect(q.sections.addedByYou.map((i) => i.trackId), [1, 2]);
+      expect([for (final i in q.sections.history) i.trackId], [3]);
+    });
+
+    testWidgets('shown in hidden mode in chronological order and interactive', (tester) async {
       sourceQueue(count: 30);
       q
         ..setOrder(QueueOrder.shuffle)
         ..setHidden(true);
-      q.jumpTo(q.state.active[2].uid);
+      q.jumpTo(q.state.active[3].uid);
+      final h0 = q.sections.history[0].trackId;
+      final h1 = q.sections.history[1].trackId;
+      final h2 = q.sections.history[2].trackId;
       await pump(tester, library: 40);
       expect(q.view.concealed, isTrue);
+
       await tester.drag(find.byKey(const ValueKey('queueScroll')), const Offset(0, 600));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(l10n.queueHistory.toUpperCase()), findsOneWidget);
+      expect(topOf(tester, 'Track $h0'), lessThan(topOf(tester, 'Track $h1')));
+      expect(topOf(tester, 'Track $h1'), lessThan(topOf(tester, 'Track $h2')));
+      expect(topOf(tester, 'Track $h2'), lessThan(topOf(tester, 'СЕЙЧАС ИГРАЕТ')));
+
+      // Swipe right on a played item in hidden mode → moves to Added by you.
+      await tester.drag(rowOf('Track $h0'), const Offset(600, 0));
+      await tester.pumpAndSettle();
+      expect(q.view.addedByYou.map((i) => i.trackId), contains(h0));
     });
   });
 

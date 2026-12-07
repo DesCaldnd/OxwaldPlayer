@@ -208,8 +208,9 @@ void main() {
       expect(find.byType(MiniPlayer), findsOneWidget);
       final miniTop = tester.getTopLeft(find.byType(MiniPlayer)).dy;
       await expectEndClearOf(tester, limit: miniTop);
-      final navBottom = tester.getBottomLeft(find.byType(AppBottomNav)).dy;
-      expect(navBottom, lessThanOrEqualTo(844));
+      final navLabel = find.text('Книги');
+      expect(tester.getTopLeft(navLabel).dy, greaterThan(tester.getBottomLeft(find.byType(MiniPlayer)).dy));
+      expect(tester.getBottomLeft(navLabel).dy, lessThanOrEqualTo(844 - 34));
     });
   });
 }

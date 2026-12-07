@@ -1,6 +1,8 @@
 package com.ryanheise.just_audio;
 
 import android.content.Context;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
@@ -9,6 +11,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.media3.common.C;
+import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
@@ -29,6 +32,9 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.exoplayer.NoSampleRenderer;
 import androidx.media3.exoplayer.Renderer;
 import androidx.media3.exoplayer.RenderersFactory;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.TeeAudioProcessor;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.common.Metadata;
 import androidx.media3.exoplayer.metadata.MetadataOutput;
@@ -61,6 +67,7 @@ import io.flutter.plugin.common.MethodChannel;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -106,6 +113,9 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     private Map<String, Object> pendingPlaybackEvent;
 
     private ExoPlayer player;
+    private final OxwaldPcmTap pcmTap = new OxwaldPcmTap();
+    private float playerVolume = 1.0f;
+    private boolean remoteOnly;
     private Integer audioSessionId;
     private Integer errorCode;
     private String errorMessage;
@@ -777,7 +787,24 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     private void ensurePlayerInitialized() {
         if (player == null) {
             RenderersFactory renderersFactory = (eventHandler, videoListener, audioListener, textOutput, metadataOutput) -> {
-                Renderer[] defaultRenderers = new DefaultRenderersFactory(context)
+                Renderer[] defaultRenderers = new DefaultRenderersFactory(context) {
+                    @Override protected AudioSink buildAudioSink(Context context, boolean floatOutput, boolean platformSpeed) {
+                        TeeAudioProcessor tee = new TeeAudioProcessor(new TeeAudioProcessor.AudioBufferSink() {
+                            @Override public void flush(int rate, int channels, int encoding) {
+                                pcmTap.flush(rate, channels, encoding);
+                            }
+
+                            @Override public void handleBuffer(ByteBuffer buffer) {
+                                pcmTap.handleBuffer(buffer);
+                            }
+                        });
+                        return new DefaultAudioSink.Builder(context)
+                            .setEnableFloatOutput(floatOutput)
+                            .setEnableAudioTrackPlaybackParams(platformSpeed)
+                            .setAudioProcessors(new AudioProcessor[] {tee})
+                            .build();
+                    }
+                }
                     // OXWALD PATCH: prefer FFmpeg extension renderer (see ../PATCH.md).
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                     .createRenderers(eventHandler, videoListener, audioListener, textOutput, metadataOutput);
@@ -794,6 +821,7 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
                 builder.setLivePlaybackSpeedControl(livePlaybackSpeedControl);
             }
             player = builder.build();
+            pcmTap.attach(this::selectOxwaldRoute);
             player.setTrackSelectionParameters(
                 player.getTrackSelectionParameters()
                     .buildUpon()
@@ -999,7 +1027,28 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     }
 
     public void setVolume(final float volume) {
-        player.setVolume(volume);
+        playerVolume = volume;
+        player.setVolume(remoteOnly ? 0f : playerVolume);
+    }
+
+    @Override public void onIsPlayingChanged(boolean isPlaying) {
+        pcmTap.setPlaying(isPlaying);
+    }
+
+    private boolean selectOxwaldRoute(int deviceId) {
+        if (player == null || Build.VERSION.SDK_INT < 23 || deviceId < -1) return false;
+        AudioDeviceInfo selected = null;
+        if (deviceId > 0) {
+            AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                if (device.getId() == deviceId) selected = device;
+            }
+            if (selected == null) return false;
+        }
+        remoteOnly = deviceId == -1;
+        player.setPreferredAudioDevice(selected);
+        player.setVolume(remoteOnly ? 0f : playerVolume);
+        return true;
     }
 
     public void setSpeed(final float speed) {
@@ -1049,6 +1098,7 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     }
 
     public void dispose() {
+        pcmTap.detach();
         if (processingState == ProcessingState.loading) {
             abortExistingConnection(true);
         }

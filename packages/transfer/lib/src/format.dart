@@ -17,6 +17,12 @@ const settingsEntry = 'data/settings.json';
 const embeddingsEntry = 'embeddings.bin';
 const audioPrefix = 'audio/';
 
+/// Local recovery state for audiobook files the device has yet to index.
+const pendingBookRestoresKey = 'device.transfer.pending_books';
+
+bool isInternalDeviceSetting(String key) =>
+    key == pendingBookRestoresKey || key.startsWith('device.sync.rating.') || key.startsWith('device.integrations.');
+
 /// Settings that describe the source device (library roots); exported as a
 /// hint and never applied automatically.
 bool isDeviceSetting(String key) =>

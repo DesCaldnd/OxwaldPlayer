@@ -75,6 +75,8 @@ void main() {
     testWidgets('back closes search; search switches grouping to Все', (tester) async {
       final h = MusicHarness();
       await h.pump(tester);
+      await tester.ensureVisible(find.text('Папки'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Папки'));
       await tester.pumpAndSettle();
       await tester.tap(findIconButton('Поиск'));

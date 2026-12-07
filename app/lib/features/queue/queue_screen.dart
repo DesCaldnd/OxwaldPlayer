@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide RepeatMode;
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_player/oxwald_player.dart';
@@ -38,6 +38,9 @@ class QueueScreen extends ConsumerStatefulWidget {
 class _QueueScreenState extends ConsumerState<QueueScreen> {
   QueueController? _controller;
   final Set<int> _selected = {};
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _nowPlayingKey = GlobalKey();
+  bool _initialScrollScheduled = false;
   late final RecommendationSeenTracker _seen = RecommendationSeenTracker(
     indexOf: _activeIndexOf,
     onSeen: (i) => _callbacks.onRecommendationsSeen?.call(i),
@@ -65,17 +68,45 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
 
   void _onQueue(QueueState s) {
     if (!mounted) return;
-    final present = {for (final i in s.upcoming) i.uid};
+    final currentUid = s.current?.uid;
+    final present = {
+      for (final i in s.active)
+        if (i.uid != currentUid) i.uid,
+    };
     setState(() => _selected.retainWhere(present.contains));
     _loadTracks(s);
   }
 
   void _loadTracks(QueueState s) => ref.read(queueTrackCacheProvider.notifier).ensure(s.items.map((i) => i.trackId));
 
+  void _scrollToNowPlaying(int historyCount, {bool refined = false}) {
+    if (!mounted || !_scrollController.hasClients) return;
+    final ctx = _nowPlayingKey.currentContext;
+    if (ctx != null) {
+      final renderObject = ctx.findRenderObject();
+      if (renderObject != null) {
+        final viewport = RenderAbstractViewport.maybeOf(renderObject);
+        if (viewport != null) {
+          final target = viewport.getOffsetToReveal(renderObject, 0.0).offset;
+          final pos = _scrollController.position;
+          _scrollController.jumpTo(target.clamp(pos.minScrollExtent, pos.maxScrollExtent));
+          return;
+        }
+      }
+    }
+    if (refined || historyCount <= 0) return;
+    const headerEstimate = 40.0;
+    final estimate = headerEstimate + historyCount * AppSizes.trackRowCompact;
+    final pos = _scrollController.position;
+    _scrollController.jumpTo(estimate.clamp(pos.minScrollExtent, pos.maxScrollExtent));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToNowPlaying(historyCount, refined: true));
+  }
+
   @override
   void dispose() {
     _controller?.unlisten(_onQueue);
     _seen.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -143,9 +174,9 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     _callbacks.onAddToPlaylist?.call(ids);
   }
 
-  void _moveBy(QueueItemRow row, int delta, int upcomingStart, int upcomingEnd) {
+  void _moveBy(QueueItemRow row, int delta, int minIndex, int maxIndex) {
     final to = row.activeIndex + delta;
-    if (to < upcomingStart || to > upcomingEnd) return;
+    if (to < minIndex || to > maxIndex) return;
     _queue.move(row.item.uid, to);
   }
 
@@ -220,12 +251,17 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     final view = _queue.view;
     _seen.scheduleCheck();
 
+    if (!_initialScrollScheduled && state.current != null) {
+      _initialScrollScheduled = true;
+      final historyCount = state.currentIndex;
+      if (historyCount > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToNowPlaying(historyCount));
+      }
+    }
+
     final slivers = view.concealed
         ? _concealedSlivers(context, view, state, tracks)
         : _openSlivers(context, view, state, tracks);
-    // History sits above the scroll origin (`center` = «Сейчас играет»), so the screen opens with the current track at
-    // the top of the viewport and the played items are reachable by scrolling up.
-    final history = _historySlivers(context, state, tracks);
 
     Widget? bottom;
     if (view.concealed) {
@@ -273,9 +309,9 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                   },
                   child: CustomScrollView(
                     key: const ValueKey('queueScroll'),
+                    controller: _scrollController,
                     physics: const ClampingScrollPhysics(),
-                    center: history.isEmpty ? null : _centerKey,
-                    slivers: [...history, ..._withCenter(slivers)],
+                    slivers: slivers,
                   ),
                 ),
               ),
@@ -285,47 +321,6 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
         ),
       ),
     );
-  }
-
-  final Key _centerKey = const ValueKey('queueCenter');
-
-  /// Marks the first sliver (the «Сейчас играет» block) as the scroll origin.
-  List<Widget> _withCenter(List<Widget> slivers) {
-    final first = slivers.isEmpty ? null : slivers.first;
-    if (first is! SliverToBoxAdapter) return slivers;
-    return [SliverToBoxAdapter(key: _centerKey, child: first.child), ...slivers.skip(1)];
-  }
-
-  /// Already played items of the current pass, dimmed; tap jumps back to the item. Not a spoiler, so also shown in
-  /// hidden-queue mode.
-  List<Widget> _historySlivers(BuildContext context, QueueState state, Map<int, Track> tracks) {
-    final played = QueueSections.of(state).history;
-    if (played.isEmpty) return const [];
-    final l10n = context.l10n;
-    return [
-      SliverToBoxAdapter(child: _header(l10n.queueHistory)),
-      SliverList.builder(
-        itemCount: played.length,
-        itemBuilder: (context, i) {
-          final item = played[i];
-          final track = tracks[item.trackId];
-          return Opacity(
-            key: ValueKey('history-${item.uid}'),
-            opacity: 0.5,
-            child: TrackTile(
-              title: track?.title ?? '',
-              subtitle: track == null ? null : _subtitle(l10n, track),
-              coverSeed: _cover(track, item),
-              coverRef: track?.coverRef,
-              audioPath: track?.path,
-              compact: true,
-              trailing: TrackTileTrailing.none,
-              onTap: _selecting ? null : () => _facade.jumpTo(item.uid),
-            ),
-          );
-        },
-      ),
-    ];
   }
 
   Widget _chips(BuildContext context, QueueState state) {
@@ -410,12 +405,14 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     final sections = view.sections;
     if (current == null || sections == null) return _emptySlivers(context);
     final l10n = context.l10n;
-    final rows = buildUpcomingRows(sections, state.currentIndex);
+    final rows = buildQueueRows(sections, state.currentIndex);
     final upcomingStart = state.currentIndex + 1;
-    final upcomingEnd = state.active.length - 1;
+    final activeEnd = state.active.length - 1;
     final fresh = ref.watch(waveFreshShareProvider);
 
     String headerTitle(QueueHeaderRow h) => switch (h.section) {
+      QueueSectionKind.history => l10n.queueHistory,
+      QueueSectionKind.nowPlaying => l10n.queueNowPlaying,
       QueueSectionKind.addedByYou => l10n.queueAddedByYou(h.count),
       QueueSectionKind.nextFrom =>
         state.sourceLabel == null || state.sourceLabel!.isEmpty
@@ -441,8 +438,32 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
               noteAccent: added,
             ),
           );
+        case QueueNowPlayingRow():
+          return KeyedSubtree(
+            key: _nowPlayingKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _nowPlaying(context, row.item, tracks),
+                if (state.hidden)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s12, AppSpacing.gutter, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppPill(
+                        label: l10n.queueHideAgain,
+                        icon: Icons.visibility_off_outlined,
+                        neutralColor: context.tokens.queueChip,
+                        onTap: _queue.hideAgain,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
         case QueueItemRow():
-          final tile = _itemTile(context, row, index, tracks, upcomingStart, upcomingEnd);
+          final tile = _itemTile(context, row, index, tracks, upcomingStart, activeEnd);
           return KeyedSubtree(
             key: ValueKey(row.item.uid),
             child: row.section == QueueSectionKind.recommendations
@@ -453,27 +474,11 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     }
 
     return [
-      SliverToBoxAdapter(child: _nowPlaying(context, current, tracks)),
-      if (state.hidden)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.s12, AppSpacing.gutter, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: AppPill(
-                label: l10n.queueHideAgain,
-                icon: Icons.visibility_off_outlined,
-                neutralColor: context.tokens.queueChip,
-                onTap: _queue.hideAgain,
-              ),
-            ),
-          ),
-        ),
       SliverReorderableList(
         itemCount: rows.length,
         itemBuilder: buildRow,
         onReorderItem: (oldIndex, newIndex) {
-          final target = reorderTarget(rows, state.currentIndex, oldIndex, newIndex);
+          final target = reorderTarget(rows, oldIndex, newIndex);
           if (target != null) _queue.move(target.uid, target.toIndex);
         },
         proxyDecorator: (child, index, animation) => Material(
@@ -500,32 +505,35 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     int listIndex,
     Map<int, Track> tracks,
     int upcomingStart,
-    int upcomingEnd,
+    int activeEnd,
   ) {
     final l10n = context.l10n;
     final t = context.tokens;
     final item = row.item;
     final track = tracks[item.trackId];
     final selected = _selected.contains(item.uid);
+    final minIndex = row.isHistory ? 0 : upcomingStart;
+    Widget trackTile = TrackTile(
+      title: track?.title ?? '',
+      subtitle: track == null ? null : _subtitle(l10n, track),
+      coverSeed: _cover(track, item),
+      coverRef: track?.coverRef,
+      audioPath: track?.path,
+      compact: true,
+      selectionMode: _selecting,
+      selected: selected,
+      trailing: _selecting ? TrackTileTrailing.none : TrackTileTrailing.menu,
+      onMenu: () => _openTrackMenu(item, track),
+      onTap: _selecting ? () => _toggleSelect(item.uid) : () => _facade.jumpTo(item.uid),
+      onLongPress: () => _toggleSelect(item.uid),
+      padding: EdgeInsets.only(left: AppSpacing.gutter, right: _selecting ? AppSpacing.gutter : 0),
+    );
+    if (row.isHistory && !_selecting) {
+      trackTile = Opacity(key: ValueKey('history-${item.uid}'), opacity: 0.65, child: trackTile);
+    }
     final content = Row(
       children: [
-        Expanded(
-          child: TrackTile(
-            title: track?.title ?? '',
-            subtitle: track == null ? null : _subtitle(l10n, track),
-            coverSeed: _cover(track, item),
-            coverRef: track?.coverRef,
-            audioPath: track?.path,
-            compact: true,
-            selectionMode: _selecting,
-            selected: selected,
-            trailing: _selecting ? TrackTileTrailing.none : TrackTileTrailing.menu,
-            onMenu: () => _openTrackMenu(item, track),
-            onTap: _selecting ? () => _toggleSelect(item.uid) : () => _facade.jumpTo(item.uid),
-            onLongPress: () => _toggleSelect(item.uid),
-            padding: EdgeInsets.only(left: AppSpacing.gutter, right: _selecting ? AppSpacing.gutter : 0),
-          ),
-        ),
+        Expanded(child: trackTile),
         if (!_selecting)
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.s8),
@@ -549,10 +557,10 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
       customSemanticsActions: {
         CustomSemanticsAction(label: l10n.queuePlayNext): () => _playNext(item),
         CustomSemanticsAction(label: l10n.queueRemove): () => _remove([item.uid]),
-        if (row.activeIndex > upcomingStart)
-          CustomSemanticsAction(label: l10n.queueMoveUp): () => _moveBy(row, -1, upcomingStart, upcomingEnd),
-        if (row.activeIndex < upcomingEnd)
-          CustomSemanticsAction(label: l10n.queueMoveDown): () => _moveBy(row, 1, upcomingStart, upcomingEnd),
+        if (row.activeIndex > minIndex)
+          CustomSemanticsAction(label: l10n.queueMoveUp): () => _moveBy(row, -1, minIndex, activeEnd),
+        if (row.activeIndex < activeEnd)
+          CustomSemanticsAction(label: l10n.queueMoveDown): () => _moveBy(row, 1, minIndex, activeEnd),
       },
       child: Dismissible(
         key: ValueKey('dismiss-${item.uid}'),
@@ -571,17 +579,67 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     );
   }
 
+  Widget _concealedHistoryTile(BuildContext context, QueueItem item, Map<int, Track> tracks) {
+    final l10n = context.l10n;
+    final track = tracks[item.trackId];
+    final tile = Opacity(
+      key: ValueKey('history-${item.uid}'),
+      opacity: 0.65,
+      child: TrackTile(
+        title: track?.title ?? '',
+        subtitle: track == null ? null : _subtitle(l10n, track),
+        coverSeed: _cover(track, item),
+        coverRef: track?.coverRef,
+        audioPath: track?.path,
+        compact: true,
+        trailing: TrackTileTrailing.menu,
+        onMenu: () => _openTrackMenu(item, track),
+        onTap: () => _facade.jumpTo(item.uid),
+      ),
+    );
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.queuePlayNext): () => _playNext(item),
+        CustomSemanticsAction(label: l10n.queueRemove): () => _remove([item.uid]),
+      },
+      child: Dismissible(
+        key: ValueKey('dismiss-${item.uid}'),
+        background: const QueueSwipeBackground(remove: false),
+        secondaryBackground: const QueueSwipeBackground(remove: true),
+        confirmDismiss: (direction) async {
+          if (direction == DismissDirection.startToEnd) {
+            _playNext(item);
+            return false;
+          }
+          return true;
+        },
+        onDismissed: (_) => _remove([item.uid]),
+        child: tile,
+      ),
+    );
+  }
+
   List<Widget> _concealedSlivers(BuildContext context, QueueView view, QueueState state, Map<int, Track> tracks) {
     final current = view.current;
     if (current == null) return _emptySlivers(context);
     final l10n = context.l10n;
+    final history = QueueSections.of(state).history;
     final added = view.addedByYou;
     final rest = view.remainingCount - added.length;
     final source = state.sourceLabel == null || state.sourceLabel!.isEmpty
         ? l10n.queueAllTracksSource
         : state.sourceLabel!;
     return [
-      SliverToBoxAdapter(child: _nowPlaying(context, current, tracks)),
+      if (history.isNotEmpty) ...[
+        SliverToBoxAdapter(child: _header(l10n.queueHistory)),
+        SliverList.builder(
+          itemCount: history.length,
+          itemBuilder: (context, i) => _concealedHistoryTile(context, history[i], tracks),
+        ),
+      ],
+      SliverToBoxAdapter(
+        child: KeyedSubtree(key: _nowPlayingKey, child: _nowPlaying(context, current, tracks)),
+      ),
       if (added.isNotEmpty) ...[
         SliverToBoxAdapter(child: _header(l10n.queueAddedByYou(added.length))),
         SliverList.builder(

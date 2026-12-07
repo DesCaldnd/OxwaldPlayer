@@ -87,6 +87,22 @@ void main() {
       expect(h.engine.calls, contains('stop'));
     });
 
+    test('external pause and resume are idempotent and preserve the loaded media', () async {
+      await setUpWith();
+      expect(await h.service.setExternalPlayback(true), isFalse);
+      await h.service.playTracks(ids);
+      await h.service.seekTo(5000);
+      expect(await h.service.setExternalPlayback(false), isTrue);
+      expect(await h.service.setExternalPlayback(false), isTrue);
+      expect(h.engine.playing, isFalse);
+      expect(await h.service.setExternalPlayback(true), isTrue);
+      expect(await h.service.setExternalPlayback(true), isTrue);
+      expect(h.engine.playing, isTrue);
+      expect(h.currentTrackId, ids.first);
+      expect(h.engine.position, 5000);
+      expect(h.engine.calls.where((entry) => entry.startsWith('load')), hasLength(1));
+    });
+
     test('gapless completion chain keeps engine and queue in sync, then ends', () async {
       await setUpWith();
       await h.service.playTracks(ids);

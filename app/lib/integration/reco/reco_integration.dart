@@ -78,6 +78,7 @@ class RecoIntegration {
 
   double? _freshShare;
   final _freshChanges = StreamController<double?>.broadcast();
+  final _snapshotChanges = StreamController<RecoSnapshot?>.broadcast();
   String _language;
   String? _moodLabel;
   int? _moodTrackId;
@@ -123,6 +124,7 @@ class RecoIntegration {
   Recommender? get recommender => _snapshot?.recommender;
 
   RecoSnapshot? get snapshot => _snapshot;
+  Stream<RecoSnapshot?> get snapshotChanges => _snapshotChanges.stream;
 
   /// Share of new tracks `q` drawn by the last generation (`waveFreshShareProvider`); null before the first one.
   double? get freshShare => _freshShare;
@@ -187,6 +189,7 @@ class RecoIntegration {
     _snapshot?.dispose();
     _snapshot = null;
     await _freshChanges.close();
+    await _snapshotChanges.close();
     await _moodChanges.close();
   }
 
@@ -275,6 +278,7 @@ class RecoIntegration {
           final old = _snapshot;
           _snapshot = next;
           old?.dispose();
+          if (!_snapshotChanges.isClosed) _snapshotChanges.add(next);
         } catch (_) {
           // Keep the previous snapshot; the next change retries.
         }

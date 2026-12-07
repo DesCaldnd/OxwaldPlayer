@@ -1,49 +1,114 @@
 name: Release
 
-# Manual only: the owner has few Actions minutes, so there are deliberately no push/PR triggers.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, vX.Y.Z (becomes versionName)"
+        description: Stable version tag in vX.Y.Z format
         required: true
         type: string
+      build:
+        description: Android build number higher than any previous release
+        required: true
+        type: number
       prerelease:
-        description: "Mark as pre-release"
+        description: Publish to GitHub as a prerelease only
         required: false
         default: false
         type: boolean
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: oxwaldplayer-android-release
+  cancel-in-progress: false
 
 jobs:
   release:
-    runs-on: ubuntu-24.04
+    name: Publish signed Android release
+    if: >-
+      github.repository_id == '1437825825' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '77827817' && github.triggering_actor == 'DesCaldnd'
+    runs-on: [self-hosted, Linux, oxwaldplayer]
+    environment: pass-release
     timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
     env:
-      BUILD_NAME: ${{ inputs.tag }}
-      BUILD_NUMBER: ${{ github.run_number }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      BUILD_NUMBER: ${{ inputs.build }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      APK_CERT_SHA256: ${{ vars.PLAYER_ANDROID_CERT_SHA256 }}
+      OXWALD_PLAYER_RELEASE_ED25519: ${{ vars.PLAYER_RELEASE_ED25519_PUBLIC_KEY }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4.7.1
+      - name: Validate release inputs and select the source
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$BUILD_NUMBER" -le 2100000000 ]]
+          [[ "$APK_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$OXWALD_PLAYER_RELEASE_ED25519" =~ ^[A-Za-z0-9+/]{43}=$ ]]
+          [[ "$(printf '%s' "$OXWALD_PLAYER_RELEASE_ED25519" | base64 -d | wc -c)" -eq 32 ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          printf 'BUILD_NAME=%s\n' "${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+          printf 'RELEASE_DIR=%s\n' "$(mktemp -d "$RUNNER_TEMP/oxwaldplayer-release.XXXXXX")" >> "$GITHUB_ENV"
+
+      - name: Verify the release identity with OxwaldPass
+        if: inputs.prerelease == false
+        run: python3 -B tool/publish_pass_release.py verify
+
+      - name: Check for an existing GitHub release
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft,isPrerelease > "$RELEASE_DIR/release.json" 2> "$RELEASE_DIR/release-error"; then
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" == "$GITHUB_SHA" ]]
+            jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' "$RELEASE_DIR/release.json" >/dev/null
+            gh release download "$RELEASE_TAG" --pattern OxwaldPlayer-android.apk --dir "$RELEASE_DIR"
+            echo 'found=true' >> "$GITHUB_OUTPUT"
+          elif grep -Fqx 'release not found' "$RELEASE_DIR/release-error"; then
+            echo 'found=false' >> "$GITHUB_OUTPUT"
+          else
+            cat "$RELEASE_DIR/release-error" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        if: steps.existing.outputs.found == 'false'
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - uses: subosito/flutter-action@v2.19.0
+      - uses: subosito/flutter-action@e938fdf56512cc96ef2f93601a5a40bde3801046 # v2.19.0
+        if: steps.existing.outputs.found == 'false'
         with:
-          channel: stable
-          cache: true
+          flutter-version: '3.50.1'
 
-      - name: Normalize version name
-        run: echo "BUILD_NAME=${BUILD_NAME#v}" >> "$GITHUB_ENV"
+      - name: Resolve dependencies and verify source
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          set -euo pipefail
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          tool/coverage.sh
+          python3 -B -m unittest discover -s tool/tests -p 'test_*.py'
 
-      - name: Fetch ML models
+      - name: Fetch and verify the licensed ML models
+        if: steps.existing.outputs.found == 'false'
+        env:
+          ML_VENV: ${{ runner.temp }}/oxwaldplayer-mlvenv
         run: tool/fetch_models.sh
 
-      - name: Decode keystore and write key.properties
+      - name: Build signed APKs and app bundle
+        if: steps.existing.outputs.found == 'false'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -51,50 +116,88 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          KS="$RUNNER_TEMP/release.jks"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
-          {
-            echo "storeFile=$KS"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > app/android/key.properties
+          umask 077
+          : "${KEYSTORE_BASE64:?Missing Android keystore}" "${KEYSTORE_PASSWORD:?Missing keystore password}"
+          : "${KEY_ALIAS:?Missing Android signing alias}" "${KEY_PASSWORD:?Missing signing password}"
+          [[ ! -e app/android/key.properties ]]
+          keystore="$RELEASE_DIR/release.jks"
+          touch "$RELEASE_DIR/key.properties-owned"
+          trap 'rm -f -- app/android/key.properties "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          export PLAYER_KEYSTORE_PATH="$keystore"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
-      - name: Analyze
-        run: |
-          flutter pub get
-          flutter analyze
+          def escaped(value):
+              units = value.encode("utf-16-be")
+              return "".join(f"\\u{int.from_bytes(units[i:i + 2], 'big'):04x}" for i in range(0, len(units), 2))
 
-      - name: Tests with coverage
-        run: tool/coverage.sh
+          variables = {
+              "storeFile": "PLAYER_KEYSTORE_PATH",
+              "storePassword": "KEYSTORE_PASSWORD",
+              "keyAlias": "KEY_ALIAS",
+              "keyPassword": "KEY_PASSWORD",
+          }
+          Path("app/android/key.properties").write_text(
+              "".join(f"{key}={escaped(os.environ[variable])}\n" for key, variable in variables.items()),
+              encoding="ascii",
+          )
+          PY
+          unset KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          tool/build_release.sh
+          (cd app && flutter build appbundle --release --no-pub --build-number="$BUILD_NUMBER" --build-name="$BUILD_NAME" \
+            --dart-define="OXWALD_PLAYER_RELEASE_ED25519=$OXWALD_PLAYER_RELEASE_ED25519" \
+            --dart-define="OXWALD_PLAYER_APK_CERT_SHA256=$APK_CERT_SHA256")
+          bundle=app/build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$bundle" >/dev/null
+          bundle_cert="$(keytool -printcert -jarfile "$bundle" |
+            sed -nE 's/^[[:space:]]*SHA256: ([[:xdigit:]:]+)$/\1/p' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          [[ "$bundle_cert" == "$APK_CERT_SHA256" ]]
+          cp dist/app-release.apk "$RELEASE_DIR/OxwaldPlayer-android.apk"
+          cp dist/app-*-release.apk "$bundle" "$RELEASE_DIR"
 
-      - name: Build signed APKs (universal + split)
-        run: tool/build_release.sh
-
-      - name: Build AAB
-        working-directory: app
-        run: flutter build appbundle --release --build-number="$BUILD_NUMBER" --build-name="$BUILD_NAME"
-
-      - name: Verify signatures
+      - name: Verify the canonical Android artifact
         run: |
           set -euo pipefail
-          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          for apk in dist/*.apk; do "$APKSIGNER" verify --print-certs "$apk"; done
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          apk="$RELEASE_DIR/OxwaldPlayer-android.apk"
+          signer="$("$build_tools/apksigner" verify --print-certs "$apk" |
+            sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p')"
+          [[ "$signer" == "$APK_CERT_SHA256" ]]
+          badging="$("$build_tools/aapt" dump badging "$apk")"
+          expected="package: name='com.oxwald.player' versionCode='$BUILD_NUMBER' versionName='$BUILD_NAME'"
+          [[ "$badging" == "$expected"* ]]
 
-      - name: Collect artifacts
-        run: cp app/build/app/outputs/bundle/release/app-release.aab dist/
+      - name: Publish GitHub release
+        if: steps.existing.outputs.found == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=()
+          [[ "$PRERELEASE" != true ]] || flags+=(--prerelease)
+          if ! tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+              --field "ref=refs/tags/$RELEASE_TAG" --field "sha=$GITHUB_SHA" >/dev/null
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+          fi
+          [[ "$tag_sha" == "$GITHUB_SHA" ]]
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
+            --title "OxwaldPlayer $RELEASE_TAG" "${flags[@]}" "$RELEASE_DIR"/*.apk "$RELEASE_DIR"/*.aab \
+            THIRD_PARTY_NOTICES.md
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2.2.2
-        with:
-          tag_name: ${{ inputs.tag }}
-          name: OxwaldPlayer ${{ inputs.tag }}
-          prerelease: ${{ inputs.prerelease }}
-          generate_release_notes: true
-          files: |
-            dist/*.apk
-            dist/*.aab
+      - name: Register the immutable Android artifact with OxwaldPass
+        if: inputs.prerelease == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAYER_RELEASE_ED25519_PEM: ${{ secrets.PLAYER_RELEASE_ED25519_PEM }}
+        run: python3 -B tool/publish_pass_release.py publish "$RELEASE_DIR/OxwaldPlayer-android.apk"
 
-      - name: Remove signing material
-        if: always()
-        run: rm -f app/android/key.properties "$RUNNER_TEMP/release.jks"
+      - name: Remove temporary artifacts
+        if: always() && env.RELEASE_DIR != ''
+        run: |
+          if [[ -f "$RELEASE_DIR/key.properties-owned" ]]; then
+            rm -f -- app/android/key.properties
+          fi
+          rm -rf -- "$RELEASE_DIR"

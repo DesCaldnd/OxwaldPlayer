@@ -165,5 +165,42 @@ void main() {
       reply = (_) => null;
       expect(await files.resolveUris(['/c']), isEmpty);
     });
+
+    test('saveDownloadedAudio sends arguments and returns saved path or throws', () async {
+      reply = (_) => '/storage/emulated/0/Music/OxwaldPlayer/Artist/Album/01 - Track.mp3';
+      final files = MediaFilesPlatform();
+      final saved = await files.saveDownloadedAudio(
+        sourcePath: '/tmp/dl.part',
+        relativeDir: 'Music/OxwaldPlayer/Artist/Album',
+        fileName: '01 - Track.mp3',
+        mimeType: 'audio/mpeg',
+      );
+      expect(saved, '/storage/emulated/0/Music/OxwaldPlayer/Artist/Album/01 - Track.mp3');
+      expect(calls.single.method, 'saveDownloadedAudio');
+      expect(calls.single.arguments, {
+        'sourcePath': '/tmp/dl.part',
+        'relativeDir': 'Music/OxwaldPlayer/Artist/Album',
+        'fileName': '01 - Track.mp3',
+        'mimeType': 'audio/mpeg',
+      });
+
+      calls.clear();
+      await files.saveDownloadedAudio(
+        sourcePath: '/tmp/dl2.part',
+        relativeDir: 'Music/OxwaldPlayer/A/B',
+        fileName: 'song.flac',
+      );
+      expect(calls.single.arguments, {
+        'sourcePath': '/tmp/dl2.part',
+        'relativeDir': 'Music/OxwaldPlayer/A/B',
+        'fileName': 'song.flac',
+      });
+
+      reply = (_) => throw PlatformException(code: 'failed', message: 'disk full');
+      await expectLater(
+        files.saveDownloadedAudio(sourcePath: '/tmp/x', relativeDir: 'Music', fileName: 'x.mp3'),
+        throwsA(isA<PlatformException>()),
+      );
+    });
   });
 }

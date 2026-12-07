@@ -4,5 +4,5 @@ import 'bootstrap/app_bootstrap.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const AppBootstrap());
+  runApp(const AppBootstrap(requireAccount: true));
 }

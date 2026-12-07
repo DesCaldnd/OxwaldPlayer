@@ -1,57 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/ui/theme/app_theme.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
 void main() {
   group('AppColors', () {
-    test('match DESIGN.md tokens', () {
-      expect(AppColors.bg, const Color(0xFF0E0E12));
+    test('retains the player, queue, lyrics and audiobook palettes', () {
       expect(AppColors.bgPlayer, const Color(0xFF0D0B1A));
       expect(AppColors.bgQueue, const Color(0xFF121019));
       expect(AppColors.bgLyrics, const Color(0xFF14102A));
       expect(AppColors.bgBook, const Color(0xFF15110E));
-      expect(AppColors.surface1, const Color(0xFF17171D));
-      expect(AppColors.surfaceInset, const Color(0xFF15151B));
-      expect(AppColors.surface2, const Color(0xFF1C1C23));
-      expect(AppColors.sheet, const Color(0xFF1A1A21));
-      expect(AppColors.sheetTile, const Color(0xFF24242D));
-      expect(AppColors.sheetCard, const Color(0xFF202028));
-      expect(AppColors.queueChip, const Color(0xFF1E1C27));
-      expect(AppColors.queueCard, const Color(0xFF1A1724));
-      expect(AppColors.accentCard, const Color(0xFF221E33));
-      expect(AppColors.accentCardInner, const Color(0xFF2E2945));
-      expect(AppColors.warnCard, const Color(0xFF2A2333));
       expect(AppColors.bookCard, const Color(0xFF221A14));
-      expect(AppColors.swipeDelete, const Color(0xFF7A2738));
-      expect(AppColors.divider, const Color(0xFF24242C));
-      expect(AppColors.navBorder, const Color(0xFF1C1C23));
-      expect(AppColors.track, const Color(0xFF26262F));
-      expect(AppColors.sliderTrack, const Color(0xFF2C2C36));
-      expect(AppColors.outline, const Color(0xFF5A5A68));
-      expect(AppColors.grabber, const Color(0xFF3A3A45));
-      expect(AppColors.textPrimary, const Color(0xFFF2F1F5));
-      expect(AppColors.textOnLight, const Color(0xFF0E0E12));
-      expect(AppColors.textSecondaryStrong, const Color(0xFFD6D4DE));
-      expect(AppColors.textSecondary, const Color(0xFFA9A7B4));
-      expect(AppColors.textTertiary, const Color(0xFF8E8C99));
-      expect(AppColors.textQuaternary, const Color(0xFF6E6C7A));
-      expect(AppColors.textOnGradient, const Color(0xFFC9C6D6));
-      expect(AppColors.textPlayerSecondary, const Color(0xFFCFCBE3));
-      expect(AppColors.textGlassChip, const Color(0xFFE4E1F0));
-      expect(AppColors.accent, const Color(0xFFA79BFF));
-      expect(AppColors.accentLight, const Color(0xFFC6BEFF));
-      expect(AppColors.accentOnTint, const Color(0xFFD6D0FF));
-      expect(AppColors.accentTint, const Color(0xFF2A2448));
-      expect(AppColors.accentMuted, const Color(0xFF6E6A8F));
       expect(AppColors.amber, const Color(0xFFFFB86B));
-      expect(AppColors.newBadgeText, const Color(0xFFFFD3A1));
       expect(AppColors.bookTextSecondary, const Color(0xFFC9C0B6));
       expect(AppColors.bookOverline, const Color(0xFFE9C9A1));
-      expect(AppColors.teal, const Color(0xFF5BC0BE));
-      expect(AppColors.success, const Color(0xFF2F8F6F));
-      expect(AppColors.like, const Color(0xFFFF8FA3));
-      expect(AppColors.danger, const Color(0xFFFF9AAA));
-      expect(AppColors.folder, const Color(0xFFE2B86B));
       expect(AppColors.miniPlayerGradient, const [Color(0xFF2B2546), Color(0xFF1E2A3A)]);
     });
 
@@ -70,13 +32,13 @@ void main() {
 
     test('is dark with design surfaces', () {
       expect(theme.brightness, Brightness.dark);
-      expect(theme.scaffoldBackgroundColor, AppColors.bg);
-      expect(theme.colorScheme.primary, AppColors.accent);
-      expect(theme.colorScheme.secondary, AppColors.amber);
-      expect(theme.colorScheme.tertiary, AppColors.teal);
-      expect(theme.colorScheme.error, AppColors.danger);
-      expect(theme.colorScheme.onSurface, AppColors.textPrimary);
-      expect(theme.bottomSheetTheme.backgroundColor, AppColors.sheet);
+      expect(theme.extension<OxwaldColors>(), OxwaldColors.dark);
+      expect(theme.extension<OxwaldAccentTheme>(), OxwaldAccents.player);
+      expect(theme.scaffoldBackgroundColor, OxwaldColors.dark.bg);
+      expect(theme.colorScheme.primary, OxwaldAccents.player.accent);
+      expect(theme.colorScheme.onSurface, OxwaldColors.dark.textPrimary);
+      expect(theme.bottomSheetTheme.backgroundColor, OxwaldColors.dark.sheet);
+      expect(theme.splashFactory, NoSplash.splashFactory);
     });
 
     test('extension exposes custom tokens', () {
@@ -89,7 +51,9 @@ void main() {
     });
 
     test('text styles use Onest, tab title uses Unbounded', () {
-      expect(theme.textTheme.bodyLarge!.fontFamily, AppTypography.onest);
+      final font = 'packages/${OxwaldTypography.fontPackage}/${OxwaldTypography.fontFamily}';
+      expect(theme.textTheme.bodyLarge!.fontFamily, font);
+      expect(AppTypography.body.fontFamily, font);
       expect(theme.textTheme.displayMedium!.fontFamily, AppTypography.unbounded);
       expect(theme.textTheme.displayMedium!.fontSize, 26);
       expect(theme.textTheme.displayMedium!.fontWeight, FontWeight.w600);
@@ -118,7 +82,10 @@ void main() {
       final tokens = theme.extension<OxwaldTokens>()!;
       expect(theme.brightness, Brightness.light);
       expect(tokens, same(OxwaldTokens.light));
-      expect(theme.scaffoldBackgroundColor, AppColors.lightBg);
+      expect(theme.extension<OxwaldColors>(), OxwaldColors.light);
+      expect(theme.extension<OxwaldAccentTheme>(), OxwaldAccents.player.forBrightness(Brightness.light));
+      expect(theme.scaffoldBackgroundColor, OxwaldColors.light.bg);
+      expect(tokens.accent, theme.colorScheme.primary);
       expect(tokens.textPrimary.computeLuminance(), lessThan(tokens.bg.computeLuminance()));
     });
   });
@@ -133,8 +100,9 @@ void main() {
       expect(tokens.accent, scheme.primary);
       expect(tokens.accentTint, scheme.primaryContainer);
       expect(tokens.accentOnTint, scheme.onPrimaryContainer);
+      expect(theme.extension<OxwaldAccentTheme>()!.accent, scheme.primary);
+      expect(tokens.textOnLight, scheme.onPrimary);
       expect(tokens.moodAccents.first, scheme.primary);
-      // Surfaces stay neutral design greys.
       expect(tokens.bg, AppColors.bg);
       expect(tokens.amber, AppColors.amber);
     });
@@ -189,7 +157,6 @@ void main() {
   test('dimensions follow the design', () {
     expect(AppSpacing.gutter, 20);
     expect(AppSpacing.tabHeaderTop, 52);
-    expect(AppSizes.bottomNavHeight, 72);
     expect(AppSizes.miniPlayerHeight, 64);
     expect(AppSizes.trackRow, 60);
     expect(AppRadii.sheet, const BorderRadius.vertical(top: Radius.circular(24)));

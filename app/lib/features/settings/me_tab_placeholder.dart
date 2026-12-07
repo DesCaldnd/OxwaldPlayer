@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../integration/ecosystem/account_providers.dart';
 import '../../l10n/l10n.dart';
 import '../../router/app_routes.dart';
 import '../../ui/theme/app_theme.dart';
@@ -12,11 +14,11 @@ import '../updates/update_banner.dart';
 import 'settings_screen.dart';
 
 /// Temporary «Я» tab root (screen 17 header only): Transfer ⇄ and Settings ⚙ actions. Replaced by the stats screen.
-class MeTabPlaceholder extends StatelessWidget {
+class MeTabPlaceholder extends ConsumerWidget {
   const MeTabPlaceholder({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return Scaffold(
       body: ListView(
@@ -42,6 +44,12 @@ class MeTabPlaceholder extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
             child: UpdateBanner(),
           ),
+          if (ref.watch(playerAccountProvider) != null)
+            ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: Text(l.accountTitle),
+              onTap: () => GoRouter.of(context).push(AppRoutes.account),
+            ),
           ListTile(
             leading: const Icon(Icons.bar_chart),
             title: Text(l.meStats),

@@ -15,6 +15,9 @@ import 'transfer_service.dart';
 /// `Download/OxwaldPlayer` of the primary shared storage.
 const downloadExportDir = '/storage/emulated/0/Download/OxwaldPlayer';
 
+/// Flushes the latest playback position before taking the archive snapshot.
+final beforeTransferExportProvider = Provider<Future<void> Function()?>((ref) => null);
+
 Future<String?> pickOxbakFile() async => (await FilePicker.pickFile())?.path;
 
 Future<void> shareOxbakFile(String path) async {
@@ -36,6 +39,7 @@ TransferService buildTransferService(Ref ref) {
     pickFile: pickOxbakFile,
     share: shareOxbakFile,
     audioRestoreRoot: '${ref.watch(discoverMusicRootProvider)}/OxwaldPlayer/Transferred',
+    beforeExport: ref.watch(beforeTransferExportProvider),
     afterAudioRestore: () async {
       try {
         await ref.read(scanControllerProvider).rescan();

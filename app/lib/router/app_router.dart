@@ -19,6 +19,8 @@ import '../features/stats/stats_screen.dart';
 import '../features/tag_editor/tag_editor_screen.dart';
 import '../features/transfer/transfer_screen.dart';
 import '../features/stats/track_stats_screen.dart';
+import '../integration/ecosystem/account_page.dart';
+import '../integration/ecosystem/account_providers.dart';
 import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
 import '../integration/ui_callbacks/ui_callbacks_providers.dart' show musicCallbacksProvider;
 import '../ui/screens/placeholder_tab_screen.dart';
@@ -107,6 +109,17 @@ GoRouter buildAppRouter({
         path: PlaylistScreen.routePath,
         parentNavigatorKey: rootKey,
         builder: (context, state) => PlaylistScreen(playlistId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1),
+      ),
+      GoRoute(
+        path: AppRoutes.account,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) {
+            final account = ref.watch(playerAccountProvider);
+            if (account == null) return const SizedBox.shrink();
+            return PlayerAccountPage(account: account, sync: ref.watch(playerSyncProvider));
+          },
+        ),
       ),
       GoRoute(
         path: SettingsScreen.location,

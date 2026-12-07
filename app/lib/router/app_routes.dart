@@ -29,6 +29,8 @@ enum AppTab {
 
 /// Non-tab routes.
 abstract final class AppRoutes {
+  static const String account = '/account';
+
   /// Full-screen player (outside the shell).
   static const String player = '/player';
 }

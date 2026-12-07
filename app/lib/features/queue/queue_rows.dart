@@ -1,7 +1,13 @@
 import 'package:oxwald_player/oxwald_player.dart';
 
-/// Upcoming sections of the queue screen (§6.4).
+/// Sections of the open queue screen (§6.4).
 enum QueueSectionKind {
+  /// «Проиграно» — already played items of the current pass.
+  history,
+
+  /// «Сейчас играет».
+  nowPlaying,
+
   /// «Добавлено вами».
   addedByYou,
 
@@ -12,7 +18,8 @@ enum QueueSectionKind {
   recommendations,
 }
 
-/// One row of the flattened upcoming list: a section header or an item.
+/// One row of the flattened open queue list: a section header, the non-draggable
+/// "Now playing" block, or a draggable track item.
 sealed class QueueRow {
   const QueueRow(this.section);
 
@@ -27,21 +34,45 @@ class QueueHeaderRow extends QueueRow {
   final int count;
 }
 
-/// Item row with its index in [QueueState.active].
-class QueueItemRow extends QueueRow {
-  const QueueItemRow(super.section, this.item, this.activeIndex);
+/// Non-draggable "Now playing" row at [activeIndex] in [QueueState.active].
+class QueueNowPlayingRow extends QueueRow {
+  const QueueNowPlayingRow(this.item, this.activeIndex) : super(QueueSectionKind.nowPlaying);
 
   final QueueItem item;
   final int activeIndex;
 }
 
-/// Flattens the upcoming part of [sections] (everything after "Now playing")
-/// into header + item rows, skipping empty sections. [currentIndex] is the
-/// index of the current item in the active list.
-List<QueueRow> buildUpcomingRows(QueueSections sections, int currentIndex) {
+/// Draggable track row with its index in [QueueState.active].
+class QueueItemRow extends QueueRow {
+  const QueueItemRow(super.section, this.item, this.activeIndex);
+
+  final QueueItem item;
+  final int activeIndex;
+
+  /// Whether this row belongs to the already-played history section.
+  bool get isHistory => section == QueueSectionKind.history;
+}
+
+/// Flattens [sections] into a single list of rows in playback order:
+/// optional history header + history items (`0 .. currentIndex - 1`),
+/// non-draggable [QueueNowPlayingRow] (`currentIndex`), and upcoming sections
+/// (`currentIndex + 1 .. active.length - 1`), skipping empty sections.
+List<QueueRow> buildQueueRows(QueueSections sections, int currentIndex) {
+  final current = sections.nowPlaying;
+  if (current == null) return const [];
   final rows = <QueueRow>[];
+
+  if (sections.history.isNotEmpty) {
+    rows.add(QueueHeaderRow(QueueSectionKind.history, sections.history.length));
+    for (var i = 0; i < sections.history.length; i++) {
+      rows.add(QueueItemRow(QueueSectionKind.history, sections.history[i], i));
+    }
+  }
+
+  rows.add(QueueNowPlayingRow(current, currentIndex));
+
   var index = currentIndex + 1;
-  void add(QueueSectionKind kind, List<QueueItem> items) {
+  void addUpcoming(QueueSectionKind kind, List<QueueItem> items) {
     if (items.isEmpty) return;
     rows.add(QueueHeaderRow(kind, items.length));
     for (final item in items) {
@@ -49,31 +80,30 @@ List<QueueRow> buildUpcomingRows(QueueSections sections, int currentIndex) {
     }
   }
 
-  add(QueueSectionKind.addedByYou, sections.addedByYou);
-  add(QueueSectionKind.nextFrom, sections.nextFrom);
-  add(QueueSectionKind.recommendations, sections.recommendations);
+  addUpcoming(QueueSectionKind.addedByYou, sections.addedByYou);
+  addUpcoming(QueueSectionKind.nextFrom, sections.nextFrom);
+  addUpcoming(QueueSectionKind.recommendations, sections.recommendations);
   return rows;
 }
 
 /// Maps a reorder of [rows] (`onReorderItem` convention: [newIndex] is the
-/// final index, already adjusted for the removal) to a `QueueController.move` target: the dragged
-/// item's uid and its final index in the active list. Null when the dragged
-/// row is a header or nothing moves.
-({int uid, int toIndex})? reorderTarget(List<QueueRow> rows, int currentIndex, int oldIndex, int newIndex) {
+/// final index, already adjusted for the removal) to a `QueueController.move`
+/// target: the dragged item's uid and its final index in [QueueState.active].
+/// Returns null when the dragged row is not a [QueueItemRow] or nothing moves.
+({int uid, int toIndex})? reorderTarget(List<QueueRow> rows, int oldIndex, int newIndex) {
   if (oldIndex < 0 || oldIndex >= rows.length) return null;
   final dragged = rows[oldIndex];
   if (dragged is! QueueItemRow) return null;
-  final to = newIndex;
+  final to = newIndex.clamp(0, rows.length - 1);
   if (to == oldIndex) return null;
   final reordered = List.of(rows)
     ..removeAt(oldIndex)
-    ..insert(to.clamp(0, rows.length - 1), dragged);
-  var before = 0;
+    ..insert(to, dragged);
+  var toIndex = 0;
   for (final row in reordered) {
     if (identical(row, dragged)) break;
-    if (row is QueueItemRow) before++;
+    if (row is QueueItemRow || row is QueueNowPlayingRow) toIndex++;
   }
-  final toIndex = currentIndex + 1 + before;
   if (toIndex == dragged.activeIndex) return null;
   return (uid: dragged.item.uid, toIndex: toIndex);
 }

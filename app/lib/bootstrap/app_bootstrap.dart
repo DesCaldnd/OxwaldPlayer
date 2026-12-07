@@ -12,8 +12,16 @@ import '../features/player/background/mood_providers.dart';
 import '../features/settings/settings_ports.dart';
 import '../features/updates/update_checker.dart' show UpdateCheckStatus;
 import '../features/updates/update_providers.dart';
+import '../integration/ecosystem/account_providers.dart';
+import '../integration/ecosystem/pass_account.dart';
+import '../integration/ecosystem/player_activity.dart';
+import '../integration/ecosystem/player_pulse.dart';
+import '../integration/ecosystem/player_sync.dart';
+import '../integration/ecosystem/player_updates.dart';
+import '../integration/ecosystem/sync_data.dart';
 import '../l10n/l10n.dart';
 import '../integration/ui_callbacks/ui_callbacks.dart' show rootNavigatorKeyProvider;
+import '../integration/ecosystem_intents/player_integration.dart';
 import '../router/app_router.dart';
 import '../ui/theme/app_colors.dart';
 import 'app_services.dart';
@@ -26,9 +34,10 @@ typedef ServicesStarter = Future<AppServices> Function();
 
 /// Root widget: a minimal splash while [AppServices] start, then the app with every provider bound.
 class AppBootstrap extends StatefulWidget {
-  const AppBootstrap({super.key, this.start = AppServices.start});
+  const AppBootstrap({super.key, this.start = AppServices.start, this.requireAccount = false});
 
   final ServicesStarter start;
+  final bool requireAccount;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -46,7 +55,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
     future: _services,
     builder: (context, snap) {
       final services = snap.data;
-      if (services != null) return OxwaldRoot(services: services);
+      if (services != null) return OxwaldRoot(services: services, requireAccount: widget.requireAccount);
       final failed = snap.connectionState == ConnectionState.done && snap.hasError;
       return BootSplash(error: failed ? snap.error : null, onRetry: failed ? _retry : null);
     },
@@ -90,24 +99,37 @@ class BootSplash extends StatelessWidget {
 
 /// The app over started [services]: provider overrides, first-launch onboarding, lifecycle hooks.
 class OxwaldRoot extends StatefulWidget {
-  const OxwaldRoot({super.key, required this.services});
+  const OxwaldRoot({super.key, required this.services, this.requireAccount = false});
 
   final AppServices services;
+  final bool requireAccount;
 
   @override
   State<OxwaldRoot> createState() => _OxwaldRootState();
 }
 
 class _OxwaldRootState extends State<OxwaldRoot> {
+  late final PlayerAccount? _account = widget.requireAccount ? PlayerAccount() : null;
+  late final PlayerSyncController? _sync = _account == null
+      ? null
+      : PlayerSyncController(account: _account, engine: PlayerSyncEngine(PlayerSyncStore(widget.services.db)));
   late final ProviderContainer _container = ProviderContainer(
     overrides: [
       ...widget.services.overrides,
+      playerAccountProvider.overrideWithValue(_account),
+      playerSyncProvider.overrideWithValue(_sync),
+      if (_account case final account?)
+        playerUpdatesProvider.overrideWith((ref) => PlayerUpdates(account, ref.read(updateKvProvider))),
       settingsCallbacksProvider.overrideWithValue(SettingsCallbacks(onCheckUpdates: _checkUpdates)),
     ],
   );
   late final AppLifecycleListener _lifecycle;
+  PlayerPulse? _pulse;
+  PlayerActivity? _activity;
+  bool _wasOnline = false;
   final _subs = <StreamSubscription<Object?>>[];
   MoodBinding? _mood;
+  PlayerIntegrationBinding? _integration;
 
   @override
   void initState() {
@@ -120,10 +142,74 @@ class _OxwaldRootState extends State<OxwaldRoot> {
     } catch (e) {
       debugPrint('Equalizer: $e');
     }
+    final account = _account;
+    if (account != null) {
+      s.playback.setAccountPlaybackAllowed(false);
+      _pulse = PlayerPulse(account, s.db, s.playback.recordedPlays);
+      _activity = PlayerActivity(account, s.db, s.playback, s.bookPlayback, s.settings);
+      account.addListener(_authenticationChanged);
+      account.setForeground(true);
+      _sync?.setForeground(true);
+      _subs.add(s.scan.indexed.listen((_) => unawaited(_sync?.synchronize())));
+      unawaited(account.restore());
+    }
+    _integration = PlayerIntegrationBinding(
+      account: account,
+      db: s.db,
+      settings: s.settings,
+      scan: s.scan,
+      playback: s.playback,
+      navigate: (location) => _container.read(appRouterProvider).go(location),
+      confirm: _confirmIntegrationAction,
+    )..start();
     _lifecycle = AppLifecycleListener(
-      onPause: () => unawaited(widget.services.flush()),
+      onResume: () {
+        account?.setForeground(true);
+        _sync?.setForeground(true);
+      },
+      onPause: () {
+        account?.setForeground(false);
+        _sync?.setForeground(false);
+        unawaited(widget.services.flush().then((_) => _sync?.synchronize()));
+      },
       onDetach: () => unawaited(widget.services.dispose()),
     );
+  }
+
+  void _authenticationChanged() {
+    final account = _account!;
+    widget.services.playback.setAccountPlaybackAllowed(account.isAuthenticated);
+    if (account.isOnline != _wasOnline) {
+      _wasOnline = account.isOnline;
+      _container.invalidate(availableUpdateProvider);
+    }
+  }
+
+  Future<bool> _confirmIntegrationAction(PlayerIntegrationPrompt prompt, String name) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return false;
+    final context = _container.read(rootNavigatorKeyProvider).currentContext;
+    if (context == null || !context.mounted) return false;
+    final russian = Localizations.localeOf(context).languageCode == 'ru';
+    final title = switch (prompt) {
+      PlayerIntegrationPrompt.play => russian ? 'Воспроизвести аудио?' : 'Play audio?',
+      PlayerIntegrationPrompt.importDirectory => russian ? 'Импортировать папку как аудиокнигу?' : 'Import as audiobook?',
+      PlayerIntegrationPrompt.allowTorrent =>
+        russian ? 'Разрешить импорт книг из OxwaldTorrent?' : 'Allow audiobook imports from OxwaldTorrent?',
+    };
+    final labels = MaterialLocalizations.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: name.isEmpty ? null : Text(name),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(labels.cancelButtonLabel)),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: Text(labels.okButtonLabel)),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   void _bindMoodBackground(AppServices s) {
@@ -173,7 +259,7 @@ class _OxwaldRootState extends State<OxwaldRoot> {
             ? null
             : SnackBarAction(
                 label: l.updateDownload,
-                onPressed: () => unawaited(_container.read(urlOpenerProvider)(info.apkUrl)),
+                onPressed: () => unawaited(_container.read(installUpdateProvider)(info.apkUrl)),
               ),
       ),
     );
@@ -185,7 +271,13 @@ class _OxwaldRootState extends State<OxwaldRoot> {
       unawaited(s.cancel());
     }
     unawaited(_mood?.dispose());
+    _integration?.dispose();
     _lifecycle.dispose();
+    _pulse?.dispose();
+    unawaited(_activity?.dispose());
+    _sync?.dispose();
+    _account?.removeListener(_authenticationChanged);
+    _account?.dispose();
     _container.dispose();
     super.dispose();
   }

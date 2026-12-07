@@ -1,6 +1,8 @@
 package com.oxwald.platform.media
 
 import android.app.PendingIntent
+import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -14,6 +16,8 @@ import com.oxwald.platform.tags.JaudiotaggerWriter
 import com.oxwald.platform.tags.TagEdit
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -97,6 +101,26 @@ class MediaFileOps(private val context: Context, private val consent: MediaConse
     fun resolveUris(paths: List<String>, callback: (Result<Map<String, String>>) -> Unit) {
         io.execute {
             val r = runCatching { uris.resolve(paths).mapValues { it.value.toString() } }
+            main.post { callback(r) }
+        }
+    }
+
+    /**
+     * Commits a downloaded audio file at [sourcePath] into the device Music collection under [relativeDir]
+     * (e.g. `Music/OxwaldPlayer/Artist/Album`) as [fileName].
+     *
+     * Uses `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` with `IS_PENDING` on API 29+ (Scoped Storage) and
+     * copies into the public Music directory + `MediaScannerConnection.scanFile` on API 26–28.
+     */
+    fun saveDownloadedAudio(
+        sourcePath: String,
+        relativeDir: String,
+        fileName: String,
+        mimeType: String?,
+        callback: (Result<String>) -> Unit,
+    ) {
+        io.execute {
+            val r = runCatching { saveDownloadedAudioSync(sourcePath, relativeDir, fileName, mimeType) }
             main.post { callback(r) }
         }
     }
@@ -190,6 +214,76 @@ class MediaFileOps(private val context: Context, private val consent: MediaConse
         main.post { callback(Result.success(wire)) }
     }
 
+    private fun saveDownloadedAudioSync(
+        sourcePath: String,
+        relativeDir: String,
+        fileName: String,
+        mimeType: String?,
+    ): String {
+        val source = File(sourcePath)
+        if (!source.isFile) throw FileNotFoundException("Source file not found: $sourcePath")
+        val cleanName = fileName.trim()
+        if (cleanName.isEmpty()) throw IllegalArgumentException("fileName must not be empty")
+        val cleanDir = relativeDir.trim().trim('/')
+        val resolvedMime = mimeType?.takeIf { it.isNotBlank() } ?: inferAudioMimeType(cleanName)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = context.contentResolver
+            val relPath = if (cleanDir.isEmpty()) Environment.DIRECTORY_MUSIC else cleanDir
+            val values = ContentValues().apply {
+                put(MediaStore.Audio.Media.DISPLAY_NAME, cleanName)
+                put(MediaStore.Audio.Media.RELATIVE_PATH, relPath)
+                put(MediaStore.Audio.Media.MIME_TYPE, resolvedMime)
+                put(MediaStore.Audio.Media.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw IOException("MediaStore.insert returned null for $cleanName")
+            try {
+                resolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { input -> input.copyTo(out) }
+                    out.flush()
+                } ?: throw IOException("Cannot open output stream for $uri")
+                val done = ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }
+                resolver.update(uri, done, null, null)
+            } catch (t: Throwable) {
+                runCatching { resolver.delete(uri, null, null) }
+                throw t
+            }
+            return queryDataPath(resolver, uri) ?: uri.toString()
+        }
+
+        @Suppress("DEPRECATION")
+        val musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+        val subPath = when {
+            cleanDir.isEmpty() || cleanDir.equals(Environment.DIRECTORY_MUSIC, ignoreCase = true) -> ""
+            cleanDir.startsWith("${Environment.DIRECTORY_MUSIC}/", ignoreCase = true) ->
+                cleanDir.substring(Environment.DIRECTORY_MUSIC.length + 1)
+            else -> cleanDir
+        }
+        val targetDir = if (subPath.isEmpty()) musicDir else File(musicDir, subPath)
+        if (!targetDir.exists() && !targetDir.mkdirs()) {
+            throw IOException("Cannot create directory: ${targetDir.path}")
+        }
+        val dest = File(targetDir, cleanName)
+        source.inputStream().use { input ->
+            dest.outputStream().use { out ->
+                input.copyTo(out)
+                out.flush()
+            }
+        }
+        MediaScannerConnection.scanFile(context, arrayOf(dest.absolutePath), arrayOf(resolvedMime), null)
+        return dest.absolutePath
+    }
+
+    private fun queryDataPath(resolver: ContentResolver, uri: Uri): String? =
+        runCatching {
+            @Suppress("DEPRECATION")
+            val col = MediaStore.Audio.Media.DATA
+            resolver.query(uri, arrayOf(col), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0)?.takeIf { it.isNotEmpty() } else null
+            }
+        }.getOrNull()
+
     private fun background(callback: (Result<List<Map<String, Any?>>>) -> Unit, block: () -> Unit) {
         io.execute {
             try {
@@ -202,5 +296,16 @@ class MediaFileOps(private val context: Context, private val consent: MediaConse
 
     companion object {
         private const val SPACE_MARGIN = 8L * 1024 * 1024
+
+        internal fun inferAudioMimeType(fileName: String): String =
+            when (fileName.substringAfterLast('.', "").lowercase(Locale.ROOT)) {
+                "mp3" -> "audio/mpeg"
+                "flac" -> "audio/flac"
+                "ogg" -> "audio/ogg"
+                "m4a" -> "audio/mp4"
+                "opus" -> "audio/opus"
+                "wav" -> "audio/wav"
+                else -> "audio/mpeg"
+            }
     }
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/playback.dart';
+import 'package:oxwald_app/features/music/music_recommended_providers.dart';
 import 'package:oxwald_app/features/player/player_providers.dart';
 import 'package:oxwald_app/features/queue/queue_providers.dart' show QueueCallbacks;
 import 'package:oxwald_app/integration/analysis/analysis_store.dart';
@@ -524,8 +525,10 @@ void main() {
       final container = ProviderContainer(overrides: recoOverrides(reco));
       addTearDown(container.dispose);
       expect(container.read(waveFreshShareProvider), isNull);
+      expect(container.read(recommendedSnapshotProvider), same(reco.snapshot));
       container.listen(currentMoodLabelProvider, (_, _) {});
       container.listen(waveFreshShareProvider, (_, _) {});
+      container.listen(recommendedSnapshotProvider, (_, _) {});
 
       await reco.startWave(lib.ids[0]);
       await h.settle();
@@ -533,6 +536,12 @@ void main() {
       expect(container.read(waveFreshShareProvider), reco.freshShare);
       expect(container.read(waveFreshShareProvider), isNotNull);
       expect(container.read(currentMoodLabelProvider), startsWith('тёмное'));
+
+      final previousSnapshot = reco.snapshot;
+      await reco.refresh();
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(recommendedSnapshotProvider), same(reco.snapshot));
+      expect(container.read(recommendedSnapshotProvider), isNot(same(previousSnapshot)));
     });
 
     test('queue callbacks add the hooks and keep the base ones', () async {

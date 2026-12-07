@@ -8,7 +8,7 @@ import '../../domain/providers.dart';
 import 'alphabet.dart';
 
 /// Grouping chips of the music tab (§3.3).
-enum MusicGrouping { all, folders, artists, albums }
+enum MusicGrouping { recommended, all, folders, artists, albums }
 
 /// No automatic retries: a failing repository (e.g. not wired yet) shows an
 /// error state instead of polling.
@@ -19,7 +19,7 @@ final musicGroupingProvider = NotifierProvider<MusicGroupingNotifier, MusicGroup
 
 class MusicGroupingNotifier extends Notifier<MusicGrouping> {
   @override
-  MusicGrouping build() => MusicGrouping.all;
+  MusicGrouping build() => MusicGrouping.recommended;
 
   void select(MusicGrouping grouping) => state = grouping;
 }
@@ -231,6 +231,19 @@ class MusicActions {
       return;
     }
     await playback.playTracks([seed], source: PlaySource.recommendations);
+  }
+
+  /// Starts playing [trackId] and activates the wave so the recommender continues playback.
+  Future<void> playWithWave(int trackId, {String? label}) async {
+    final playback = _playback;
+    await playback.setSourceMode(QueueSourceMode.recommendations);
+    await playback.playTracks([trackId], source: PlaySource.recommendations, label: label);
+  }
+
+  /// Plays a curated recommendation list / mix starting at [startIndex].
+  Future<void> playMix(List<int> ids, {int startIndex = 0, String? label}) async {
+    if (ids.isEmpty) return;
+    await _playback.playTracks(ids, startIndex: startIndex, source: PlaySource.recommendations, label: label);
   }
 
   Future<void> playNext(List<int> ids) => _playback.playNext(ids);

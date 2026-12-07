@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oxwaldplayer-ci
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Analyze and test
+    if: >-
+      github.repository_id == '1437825825' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '77827817' && github.triggering_actor == 'DesCaldnd'
+    runs-on: [self-hosted, Linux, oxwaldplayer]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@e938fdf56512cc96ef2f93601a5a40bde3801046 # v2.19.0
+        with:
+          flutter-version: '3.50.1'
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: tool/coverage.sh
+      - name: Test release registration
+        run: python3 -B -m unittest discover -s tool/tests -p 'test_*.py'

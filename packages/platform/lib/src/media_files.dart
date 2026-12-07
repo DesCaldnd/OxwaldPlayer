@@ -164,6 +164,23 @@ class MediaFilesPlatform {
     return raw ?? const {};
   }
 
+  /// Commits a downloaded audio file at [sourcePath] into the device Music collection under [relativeDir]
+  /// (e.g. `Music/OxwaldPlayer/Artist/Album`) as [fileName].
+  ///
+  /// Uses MediaStore (`IS_PENDING`) on Android 10+ (API 29+) and direct copy + MediaScanner on API 26–28.
+  /// Returns the saved file path (or content URI fallback), or throws [PlatformException] on error.
+  Future<String?> saveDownloadedAudio({
+    required String sourcePath,
+    required String relativeDir,
+    required String fileName,
+    String? mimeType,
+  }) => _channel.invokeMethod<String>('saveDownloadedAudio', {
+    'sourcePath': sourcePath,
+    'relativeDir': relativeDir,
+    'fileName': fileName,
+    'mimeType': ?mimeType,
+  });
+
   static List<FileOpResult> _results(List<Object?>? raw, List<String> paths) => [
     for (var i = 0; i < paths.length; i++)
       raw != null && i < raw.length

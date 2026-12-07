@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oxwald_app/domain/providers.dart';
 import 'package:oxwald_app/features/music/music_providers.dart';
@@ -77,13 +78,22 @@ class MusicHarness {
     double textScale = 1.0,
     Size size = const Size(390, 844),
     Locale locale = const Locale('ru'),
+    MusicGrouping? initialGrouping = MusicGrouping.all,
+    List<Override> extraOverrides = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     container = ProviderContainer(
-      overrides: [...fakeOverrides(repo, playback), musicRandomProvider.overrideWithValue(Random(1))],
+      overrides: [
+        ...fakeOverrides(repo, playback),
+        musicRandomProvider.overrideWithValue(Random(1)),
+        ...extraOverrides,
+      ],
     );
+    if (initialGrouping != null) {
+      container.read(musicGroupingProvider.notifier).select(initialGrouping);
+    }
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(

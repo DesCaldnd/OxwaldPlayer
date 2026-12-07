@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:oxwald_design/oxwald_design.dart';
 
 import '../theme/app_theme.dart';
 import 'app_switch.dart';
-import 'section_header.dart';
 
 /// Settings row: label + optional caption; trailing value text (or
 /// `accentLight` choice), custom widget and/or chevron.
@@ -47,7 +47,7 @@ class SettingRow extends StatelessWidget {
             minHeight: caption == null ? AppSizes.settingRow : AppSizes.settingRowWithCaption,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+            padding: const EdgeInsets.symmetric(vertical: OxwaldSpacing.s8),
             child: Row(
               children: [
                 Expanded(
@@ -131,7 +131,7 @@ class SwitchRow extends StatelessWidget {
   }
 }
 
-/// Overline + `surface1` r16 card with 1px separators between rows.
+/// Settings section on an ecosystem grouped surface.
 class SettingGroup extends StatelessWidget {
   const SettingGroup({super.key, this.title, required this.children});
 
@@ -139,34 +139,14 @@ class SettingGroup extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (title != null)
-          SectionHeader(
-            title: title!,
-            padding: const EdgeInsets.only(bottom: AppSpacing.s6),
-          ),
-        DecoratedBox(
-          decoration: BoxDecoration(color: t.surface1, borderRadius: AppRadii.all(AppRadii.r16)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s14, vertical: AppSpacing.s4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) Divider(height: 1, thickness: 1, color: t.divider),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
+  Widget build(BuildContext context) => OxwaldGroupedList(
+    header: title,
+    children: [
+      for (final child in children)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OxwaldSpacing.s16),
+          child: child,
         ),
-      ],
-    );
-  }
+    ],
+  );
 }

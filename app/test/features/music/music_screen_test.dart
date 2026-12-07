@@ -26,7 +26,7 @@ void main() {
     expect(find.text('Музыка'), findsNothing);
     expect(findIconButton('Поиск'), findsOneWidget);
     expect(findIconButton('Сортировка'), findsOneWidget);
-    for (final chip in ['Все', 'Папки', 'Исполнители', 'Альбомы']) {
+    for (final chip in ['Рекомендованное', 'Все', 'Папки', 'Исполнители', 'Альбомы']) {
       expect(find.text(chip), findsOneWidget);
     }
     expect(find.byWidgetPredicate((w) => w is Text && _nbsp(w.data ?? '') == '4 830 треков · 312 ч'), findsOneWidget);
@@ -123,6 +123,8 @@ void main() {
   testWidgets('grouping chips switch content and keep state', (tester) async {
     final h = MusicHarness();
     await h.pump(tester);
+    await tester.ensureVisible(find.text('Папки'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Папки'));
     await tester.pumpAndSettle();
     expect(find.byType(MusicGroupingBody), findsOneWidget);
@@ -133,15 +135,18 @@ void main() {
     expect(h.container.read(musicGroupingProvider), MusicGrouping.folders);
 
     await tester.ensureVisible(find.text('Альбомы'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Альбомы'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('music-grouping-albums')), findsOneWidget);
     await tester.ensureVisible(find.text('Исполнители'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Исполнители'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('music-grouping-artists')), findsOneWidget);
 
     await tester.ensureVisible(find.text('Все'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Все'));
     await tester.pumpAndSettle();
     expect(find.text('Вечерний трамвай'), findsOneWidget);
@@ -187,7 +192,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(MusicScreen), findsOneWidget);
-    expect(find.text('Вечерний трамвай'), findsOneWidget);
+    expect(container.read(musicGroupingProvider), MusicGrouping.recommended);
+    expect(find.text('Быстрый старт'), findsOneWidget);
     expect(container.read(libraryRepositoryProvider), same(repo));
   });
 

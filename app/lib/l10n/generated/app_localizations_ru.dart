@@ -12,6 +12,86 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'OxwaldPlayer';
 
   @override
+  String get accountTitle => 'Аккаунт OxwaldPass';
+
+  @override
+  String get accountActivityCard => 'Продолжить в OxwaldPass';
+
+  @override
+  String get accountActivityCardHint =>
+      'Показывать название и прогресс текущей аудиокниги или трека в OxwaldPass.';
+
+  @override
+  String get accountRequired =>
+      'Войдите, чтобы пользоваться OxwaldPlayer и синхронизировать данные прослушивания.';
+
+  @override
+  String get accountSignIn => 'Войти через OxwaldPass';
+
+  @override
+  String get accountLogin => 'Почта или имя пользователя';
+
+  @override
+  String get accountPassword => 'Пароль';
+
+  @override
+  String get accountTotp => 'Код двухфакторной защиты';
+
+  @override
+  String get accountSignInPassword => 'Войти с паролем';
+
+  @override
+  String get accountSignInPasskey => 'Войти с ключом доступа';
+
+  @override
+  String get accountOpenApproval => 'Открыть страницу входа';
+
+  @override
+  String get accountSignInFailed =>
+      'Не удалось войти в OxwaldPass. Проверьте данные или попробуйте ещё раз.';
+
+  @override
+  String get accountSignOut => 'Выйти из аккаунта';
+
+  @override
+  String get accountOffline => 'Нет сети';
+
+  @override
+  String get accountSyncTitle => 'Синхронизация прослушивания';
+
+  @override
+  String get accountSyncNow => 'Синхронизировать';
+
+  @override
+  String get accountSyncReady =>
+      'Статистика, оценки и прогресс аудиокниг синхронизированы.';
+
+  @override
+  String get accountSyncFailed =>
+      'Синхронизация не удалась. Повторите при подключении к сети.';
+
+  @override
+  String get accountSyncKeyRequired =>
+      'Введите ключ восстановления, чтобы перенести данные на это устройство.';
+
+  @override
+  String get accountSyncRecoveryKey => 'Ключ восстановления';
+
+  @override
+  String get accountSyncKeyHint =>
+      'Сохраните этот ключ. Он открывает зашифрованные данные прослушивания на другом устройстве.';
+
+  @override
+  String get accountSyncEnable => 'Включить зашифрованную синхронизацию';
+
+  @override
+  String get accountSyncRestore => 'Восстановить по ключу';
+
+  @override
+  String get accountSyncWaitingForFiles =>
+      'Часть данных появится после сканирования соответствующих аудиофайлов.';
+
+  @override
   String get commonBack => 'Назад';
 
   @override
@@ -319,6 +399,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicGrouping => 'Группировка';
 
   @override
+  String get musicGroupRecommended => 'Рекомендованное';
+
+  @override
   String get musicGroupAll => 'Все';
 
   @override
@@ -329,6 +412,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get musicGroupAlbums => 'Альбомы';
+
+  @override
+  String get musicRecGreetingMorning => 'Доброе утро';
+
+  @override
+  String get musicRecGreetingDay => 'Добрый день';
+
+  @override
+  String get musicRecGreetingEvening => 'Добрый вечер';
+
+  @override
+  String get musicRecGreetingNight => 'Доброй ночи';
+
+  @override
+  String get musicRecContextForMood => 'Под настроение';
+
+  @override
+  String get musicRecHeroSubtitle => 'С чего начнём?';
+
+  @override
+  String get musicRecMoodForYou => 'Для вас';
+
+  @override
+  String get musicRecQuickPicksTitle => 'Быстрый старт';
+
+  @override
+  String get musicRecQuickPicksSubtitle =>
+      'Выберите трек — подберём продолжение';
+
+  @override
+  String get musicRecPlayAll => 'Слушать всё';
+
+  @override
+  String get musicRecMixesTitle => 'Миксы под обстановку';
+
+  @override
+  String get musicRecMixMomentTitle => 'Микс под момент';
+
+  @override
+  String get musicRecMixMomentSubtitle => 'Под текущее время и вкус';
+
+  @override
+  String get musicRecMixLongNotHeardTitle => 'Давно не слушали';
+
+  @override
+  String get musicRecMixLongNotHeardSubtitle => 'Знакомые, но редкие треки';
+
+  @override
+  String get musicRecMixFreshTitle => 'Свежее в библиотеке';
+
+  @override
+  String get musicRecMixFreshSubtitle => 'Недавно добавленные';
+
+  @override
+  String musicRecMixMoodTitle(String mood) {
+    return 'Волна: $mood';
+  }
+
+  @override
+  String get musicRecMixMoodSubtitle => 'Подборка по настроению';
+
+  @override
+  String musicRecMixPlayLabel(String title) {
+    return 'Включить «$title»';
+  }
 
   @override
   String musicSummary(String tracks, int hours) {

@@ -4,6 +4,7 @@ import 'package:oxwald_core/oxwald_core.dart';
 import 'package:oxwald_data/oxwald_data.dart';
 import 'package:oxwald_infra/oxwald_infra.dart';
 import 'package:oxwald_library/oxwald_library.dart';
+import 'package:oxwald_transfer/oxwald_transfer.dart' show BackupImporter;
 
 import '../features/onboarding/onboarding_ports.dart';
 import '../features/settings/settings_ports.dart';
@@ -131,6 +132,9 @@ class LibraryScanController implements ScanController {
     return r;
   }
 
+  /// Rebuilds the audiobook entries after a delivered folder is marked as a book.
+  Future<void> reindexImportedAudio() => _reindex();
+
   @override
   Future<({int tracks, int books})> libraryCounts() async {
     final tracks = await db.tracksDao.all(const TrackFilter(kind: TrackKind.music, hidden: null));
@@ -164,6 +168,7 @@ class LibraryScanController implements ScanController {
   Future<void> _reindex() {
     final run = _indexing.then((_) async {
       final r = await indexer.reindex();
+      await BackupImporter(db).restorePendingBooks();
       if (!_indexed.isClosed) _indexed.add(r);
     });
     _indexing = run.catchError((Object _) {});
