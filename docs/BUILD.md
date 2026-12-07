@@ -5,7 +5,10 @@
 1. Окружение: Flutter stable, JDK 17, Android SDK + NDK 28.2.13676358, CMake 3.22.1, Python 3
    (для моделей). В dev-контейнере всё подключается через `. /opt/sdk/env.sh`.
 2. Модели Essentia (скачиваются, проверяются по sha256, сжимаются в `app/assets/models/`):
-   `tool/fetch_models.sh` (кэш: `MODELS_CACHE`, venv: `ML_VENV`).
+   `tool/fetch_models.sh` (кэш: `MODELS_CACHE`, venv: `ML_VENV`). Для воспроизводимой
+   релизной сборки `python3 -B tool/ml/restore_release_models.py` восстанавливает
+   проверенные преобразованные модели из закреплённого публичного коммита.
+   Скрипт сверяет манифест, происхождение, размеры и SHA-256 всех моделей.
 3. Нативное ядро (C++): `tool/build_native.sh` — host + Android ABI; `--host` или `--android arm64-v8a`.
    Gradle также собирает `native/` через CMake при сборке APK.
 4. Релизная сборка: `tool/build_release.sh`. Переменные: `BUILD_NAME` (versionName),
