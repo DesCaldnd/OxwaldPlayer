@@ -67,7 +67,8 @@ def output = layout.buildDirectory.dir('generated/media-kit-libmpv')
 def localSources = providers.environmentVariable('OXWALD_MPV_SOURCE_DIR')
 def sdk = androidComponents.sdkComponents
 def buildOxwaldMediaKit = tasks.register('buildOxwaldMediaKit', BuildOxwaldMediaKit) {
-    inputs.files(script, layout.projectDirectory.file('LIBMPV.md'))
+    inputs.files(script, layout.projectDirectory.file('LIBMPV.md'),
+        layout.projectDirectory.file('../../../tool/fetch_pinned_git.sh'))
     inputs.property('ndkVersion', libmpvNdkVersion)
     inputs.property('cmakeVersion', libmpvCmakeVersion)
     inputs.property('abis', abis)
