@@ -143,9 +143,11 @@ class PlayerSyncController extends ChangeNotifier {
   }
 
   Future<void> synchronize({String? key, bool force = false}) async {
-    while (_pending case final pending?) {
+    var pending = _pending;
+    while (pending != null) {
       if (key == null && !force) return pending;
       await pending;
+      pending = _pending;
     }
     final userId = account.userId;
     if (userId == null || !account.isOnline || _disposed) return;
