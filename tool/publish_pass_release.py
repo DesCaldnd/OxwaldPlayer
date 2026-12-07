@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 REPOSITORY = "DesCaldnd/OxwaldPlayer"
 PASS_RELEASE = "https://oxwald.ru/pass/releases/oxwald.player"
 APK = "OxwaldPlayer-android.apk"
+ED25519_PUBLIC_KEY_DER_PREFIX = bytes.fromhex("302a300506032b6570032100")
 STABLE_TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 
 
@@ -90,6 +92,22 @@ def verify_asset(tag, sha, digest):
     return download_url
 
 
+def check_signing_key(private_pem, expected_public_key):
+    expected = base64.b64decode(expected_public_key, validate=True)
+    if len(expected) != 32 or base64.b64encode(expected).decode("ascii") != expected_public_key:
+        raise ValueError("Invalid embedded Ed25519 public key")
+    try:
+        actual = subprocess.check_output(
+            ["openssl", "pkey", "-pubout", "-outform", "DER", "-passin", "pass:"],
+            input=private_pem.encode("ascii"),
+            stderr=subprocess.DEVNULL,
+        )
+    except (UnicodeError, subprocess.CalledProcessError):
+        raise ValueError("Invalid Ed25519 release signing PEM") from None
+    if not hmac.compare_digest(actual, ED25519_PUBLIC_KEY_DER_PREFIX + expected):
+        raise ValueError("Release signing PEM does not match the embedded Ed25519 public key")
+
+
 def sign_digest(digest, key):
     raw = bytes.fromhex(digest)
     if len(raw) != 32 or not key:
@@ -109,14 +127,14 @@ def sign_digest(digest, key):
     return base64.b64encode(signature).decode("ascii")
 
 
-def publish(sha, apk):
+def publish(sha, apk, private_pem):
     tag = os.environ["RELEASE_TAG"]
     build = int(os.environ["BUILD_NUMBER"])
     if not re.fullmatch(STABLE_TAG, tag) or not 1 <= build <= 2_100_000_000 or apk.name != APK:
         raise ValueError("Invalid stable version, Android build number or artifact name")
     digest = apk_digest(apk)
     download_url = verify_asset(tag, sha, digest)
-    signature = sign_digest(digest, os.environ.pop("PLAYER_RELEASE_ED25519_PEM"))
+    signature = sign_digest(digest, private_pem)
     request_json(
         PASS_RELEASE,
         oidc_token(),
@@ -139,9 +157,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify")
+    commands.add_parser("verify-key")
     commands.add_parser("publish").add_argument("apk", type=Path)
     args = parser.parse_args()
     try:
+        if args.command in ("verify-key", "publish"):
+            private_pem = os.environ.pop("PLAYER_RELEASE_ED25519_PEM")
+            check_signing_key(private_pem, os.environ["OXWALD_PLAYER_RELEASE_ED25519"])
+            if args.command == "verify-key":
+                print("Release signing key matches the embedded Ed25519 public key")
+                return 0
         sha = source_sha()
         if args.command == "verify":
             request_json(
@@ -152,7 +177,7 @@ def main():
             )
             print("OxwaldPass verified the release workflow")
         else:
-            publish(sha, args.apk)
+            publish(sha, args.apk, private_pem)
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"Release registration failed: {error}", file=sys.stderr)
         return 1

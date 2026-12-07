@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Stable version tag in vX.Y.Z format
+        description: Stable vX.Y.Z tag (greater than v0.2.0 for OxwaldPass publication)
         required: true
         type: string
       build:
-        description: Android build number higher than any previous release
+        description: Android build number (at least 4111 for OxwaldPass publication)
         required: true
         type: number
       prerelease:
@@ -70,6 +70,12 @@ jobs:
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,9}$ && "$BUILD_NUMBER" -le 2100000000 ]]
+          if [[ "$PRERELEASE" == false ]]; then
+            case "$RELEASE_TAG" in
+              v0.[01].*|v0.2.0) echo 'Player updates require a newer version than v0.2.0' >&2; exit 1 ;;
+            esac
+            [[ "$BUILD_NUMBER" -ge 4111 ]] || { echo 'Player updates require build 4111 or higher' >&2; exit 1; }
+          fi
           [[ "$APK_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
           [[ "$OXWALD_PLAYER_RELEASE_ED25519" =~ ^[A-Za-z0-9+/]{43}=$ ]]
           [[ "$(printf '%s' "$OXWALD_PLAYER_RELEASE_ED25519" | base64 -d | wc -c)" -eq 32 ]]
@@ -77,9 +83,14 @@ jobs:
           printf 'BUILD_NAME=%s\n' "${RELEASE_TAG#v}" >> "$GITHUB_ENV"
           printf 'RELEASE_DIR=%s\n' "$(mktemp -d "$RUNNER_TEMP/oxwaldplayer-release.XXXXXX")" >> "$GITHUB_ENV"
 
-      - name: Verify the release identity with OxwaldPass
+      - name: Verify the release signing key and OxwaldPass identity
         if: inputs.prerelease == false
-        run: python3 -B tool/publish_pass_release.py verify
+        env:
+          PLAYER_RELEASE_ED25519_PEM: ${{ secrets.PLAYER_RELEASE_ED25519_PEM }}
+        run: |
+          python3 -B tool/publish_pass_release.py verify-key
+          unset PLAYER_RELEASE_ED25519_PEM
+          python3 -B tool/publish_pass_release.py verify
 
       - name: Check for an existing GitHub release
         id: existing
