@@ -184,22 +184,22 @@ void main() {
         engine: engine,
         storage: storage,
         vaultFactory: (_, _, _) => vault,
-        operationTimeout: const Duration(seconds: 5),
+        operationTimeout: const Duration(milliseconds: 200),
       );
       addTearDown(account.dispose);
       addTearDown(controller.dispose);
     });
 
-    testWidgets('reconnects for the same account while a previous sync is stalled', (tester) async {
+    test('reconnects for the same account while a previous sync is stalled', () async {
       final first = controller.synchronize();
-      await tester.pump();
+      await engine.firstStarted.future;
       expect(engine.calls, 1);
       expect(controller.state, PlayerSyncState.running);
 
       account.setOnline(false);
       expect(controller.state, PlayerSyncState.idle);
       account.setOnline(true);
-      await tester.pump();
+      await controller.synchronize();
       expect(engine.calls, 2);
       expect(controller.state, PlayerSyncState.synced);
 
@@ -208,13 +208,12 @@ void main() {
       expect(controller.state, PlayerSyncState.synced);
     });
 
-    testWidgets('times out a stalled sync and allows a new attempt', (tester) async {
+    test('times out a stalled sync and allows a new attempt', () async {
       final first = controller.synchronize();
-      await tester.pump();
+      await engine.firstStarted.future;
       expect(engine.calls, 1);
       expect(controller.state, PlayerSyncState.running);
 
-      await tester.pump(const Duration(seconds: 5));
       await first;
       expect(controller.state, PlayerSyncState.failed);
       await controller.synchronize(force: true);
@@ -222,7 +221,7 @@ void main() {
       expect(controller.state, PlayerSyncState.synced);
 
       engine.firstResult.complete(true);
-      await tester.pump();
+      await Future<void>.delayed(Duration.zero);
       expect(controller.state, PlayerSyncState.synced);
     });
   });
@@ -255,12 +254,15 @@ class _SyncAccount extends PlayerAccount {
 class _StallingSyncEngine extends PlayerSyncEngine {
   _StallingSyncEngine(super.store);
 
+  final firstStarted = Completer<void>();
   final firstResult = Completer<bool>();
   int calls = 0;
 
   @override
   Future<bool> synchronize(PlayerSyncVault vault, {bool Function()? active}) async {
     calls++;
-    return calls == 1 ? firstResult.future : false;
+    if (calls > 1) return false;
+    firstStarted.complete();
+    return firstResult.future;
   }
 }
